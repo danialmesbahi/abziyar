@@ -1,0 +1,101 @@
+import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { radius, size } from '@abziyar/tokens/typed';
+import { useAz } from '../theme/ThemeProvider';
+import { AzText, type TypeVariant } from '../primitives/AzText';
+import { ring } from '../primitives/shadow';
+import type { AzIcon } from '../primitives/icon';
+
+export type ButtonKind = 'primary' | 'secondary' | 'plain' | 'danger' | 'destructive';
+export type ButtonSize = 'lg' | 'md' | 'sm' | 'desk' | 'deskSm';
+
+export interface ButtonProps {
+  /** A plain verb that says what happens: «ثبت دور»، «ذخیره و استخر بعدی». Never «تأیید» when the action is known. */
+  label: string;
+  onPress?: () => void;
+  /**
+   * `primary` aqua 700 with a white label (one per screen); `secondary` white with a hairline;
+   * `plain` text only; `danger` solid red for an irreversible action; `destructive` secondary with a red label.
+   */
+  kind?: ButtonKind;
+  /** `lg` 50 full-width bottom action, `md` 44, `sm` 34 inside rows and cards; `desk` 36 and `deskSm` 28 on desktop. */
+  size?: ButtonSize;
+  icon?: AzIcon;
+  disabled?: boolean;
+  /** Shows a spinner and blocks presses, e.g. «در حال ثبت». */
+  loading?: boolean;
+  /** Stretches to the parent's width (default for `lg`). */
+  full?: boolean;
+  accessibilityHint?: string;
+  style?: StyleProp<ViewStyle>;
+}
+
+const SIZES: Record<ButtonSize, { h: number; pad: number; text: TypeVariant; icon: number }> = {
+  lg: { h: size.buttonLg, pad: 24, text: 'headline', icon: 20 },
+  md: { h: size.buttonMd, pad: 24, text: 'callout', icon: 18 },
+  sm: { h: size.buttonSm, pad: 16, text: 'dTable', icon: 18 },
+  desk: { h: size.dButton, pad: 16, text: 'dTable', icon: 16 },
+  deskSm: { h: size.dButtonSm, pad: 12, text: 'dFootnote', icon: 14 },
+};
+
+/** Capsule button, flat iOS 26 style: no gradient or shadow, label weight 500, pressed = darker and 0.97 scale. */
+export function Button({ label, onPress, kind = 'primary', size: sz = 'md', icon: Icon, disabled, loading, full, accessibilityHint, style }: ButtonProps) {
+  const { c } = useAz();
+  const s = SIZES[sz];
+  const off = disabled || loading;
+  const fg = off
+    ? c.textDisabled
+    : kind === 'primary' || kind === 'danger'
+      ? c.onPrimary
+      : kind === 'plain'
+        ? c.accentText
+        : kind === 'destructive'
+          ? c.crit
+          : c.text;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={off}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled: !!off, busy: !!loading }}
+      hitSlop={s.h < 44 ? { top: (48 - s.h) / 2, bottom: (48 - s.h) / 2 } : undefined}
+      style={({ pressed }) => {
+        const bg = off && kind !== 'plain'
+          ? c.fillDisabled
+          : kind === 'primary'
+            ? pressed ? c.primaryPressed : c.primary
+            : kind === 'danger'
+              ? c.danger
+              : kind === 'plain'
+                ? 'transparent'
+                : pressed ? c.controlPressed : c.control;
+        return [
+          {
+            height: s.h,
+            paddingHorizontal: kind === 'plain' ? 12 : s.pad,
+            borderRadius: radius.pill,
+            backgroundColor: bg,
+            boxShadow: (kind === 'secondary' || kind === 'destructive') && !off ? ring(1, c.controlLine) : undefined,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            alignSelf: full || sz === 'lg' ? 'stretch' : 'flex-start',
+            opacity: pressed && kind === 'plain' ? 0.6 : 1,
+            filter: pressed && kind === 'danger' ? 'brightness(0.9)' : undefined,
+            transform: pressed ? [{ scale: 0.97 }] : undefined,
+          },
+          style,
+        ];
+      }}
+    >
+      {loading ? <ActivityIndicator size="small" color={c.textDisabled} /> : Icon ? <Icon size={s.icon} color={fg} /> : null}
+      <View>
+        <AzText variant={s.text} weight={500} style={{ color: fg }} numberOfLines={1}>
+          {label}
+        </AzText>
+      </View>
+    </Pressable>
+  );
+}

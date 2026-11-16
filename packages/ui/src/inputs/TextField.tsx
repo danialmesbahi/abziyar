@@ -1,0 +1,62 @@
+import { useState } from 'react';
+import { TextInput, View, type TextInputProps } from 'react-native';
+import { radius, size } from '@abziyar/tokens/typed';
+import { useAz } from '../theme/ThemeProvider';
+import { AzText, textStyle } from '../primitives/AzText';
+import { ring } from '../primitives/shadow';
+import { FieldFrame, INPUT_RESET, type FieldFrameProps } from './Field';
+
+export interface TextFieldProps extends Omit<TextInputProps, 'style' | 'editable'>, Omit<FieldFrameProps, 'children'> {
+  disabled?: boolean;
+  /** Read-only: shown, never edited (e.g. the farm name for an expert). */
+  readOnly?: boolean;
+  /** Left-to-right content inside an RTL form: phone numbers, codes. */
+  ltr?: boolean;
+  /** Desktop size: 36 high, 15 text. */
+  desk?: boolean;
+  /** Unit after the text, e.g. «تومان». */
+  unit?: string;
+}
+
+/** Text field: 48 on phones (17 text, radius 14), 36 on desktop; white control fill, 1px edge, 2px focus ring. */
+export function TextField({ label, labelNote, helper, error, warning, disabled, readOnly, ltr, desk, unit, multiline, onFocus, onBlur, ...input }: TextFieldProps) {
+  const { c } = useAz();
+  const [focus, setFocus] = useState(false);
+  const edge = error ? ring(2, c.crit) : warning ? ring(2, c.warnDot) : focus ? ring(2, c.focus) : disabled || readOnly ? undefined : ring(1, c.controlLine);
+  const h = desk ? size.dField : size.field;
+  return (
+    <FieldFrame label={label} labelNote={labelNote} helper={helper} error={error} warning={warning}>
+      <View
+        style={{
+          minHeight: multiline ? 112 : h,
+          borderRadius: desk ? radius.dField : radius.md,
+          backgroundColor: disabled || readOnly ? c.fill1 : c.control,
+          boxShadow: edge,
+          paddingHorizontal: desk ? 12 : 14,
+          paddingVertical: multiline ? 12 : 0,
+          flexDirection: 'row',
+          alignItems: multiline ? 'flex-start' : 'center',
+          gap: 8,
+          direction: ltr ? 'ltr' : undefined,
+        }}
+      >
+        <TextInput
+          {...input}
+          multiline={multiline}
+          editable={!disabled && !readOnly}
+          accessibilityLabel={input.accessibilityLabel ?? label}
+          placeholderTextColor={c.text3}
+          selectionColor={c.focus}
+          onFocus={(e) => { setFocus(true); onFocus?.(e); }}
+          onBlur={(e) => { setFocus(false); onBlur?.(e); }}
+          style={[
+            textStyle(desk ? 'dBody' : 'body'),
+            INPUT_RESET,
+            { flex: 1, color: disabled ? c.textDisabled : c.text, paddingVertical: 0, textAlign: ltr ? 'left' : 'right', writingDirection: ltr ? 'ltr' : 'rtl', minHeight: multiline ? 88 : undefined, textAlignVertical: multiline ? 'top' : 'center' },
+          ]}
+        />
+        {unit ? <AzText variant="subhead" color={disabled ? 'textDisabled' : 'text2'}>{unit}</AzText> : null}
+      </View>
+    </FieldFrame>
+  );
+}

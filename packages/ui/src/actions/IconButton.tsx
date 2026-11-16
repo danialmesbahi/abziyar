@@ -1,0 +1,60 @@
+import { Pressable, View } from 'react-native';
+import { CaretRightIcon } from 'phosphor-react-native';
+import { radius, size } from '@abziyar/tokens/typed';
+import { useAz } from '../theme/ThemeProvider';
+import { Glass } from '../primitives/Glass';
+import { AzText } from '../primitives/AzText';
+import type { AzIcon } from '../primitives/icon';
+import { CountBadge } from '../status/CountBadge';
+
+export interface GlassButtonProps {
+  /** Spoken name, required because the button may show only an icon. */
+  label: string;
+  onPress?: () => void;
+  icon?: AzIcon;
+  /** Shows the label as text (a capsule) instead of an icon-only circle. */
+  showLabel?: boolean;
+  /** Solid primary capsule in the bar, e.g. «ثبت». */
+  strong?: boolean;
+  disabled?: boolean;
+  /** Red count on the corner, e.g. unread alerts. */
+  badge?: number;
+}
+
+/** 44 glass circle (or capsule) for the top bar of phone screens: back, more, add, alerts. */
+export function GlassButton({ label, onPress, icon: Icon, showLabel, strong, disabled, badge }: GlassButtonProps) {
+  const { c } = useAz();
+  const fg = disabled ? c.textDisabled : strong ? c.onPrimary : c.text;
+  const inner = (
+    <View style={{ height: size.glassButton, minWidth: size.glassButton, paddingHorizontal: showLabel ? 14 : 0, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}>
+      {Icon ? <Icon size={22} color={fg} /> : null}
+      {showLabel ? <AzText variant="headline" weight={strong ? 600 : 500} style={{ color: fg }}>{label}</AzText> : null}
+    </View>
+  );
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={4}
+      style={({ pressed }) => ({ transform: pressed ? [{ scale: 0.94 }] : undefined })}
+    >
+      {strong ? (
+        <View style={{ borderRadius: radius.pill, backgroundColor: c.primary }}>{inner}</View>
+      ) : (
+        <Glass radius={radius.pill}>{inner}</Glass>
+      )}
+      {badge ? <CountBadge count={badge} style={{ position: 'absolute', top: -2, end: -2 }} /> : null}
+    </Pressable>
+  );
+}
+
+/** Back: a 44 glass circle with the chevron only (iOS 26). In RTL the chevron points right, toward where you came from. */
+export function BackButton({ onPress, label = 'برگشت' }: { onPress?: () => void; label?: string }) {
+  return <GlassButton label={label} onPress={onPress} icon={BackChevron} />;
+}
+
+function BackChevron({ size: s = 22, color }: { size?: number; color?: string }) {
+  return <CaretRightIcon size={s} color={color} weight="bold" />;
+}

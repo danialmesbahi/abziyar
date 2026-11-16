@@ -1,0 +1,35 @@
+import { Pressable } from 'react-native';
+import { radius, size } from '@abziyar/tokens/typed';
+import { useAz } from '../theme/ThemeProvider';
+import { AzText } from '../primitives/AzText';
+import { ring } from '../primitives/shadow';
+import type { AzIcon } from '../primitives/icon';
+
+/** Filter / choice chip, 36 high (touch area 48). Selected = solid primary with a white label. */
+export function Chip({ label, selected, onPress, icon: Icon, disabled }: { label: string; selected?: boolean; onPress?: () => void; icon?: AzIcon; disabled?: boolean }) {
+  const { c } = useAz();
+  const fg = disabled ? c.textDisabled : selected ? c.onPrimary : c.text;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!selected, disabled: !!disabled }}
+      hitSlop={{ top: 6, bottom: 6, left: 2, right: 2 }}
+      style={({ pressed }) => ({
+        height: size.chip,
+        paddingHorizontal: 14,
+        borderRadius: radius.pill,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        alignSelf: 'flex-start',
+        backgroundColor: disabled ? 'transparent' : selected ? (pressed ? c.primaryPressed : c.primary) : pressed ? c.controlPressed : c.control,
+        boxShadow: selected ? undefined : ring(1, disabled ? c.border : c.controlLine),
+      })}
+    >
+      {Icon ? <Icon size={16} color={selected ? c.onPrimary : disabled ? c.textDisabled : c.accentText} /> : null}
+      <AzText variant="subhead" weight={selected ? 600 : 500} style={{ color: fg }} numberOfLines={1}>{label}</AzText>
+    </Pressable>
+  );
+}

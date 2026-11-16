@@ -1,0 +1,109 @@
+import { useState, type ReactNode } from 'react';
+import { TextInput, View } from 'react-native';
+import { WarningCircleIcon } from 'phosphor-react-native';
+import { radius, size } from '@abziyar/tokens/typed';
+import { useAz } from '../theme/ThemeProvider';
+import { AzText, textStyle } from '../primitives/AzText';
+import { ring } from '../primitives/shadow';
+import { Button } from '../actions/Button';
+import { cleanNumberInput, parseNumber } from '../format/digits';
+import { FieldFrame, INPUT_RESET, type FieldFrameProps } from './Field';
+
+export interface NumberFieldProps extends Omit<FieldFrameProps, 'children' | 'warning' | 'after'> {
+  /** The text as shown (Persian digits, «٫»). Keep it in state and pass it back. */
+  value: string;
+  /** Called with the cleaned display text and the parsed number (NaN while empty). */
+  onChangeValue: (text: string, value: number) => void;
+  /** Full unit name, as forms write it: «میلی‌گرم در لیتر». */
+  unit?: string;
+  /** Fraction digits allowed (oxygen 1, feed 1, mortality 0). Default 1. */
+  decimals?: number;
+  /**
+   * Pond-side daily numbers of the farm expert (oxygen, temperature, feed, mortality, water exchange, sampling)
+   * use the big field: 56 high, 24 bold digits (Dani 2026-11-09). Everything else stays 48 / 17. Default true.
+   */
+  big?: boolean;
+  /**
+   * The «درست است؟» question for an unusual value: the value is kept, the person confirms or fixes it.
+   * Nothing is accepted or cleared silently.
+   */
+  ask?: { question: string; onConfirm: () => void; onFix: () => void; confirmLabel?: string; fixLabel?: string };
+  /** Locked after «ثبت» (only the owner may correct it, with a reason, within the time limit). */
+  locked?: boolean;
+  autoFocus?: boolean;
+  onSubmitEditing?: () => void;
+  returnKeyType?: 'done' | 'next';
+  trailing?: ReactNode;
+}
+
+/**
+ * Number entry built to prevent mistakes at entry (records cannot be edited by the expert later):
+ * Persian digits as you type, one decimal separator, capped fraction, previous value under the field,
+ * a «درست است؟» check for unusual values and a red message for impossible ones.
+ */
+export function NumberField({ label, labelNote, helper, error, value, onChangeValue, unit, decimals = 1, big = true, ask, locked, autoFocus, onSubmitEditing, returnKeyType, trailing }: NumberFieldProps) {
+  const { c } = useAz();
+  const [focus, setFocus] = useState(false);
+  const edge = error ? ring(2, c.crit) : focus ? ring(2, c.focus) : locked ? undefined : ring(1, c.controlLine);
+  return (
+    <FieldFrame
+      label={label}
+      labelNote={labelNote}
+      helper={helper}
+      error={error}
+      after={
+        ask ? (
+          <View style={{ backgroundColor: c.surface, boxShadow: ring(2, c.warnSolid), borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 16, gap: 10 }} accessibilityLiveRegion="polite">
+            <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
+              <WarningCircleIcon size={18} color={c.warn} style={{ marginTop: 2 }} />
+              <AzText variant="subhead" weight={500} style={{ flex: 1 }}>{ask.question}</AzText>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+              <Button label={ask.confirmLabel ?? 'درست است'} size="sm" onPress={ask.onConfirm} />
+              <Button label={ask.fixLabel ?? 'اصلاح'} kind="secondary" size="sm" onPress={ask.onFix} />
+            </View>
+          </View>
+        ) : null
+      }
+    >
+      <View
+        style={{
+          height: big ? size.fieldNumber : size.field,
+          borderRadius: radius.md,
+          backgroundColor: locked ? c.fill1 : c.control,
+          boxShadow: edge,
+          paddingHorizontal: 14,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 8,
+        }}
+      >
+        <TextInput
+          value={value}
+          onChangeText={(t) => {
+            const clean = cleanNumberInput(t, decimals);
+            onChangeValue(clean, parseNumber(clean));
+          }}
+          editable={!locked}
+          keyboardType={decimals > 0 ? 'decimal-pad' : 'number-pad'}
+          inputMode={decimals > 0 ? 'decimal' : 'numeric'}
+          autoFocus={autoFocus}
+          onSubmitEditing={onSubmitEditing}
+          returnKeyType={returnKeyType}
+          accessibilityLabel={label ? `${label}${unit ? `، ${unit}` : ''}` : unit}
+          selectionColor={c.focus}
+          onFocus={() => setFocus(true)}
+          onBlur={() => setFocus(false)}
+          style={[
+            big ? textStyle('numEntry') : textStyle('body'),
+            INPUT_RESET,
+            { color: c.text, padding: 0, minWidth: 24, maxWidth: '70%', textAlign: 'right' },
+          ]}
+        />
+        {unit ? <AzText variant="subhead" color="text2" numberOfLines={1} style={{ flexShrink: 1 }}>{unit}</AzText> : null}
+        <View style={{ flex: 1 }} />
+        {trailing}
+      </View>
+    </FieldFrame>
+  );
+}

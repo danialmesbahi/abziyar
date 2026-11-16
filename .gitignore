@@ -10,3 +10,4 @@ coverage/
 apps/mobile/ios/
 apps/mobile/android/
 apps/mobile/web-build/
+packages/ui/gallery/shots/

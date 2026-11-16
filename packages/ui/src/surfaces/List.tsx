@@ -1,0 +1,160 @@
+import { Children, Fragment, isValidElement, type ReactNode } from 'react';
+import { Pressable, View } from 'react-native';
+import { CaretLeftIcon, CheckIcon } from 'phosphor-react-native';
+import { radius } from '@abziyar/tokens/typed';
+import { useAz } from '../theme/ThemeProvider';
+import { AzText } from '../primitives/AzText';
+import type { AzIcon } from '../primitives/icon';
+import { useInsideSurface } from './nesting';
+
+/** Grey heading above a group: 13 semibold, with an optional link at the end («همه»). */
+export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 16, marginBottom: -2 }}>
+      <AzText variant="footnote" weight={600} color="text3" accessibilityRole="header">{title}</AzText>
+      {action ? (
+        <Pressable onPress={onAction} accessibilityRole="button" hitSlop={12}>
+          <AzText variant="footnote" weight={500} color="accentText">{action}</AzText>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/** Grey note under a group. */
+export function GroupFooter({ children }: { children: string }) {
+  return <AzText variant="footnote" color="text2" style={{ paddingHorizontal: 16, marginTop: -4 }}>{children}</AzText>;
+}
+
+/**
+ * iOS inset grouped list: white, radius 22, rows separated by a hairline from 16 at the start.
+ * Inside a card or sheet it drops its own surface.
+ */
+export function ListGroup({ children }: { children: ReactNode }) {
+  const { c, shadow } = useAz();
+  const inside = useInsideSurface();
+  const rows = Children.toArray(children).filter(isValidElement);
+  return (
+    <View
+      style={{
+        backgroundColor: inside === 'card' ? 'transparent' : c.surface,
+        borderRadius: inside === 'card' ? 0 : radius.card,
+        overflow: 'hidden',
+        boxShadow: inside === 'none' ? shadow['1'] : undefined,
+      }}
+    >
+      {rows.map((r, i) => (
+        <Fragment key={r.key ?? i}>
+          {i > 0 ? <View style={{ height: 1, backgroundColor: c.border, marginStart: 16 }} /> : null}
+          {r}
+        </Fragment>
+      ))}
+    </View>
+  );
+}
+
+export interface ListRowProps {
+  title: string;
+  /** Second line, 13 grey. Keep it short; numbers belong in tiles, not in cluttered sub lines. */
+  subtitle?: string;
+  /** Value at the end, 15 grey: «کارشناس مزرعه». */
+  value?: string;
+  /** Leading glyph, accent-text, no disc behind it. */
+  icon?: AzIcon;
+  /** Any leading element instead of an icon (sync status, multi-select circle, avatar). */
+  lead?: ReactNode;
+  /** Element after the title, e.g. a StatusPill. */
+  titleEnd?: ReactNode;
+  /** Element at the very end before the chevron (a Switch). */
+  end?: ReactNode;
+  onPress?: () => void;
+  /** Shows the chevron of a navigating row (default when onPress is set and there is no check/end). */
+  chevron?: boolean;
+  /** Single choice: iOS trailing checkmark instead of radio circles. */
+  checked?: boolean;
+  /** Done task: accent tick at the start of the row (final UI «امروز» lists). */
+  done?: boolean;
+  /** Pale selected background (only for selected rows and table cells; never pastel elsewhere). */
+  selected?: boolean;
+  strong?: boolean;
+  destructive?: boolean;
+  disabled?: boolean;
+  accessibilityHint?: string;
+}
+
+export function ListRow({ title, subtitle, value, icon: Icon, lead, titleEnd, end, onPress, chevron, checked, done, selected, strong, destructive, disabled, accessibilityHint }: ListRowProps) {
+  const { c } = useAz();
+  const showChevron = chevron ?? (!!onPress && checked === undefined && !end);
+  const body = (pressed: boolean) => (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46, paddingVertical: 10, paddingHorizontal: 16, backgroundColor: pressed ? c.fill2 : selected ? c.accentSoft : 'transparent' }}>
+      {done ? <View style={{ minWidth: 30, alignItems: 'center' }}><CheckIcon size={22} color={c.accentText} weight="bold" /></View> : null}
+      {lead ?? (Icon ? <View style={{ minWidth: 30, alignItems: 'center' }}><Icon size={22} color={disabled ? c.textDisabled : c.accentText} /></View> : null)}
+      <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <AzText variant="row" weight={strong ? 600 : 400} color={disabled ? 'textDisabled' : destructive ? 'crit' : 'text'}>{title}</AzText>
+          {titleEnd}
+        </View>
+        {subtitle ? <AzText variant="footnote" color={disabled ? 'textDisabled' : 'text2'}>{subtitle}</AzText> : null}
+      </View>
+      {value ? <AzText variant="subhead" color={disabled ? 'textDisabled' : 'text2'} numberOfLines={1} style={{ flexShrink: 0, maxWidth: '50%' }}>{value}</AzText> : null}
+      {end}
+      {checked !== undefined ? <View style={{ width: 22, alignItems: 'center' }}>{checked ? <CheckIcon size={22} color={c.accentText} weight="bold" /> : null}</View> : null}
+      {showChevron ? <CaretLeftIcon size={16} color={c.text3} weight="bold" /> : null}
+    </View>
+  );
+  if (!onPress) return body(false);
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole={checked !== undefined ? 'radio' : 'button'}
+      accessibilityState={{ checked: checked === undefined ? undefined : checked, disabled: !!disabled, selected: !!selected }}
+      accessibilityHint={accessibilityHint}
+    >
+      {({ pressed }) => body(pressed)}
+    </Pressable>
+  );
+}
+
+/** iOS multi-select circle (Reminders / Mail edit): hairline ring, filled primary with a white tick when on. */
+export function SelectCircle({ on }: { on: boolean }) {
+  const { c } = useAz();
+  return (
+    <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.primary : 'transparent', boxShadow: on ? undefined : `inset 0 0 0 1.5px ${c.controlLine}` }}>
+      {on ? <CheckIcon size={15} color="#FFFFFF" weight="bold" /> : null}
+    </View>
+  );
+}
+
+/** Single-choice list with trailing checkmarks. */
+export function ChoiceList<K extends string>({ options, value, onChange }: { options: { key: K; label: string; subtitle?: string; disabled?: boolean }[]; value: K | null; onChange: (k: K) => void }) {
+  return (
+    <ListGroup>
+      {options.map((o) => (
+        <ListRow key={o.key} title={o.label} subtitle={o.subtitle} disabled={o.disabled} checked={o.key === value} onPress={() => onChange(o.key)} />
+      ))}
+    </ListGroup>
+  );
+}
+
+/** Multiple choice with leading circles. */
+export function MultiChoiceList<K extends string>({ options, value, onChange }: { options: { key: K; label: string; subtitle?: string; disabled?: boolean }[]; value: K[]; onChange: (v: K[]) => void }) {
+  return (
+    <ListGroup>
+      {options.map((o) => {
+        const on = value.includes(o.key);
+        return (
+          <ListRow
+            key={o.key}
+            title={o.label}
+            subtitle={o.subtitle}
+            disabled={o.disabled}
+            lead={<SelectCircle on={on} />}
+            chevron={false}
+            onPress={() => onChange(on ? value.filter((k) => k !== o.key) : [...value, o.key])}
+          />
+        );
+      })}
+    </ListGroup>
+  );
+}
