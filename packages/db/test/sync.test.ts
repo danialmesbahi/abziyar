@@ -192,6 +192,30 @@ describe('who writes what', () => {
     ).rejects.toSatisfy((e) => pgErrorCode(e) === '42501');
   });
 
+  it('the app role may change only values and sync bookkeeping, never ids, pond, cycle, day or author', async () => {
+    const sync = ['deleted_at', 'seq', 'updated_at', 'version'];
+    const expected: Record<string, string[]> = {
+      pond_cycles: ['closed_on', 'stocked_count', 'stocked_on', 'target_harvest_g', ...sync],
+      water_readings: ['oxygen_mg_l', 'temp_c', ...sync],
+      feedings: ['feed_kg', ...sync],
+      mortalities: ['count', ...sync],
+      biometries: ['avg_weight_g', 'sample_count', ...sync],
+      survival_estimates: ['survival_pct', ...sync],
+      farm_sync: [],
+      sync_ops: [],
+    };
+    const { rows } = await owner.query<{ table_name: string; column_name: string }>(
+      `SELECT table_name, column_name FROM information_schema.column_privileges
+       WHERE grantee = 'abziyar_app' AND privilege_type = 'UPDATE' AND table_name = ANY($1)`,
+      [Object.keys(expected)],
+    );
+    const granted: Record<string, string[]> = Object.fromEntries(Object.keys(expected).map((t) => [t, []]));
+    for (const r of rows) granted[r.table_name]!.push(r.column_name);
+    for (const t of Object.keys(granted)) granted[t]!.sort();
+    for (const t of Object.keys(expected)) expected[t]!.sort();
+    expect(granted).toEqual(expected);
+  });
+
   it('another farm sees none of it', async () => {
     expect(await withUser(db, nima, (tx) => tx.select().from(feedings))).toEqual([]);
     expect(await withUser(db, nima, (tx) => tx.select().from(pondCycles))).toEqual([]);

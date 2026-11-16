@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import type { INestApplication } from '@nestjs/common';
 import { createDb, createFarmWithOwner, type Db, memberships, ponds, upsertUserByMobile, withUser } from '@abziyar/db';
 import { uuidv7 } from '@abziyar/domain';
+import { MemoryStore, syncFarm, type Transport } from '@abziyar/sync';
 import { Test } from '@nestjs/testing';
 import pg from 'pg';
 import request from 'supertest';
@@ -219,5 +220,68 @@ describe('boundaries', () => {
 
   it('a request without a token is refused', async () => {
     await http().get('/sync/pull').query({ protocol: 1, farmId: farmF }).expect(401);
+  });
+});
+
+describe('two phones with the sync engine', () => {
+  const transport = (token: string): Transport => ({
+    push: async (req) => (await http().post('/sync/push').set('Authorization', `Bearer ${token}`).send(req).expect(200)).body,
+    pull: async (q) =>
+      (await http().get('/sync/pull').set('Authorization', `Bearer ${token}`).query(q).expect(200)).body,
+  });
+
+  it('records made offline on two phones reach the server once and both phones end up the same', async () => {
+    const expertPhone = new MemoryStore();
+    const ownerPhone = new MemoryStore();
+    // Both phones start from the farm as it is.
+    await syncFarm(farmF, expertPhone, transport(expertToken));
+    await syncFarm(farmF, ownerPhone, transport(ownerToken));
+
+    // Offline: the expert records the evening round, the owner a survival estimate.
+    const evening = create('water_readings', { ...day('2026-11-17'), slot: 'evening', oxygenMgL: 6.1, tempC: 30 });
+    const feed = create('feedings', { ...day('2026-11-17'), meal: 1, feedKg: 14 });
+    const twice = create('feedings', { ...day('2026-11-17'), meal: 1, feedKg: 15 }); // same meal, second entry
+    expertPhone.enqueue(farmF, evening as never);
+    expertPhone.enqueue(farmF, feed as never);
+    expertPhone.enqueue(farmF, twice as never);
+    ownerPhone.enqueue(farmF, create('survival_estimates', { ...day('2026-11-17'), survivalPct: 82 }) as never);
+
+    const a = await syncFarm(farmF, expertPhone, transport(expertToken));
+    expect(a).toMatchObject({ applied: 2, rejected: 1, conflicts: 0, complete: true });
+    // The refused entry stays on the phone with its reason; nothing is dropped silently.
+    const refused = expertPhone.outbox.find((e) => e.op.opId === twice.opId);
+    expect(refused).toMatchObject({ status: 'rejected', result: { reason: 'duplicate_slot' } });
+
+    // Lost answer: the phone resends an op the server already applied.
+    expertPhone.outbox.find((e) => e.op.opId === evening.opId)!.status = 'pending';
+    const again = await syncFarm(farmF, expertPhone, transport(expertToken));
+    expect(again.applied).toBe(1);
+    expect(expertPhone.outbox.find((e) => e.op.opId === evening.opId)?.result).toMatchObject({ repeated: true });
+
+    await syncFarm(farmF, ownerPhone, transport(ownerToken));
+    await syncFarm(farmF, expertPhone, transport(expertToken));
+    const snapshot = (s: MemoryStore) =>
+      [...s.records.entries()]
+        .map(([entity, rows]) => [entity, [...rows.values()].map((r) => JSON.stringify(r)).sort()] as const)
+        .sort(([x], [y]) => x.localeCompare(y));
+    expect(snapshot(ownerPhone)).toEqual(snapshot(expertPhone));
+    expect(ownerPhone.state.get(farmF)?.after).toBe(expertPhone.state.get(farmF)?.after);
+    const evenings = [...ownerPhone.table('water_readings').values()].filter((r) => r.slot === 'evening');
+    expect(evenings).toHaveLength(1);
+  });
+
+  it('after a server restore the phone starts over and resends what it had sent', async () => {
+    const phone = new MemoryStore();
+    await syncFarm(farmF, phone, transport(expertToken));
+    const op = create('mortalities', { ...day('2026-11-17'), count: 3 });
+    phone.enqueue(farmF, op as never);
+    await syncFarm(farmF, phone, transport(expertToken));
+    // Simulate a restore: a new epoch.
+    await admin.query(`update farm_sync set epoch = uuidv7() where farm_id = $1`, [farmF]);
+    const r = await syncFarm(farmF, phone, transport(expertToken));
+    expect(r.complete).toBe(true);
+    expect(phone.outbox.find((e) => e.op.opId === op.opId)?.result).toMatchObject({ status: 'applied', repeated: true });
+    const server = await pull(expertToken, { farmId: farmF, after: 0 });
+    expect(phone.state.get(farmF)).toMatchObject({ epoch: server.body.epoch, after: server.body.next });
   });
 });
