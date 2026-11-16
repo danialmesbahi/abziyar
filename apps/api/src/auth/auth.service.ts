@@ -1,0 +1,156 @@
+import { HttpException, HttpStatus, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { type Db, otpChallenges, sessions, upsertUserByMobile } from '@abziyar/db';
+import { normalizeIranMobile, uuidv7 } from '@abziyar/domain';
+import { and, eq, gt, isNull, or, sql } from 'drizzle-orm';
+import { AUTH, CONFIG, type Config } from '../config';
+import { DB } from '../db/db.module';
+import { SMS, type SmsSender } from './sms';
+import { hashOtp, newOtpCode, newRefreshToken, safeEqualHex, sha256, TokenService } from './tokens';
+
+export type TokenPair = {
+  accessToken: string;
+  accessExpiresIn: number;
+  refreshToken: string;
+  refreshExpiresAt: string;
+};
+
+/** Errors the app turns into Persian messages; never leak which part failed beyond this. */
+const fail = (status: HttpStatus, code: string, extra: Record<string, unknown> = {}) =>
+  new HttpException({ code, ...extra }, status);
+
+@Injectable()
+export class AuthService {
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    @Inject(CONFIG) private readonly config: Config,
+    @Inject(SMS) private readonly sms: SmsSender,
+    @Inject(TokenService) private readonly tokens: TokenService,
+  ) {}
+
+  async requestCode(rawMobile: string): Promise<{ challengeId: string; expiresIn: number; resendIn: number }> {
+    const mobile = normalizeIranMobile(rawMobile);
+    if (!mobile) throw fail(HttpStatus.BAD_REQUEST, 'invalid_mobile');
+
+    const recent = await this.db
+      .select({ createdAt: otpChallenges.createdAt })
+      .from(otpChallenges)
+      .where(and(eq(otpChallenges.mobile, mobile), gt(otpChallenges.createdAt, sql`now() - interval '1 hour'`)))
+      .orderBy(sql`${otpChallenges.createdAt} desc`);
+    const last = recent[0];
+    if (last) {
+      const since = (Date.now() - last.createdAt.getTime()) / 1000;
+      if (since < AUTH.otpResendSec) {
+        throw fail(HttpStatus.TOO_MANY_REQUESTS, 'otp_resend_too_soon', {
+          retryAfter: Math.ceil(AUTH.otpResendSec - since),
+        });
+      }
+    }
+    if (recent.length >= AUTH.otpMaxPerHour) throw fail(HttpStatus.TOO_MANY_REQUESTS, 'otp_hourly_limit');
+
+    const id = uuidv7();
+    const code = newOtpCode(AUTH.otpLength);
+    await this.db.insert(otpChallenges).values({
+      id,
+      mobile,
+      codeHash: hashOtp(this.config.OTP_PEPPER, id, code),
+      expiresAt: new Date(Date.now() + AUTH.otpTtlSec * 1000),
+    });
+    await this.sms.sendLoginCode(mobile, code);
+    return { challengeId: id, expiresIn: AUTH.otpTtlSec, resendIn: AUTH.otpResendSec };
+  }
+
+  async verifyCode(challengeId: string, code: string, deviceLabel?: string): Promise<TokenPair & { userId: string }> {
+    // Count the attempt first, atomically, so parallel guesses can't exceed the limit.
+    const [ch] = await this.db
+      .update(otpChallenges)
+      .set({ attempts: sql`${otpChallenges.attempts} + 1` })
+      .where(
+        and(
+          eq(otpChallenges.id, challengeId),
+          isNull(otpChallenges.consumedAt),
+          gt(otpChallenges.expiresAt, sql`now()`),
+          sql`${otpChallenges.attempts} < ${AUTH.otpMaxAttempts}`,
+        ),
+      )
+      .returning();
+    if (!ch) throw fail(HttpStatus.UNAUTHORIZED, 'otp_expired');
+    if (!safeEqualHex(ch.codeHash, hashOtp(this.config.OTP_PEPPER, ch.id, code))) {
+      throw fail(HttpStatus.UNAUTHORIZED, 'otp_wrong', {
+        attemptsLeft: Math.max(0, AUTH.otpMaxAttempts - ch.attempts),
+      });
+    }
+    const consumed = await this.db
+      .update(otpChallenges)
+      .set({ consumedAt: sql`now()` })
+      .where(and(eq(otpChallenges.id, ch.id), isNull(otpChallenges.consumedAt)))
+      .returning({ id: otpChallenges.id });
+    if (consumed.length === 0) throw fail(HttpStatus.UNAUTHORIZED, 'otp_expired');
+
+    const userId = await upsertUserByMobile(this.db, ch.mobile);
+    const refresh = newRefreshToken();
+    const sessionId = uuidv7();
+    const expiresAt = this.refreshExpiry();
+    await this.db.insert(sessions).values({
+      id: sessionId,
+      userId,
+      refreshHash: refresh.hash,
+      deviceLabel: deviceLabel?.slice(0, 120),
+      expiresAt,
+      lastSeenAt: new Date(),
+    });
+    return { userId, ...(await this.pair(userId, sessionId, refresh.token, expiresAt)) };
+  }
+
+  /**
+   * Rotates the refresh token. The previous token still works for a short
+   * grace period (the phone may have lost the last response on a weak link);
+   * it then gets the same new token pair as a fresh rotation would.
+   */
+  async refresh(token: string): Promise<TokenPair> {
+    const h = sha256(token);
+    const now = new Date();
+    const graceStart = new Date(now.getTime() - AUTH.refreshGraceSec * 1000);
+    const [s] = await this.db
+      .select()
+      .from(sessions)
+      .where(
+        and(
+          isNull(sessions.revokedAt),
+          gt(sessions.expiresAt, now),
+          or(eq(sessions.refreshHash, h), and(eq(sessions.prevRefreshHash, h), gt(sessions.rotatedAt, graceStart))),
+        ),
+      )
+      .limit(1);
+    if (!s) throw new UnauthorizedException({ code: 'session_invalid' });
+
+    const next = newRefreshToken();
+    const expiresAt = this.refreshExpiry();
+    // A normal rotation opens a new grace window for the token just used. A
+    // retry with the previous token does not extend its window, so an old
+    // token can never live past rotatedAt + grace.
+    const rotation =
+      s.refreshHash === h ? { prevRefreshHash: h, rotatedAt: now } : { prevRefreshHash: s.prevRefreshHash, rotatedAt: s.rotatedAt };
+    await this.db
+      .update(sessions)
+      .set({ refreshHash: next.hash, ...rotation, expiresAt, lastSeenAt: now })
+      .where(eq(sessions.id, s.id));
+    return this.pair(s.userId, s.id, next.token, expiresAt);
+  }
+
+  async logout(sessionId: string): Promise<void> {
+    await this.db.update(sessions).set({ revokedAt: new Date() }).where(eq(sessions.id, sessionId));
+  }
+
+  private refreshExpiry(): Date {
+    return new Date(Date.now() + AUTH.refreshTtlDays * 86_400_000);
+  }
+
+  private async pair(userId: string, sessionId: string, refreshToken: string, refreshExpiresAt: Date): Promise<TokenPair> {
+    return {
+      accessToken: await this.tokens.signAccess({ userId, sessionId }),
+      accessExpiresIn: AUTH.accessTtlSec,
+      refreshToken,
+      refreshExpiresAt: refreshExpiresAt.toISOString(),
+    };
+  }
+}
