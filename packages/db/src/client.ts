@@ -17,11 +17,47 @@ export function createDb(appUrl: string, max = 10): { db: Db; pool: pg.Pool } {
  * set_config(..., true) is transaction-local, so a pooled connection never
  * carries one user's identity into another request.
  */
-export async function withUser<T>(db: Db, userId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
-  return db.transaction(async (tx) => {
-    await tx.execute(sql`select set_config('app.user_id', ${userId}, true)`);
-    return fn(tx);
-  });
+export async function withUser<T>(
+  db: Db,
+  userId: string,
+  fn: (tx: Tx) => Promise<T>,
+  options?: { snapshot?: boolean },
+): Promise<T> {
+  return db.transaction(
+    async (tx) => {
+      await tx.execute(sql`select set_config('app.user_id', ${userId}, true)`);
+      return fn(tx);
+    },
+    // A sync pull reads several tables and must see them all at one moment,
+    // or a change committed between two reads could be skipped for good.
+    options?.snapshot ? { isolationLevel: 'repeatable read', accessMode: 'read only' } : undefined,
+  );
+}
+
+/** Postgres error code of a failed query (drizzle wraps the driver error). */
+export function pgErrorCode(e: unknown): string | undefined {
+  const err = e as { code?: string; cause?: { code?: string } };
+  return err?.cause?.code ?? err?.code;
+}
+
+/** Postgres error message of a failed query. */
+export function pgErrorMessage(e: unknown): string | undefined {
+  const err = e as { message?: string; cause?: { message?: string } };
+  return err?.cause?.message ?? err?.message;
+}
+
+/** Postgres constraint name of a failed query, if any. */
+export function pgConstraint(e: unknown): string | undefined {
+  const err = e as { constraint?: string; cause?: { constraint?: string } };
+  return err?.cause?.constraint ?? err?.constraint;
+}
+
+/** The farm's next change number (locks the farm's sync row until commit). */
+export async function nextSyncSeq(tx: Tx, farmId: string): Promise<number> {
+  const res = await tx.execute<{ seq: string }>(sql`select app.next_sync_seq(${farmId}) as seq`);
+  const v = res.rows[0]?.seq;
+  if (v == null) throw new Error('next_sync_seq returned nothing');
+  return Number(v);
 }
 
 /** For the auth service before a user is known: finds or creates the user for a verified mobile. */

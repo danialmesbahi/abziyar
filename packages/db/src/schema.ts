@@ -1,7 +1,13 @@
 import { sql } from 'drizzle-orm';
 import {
+  type AnyPgColumn,
+  bigint,
   boolean,
+  check,
+  date,
+  foreignKey,
   index,
+  jsonb,
   integer,
   numeric,
   pgEnum,
@@ -10,13 +16,14 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
 /**
- * Stage 1 schema: identity + farm/pond. Every farm-scoped table carries
- * farm_id and is protected by FORCE ROW LEVEL SECURITY (see
- * migrations/0001_rls.sql). The app connects as a role without BYPASSRLS.
+ * Every farm-scoped table carries farm_id and is protected by FORCE ROW
+ * LEVEL SECURITY (policies and column grants live in the custom migrations).
+ * The app connects as a role without BYPASSRLS.
  */
 
 export const membershipRole = pgEnum('membership_role', ['owner', 'farm_expert', 'storekeeper']);
@@ -133,4 +140,185 @@ export const sessions = pgTable(
   createdAt: createdAt(),
   },
   (t) => [index('sessions_prev_refresh_hash_idx').on(t.prevRefreshHash), index('sessions_user_idx').on(t.userId)],
+);
+
+// ---------------------------------------------------------------------------
+// Offline sync (stage 2). See docs/sync.md.
+// ---------------------------------------------------------------------------
+
+/**
+ * One row per farm. Its seq is the farm's change counter: every synced write
+ * takes the next value while holding this row's lock until commit, so changes
+ * become visible in seq order and a phone can never skip one.
+ */
+export const farmSync = pgTable('farm_sync', {
+  farmId: uuid('farm_id')
+    .primaryKey()
+    .references(() => farms.id),
+  seq: bigint('seq', { mode: 'number' }).notNull().default(0),
+  /** Changes when the server is restored from backup; phones then resync from zero. */
+  epoch: uuid('epoch').notNull().default(sql`uuidv7()`),
+});
+
+export const syncOpStatus = pgEnum('sync_op_status', ['applied', 'rejected', 'conflict']);
+
+/** Every operation a phone sent, so a repeated send is answered, not applied twice. */
+export const syncOps = pgTable(
+  'sync_ops',
+  {
+    opId: uuid('op_id').primaryKey(),
+    farmId: uuid('farm_id')
+      .notNull()
+      .references(() => farms.id),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    entity: text('entity').notNull(),
+    recordId: uuid('record_id').notNull(),
+    kind: text('kind').notNull(),
+    status: syncOpStatus('status').notNull(),
+    /** Machine code for a rejection or conflict, e.g. «cycle_closed». */
+    reason: text('reason'),
+    /** The farm seq the op produced (applied only). */
+    seq: bigint('seq', { mode: 'number' }),
+    /** For a conflict: the version the phone edited and what it wanted to write. */
+    baseVersion: integer('base_version'),
+    proposed: jsonb('proposed'),
+    receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('sync_ops_farm_status_idx').on(t.farmId, t.status)],
+);
+
+/** Columns every synced farm record has. */
+const syncedColumns = () => ({
+  /** Made on the phone (UUIDv7), so a record has its id before it reaches the server. */
+  id: uuid('id').primaryKey(),
+  farmId: uuid('farm_id').notNull(),
+  /** Bumped by each applied edit; an edit names the version it started from. */
+  version: integer('version').notNull().default(1),
+  /** Farm seq of the last change to this row; phones pull by it. */
+  seq: bigint('seq', { mode: 'number' }).notNull(),
+  createdBy: uuid('created_by')
+    .notNull()
+    .default(sql`app.current_user_id()`)
+    .references(() => users.id),
+  /** When it happened, by the phone's clock. Ordering uses seq, never this. */
+  occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
+  createdAt: createdAt(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  /** Tombstone: records are never hard-deleted. */
+  deletedAt: timestamp('deleted_at', { withTimezone: true }),
+});
+
+/** One grow-out of one pond, from stocking to final harvest. */
+export const pondCycles = pgTable(
+  'pond_cycles',
+  {
+    ...syncedColumns(),
+    pondId: uuid('pond_id').notNull(),
+    stockedOn: date('stocked_on', { mode: 'string' }).notNull(),
+    stockedCount: integer('stocked_count').notNull(),
+    /** Weight the owner wants to harvest at, grams. */
+    targetHarvestG: numeric('target_harvest_g', { mode: 'number' }),
+    closedOn: date('closed_on', { mode: 'string' }),
+  },
+  (t) => [
+    foreignKey({ columns: [t.farmId, t.pondId], foreignColumns: [ponds.farmId, ponds.id] }),
+    unique('pond_cycles_farm_pond_id_uq').on(t.farmId, t.pondId, t.id),
+    index('pond_cycles_farm_seq_idx').on(t.farmId, t.seq),
+    check('pond_cycles_count_ck', sql`${t.stockedCount} > 0`),
+    check('pond_cycles_closed_ck', sql`${t.closedOn} is null or ${t.closedOn} >= ${t.stockedOn}`),
+  ],
+);
+
+/** Columns of a daily pond record: which pond, which cycle, which farm-local day. */
+const pondDayColumns = () => ({
+  ...syncedColumns(),
+  pondId: uuid('pond_id').notNull(),
+  cycleId: uuid('cycle_id').notNull(),
+  /** Farm-local day (Gregorian ISO), the «روز» the record belongs to. */
+  localDate: date('local_date', { mode: 'string' }).notNull(),
+});
+
+const pondDayConstraints = (
+  name: string,
+  t: { farmId: AnyPgColumn; pondId: AnyPgColumn; cycleId: AnyPgColumn; seq: AnyPgColumn },
+) => [
+  foreignKey({
+    name: `${name}_cycle_fk`,
+    columns: [t.farmId, t.pondId, t.cycleId],
+    foreignColumns: [pondCycles.farmId, pondCycles.pondId, pondCycles.id],
+  }),
+  index(`${name}_farm_seq_idx`).on(t.farmId, t.seq),
+];
+
+export const readingSlot = pgEnum('reading_slot', ['morning', 'evening']);
+
+/** Dissolved oxygen and water temperature, morning and evening rounds. */
+export const waterReadings = pgTable(
+  'water_readings',
+  {
+    ...pondDayColumns(),
+    slot: readingSlot('slot').notNull(),
+    oxygenMgL: numeric('oxygen_mg_l', { mode: 'number' }),
+    tempC: numeric('temp_c', { mode: 'number' }),
+  },
+  (t) => [
+    ...pondDayConstraints('water_readings', t),
+    // One morning and one evening reading per pond and day; a second phone's
+    // copy is rejected so the expert sees it, instead of two numbers.
+    uniqueIndex('water_readings_slot_uq').on(t.cycleId, t.localDate, t.slot).where(sql`${t.deletedAt} is null`),
+    check('water_readings_any_ck', sql`${t.oxygenMgL} is not null or ${t.tempC} is not null`),
+  ],
+);
+
+export const feedings = pgTable(
+  'feedings',
+  {
+    ...pondDayColumns(),
+    /** Meal number of the day, 1-based. */
+    meal: integer('meal').notNull(),
+    feedKg: numeric('feed_kg', { mode: 'number' }).notNull(),
+  },
+  (t) => [
+    ...pondDayConstraints('feedings', t),
+    uniqueIndex('feedings_meal_uq').on(t.cycleId, t.localDate, t.meal).where(sql`${t.deletedAt} is null`),
+    check('feedings_meal_ck', sql`${t.meal} between 1 and 12`),
+  ],
+);
+
+export const mortalities = pgTable(
+  'mortalities',
+  {
+    ...pondDayColumns(),
+    /** Dead shrimp seen and counted. */
+    count: integer('count').notNull(),
+  },
+  (t) => [...pondDayConstraints('mortalities', t)],
+);
+
+export const biometries = pgTable(
+  'biometries',
+  {
+    ...pondDayColumns(),
+    sampleCount: integer('sample_count').notNull(),
+    avgWeightG: numeric('avg_weight_g', { mode: 'number' }).notNull(),
+  },
+  (t) => [
+    ...pondDayConstraints('biometries', t),
+    uniqueIndex('biometries_day_uq').on(t.cycleId, t.localDate).where(sql`${t.deletedAt} is null`),
+  ],
+);
+
+/** The expert's or owner's estimate of survival since stocking, percent. */
+export const survivalEstimates = pgTable(
+  'survival_estimates',
+  {
+    ...pondDayColumns(),
+    survivalPct: numeric('survival_pct', { mode: 'number' }).notNull(),
+  },
+  (t) => [
+    ...pondDayConstraints('survival_estimates', t),
+    uniqueIndex('survival_estimates_day_uq').on(t.cycleId, t.localDate).where(sql`${t.deletedAt} is null`),
+  ],
 );
