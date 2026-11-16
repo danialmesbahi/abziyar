@@ -44,3 +44,9 @@ export async function createFarmWithOwner(
   if (!id) throw new Error('create_farm_with_owner returned no id');
   return id;
 }
+
+/** Invitation check before sending a login code (see app.mobile_can_sign_in). */
+export async function mobileCanSignIn(db: Db, mobileE164: string): Promise<boolean> {
+  const res = await db.execute<{ ok: boolean }>(sql`select app.mobile_can_sign_in(${mobileE164}) as ok`);
+  return res.rows[0]?.ok === true;
+}

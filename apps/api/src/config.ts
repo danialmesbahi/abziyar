@@ -39,6 +39,8 @@ export const AUTH = {
   otpResendSec: 60,
   otpMaxAttempts: 5,
   otpMaxPerHour: 5,
+  /** Wait after the last allowed wrong code, counted from that code's request. */
+  otpLockSec: 10 * 60,
   accessTtlSec: 15 * 60,
   /** Sliding: each refresh extends it. Long, because farms work offline for days. */
   refreshTtlDays: 30,

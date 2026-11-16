@@ -16,7 +16,13 @@ const http = () => request(app.getHttpServer());
 
 const lastCode = (mobile: string) => sms.sent.filter((s) => s.mobile === mobile).at(-1)?.code ?? '';
 
+/** The company opens an account for the owner's number; that is the invitation. */
+async function invite(mobile: string) {
+  await owner.query(`insert into accounts (name, owner_mobile) values ('test', $1)`, [normal(mobile)]);
+}
+
 async function signIn(mobile: string) {
+  await invite(mobile);
   const r = await http().post('/auth/otp/request').send({ mobile }).expect(200);
   const v = await http()
     .post('/auth/otp/verify')
@@ -60,12 +66,19 @@ describe('OTP login', () => {
     expect(me.body).toEqual({ user: { id: t.userId, mobile: '+989120000001', fullName: null }, farms: [] });
   });
 
+  it('refuses numbers nobody invited', async () => {
+    const r = await http().post('/auth/otp/request').send({ mobile: '09129999999' }).expect(403);
+    expect(r.body.code).toBe('not_invited');
+    expect(sms.sent.some((x) => x.mobile === '+989129999999')).toBe(false);
+  });
+
   it('rejects numbers that are not Iranian mobiles', async () => {
     const r = await http().post('/auth/otp/request').send({ mobile: '02112345678' }).expect(400);
     expect(r.body.code).toBe('invalid_mobile');
   });
 
   it('makes the user wait before resending', async () => {
+    await invite('09120000002');
     await http().post('/auth/otp/request').send({ mobile: '09120000002' }).expect(200);
     const r = await http().post('/auth/otp/request').send({ mobile: '09120000002' }).expect(429);
     expect(r.body.code).toBe('otp_resend_too_soon');
@@ -73,6 +86,7 @@ describe('OTP login', () => {
   });
 
   it('locks a code after 5 wrong tries, even if the right one comes next', async () => {
+    await invite('09120000003');
     const r = await http().post('/auth/otp/request').send({ mobile: '09120000003' }).expect(200);
     const right = lastCode('+989120000003');
     const wrong = right === '00000' ? '11111' : '00000';
@@ -82,9 +96,17 @@ describe('OTP login', () => {
     }
     const last = await http().post('/auth/otp/verify').send({ challengeId: r.body.challengeId, code: right }).expect(401);
     expect(last.body.code).toBe('otp_expired');
+    // and the number waits 10 minutes before a new code
+    await owner.query(`update otp_challenges set created_at = created_at - interval '2 minutes' where mobile = '+989120000003'`);
+    const wait = await http().post('/auth/otp/request').send({ mobile: '09120000003' }).expect(429);
+    expect(wait.body.code).toBe('otp_locked');
+    expect(wait.body.retryAfter).toBeGreaterThan(400);
+    await owner.query(`update otp_challenges set created_at = created_at - interval '9 minutes' where mobile = '+989120000003'`);
+    await http().post('/auth/otp/request').send({ mobile: '09120000003' }).expect(200);
   });
 
   it('a code works only once', async () => {
+    await invite('09120000004');
     const r = await http().post('/auth/otp/request').send({ mobile: '09120000004' }).expect(200);
     const body = { challengeId: r.body.challengeId, code: lastCode('+989120000004') };
     await http().post('/auth/otp/verify').send(body).expect(200);
@@ -92,6 +114,7 @@ describe('OTP login', () => {
   });
 
   it('an expired code is refused', async () => {
+    await invite('09120000005');
     const r = await http().post('/auth/otp/request').send({ mobile: '09120000005' }).expect(200);
     await owner.query(`update otp_challenges set expires_at = now() - interval '1 second' where id = $1`, [
       r.body.challengeId,
@@ -104,6 +127,7 @@ describe('OTP login', () => {
 
   it('allows at most 5 codes per hour for a number', async () => {
     const mobile = '09120000006';
+    await invite(mobile);
     for (let i = 0; i < 5; i++) {
       await http().post('/auth/otp/request').send({ mobile }).expect(200);
       await owner.query(`update otp_challenges set created_at = created_at - interval '2 minutes' where mobile = $1`, [

@@ -55,6 +55,22 @@ END
 $$;
 --> statement-breakpoint
 
+-- Login is by invitation only (design ک1-2): a number may ask for a code
+-- when it has an active membership, owns an account the company opened, or
+-- belongs to Abziyar staff. Runs before sign-in, so it bypasses RLS.
+CREATE OR REPLACE FUNCTION app.mobile_can_sign_in(p_mobile text) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM users u JOIN memberships m ON m.user_id = u.id
+    WHERE u.mobile = p_mobile AND m.revoked_at IS NULL
+  ) OR EXISTS (
+    SELECT 1 FROM accounts a WHERE a.owner_mobile = p_mobile AND a.status = 'active'
+  ) OR EXISTS (
+    SELECT 1 FROM users u WHERE u.mobile = p_mobile AND u.is_platform_staff
+  )
+$$;
+--> statement-breakpoint
+
 -- Creating a farm needs an owner membership that RLS would otherwise refuse
 -- (you are not a member of a farm that does not exist yet).
 CREATE OR REPLACE FUNCTION app.create_farm_with_owner(

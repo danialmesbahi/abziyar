@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
-import { type Db, otpChallenges, sessions, upsertUserByMobile } from '@abziyar/db';
+import { type Db, mobileCanSignIn, otpChallenges, sessions, upsertUserByMobile } from '@abziyar/db';
 import { normalizeIranMobile, uuidv7 } from '@abziyar/domain';
 import { and, eq, gt, isNull, or, sql } from 'drizzle-orm';
 import { AUTH, CONFIG, type Config } from '../config';
@@ -30,12 +30,19 @@ export class AuthService {
   async requestCode(rawMobile: string): Promise<{ challengeId: string; expiresIn: number; resendIn: number }> {
     const mobile = normalizeIranMobile(rawMobile);
     if (!mobile) throw fail(HttpStatus.BAD_REQUEST, 'invalid_mobile');
+    if (!(await mobileCanSignIn(this.db, mobile))) throw fail(HttpStatus.FORBIDDEN, 'not_invited');
 
     const recent = await this.db
-      .select({ createdAt: otpChallenges.createdAt })
+      .select({ createdAt: otpChallenges.createdAt, attempts: otpChallenges.attempts })
       .from(otpChallenges)
       .where(and(eq(otpChallenges.mobile, mobile), gt(otpChallenges.createdAt, sql`now() - interval '1 hour'`)))
       .orderBy(sql`${otpChallenges.createdAt} desc`);
+    // After 5 wrong codes the number waits 10 minutes (design ک1-3).
+    const locked = recent.find((r) => r.attempts >= AUTH.otpMaxAttempts);
+    if (locked) {
+      const left = AUTH.otpLockSec - (Date.now() - locked.createdAt.getTime()) / 1000;
+      if (left > 0) throw fail(HttpStatus.TOO_MANY_REQUESTS, 'otp_locked', { retryAfter: Math.ceil(left) });
+    }
     const last = recent[0];
     if (last) {
       const since = (Date.now() - last.createdAt.getTime()) / 1000;

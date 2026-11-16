@@ -6,6 +6,7 @@ import {
   type Db,
   farms,
   memberships,
+  mobileCanSignIn,
   ponds,
   upsertUserByMobile,
   users,
@@ -149,6 +150,12 @@ describe('login helpers', () => {
   it('upsert by mobile is idempotent and validates the number', async () => {
     expect(await upsertUserByMobile(db, '+989121110001')).toBe(ali);
     await expect(upsertUserByMobile(db, '09121110001')).rejects.toBeTruthy();
+  });
+
+  it('only invited numbers may sign in', async () => {
+    expect(await mobileCanSignIn(db, '+989121110001')).toBe(true); // owner of farm A
+    expect(await mobileCanSignIn(db, '+989121110003')).toBe(false); // expert, revoked above
+    expect(await mobileCanSignIn(db, '+989129999999')).toBe(false); // never invited
   });
 
   it('creating a farm without a signed-in user is refused', async () => {
