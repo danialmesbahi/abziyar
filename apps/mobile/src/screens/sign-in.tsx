@@ -1,25 +1,20 @@
 import { normalizeIranMobile, toPersianDigits } from '@abziyar/domain';
+import { AzText, Button, Screen, TextField } from '@abziyar/ui';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Button } from '@/components/button';
 import { Logo } from '@/components/logo';
-import { Screen } from '@/components/screen';
-import { Text } from '@/components/text';
-import { TextField } from '@/components/text-field';
-import { useTheme } from '@/theme';
 import { api, errorMessage } from '@/utils/api';
 
 /** Board ک1-2: mobile number. Persian/Latin digits and 09…, 9…, +98… all accepted. */
 export function SignInScreen() {
-  const t = useTheme();
   const [mobile, setMobile] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const normal = normalizeIranMobile(mobile);
 
   async function submit() {
-    if (!normal) return;
+    if (!normal || busy) return;
     setBusy(true);
     setError(null);
     try {
@@ -33,18 +28,18 @@ export function SignInScreen() {
   }
 
   return (
-    <Screen>
-      <View style={{ flex: 1, gap: t.space(4), paddingTop: t.space(8) }}>
+    <Screen scroll={false} maxWidth={480}>
+      <View style={{ flex: 1, gap: 16, paddingTop: 32 }}>
         <Logo />
-        <Text variant="title-2" align="center">
+        <AzText variant="title2" align="center">
           ورود به آبزیار
-        </Text>
-        <Text variant="subhead" tone="text-2" align="center">
+        </AzText>
+        <AzText variant="subhead" color="text2" align="center">
           با شماره‌ای که مزرعه شما را با آن دعوت کرده وارد شوید.
-        </Text>
+        </AzText>
         <TextField
           label="شماره موبایل"
-          value={mobile}
+          value={toPersianDigits(mobile)}
           onChangeText={(v) => {
             setMobile(v);
             setError(null);
@@ -55,12 +50,12 @@ export function SignInScreen() {
           autoComplete="tel"
           autoFocus
           ltr
-          error={error}
+          error={error ?? undefined}
           onSubmitEditing={submit}
           returnKeyType="next"
         />
         <View style={{ flex: 1 }} />
-        <Button label="دریافت کد" onPress={submit} disabled={!normal} busy={busy} />
+        <Button label="دریافت کد" size="lg" onPress={submit} disabled={!normal} loading={busy} />
       </View>
     </Screen>
   );

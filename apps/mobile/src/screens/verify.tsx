@@ -1,20 +1,16 @@
 import { formatIranMobile, toPersianDigits } from '@abziyar/domain';
+import { AzText, BackButton, Button, Screen } from '@abziyar/ui';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSession } from '@/auth/session';
-import { Button } from '@/components/button';
 import { OtpInput } from '@/components/otp-input';
-import { Screen } from '@/components/screen';
-import { Text } from '@/components/text';
-import { useTheme } from '@/theme';
 import { api, ApiError, errorMessage } from '@/utils/api';
 
 const LENGTH = 5;
 
 /** Board ک1-3: checks the code automatically on the fifth digit; no separate button. */
 export function VerifyScreen(props: { challengeId: string; mobile: string; resendIn: number }) {
-  const t = useTheme();
   const { signIn } = useSession();
   const [challengeId, setChallengeId] = useState(props.challengeId);
   const [code, setCode] = useState('');
@@ -61,13 +57,15 @@ export function VerifyScreen(props: { challengeId: string; mobile: string; resen
   const mm = Math.floor(wait / 60);
   const ss = String(wait % 60).padStart(2, '0');
   return (
-    <Screen>
-      <View style={{ flex: 1, gap: t.space(4), paddingTop: t.space(2) }}>
-        <Button kind="plain" label="‹ شماره" onPress={() => router.back()} style={{ alignSelf: 'flex-start' }} />
-        <Text variant="title-2">کد را وارد کنید</Text>
-        <Text variant="subhead" tone="text-2">
-          کد {toPersianDigits(LENGTH)} رقمی به <Text variant="subhead" tone="text-2" style={{ writingDirection: 'ltr' }}>{`⁦${formatIranMobile(props.mobile)}⁩`}</Text> فرستاده شد.
-        </Text>
+    <Screen scroll={false} maxWidth={480}>
+      <View style={{ flex: 1, gap: 16 }}>
+        <View style={{ flexDirection: 'row' }}>
+          <BackButton label="شماره" onPress={() => router.back()} />
+        </View>
+        <AzText variant="title2">کد را وارد کنید</AzText>
+        <AzText variant="subhead" color="text2">
+          کد {toPersianDigits(LENGTH)} رقمی به <AzText variant="subhead" color="text2" style={{ writingDirection: 'ltr' }}>{`\u2066${formatIranMobile(props.mobile)}\u2069`}</AzText> فرستاده شد.
+        </AzText>
         <OtpInput
           length={LENGTH}
           value={code}
@@ -80,19 +78,19 @@ export function VerifyScreen(props: { challengeId: string; mobile: string; resen
           }}
         />
         {error ? (
-          <Text variant="footnote" tone="crit" align="center" accessibilityLiveRegion="polite">
+          <AzText variant="footnote" weight={600} color="crit" align="center" accessibilityLiveRegion="polite">
             {error}
-          </Text>
+          </AzText>
         ) : null}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 34 }}>
           {wait > 0 ? (
-            <Text variant="footnote" tone="text-3">
+            <AzText variant="footnote" color="text3">
               ارسال دوباره تا {toPersianDigits(`${mm}:${ss}`)}
-            </Text>
+            </AzText>
           ) : (
-            <Button kind="plain" label="ارسال دوباره" onPress={resend} />
+            <Button kind="plain" size="sm" label="ارسال دوباره" onPress={resend} />
           )}
-          <Button kind="plain" label="شماره را عوض کنید" onPress={() => router.back()} />
+          <Button kind="plain" size="sm" label="شماره را عوض کنید" onPress={() => router.back()} />
         </View>
       </View>
     </Screen>

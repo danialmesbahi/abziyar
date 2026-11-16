@@ -1,9 +1,9 @@
 import { toAsciiDigits, toPersianDigits } from '@abziyar/domain';
+import { radius } from '@abziyar/tokens/typed';
+import { AzText, ring, useAz } from '@abziyar/ui';
 import { type ComponentRef, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { useTheme } from '@/theme';
 import { noBrowserOutline } from '@/theme/web';
-import { Text } from './text';
 
 type Props = {
   length: number;
@@ -19,13 +19,13 @@ type Props = {
  * right like the number in the SMS.
  */
 export function OtpInput({ length, value, onChange, error, disabled }: Props) {
-  const t = useTheme();
+  const { c } = useAz();
   const ref = useRef<ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(true);
   const boxes = Array.from({ length }, (_, i) => value[i] ?? '');
   return (
     <Pressable onPress={() => ref.current?.focus()} accessibilityLabel="کد پیامکی" style={styles.wrap}>
-      <View style={[styles.row, { gap: t.space(2) }]}>
+      <View style={[styles.row, { gap: 8 }]}>
         {boxes.map((d, i) => {
           const active = focused && i === Math.min(value.length, length - 1);
           return (
@@ -34,14 +34,14 @@ export function OtpInput({ length, value, onChange, error, disabled }: Props) {
               style={[
                 styles.box,
                 {
-                  borderRadius: t.radius('tile'),
-                  backgroundColor: t.c('surface'),
-                  borderColor: error ? t.c('crit') : active ? t.c('focus') : t.c('control-line'),
-                  borderWidth: error || active ? 2 : 1,
+                  borderRadius: radius.tile,
+                  backgroundColor: c.control,
+                  // inset ring like every field of the design system: 2px red on a wrong code, 2px focus on the next box
+                  boxShadow: error ? ring(2, c.crit) : active ? ring(2, c.focus) : ring(1, c.controlLine),
                 },
               ]}
             >
-              <Text variant="num-entry">{d ? toPersianDigits(d) : ''}</Text>
+              <AzText variant="numEntry">{d ? toPersianDigits(d) : ''}</AzText>
             </View>
           );
         })}
