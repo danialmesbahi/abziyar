@@ -13,11 +13,12 @@ const { chromium } = pw;
 const dist = path.resolve(process.argv[2] ?? path.join(__dirname, '../dist'));
 const out = path.resolve(process.argv[3] ?? path.join(__dirname, 'shots'));
 fs.mkdirSync(out, { recursive: true });
-const types = { '.js': 'text/javascript', '.html': 'text/html', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json' };
+const types = { '.js': 'text/javascript', '.html': 'text/html', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.wasm': 'application/wasm' };
 const server = http.createServer((q, r) => {
   let f = path.join(dist, decodeURIComponent(q.url.split('?')[0]));
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(dist, 'index.html');
-  r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+  // Same headers as production: the local database (SQLite on WebAssembly) needs cross-origin isolation.
+  r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream', 'cross-origin-embedder-policy': 'credentialless', 'cross-origin-opener-policy': 'same-origin' }); fs.createReadStream(f).pipe(r);
 }).listen(8099);
 const fail = (m) => { console.error('FAIL', m); process.exitCode = 1; };
 (async () => {
@@ -32,7 +33,8 @@ const fail = (m) => { console.error('FAIL', m); process.exitCode = 1; };
       if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
       if (u.pathname === '/auth/otp/request') return json(200, { challengeId: 'c1', resendIn: 45 });
       if (u.pathname === '/auth/otp/verify') return body.code === '24680' ? json(200, { accessToken: 'a', accessExpiresIn: 900, refreshToken: 'r', refreshExpiresAt: '2026-12-16T00:00:00Z' }) : json(400, { code: 'otp_wrong' });
-      if (u.pathname === '/me') return json(200, { user: { id: 'u', mobile: '09123456789', fullName: null }, farms: [{ id: 'f1', name: 'مزرعه نویان', role: 'farm_expert' }] });
+      if (u.pathname === '/me') return json(200, { user: { id: 'u', mobile: '09123456789', fullName: null }, farms: [{ id: '019a8f6e-0000-7000-8000-0000000000f1', name: 'مزرعه نویان', role: 'farm_expert' }] });
+      if (u.pathname === '/sync/pull') return json(200, { protocol: 1, epoch: '019a8f6e-0000-7000-8000-0000000000e1', epochChanged: false, changes: [], next: 0, hasMore: false });
       return json(404, {});
     });
     const tag = scheme === 'light' ? 'day' : 'night';

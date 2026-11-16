@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SessionProvider, useSession } from '@/auth/session';
+import { SyncProvider } from '@/sync/sync-provider';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -45,7 +46,9 @@ export default function RootLayout() {
         {/* «روز» and «شب» follow the phone setting until the settings screen stores a choice */}
         <AzThemeProvider scheme="system">
           <SessionProvider>
-            <Routes />
+            <SyncProvider>
+              <Routes />
+            </SyncProvider>
           </SessionProvider>
         </AzThemeProvider>
       </SafeAreaProvider>
