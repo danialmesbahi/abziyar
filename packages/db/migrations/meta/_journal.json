@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794842365943,
+      "tag": "0000_uuidv7",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794842366752,
+      "tag": "0001_identity_farms",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794842367610,
+      "tag": "0002_rls_and_grants",
+      "breakpoints": true
+    }
+  ]
+}

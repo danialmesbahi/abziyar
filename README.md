@@ -26,3 +26,17 @@ pnpm typecheck && pnpm test
 
 Tests in `packages/db` create and drop their own database `abziyar_test`
 (`TEST_DATABASE_ADMIN_URL`, default `postgres://postgres:postgres@localhost:5432/postgres`).
+
+Note: the test setups re-run the role bootstrap, which resets the passwords of
+`abziyar_owner` and `abziyar_app` on that PostgreSQL server. Use a separate
+server for anything that is not a development machine.
+
+### API
+
+```sh
+cd apps/api && pnpm build
+DATABASE_APP_URL=postgres://abziyar_app:app@localhost:5432/abziyar \
+JWT_SECRET=<32+ random chars> OTP_PEPPER=<16+ random chars> pnpm start
+```
+
+With `SMS_PROVIDER=dev` (default outside production) the login code is printed to the server log.
