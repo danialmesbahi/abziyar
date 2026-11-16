@@ -33,12 +33,27 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await saveSession(t.refreshToken);
   }, []);
 
-  const freshAccess = useCallback(async (): Promise<string> => {
-    if (access.current && access.current.until > Date.now()) return access.current.token;
-    if (!refresh.current) throw new ApiError(401, 'session_invalid');
-    const t = await api<Tokens>('/auth/refresh', { body: { refreshToken: refresh.current } });
-    await store(t);
-    return t.accessToken;
+  const refreshing = useRef<Promise<string> | null>(null);
+
+  // One refresh at a time. Two parallel refreshes with the same token would
+  // each rotate it, and the phone could keep the token the server already
+  // replaced, which signs the expert out at the next refresh.
+  const freshAccess = useCallback((): Promise<string> => {
+    if (access.current && access.current.until > Date.now()) return Promise.resolve(access.current.token);
+    if (!refresh.current) return Promise.reject(new ApiError(401, 'session_invalid'));
+    if (!refreshing.current) {
+      const token = refresh.current;
+      refreshing.current = (async () => {
+        try {
+          const t = await api<Tokens>('/auth/refresh', { body: { refreshToken: token } });
+          await store(t);
+          return t.accessToken;
+        } finally {
+          refreshing.current = null;
+        }
+      })();
+    }
+    return refreshing.current;
   }, [store]);
 
   const authed = useCallback(

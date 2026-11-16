@@ -146,6 +146,51 @@ describe('roles inside a farm', () => {
   });
 });
 
+describe('only safe columns can be changed', () => {
+  it('a user cannot make themselves platform staff', async () => {
+    await expect(
+      withUser(db, sara, (tx) => tx.update(users).set({ isPlatformStaff: true }).where(eq(users.id, sara))),
+    ).rejects.toSatisfy((e) => pgCode(e) === '42501');
+    expect(await mobileCanSignIn(db, '+989121110002')).toBe(true);
+  });
+
+  it('a user cannot change their own mobile', async () => {
+    await expect(
+      withUser(db, sara, (tx) => tx.update(users).set({ mobile: '+989121119999' }).where(eq(users.id, sara))),
+    ).rejects.toSatisfy((e) => pgCode(e) === '42501');
+  });
+
+  it('a user can still change their own name', async () => {
+    const r = await withUser(db, sara, (tx) =>
+      tx.update(users).set({ fullName: 'سارا' }).where(eq(users.id, sara)).returning({ fullName: users.fullName }),
+    );
+    expect(r).toEqual([{ fullName: 'سارا' }]);
+  });
+
+  it('an owner cannot move their farm to another account', async () => {
+    const [b] = await withUser(db, sara, (tx) => tx.select({ accountId: farms.accountId }).from(farms));
+    await expect(
+      withUser(db, ali, (tx) => tx.update(farms).set({ accountId: b!.accountId }).where(eq(farms.id, farmA))),
+    ).rejects.toSatisfy((e) => pgCode(e) === '42501');
+  });
+
+  it('an owner cannot move a pond to another farm, but can rename it', async () => {
+    await expect(
+      withUser(db, sara, (tx) => tx.update(ponds).set({ farmId: farmA }).where(eq(ponds.farmId, farmB))),
+    ).rejects.toSatisfy((e) => pgCode(e) === '42501');
+    const r = await withUser(db, sara, (tx) =>
+      tx.update(ponds).set({ label: '1b' }).where(eq(ponds.farmId, farmB)).returning({ label: ponds.label }),
+    );
+    expect(r).toEqual([{ label: '1b' }]);
+  });
+
+  it('an owner cannot rewrite who a membership belongs to', async () => {
+    await expect(
+      withUser(db, ali, (tx) => tx.update(memberships).set({ userId: sara }).where(eq(memberships.userId, reza))),
+    ).rejects.toSatisfy((e) => pgCode(e) === '42501');
+  });
+});
+
 describe('login helpers', () => {
   it('upsert by mobile is idempotent and validates the number', async () => {
     expect(await upsertUserByMobile(db, '+989121110001')).toBe(ali);
