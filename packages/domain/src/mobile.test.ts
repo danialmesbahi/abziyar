@@ -23,3 +23,10 @@ describe('normalizeIranMobile', () => {
 it('toAsciiDigits', () => {
   expect(toAsciiDigits('روز ۱۲')).toBe('روز 12');
 });
+
+it('toPersianDigits and formatIranMobile', async () => {
+  const { toPersianDigits, formatIranMobile } = await import('./mobile');
+  expect(toPersianDigits('اکسیژن 5.2')).toBe('اکسیژن ۵٫۲');
+  expect(formatIranMobile('+989123456789')).toBe('۰۹۱۲ ۳۴۵ ۶۷۸۹');
+  expect(formatIranMobile('+989123456789', false)).toBe('0912 345 6789');
+});

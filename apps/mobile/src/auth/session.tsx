@@ -1,0 +1,114 @@
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { api, ApiError } from '@/utils/api';
+import { clearSession, loadSession, saveSession } from '@/utils/token-store';
+
+type Tokens = { accessToken: string; accessExpiresIn: number; refreshToken: string; refreshExpiresAt: string };
+export type Me = {
+  user: { id: string; mobile: string; fullName: string | null };
+  farms: { id: string; name: string; role: 'owner' | 'farm_expert' | 'storekeeper' }[];
+};
+
+type State =
+  | { status: 'loading' }
+  | { status: 'signedOut' }
+  | { status: 'signedIn'; me: Me | null };
+
+type Session = State & {
+  signIn: (tokens: Tokens) => Promise<void>;
+  signOut: () => Promise<void>;
+  /** Calls the API with a fresh access token, refreshing it once if needed. */
+  authed: <T>(path: string, init?: { method?: string; body?: unknown }) => Promise<T>;
+};
+
+const Ctx = createContext<Session | null>(null);
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<State>({ status: 'loading' });
+  const access = useRef<{ token: string; until: number } | null>(null);
+  const refresh = useRef<string | null>(null);
+
+  const store = useCallback(async (t: Tokens) => {
+    access.current = { token: t.accessToken, until: Date.now() + (t.accessExpiresIn - 30) * 1000 };
+    refresh.current = t.refreshToken;
+    await saveSession(t.refreshToken);
+  }, []);
+
+  const freshAccess = useCallback(async (): Promise<string> => {
+    if (access.current && access.current.until > Date.now()) return access.current.token;
+    if (!refresh.current) throw new ApiError(401, 'session_invalid');
+    const t = await api<Tokens>('/auth/refresh', { body: { refreshToken: refresh.current } });
+    await store(t);
+    return t.accessToken;
+  }, [store]);
+
+  const authed = useCallback(
+    async <T,>(path: string, init: { method?: string; body?: unknown } = {}) => {
+      try {
+        return await api<T>(path, { ...init, token: await freshAccess() });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          access.current = null;
+          try {
+            return await api<T>(path, { ...init, token: await freshAccess() });
+          } catch (e2) {
+            if (e2 instanceof ApiError && e2.status === 401) {
+              await clearSession();
+              refresh.current = null;
+              setState({ status: 'signedOut' });
+            }
+            throw e2;
+          }
+        }
+        throw e;
+      }
+    },
+    [freshAccess],
+  );
+
+  const loadMe = useCallback(async () => {
+    try {
+      const me = await authed<Me>('/me');
+      setState({ status: 'signedIn', me });
+    } catch (e) {
+      // Offline: stay signed in with what the phone has; a 401 already signed us out.
+      if (!(e instanceof ApiError && e.status === 401)) setState((s) => (s.status === 'signedOut' ? s : { status: 'signedIn', me: null }));
+    }
+  }, [authed]);
+
+  useEffect(() => {
+    (async () => {
+      refresh.current = await loadSession();
+      if (!refresh.current) return setState({ status: 'signedOut' });
+      setState({ status: 'signedIn', me: null });
+      await loadMe();
+    })();
+  }, [loadMe]);
+
+  const signIn = useCallback(
+    async (t: Tokens) => {
+      await store(t);
+      setState({ status: 'signedIn', me: null });
+      await loadMe();
+    },
+    [store, loadMe],
+  );
+
+  const signOut = useCallback(async () => {
+    try {
+      if (access.current || refresh.current) await authed('/auth/logout', { method: 'POST' });
+    } catch {}
+    access.current = null;
+    refresh.current = null;
+    await clearSession();
+    setState({ status: 'signedOut' });
+  }, [authed]);
+
+  const value = useMemo(() => ({ ...state, signIn, signOut, authed }), [state, signIn, signOut, authed]);
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useSession(): Session {
+  const s = useContext(Ctx);
+  if (!s) throw new Error('useSession outside SessionProvider');
+  return s;
+}

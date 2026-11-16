@@ -16,3 +16,17 @@ export function toAsciiDigits(s: string): string {
     return String(c >= 0x06f0 ? c - 0x06f0 : c - 0x0660);
   });
 }
+
+/** ASCII digits to Persian (۰–۹) for display. Decimal point becomes «٫». */
+export function toPersianDigits(s: string | number): string {
+  return String(s)
+    .replace(/(\d)\.(\d)/g, '$1٫$2')
+    .replace(/\d/g, (d) => String.fromCharCode(0x06f0 + Number(d)));
+}
+
+/** +989123456789 → «۰۹۱۲ ۳۴۵ ۶۷۸۹» for display. */
+export function formatIranMobile(e164: string, persian = true): string {
+  const m = /^\+98(9\d{2})(\d{3})(\d{4})$/.exec(e164);
+  const s = m ? `0${m[1]} ${m[2]} ${m[3]}` : e164;
+  return persian ? toPersianDigits(s) : s;
+}

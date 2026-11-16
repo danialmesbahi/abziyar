@@ -5,9 +5,13 @@
  */
 export function uuidv7(
   now: number = Date.now(),
-  fillRandom: (b: Uint8Array) => Uint8Array = (b) => globalThis.crypto.getRandomValues(b),
+  fillRandom: (b: Uint8Array<ArrayBuffer>) => void = (b) => {
+    // Web Crypto: Node 19+, browsers; React Native gets it from expo-crypto's polyfill.
+    (globalThis as unknown as { crypto: { getRandomValues(b: Uint8Array<ArrayBuffer>): unknown } }).crypto.getRandomValues(b);
+  },
 ): string {
-  const b = fillRandom(new Uint8Array(16));
+  const b = new Uint8Array(new ArrayBuffer(16));
+  fillRandom(b);
   let ms = Math.floor(now);
   for (let i = 5; i >= 0; i--) {
     b[i] = ms % 256;

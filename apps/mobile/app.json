@@ -1,0 +1,50 @@
+{
+  "expo": {
+    "name": "آبزیار",
+    "slug": "abziyar",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "abziyar",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "ir.abziyar.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "ir.abziyar.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#09B7DC",
+        "foregroundImage": "./assets/images/android-icon-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png",
+      "name": "آبزیار",
+      "shortName": "آبزیار",
+      "lang": "fa",
+      "themeColor": "#09B7DC",
+      "backgroundColor": "#F5F7FA"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#09B7DC",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 160
+        }
+      ],
+      ["expo-localization", { "forcesRTL": true }],
+      "expo-secure-store",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
