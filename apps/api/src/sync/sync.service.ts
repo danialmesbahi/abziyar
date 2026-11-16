@@ -1,0 +1,231 @@
+import { ForbiddenException, HttpException, Inject, Injectable } from '@nestjs/common';
+import {
+  biometries,
+  type Db,
+  farmSync,
+  feedings,
+  memberships,
+  mortalities,
+  nextSyncSeq,
+  pgConstraint,
+  pgErrorCode,
+  pgErrorMessage,
+  pondCycles,
+  survivalEstimates,
+  syncOps,
+  type Tx,
+  waterReadings,
+  withUser,
+} from '@abziyar/db';
+import {
+  type Change,
+  ENTITIES,
+  type Entity,
+  MAX_CHANGES_PER_PULL,
+  type OpResult,
+  parseOpData,
+  PROTOCOL_VERSION,
+  protocolSupported,
+  type PullResponse,
+  type PushRequest,
+  type PushResponse,
+  type RejectReason,
+  type SyncOp,
+} from '@abziyar/sync';
+import { and, asc, eq, gt, isNull } from 'drizzle-orm';
+import { DB } from '../db/db.module';
+
+const TABLES = {
+  pond_cycles: pondCycles,
+  water_readings: waterReadings,
+  feedings,
+  mortalities,
+  biometries,
+  survival_estimates: survivalEstimates,
+} as const;
+type SyncTable = (typeof TABLES)[Entity];
+
+/** Thrown inside an op's savepoint to undo it (including its change number). */
+class OpOutcome extends Error {
+  constructor(readonly result: OpResult) {
+    super(result.status);
+  }
+}
+
+/** Maps a database refusal to the reason the phone shows. */
+function reasonFor(e: unknown): RejectReason | null {
+  const code = pgErrorCode(e);
+  const msg = pgErrorMessage(e);
+  if (code === '42501') return 'not_allowed';
+  if (code === '22023' && (msg === 'before_stocking' || msg === 'cycle_closed')) return msg;
+  if (code === '23503') return 'unknown_pond_or_cycle';
+  if (code === '23514') return 'invalid_data';
+  if (code === '23505') return pgConstraint(e)?.endsWith('_pkey') ? 'already_exists' : 'duplicate_slot';
+  return null;
+}
+
+@Injectable()
+export class SyncService {
+  constructor(@Inject(DB) private readonly db: Db) {}
+
+  async push(userId: string, req: PushRequest): Promise<PushResponse> {
+    this.checkProtocol(req.protocol);
+    return withUser(this.db, userId, async (tx) => {
+      const epoch = await this.epoch(tx, req.farmId);
+      const role = await this.role(tx, userId, req.farmId);
+      const results: OpResult[] = [];
+      for (const op of req.ops) results.push(await this.apply(tx, userId, role, req.farmId, op));
+      return { protocol: PROTOCOL_VERSION, epoch, results };
+    });
+  }
+
+  async pull(
+    userId: string,
+    protocol: number,
+    farmId: string,
+    after: number,
+    epoch: string | undefined,
+    limit: number,
+  ): Promise<PullResponse> {
+    this.checkProtocol(protocol);
+    const take = Math.min(Math.max(limit, 1), MAX_CHANGES_PER_PULL);
+    return withUser(
+      this.db,
+      userId,
+      async (tx) => {
+        const serverEpoch = await this.epoch(tx, farmId);
+        const epochChanged = epoch !== undefined && epoch !== serverEpoch;
+        const from = epochChanged ? 0 : after;
+        // Each table gives its first take+1 changes after the cursor; the
+        // smallest take of their union are the farm's next changes.
+        const all: Change[] = [];
+        for (const entity of ENTITIES) {
+          const t = TABLES[entity] as SyncTable;
+          const rows = await tx
+            .select()
+            .from(t)
+            .where(and(eq(t.farmId, farmId), gt(t.seq, from)))
+            .orderBy(asc(t.seq))
+            .limit(take + 1);
+          for (const r of rows) all.push({ entity, seq: r.seq, record: r as Record<string, unknown> });
+        }
+        all.sort((a, b) => a.seq - b.seq);
+        const changes = all.slice(0, take);
+        return {
+          protocol: PROTOCOL_VERSION,
+          epoch: serverEpoch,
+          epochChanged,
+          changes,
+          next: changes.at(-1)?.seq ?? from,
+          hasMore: all.length > take,
+        };
+      },
+      { snapshot: true },
+    );
+  }
+
+  private checkProtocol(version: number) {
+    if (!protocolSupported(version)) {
+      throw new HttpException({ code: 'update_required', protocol: PROTOCOL_VERSION }, 426);
+    }
+  }
+
+  /** The farm's epoch; also proves the user is a member (RLS hides other farms). */
+  private async epoch(tx: Tx, farmId: string): Promise<string> {
+    const [s] = await tx.select({ epoch: farmSync.epoch }).from(farmSync).where(eq(farmSync.farmId, farmId));
+    if (!s) throw new ForbiddenException({ code: 'not_a_member' });
+    return s.epoch;
+  }
+
+  private async role(tx: Tx, userId: string, farmId: string) {
+    const [m] = await tx
+      .select({ role: memberships.role })
+      .from(memberships)
+      .where(and(eq(memberships.farmId, farmId), eq(memberships.userId, userId), isNull(memberships.revokedAt)));
+    return m?.role ?? null;
+  }
+
+  private async apply(tx: Tx, userId: string, role: string | null, farmId: string, op: SyncOp): Promise<OpResult> {
+    // The same op sent again (the phone missed our answer) gets the same answer.
+    const [seen] = await tx.select().from(syncOps).where(eq(syncOps.opId, op.opId));
+    if (seen) return { ...this.stored(seen), repeated: true };
+
+    let result: OpResult;
+    const data = parseOpData(op);
+    if (!data) {
+      result = { opId: op.opId, status: 'rejected', reason: 'invalid_data' };
+    } else {
+      try {
+        result = await tx.transaction(async (sp) => {
+          const r = await this.write(sp, role, farmId, op, data);
+          if (r.status !== 'applied') throw new OpOutcome(r); // undo the change number
+          return r;
+        });
+      } catch (e) {
+        if (e instanceof OpOutcome) result = e.result;
+        else {
+          const reason = reasonFor(e);
+          if (!reason) throw e;
+          result = { opId: op.opId, status: 'rejected', reason };
+        }
+      }
+    }
+    await tx.insert(syncOps).values({
+      opId: op.opId,
+      farmId,
+      userId,
+      entity: op.entity,
+      recordId: op.recordId,
+      kind: op.kind,
+      status: result.status,
+      reason: result.status === 'rejected' ? result.reason : null,
+      seq: result.status === 'applied' ? result.seq : null,
+      version: result.status === 'applied' ? result.version : result.status === 'conflict' ? result.currentVersion : null,
+      baseVersion: op.kind === 'create' ? null : op.baseVersion,
+      proposed: result.status === 'conflict' ? (data ?? {}) : null,
+    });
+    return result;
+  }
+
+  private async write(
+    tx: Tx,
+    role: string | null,
+    farmId: string,
+    op: SyncOp,
+    data: Record<string, unknown>,
+  ): Promise<OpResult> {
+    const t = TABLES[op.entity] as SyncTable;
+    if (op.kind === 'create') {
+      const seq = await nextSyncSeq(tx, farmId);
+      await tx.insert(t).values({ ...data, id: op.recordId, farmId, seq, occurredAt: new Date(op.occurredAt) } as never);
+      return { opId: op.opId, status: 'applied', seq, version: 1 };
+    }
+
+    const [cur] = await tx
+      .select({ version: t.version, deletedAt: t.deletedAt })
+      .from(t)
+      .where(and(eq(t.id, op.recordId), eq(t.farmId, farmId)));
+    if (!cur || cur.deletedAt) return { opId: op.opId, status: 'rejected', reason: 'not_found' };
+    if (role !== 'owner') return { opId: op.opId, status: 'rejected', reason: 'not_allowed' };
+    // Edited elsewhere since the phone saw it: keep both, never overwrite silently.
+    if (cur.version !== op.baseVersion) return { opId: op.opId, status: 'conflict', currentVersion: cur.version };
+
+    const seq = await nextSyncSeq(tx, farmId);
+    const now = new Date();
+    const set = op.kind === 'delete' ? { deletedAt: now } : data;
+    const updated = await tx
+      .update(t)
+      .set({ ...set, version: cur.version + 1, seq, updatedAt: now } as never)
+      .where(and(eq(t.id, op.recordId), eq(t.version, op.baseVersion)))
+      .returning({ version: t.version });
+    // The owner's update policy hides records past the edit window.
+    if (updated.length === 0) return { opId: op.opId, status: 'rejected', reason: 'edit_window_passed' };
+    return { opId: op.opId, status: 'applied', seq, version: updated[0]!.version };
+  }
+
+  private stored(s: typeof syncOps.$inferSelect): OpResult {
+    if (s.status === 'applied') return { opId: s.opId, status: 'applied', seq: s.seq ?? 0, version: s.version ?? 1 };
+    if (s.status === 'conflict') return { opId: s.opId, status: 'conflict', currentVersion: s.version ?? 1 };
+    return { opId: s.opId, status: 'rejected', reason: (s.reason ?? 'invalid_data') as RejectReason };
+  }
+}

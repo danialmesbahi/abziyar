@@ -103,6 +103,7 @@ CREATE TABLE "sync_ops" (
 	"status" "sync_op_status" NOT NULL,
 	"reason" text,
 	"seq" bigint,
+	"version" integer,
 	"base_version" integer,
 	"proposed" jsonb,
 	"received_at" timestamp with time zone DEFAULT now() NOT NULL

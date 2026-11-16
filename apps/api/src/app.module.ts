@@ -4,6 +4,7 @@ import { CONFIG, type Config } from './config';
 import { DbModule } from './db/db.module';
 import { HealthController } from './health/health.controller';
 import { MeController } from './me/me.controller';
+import { SyncModule } from './sync/sync.module';
 
 @Module({})
 export class AppModule {
@@ -11,7 +12,7 @@ export class AppModule {
     return {
       module: AppModule,
       global: true,
-      imports: [DbModule, AuthModule],
+      imports: [DbModule, AuthModule, SyncModule],
       controllers: [HealthController, MeController],
       providers: [{ provide: CONFIG, useValue: config }],
       exports: [CONFIG],

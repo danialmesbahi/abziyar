@@ -1,6 +1,6 @@
 {
-  "id": "c253e23e-bb93-4745-9c9b-2a1920e1327c",
-  "prevId": "20a77780-a874-45fc-a1e3-764161fe2a83",
+  "id": "9cc74671-937a-480b-8e70-288f17fc294e",
+  "prevId": "a4e865b9-a0fb-4e35-8570-cdcd868a22ee",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1462,6 +1462,12 @@
         "seq": {
           "name": "seq",
           "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },

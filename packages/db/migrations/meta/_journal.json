@@ -33,14 +33,14 @@
     {
       "idx": 4,
       "version": "7",
-      "when": 1794858600677,
+      "when": 1794858768510,
       "tag": "0004_sync_and_daily_records",
       "breakpoints": true
     },
     {
       "idx": 5,
       "version": "7",
-      "when": 1794858601312,
+      "when": 1794858769113,
       "tag": "0005_sync_rls_and_grants",
       "breakpoints": true
     }

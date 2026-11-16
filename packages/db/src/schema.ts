@@ -181,6 +181,8 @@ export const syncOps = pgTable(
     reason: text('reason'),
     /** The farm seq the op produced (applied only). */
     seq: bigint('seq', { mode: 'number' }),
+    /** Applied: the record's new version. Conflict: the version on the server. */
+    version: integer('version'),
     /** For a conflict: the version the phone edited and what it wanted to write. */
     baseVersion: integer('base_version'),
     proposed: jsonb('proposed'),

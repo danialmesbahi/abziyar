@@ -23,6 +23,9 @@ importers:
       '@abziyar/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@abziyar/sync':
+        specifier: workspace:*
+        version: link:../../packages/sync
       '@nestjs/common':
         specifier: ^12.5.0
         version: 12.5.0(reflect-metadata@0.2.2)(rxjs@7.8.2)
