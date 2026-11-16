@@ -1,0 +1,25 @@
+{
+  "name": "abziyar",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "dev:api": "pnpm --filter @abziyar/api dev",
+    "dev:mobile": "pnpm --filter @abziyar/mobile start",
+    "db:migrate": "pnpm --filter @abziyar/db migrate"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.11",
+    "typescript": "~6.0.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
