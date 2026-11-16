@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Animated, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { duration, radius } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
@@ -32,17 +32,20 @@ export function Sheet({ visible, onClose, ...panel }: SheetProps) {
   const { c } = useAz();
   const y = useRef(new Animated.Value(600)).current;
   useEffect(() => {
-    if (visible) Animated.timing(y, { toValue: 0, duration: duration.slow, useNativeDriver: true }).start();
-    else y.setValue(600);
+    if (!visible) return;
+    // start below the screen each time it opens; on close the modal fades out with the panel in place
+    y.setValue(600);
+    Animated.timing(y, { toValue: 0, duration: duration.slow, useNativeDriver: true }).start();
   }, [visible, y]);
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+      {/* number entry happens in sheets: keep the field and its button above the keyboard */}
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }]} onPress={onClose} accessibilityLabel="بستن" />
         <Animated.View style={{ transform: [{ translateY: y }] }}>
           <SheetPanel onClose={onClose} {...panel} />
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

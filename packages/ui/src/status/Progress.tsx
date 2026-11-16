@@ -7,9 +7,10 @@ import { AzText } from '../primitives/AzText';
 /** Progress of a round: labels above a 6 bar («۴ از ۷ استخر»). */
 export function Progress({ value, label, end }: { value: number; label?: string; end?: string }) {
   const { c } = useAz();
-  const pct = `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%` as DimensionValue;
+  const now = Math.round(Math.max(0, Math.min(1, value)) * 100);
+  const pct = `${now}%` as DimensionValue;
   return (
-    <View style={{ gap: 8 }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(value * 100) }}>
+    <View style={{ gap: 8 }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now }}>
       {label || end ? (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <AzText variant="footnote" color="text2">{label ?? ''}</AzText>

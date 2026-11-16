@@ -29,6 +29,12 @@ describe('formatNumber', () => {
     expect(formatNumber(Number.NaN)).toBe('—');
     expect(formatNumber(Number.POSITIVE_INFINITY)).toBe('—');
   });
+  it('writes negatives with a minus, but never «−۰» for a value that rounds to zero', () => {
+    expect(formatNumber(-1.5)).toBe('−۱٫۵');
+    expect(formatNumber(-0.001)).toBe('۰');
+    expect(formatNumber(-0.04, { decimals: 1 })).toBe('۰٫۰');
+    expect(formatNumber(-0.06, { decimals: 1 })).toBe('−۰٫۱');
+  });
 });
 
 describe('number entry (records cannot be fixed later, so entry must be exact)', () => {

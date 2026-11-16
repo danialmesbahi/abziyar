@@ -121,7 +121,7 @@ export function SelectCircle({ on }: { on: boolean }) {
   const { c } = useAz();
   return (
     <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.primary : 'transparent', boxShadow: on ? undefined : `inset 0 0 0 1.5px ${c.controlLine}` }}>
-      {on ? <CheckIcon size={15} color="#FFFFFF" weight="bold" /> : null}
+      {on ? <CheckIcon size={15} color={c.onPrimary} weight="bold" /> : null}
     </View>
   );
 }

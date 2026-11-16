@@ -30,8 +30,9 @@ export function latinDigits(input: string): string {
 export function formatNumber(value: number, opts: { decimals?: number; grouping?: boolean } = {}): string {
   if (!Number.isFinite(value)) return '—';
   const { decimals, grouping = true } = opts;
-  const neg = value < 0;
   let s = decimals === undefined ? String(Math.round(Math.abs(value) * 100) / 100) : Math.abs(value).toFixed(decimals);
+  // a value that rounds to zero is shown without a minus sign («۰», never «−۰»)
+  const neg = value < 0 && /[1-9]/.test(s);
   let [int = '0', frac] = s.split('.');
   if (grouping && int.length > 3) int = int.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   s = (neg ? '−' : '') + int.replace(/,/g, THOUSANDS) + (frac ? DECIMAL + frac : '');

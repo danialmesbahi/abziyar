@@ -30,29 +30,29 @@ export function AlertDialog({ visible, onDismiss, ...panel }: { visible: boolean
 export function AlertPanel({ title, message, actions }: { title: string; message?: string; actions: AlertAction[] }) {
   const { c, shadow } = useAz();
   return (
-        <View accessibilityRole="alert" style={{ width: 300, maxWidth: '100%', backgroundColor: c.raised, borderRadius: radius.xl, paddingTop: 24, paddingHorizontal: 20, paddingBottom: 20, boxShadow: shadow['3'] }}>
-          <View style={{ paddingHorizontal: 4, paddingBottom: 12, gap: 4 }}>
-            <AzText variant="headline" align="center" style={{ lineHeight: 24 }}>{title}</AzText>
-            {message ? <AzText variant="subhead" color="text2" align="center" style={{ lineHeight: 24 }}>{message}</AzText> : null}
-          </View>
-          <View style={{ gap: 8 }}>
-            {actions.map((a) => {
-              const st = a.style ?? 'default';
-              const solid = st === 'primary' || st === 'destructivePrimary';
-              const bg = st === 'primary' ? c.primary : st === 'destructivePrimary' ? c.danger : c.control;
-              const fg = solid ? '#FFFFFF' : st === 'destructive' ? c.crit : c.text;
-              return (
-                <Pressable
-                  key={a.label}
-                  onPress={a.onPress}
-                  accessibilityRole="button"
-                  style={({ pressed }) => ({ height: 44, borderRadius: radius.pill, backgroundColor: pressed && st === 'primary' ? c.primaryPressed : pressed && !solid ? c.controlPressed : bg, boxShadow: solid ? undefined : ring(1, c.controlLine), alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, transform: pressed ? [{ scale: 0.97 }] : undefined })}
-                >
-                  <AzText variant="callout" weight={500} align="center" style={{ color: fg, lineHeight: 22 }}>{a.label}</AzText>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
+    <View accessibilityRole="alert" style={{ width: 300, maxWidth: '100%', backgroundColor: c.raised, borderRadius: radius.xl, paddingTop: 24, paddingHorizontal: 20, paddingBottom: 20, boxShadow: shadow['3'] }}>
+      <View style={{ paddingHorizontal: 4, paddingBottom: 12, gap: 4 }}>
+        <AzText variant="headline" align="center" style={{ lineHeight: 24 }}>{title}</AzText>
+        {message ? <AzText variant="subhead" color="text2" align="center" style={{ lineHeight: 24 }}>{message}</AzText> : null}
+      </View>
+      <View style={{ gap: 8 }}>
+        {actions.map((a) => {
+          const st = a.style ?? 'default';
+          const solid = st === 'primary' || st === 'destructivePrimary';
+          const bg = st === 'primary' ? c.primary : st === 'destructivePrimary' ? c.danger : c.control;
+          const fg = solid ? c.onPrimary : st === 'destructive' ? c.crit : c.text;
+          return (
+            <Pressable
+              key={a.label}
+              onPress={a.onPress}
+              accessibilityRole="button"
+              style={({ pressed }) => ({ height: 44, borderRadius: radius.pill, backgroundColor: pressed && st === 'primary' ? c.primaryPressed : pressed && !solid ? c.controlPressed : bg, boxShadow: solid ? undefined : ring(1, c.controlLine), alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, transform: pressed ? [{ scale: 0.97 }] : undefined })}
+            >
+              <AzText variant="callout" weight={500} align="center" style={{ color: fg, lineHeight: 22 }}>{a.label}</AzText>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
   );
 }
