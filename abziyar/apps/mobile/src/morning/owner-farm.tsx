@@ -3,7 +3,7 @@ import { AzText, Button, Card, ListGroup, ListRow, SectionHeader, faDigits, form
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { type Me, useSession } from '@/auth/session';
-import { type Context, type DirectoryPond } from './model';
+import { cycleDay, type Context, type DirectoryPond } from './model';
 
 import { farmRoleNames } from '@/auth/farm-roles';
 const kinds = { earthen: 'خاکی', lined: 'لاینر', nursery: 'نرسری', reservoir: 'مخزن آب' };
@@ -125,9 +125,7 @@ export function FarmTeam({ farmId, zone, wide }: { farmId: string; zone: string;
   );
 }
 function describe(pond: DirectoryPond, context: Context) {
-  const age = pond.stockedOn
-    ? Math.floor((Date.parse(context.day) - Date.parse(pond.stockedOn)) / 86400000) + 1
-    : null;
+  const age = pond.stockedOn ? cycleDay(pond.stockedOn, context.day) : null;
   return [
     pond.type && kinds[pond.type],
     pond.areaM2 != null && formatNumber(pond.areaM2) + ' متر مربع',

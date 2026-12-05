@@ -17,7 +17,7 @@ import { PondBiometry } from './biometry';
 import type { SyncOp } from '@abziyar/sync';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { reading, type Context, type DirectoryPond, type Round } from './model';
+import { BIOMETRY_DUE_DAYS, cycleDay, reading, type Context, type DirectoryPond, type Round } from './model';
 
 type Filter = 'all' | 'attention' | 'inactive';
 const filters = [
@@ -74,7 +74,11 @@ export function PondDirectory({
     const morning = currentReading(p, round);
     const threshold = p.threshold ?? context.threshold;
     const critical = morning?.oxygen != null && threshold != null && morning.oxygen < threshold;
-    const age = p.stockedOn ? 'روز ' + faDigits(daysBetween(p.stockedOn, context.day) + 1) : '';
+    const age = p.stockedOn ? 'روز ' + faDigits(cycleDay(p.stockedOn, context.day)) : '';
+    const sampleAge = p.sample ? daysBetween(p.sample.day, context.day) : null;
+    const biometryDue = !!p.cycleId && sampleAge != null && sampleAge > BIOMETRY_DUE_DAYS;
+    // پ-۳ pond 3: a meal held today reads «وعده ۱ نگه داشته شد» instead of a count.
+    const held = context.recentMeals?.find(m => m.cycleId === p.cycleId && m.day === context.day && m.skipReason);
     const oxygen =
       morning?.oxygen == null
         ? morning?.skipped
@@ -83,7 +87,9 @@ export function PondDirectory({
         : 'اکسیژن صبح ' + decimal(morning.oxygen);
     const mealCount =
       p.meals == null ? '' : meals ? faDigits(p.meals) + ' از ' + faDigits(meals) : faDigits(p.meals);
-    return { morning, critical, age, oxygen, mealCount };
+    const meal = held ? 'وعده ' + faDigits(held.meal) + ' ' + held.skipReason : mealCount && 'وعده ' + mealCount;
+    const line = biometryDue ? [age, 'زیست‌سنجی ' + faDigits(sampleAge!) + ' روز پیش'] : [age, oxygen, meal];
+    return { morning, critical, age, oxygen, mealCount, biometryDue, line: line.filter(Boolean).join(' | ') };
   }
   const selectedPond = directory.find((p) => selected === p.id);
   if (selectedPond) {
@@ -180,7 +186,7 @@ export function PondDirectory({
       filter === 'all' ||
       (filter === 'inactive'
         ? !p.cycleId
-        : p.cycleId && (details(p).critical || !!details(p).morning?.skipped)),
+        : p.cycleId && (details(p).critical || !!details(p).morning?.skipped || details(p).biometryDue)),
   );
   return (
     <>
@@ -196,21 +202,19 @@ export function PondDirectory({
       {visible.length ? (
         <ListGroup>
           {visible.map((p) => {
-            const { age, critical, oxygen, mealCount } = details(p);
+            const { critical, biometryDue, line } = details(p);
             return (
               <ListRow
                 key={p.id}
                 title={'استخر ' + faDigits(p.label)}
-                subtitle={
-                  p.cycleId
-                    ? [age, oxygen, mealCount && 'وعده ' + mealCount].filter(Boolean).join(' | ')
-                    : 'دوره باز ندارد'
-                }
+                subtitle={p.cycleId ? line : 'دوره باز ندارد'}
                 titleEnd={
                   !p.cycleId ? (
                     <StatusPill tone="neutral" label="بدون دوره" />
                   ) : critical ? (
                     <StatusPill tone="crit" label="بحرانی" />
+                  ) : biometryDue ? (
+                    <StatusPill tone="warn" label="زیست‌سنجی لازم" icon={null} />
                   ) : undefined
                 }
                 onPress={() => open(p.id)}

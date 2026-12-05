@@ -100,7 +100,8 @@ async function useDesignFixtures(page, persona = 'expert', { realAnimationClock 
       if (+pond.label <= 5) Object.assign(pond, { type: 'earthen', areaM2: 2500, depthM: 1.4 });
       if (!pond.cycleId || !(pond.label in oxygen) || persona === 'owner-empty') continue;
       const n = Number(pond.label);
-      pond.stockedOn = n === 3 ? '2026-09-13' : daysBefore(n < 4 ? 44 : n === 8 ? 29 : 37);
+      // v19: ponds 1–3 stocked ۲۲ شهریور (روز ۴۵), 4–6 روز ۳۸, pond 8 ۶ مهر (روز ۳۰).
+      pond.stockedOn = daysBefore(n < 4 ? 45 : n === 8 ? 30 : 38);
       pond.meals = n === 3 ? 0 : 1;
       pond.morning = {
         oxygen: oxygen[n], temp: n === 3 ? 28.4 : null, skipped: n === 4 ? 'equipment_failure' : null,
@@ -108,6 +109,7 @@ async function useDesignFixtures(page, persona = 'expert', { realAnimationClock 
         occurredAt: at(n === 3 ? '06:15' : '06:31'), receivedAt: at('06:46'),
       };
       if (n === 3) pond.sample = { day: daysBefore(3), weight: 12.4 };
+      if (n === 6) pond.sample = { day: daysBefore(12), weight: 9.8 };
     }
     if (persona === 'expert-survival') {
       const third = context.directory.find(pond => pond.label === '3');

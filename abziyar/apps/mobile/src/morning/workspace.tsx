@@ -543,7 +543,7 @@ export function MorningWorkspace({
             gradientHeight={wide ? 260 : 300}
             bottomSpace={bottomSpace}
             maxWidth={wide ? undefined : 560}
-            contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: 26 }}
+            contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: wide ? 26 : 2 }}
           >
             {!wide && destination !== 'account' && destination !== 'ponds' && destination !== 'stock' && (
               <BackButton label="بیشتر" onPress={() => openDestination('account')} />

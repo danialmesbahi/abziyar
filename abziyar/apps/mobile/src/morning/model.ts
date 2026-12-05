@@ -100,6 +100,17 @@ export type Round = {
   submitted?: boolean;
   submittedAt?: string;
 };
+/**
+ * Day of the cycle as the reference counts it: days elapsed since stocking, so a pond stocked
+ * on ۶ مهر is «روز ۳۰» on ۶ آبان (v19 review: «مهر ۳۰ روز دارد … ۳۰ روز است»).
+ */
+export function cycleDay(stockedOn: string, day: string) {
+  return Math.round((Date.parse(day) - Date.parse(stockedOn)) / 86_400_000);
+}
+
+/** Biometry older than a week is due again: the boards report weekly growth from a 7-day-old sample. */
+export const BIOMETRY_DUE_DAYS = 7;
+
 /** «۲۱:۴۰», «دیروز ۲۱:۴۰» or «۴ آبان ۲۱:۴۰» in the farm's clock, as in the SyncBar of frame پ-۱. */
 export function receiptLabel(at: string, timeZone: string, today: string) {
   const when = farmClock(timeZone, new Date(at));
