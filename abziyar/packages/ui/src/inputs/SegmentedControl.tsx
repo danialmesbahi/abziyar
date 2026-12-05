@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, View } from 'react-native';
+import { Animated, Platform, Pressable, View } from 'react-native';
 import { duration } from '@abziyar/tokens/typed';
 import { enterEase, useReducedMotion } from '../theme/Motion';
 import { radius, size } from '@abziyar/tokens/typed';
@@ -28,7 +28,14 @@ export function SegmentedControl<K extends string>({ segments, value, onChange, 
   const x = useRef(new Animated.Value(0)).current;
   const width = useRef(new Animated.Value(0)).current;
   const placed = useRef(false);
-  const target = frames[value];
+  // iOS and Android read `left` as the start edge in RTL, while layout x is physical, so there the thumb is
+  // placed from the track's other edge. RTL is read from the layout itself (first segment on the right). Web keeps x.
+  const [track, setTrack] = useState(0);
+  const first = segments[0] && frames[segments[0].key];
+  const last = segments.length > 1 ? frames[segments[segments.length - 1]!.key] : undefined;
+  const swap = Platform.OS !== 'web' && !!first && !!last && first.x > last.x;
+  const frame = frames[value];
+  const target = frame && (!swap || track) ? { x: swap ? track - frame.x - frame.width : frame.x, width: frame.width } : undefined;
   useEffect(() => {
     if (!target) return;
     if (!placed.current || reduced) {
@@ -45,7 +52,7 @@ export function SegmentedControl<K extends string>({ segments, value, onChange, 
     return () => anim.stop();
   }, [target?.x, target?.width, reduced, x, width]);
   return (
-    <View accessibilityRole="tablist" style={{ height: h, flexDirection: 'row', backgroundColor: c.segTrack, borderRadius: radius.pill, padding: 3, gap: 2 }}>
+    <View accessibilityRole="tablist" onLayout={(e) => setTrack(e.nativeEvent.layout.width)} style={{ height: h, flexDirection: 'row', backgroundColor: c.segTrack, borderRadius: radius.pill, padding: 3, gap: 2 }}>
       {target ? (
         <Animated.View
           pointerEvents="none"
