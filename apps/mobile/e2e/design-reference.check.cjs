@@ -260,7 +260,7 @@ async function appBoards(browser, base, scheme, wide, persona) {
       let png, previous, stable = 0;
       const deadline = Date.now() + 5000;
       while (Date.now() < deadline) {
-        png = await p.screenshot({ animations: 'disabled', caret: 'hide' });
+        png = await p.screenshot({ animations: 'disabled', caret: name === 'phone-login' ? 'initial' : 'hide' });
         stable = previous?.equals(png) ? stable + 1 : 0;
         if (stable === 2) break;
         previous = png;
@@ -302,7 +302,21 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await p.setViewportSize({ width: 1440, height: 860 });
     }
     await field('شماره موبایل').fill('09123456789');
-    if (!wide) await shot('phone-login');
+    if (!wide) {
+      await shot('phone-login');
+      const phone = field('شماره موبایل');
+      const marker = p.locator('.abz-phone-caret-mark');
+      assert.equal(await marker.isVisible(), true);
+      await phone.press('Shift+ArrowLeft');
+      await marker.waitFor({ state: 'hidden' });
+      assert.equal(await phone.evaluate(e => e.selectionStart < e.selectionEnd), true);
+      await phone.press('End');
+      await marker.waitFor({ state: 'visible' });
+      await phone.dispatchEvent('compositionstart');
+      await marker.waitFor({ state: 'hidden' });
+      await phone.dispatchEvent('compositionend');
+      await marker.waitFor({ state: 'visible' });
+    }
     const route = p.url();
     await button('دریافت کد').click();
     const otp = field('کد تأیید');

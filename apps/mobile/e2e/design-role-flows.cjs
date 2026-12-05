@@ -80,8 +80,9 @@ async function captureMeal(page, shot) {
   await setTime('08');
   await amount.fill('6');
   await button('غذا داده نشد').click();
-  await text('اکسیژن پایین است').click();
+  await text('اکسیژن پایین است').waitFor();
   await shot('phone-meal-skip');
+  await page.getByRole('radio', { name: 'اکسیژن پایین است', exact: true }).click();
   await button('ثبت دلیل').click();
   for (const pond of ['۴', '۵']) {
     await text('استخر ' + pond).waitFor();

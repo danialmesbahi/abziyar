@@ -1,9 +1,10 @@
 import { formatIranMobile, normalizeIranMobile, toPersianDigits } from '@abziyar/domain';
-import { AzText, Button, TextField } from '@abziyar/ui';
+import { AzText, Button, TextField, useAz } from '@abziyar/ui';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Platform, View, useWindowDimensions } from 'react-native';
 import { AuthFrame, RememberBrowser } from '@/components/auth-frame';
+import { usePhoneCaret } from '@/components/phone-caret';
 import { VerifyScreen, type Challenge } from './verify';
 import { api, errorMessage } from '@/utils/api';
 
@@ -15,6 +16,9 @@ export function SignInScreen() {
   const pending = useRef(false);
   const desktop = useWindowDimensions().width >= 840;
   const [challenge, setChallenge] = useState<Challenge | null>(null);
+  const phoneId = useId();
+  const { c } = useAz();
+  usePhoneCaret(phoneId, !desktop && !challenge, c.focus);
   const normal = normalizeIranMobile(mobile);
 
   async function submit() {
@@ -57,6 +61,7 @@ export function SignInScreen() {
         </AzText>
       )}
       <TextField
+        nativeID={phoneId}
         label="شماره موبایل"
         desk={desktop}
         helper={desktop ? 'همان شماره‌ای که مزرعه با آن دعوتتان کرده' : undefined}

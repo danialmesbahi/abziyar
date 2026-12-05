@@ -1,0 +1,19 @@
+.abz-phone-caret {
+  position: absolute;
+  inset-block: 0;
+  direction: ltr;
+  align-items: center;
+  white-space: pre;
+  pointer-events: none;
+  user-select: none;
+}
+.abz-phone-caret-mark {
+  width: 2px;
+  height: 22px;
+  margin-left: 2px;
+  border-radius: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .abz-phone-caret-mark { animation: abz-phone-caret-blink 1s step-end infinite; }
+  @keyframes abz-phone-caret-blink { 50% { opacity: 0; } }
+}
