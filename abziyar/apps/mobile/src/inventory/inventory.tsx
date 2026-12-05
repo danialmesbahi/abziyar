@@ -61,6 +61,8 @@ const grouped = (typed: string) => {
   const [int = '', frac] = typed.split('.');
   return faDigits(int.replace(/\B(?=(\d{3})+(?!\d))/g, '٬') + (frac === undefined ? '' : '٫' + frac));
 };
+/** Days of feed left at or under which the desktop table marks a feed «کم» (board ب۱-۳: ۶ days is low, ۱۱ is not). */
+const LOW_DAYS = 7;
 const coverage = (item: Item) =>
   item.dailyUse > 0 ? Math.max(0, Math.floor(item.balance / item.dailyUse)) : null;
 const asDate = (date: string) =>
@@ -201,9 +203,22 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
       if (mounted.current) setWorking(false);
     }
   }
+  const openForm = (next: Mode) => {
+    setError('');
+    setMode(next);
+  };
+  const deskActions = wide && data && (
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      {canCount && data.items.length > 0 && (
+        <Button label="شمارش و اصلاح موجودی" kind="secondary" size="desk" onPress={() => openForm('counted')} />
+      )}
+      {writable && <Button label="ورود خوراک" size="desk" onPress={() => openForm('received')} />}
+    </View>
+  );
   return (
     <>
-      <View style={{ gap: wide ? 4 : 2, marginBottom: wide ? 0 : 2 }}>
+      <View style={wide ? { flexDirection: 'row', alignItems: 'flex-start', gap: 16 } : undefined}>
+      <View style={{ gap: wide ? 4 : 2, marginBottom: wide ? 0 : 2, flex: wide ? 1 : undefined }}>
         <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header" style={wide ? undefined : { letterSpacing: -0.2 }}>
           انبار
         </AzText>
@@ -214,6 +229,8 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
               ? 'موجودی تا ' + clock(data.asOf, data.timeZone) + ' امروز'
               : farm.name}
         </AzText>
+      </View>
+      {deskActions}
       </View>
       {!!error && (
         <View style={{ gap: 8 }}>
@@ -248,18 +265,29 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
       {!!pendingCount && <AzText color="text2">{faDigits(pendingCount) + ' ثبت در صف ارسال'}</AzText>}
       {data && (
         <>
-          {writable && wide && (
-            <Button
-              label="ورود خوراک"
-              size="desk"
-              style={{ alignSelf: 'flex-start' }}
-              onPress={() => {
-                setError('');
-                setMode('received');
-              }}
+          {data.items.length && wide ? (
+            <DeskTable
+              columns={[1.4, 1, 1, 1, 1]}
+              head={['خوراک', 'موجودی', 'مصرف روزانه', 'کافی برای', 'وضعیت']}
+              rows={data.items.map((item) => {
+                const days = coverage(item);
+                return {
+                  key: item.id,
+                  cells: [
+                    item.name,
+                    weight(item.balance) + ' کیلو',
+                    item.dailyUse > 0 ? weight(item.dailyUse) + ' کیلو' : '—',
+                    item.balance < 0 || days == null ? '—' : 'حدود ' + faDigits(days) + ' روز',
+                    item.balance < 0 ? (
+                      <StatusPill tone="warn" label="منفی" icon={null} />
+                    ) : days != null && days <= LOW_DAYS ? (
+                      <StatusPill tone="warn" label="کم" icon={null} />
+                    ) : null,
+                  ],
+                };
+              })}
             />
-          )}
-          {data.items.length ? (
+          ) : data.items.length ? (
             <ListGroup>
               {data.items.map((item) => {
                 const days = coverage(item);
@@ -285,7 +313,7 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
               <AzText color="text2">هنوز خوراکی در انبار ثبت نشده است.</AzText>
             </Card>
           )}
-          {canCount && data.items.length > 0 && (
+          {canCount && !wide && data.items.length > 0 && (
             <Button
               label="شمارش و اصلاح موجودی"
               kind="secondary"
@@ -298,6 +326,26 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
           {data.movements.length > 0 && (
             <>
               <SectionHeader title="گردش‌های اخیر" />
+              {wide ? (
+                <DeskTable
+                  columns={[1.2, 1, 1.4, 1, 1.2]}
+                  head={['گردش', 'مقدار', 'خوراک یا استخرها', 'ثبت‌کننده', 'زمان']}
+                  rows={data.movements.map((m) => {
+                    const round = m.kind === 'consumed' && m.meal != null;
+                    return {
+                      key: m.id,
+                      sub: m.reason,
+                      cells: [
+                        movementName[m.kind] + (round ? ' ' + faDigits(m.meal!) : ''),
+                        (m.kg < 0 ? 'منفی ' : '') + formatNumber(Math.abs(m.kg), { decimals: round ? 1 : undefined }) + ' کیلو',
+                        round ? (m.ponds ? faDigits(m.ponds) + ' استخر' : '—') : shortName(m.name),
+                        m.actor ?? '—',
+                        when(m, data),
+                      ],
+                    };
+                  })}
+                />
+              ) : (
               <ListGroup>
                 {data.movements.map((m) => {
                   const round = m.kind === 'consumed' && m.meal != null;
@@ -318,6 +366,7 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
                   );
                 })}
               </ListGroup>
+              )}
             </>
           )}
           {writable && !wide && (
@@ -601,5 +650,49 @@ function StockForm({
         <Button full size="lg" disabled={!valid || busy} loading={busy} label={action} onPress={save} />
       </View>
     </Sheet>
+  );
+}
+
+/** Desktop table (board `.d-table`): 18 radius surface, a 13/600 grey head row and 50 high rows with hairlines. */
+function DeskTable({
+  columns,
+  head,
+  rows,
+}: {
+  columns: number[];
+  head: string[];
+  rows: { key: string; cells: React.ReactNode[]; sub?: string }[];
+}) {
+  const { c } = useAz();
+  const cell = (i: number) => ({ flex: columns[i], flexBasis: 0, minWidth: 0 });
+  return (
+    <View style={{ backgroundColor: c.surface, borderRadius: 18, overflow: 'hidden' }}>
+      <View style={{ flexDirection: 'row', gap: 12, paddingVertical: 11, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: c.border }}>
+        {head.map((h, i) => (
+          <AzText key={h} variant="footnote" weight={600} color="text3" style={cell(i)}>
+            {h}
+          </AzText>
+        ))}
+      </View>
+      {rows.map((r, n) => (
+        <View
+          key={r.key}
+          style={{ paddingVertical: 8, paddingHorizontal: 16, minHeight: 50, justifyContent: 'center', borderTopWidth: n ? 1 : 0, borderColor: c.border }}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            {r.cells.map((v, i) => (
+              <View key={i} style={[cell(i), { alignItems: 'flex-start' }]}>
+                {typeof v === 'string' ? <AzText variant="dBody">{v}</AzText> : v}
+              </View>
+            ))}
+          </View>
+          {r.sub ? (
+            <AzText variant="caption" weight={400} color="text3" style={{ lineHeight: 18 }}>
+              {r.sub}
+            </AzText>
+          ) : null}
+        </View>
+      ))}
+    </View>
   );
 }
