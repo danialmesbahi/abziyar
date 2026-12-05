@@ -389,6 +389,12 @@ export function MealRound({
   };
   const summary = review || locked;
   const itemName = (id: string) => items.find((i) => i.id === id)?.name ?? '—';
+  // The compact review uses the feed label without the repeated catalogue category.
+  const reviewItemName = (id: string) => {
+    const full = itemName(id);
+    const short = full.replace(/^خوراک پرورش[،,]\s*|^خوراک\s+/, '').trim();
+    return short || full;
+  };
   const activeRows = pond ? [pond] : [];
   const activePond = ponds.find((p) => p.id === focused) ?? pond;
   const columns: ViewStyle[] = [
@@ -488,7 +494,7 @@ export function MealRound({
               const values = [
                 faDigits(p.label),
                 r.saved && !r.reason ? formatNumber(parseNumber(r.amount), { decimals: 1 }) : '—',
-                r.saved && !r.reason ? itemName(r.item) : '—',
+                r.saved && !r.reason ? reviewItemName(r.item) : '—',
                 r.result && r.result.status !== 'applied'
                   ? 'پذیرفته نشد'
                   : r.reason
@@ -540,7 +546,7 @@ export function MealRound({
             </View>
             <AzText variant="footnote" color="text2">
               {'از انبار: ' +
-                Array.from(sums, ([id, kg]) => itemName(id) + ' ' + formatNumber(kg, { decimals: 1 })).join(
+                Array.from(sums, ([id, kg]) => reviewItemName(id) + ' ' + formatNumber(kg, { decimals: 1 })).join(
                   ' | ',
                 )}
             </AzText>
