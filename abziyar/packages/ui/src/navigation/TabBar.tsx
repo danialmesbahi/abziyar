@@ -66,7 +66,8 @@ export function TabBar<K extends string>({
         }}
       >
         <View>
-          <Icon size={24} color={color} weight={selected ? 'fill' : 'regular'} />
+          {/* Tablet rail (.t-rail span): icon 26 and a 15 label line; tab bar: 24 and 14. */}
+          <Icon size={rail ? 26 : 24} color={color} weight={selected ? 'fill' : 'regular'} />
           {badge ? (
             <CountBadge count={badge} style={{ position: 'absolute', top: -4, end: rail ? 0 : -12 }} />
           ) : null}
@@ -74,7 +75,7 @@ export function TabBar<K extends string>({
         <AzText
           variant="caption2"
           weight={selected ? 600 : 500}
-          style={{ color, lineHeight: 14 }}
+          style={{ color, lineHeight: rail ? 15 : 14 }}
           numberOfLines={1}
         >
           {label}
