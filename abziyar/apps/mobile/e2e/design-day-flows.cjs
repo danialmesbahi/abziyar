@@ -189,7 +189,8 @@ async function captureSurvival(page, wide, shot, verify, missing) {
     return;
   }
   await text('استخر ۳').click();
-  await button('ثبت برآورد بازماندگی').click();
+  // Phone پ-۴ opens it from the «بازماندگی» tile; desktop keeps the button.
+  await button(wide ? 'ثبت برآورد بازماندگی' : 'بازماندگی').click();
   await percent.fill('73');
   assert.equal(await page.getByRole('tab', { name: 'تور پرتابی', exact: true }).getAttribute('aria-selected'), 'true');
   assert.equal(await percent.evaluate(input => document.activeElement === input), true);

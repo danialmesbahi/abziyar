@@ -1,4 +1,4 @@
-import { type ComponentRef, useEffect, useRef, useState } from 'react';
+import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { FormPageModal } from '@/utils/form-page-modal';
 import {
@@ -32,12 +32,20 @@ type Props = {
   farm: string;
   canRecord: boolean;
   enqueue: (op: SyncOp) => Promise<void>;
+  /** Controlled by a «ثبت تازه» tile (frame پ-۴): only the form is rendered, opened by the parent. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Controlled mode draws the cycle tiles with the latest sample, this device's queued one included. */
+  renderSummary?: (sample: { day: string; weight: number } | null) => ReactNode;
 };
 type Local = { op: SyncOp; result?: OpResult };
 
-export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }: Props) {
+export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue, open, onOpenChange, renderSummary }: Props) {
   const { c } = useAz();
-  const [form, setForm] = useState(false);
+  const [ownForm, setOwnForm] = useState(false);
+  const controlled = open !== undefined;
+  const form = controlled ? open : ownForm;
+  const setForm = onOpenChange ?? setOwnForm;
   const [sampleCount, setCount] = useState('');
   const [sampleGrams, setGrams] = useState('');
   const [warning, setWarning] = useState(false);
@@ -227,6 +235,7 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }
   );
   return (
     <>
+      {!controlled && <>
       <SectionHeader title="وضعیت دوره" />
       <ListGroup>
         <ListRow
@@ -242,11 +251,13 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }
           }
         />
       </ListGroup>
+      </>}
+      {controlled && renderSummary?.(latest != null && latestDay ? { day: latestDay, weight: latest } : null)}
       {!!rejected && (
         <InlineWarning>سرور این زیست‌سنجی را نپذیرفت. ثبت‌های امروز را بررسی کنید.</InlineWarning>
       )}
       {!!error && !form && <InlineWarning>{error}</InlineWarning>}
-      {canRecord && !dayTaken && (
+      {!controlled && canRecord && !dayTaken && (
         <Button
           size={wide ? 'desk' : 'md'}
           label="زیست‌سنجی"
@@ -257,11 +268,11 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }
         />
       )}
       {wide ? (
-        <MotionModal visible={form} maxWidth={560} onClose={dismiss}>
+        <MotionModal visible={form && (!controlled || (canRecord && !dayTaken))} maxWidth={560} onClose={dismiss}>
           {panel}
         </MotionModal>
       ) : (
-        <FormPageModal visible={form} screen="biometry" onClose={dismiss}>
+        <FormPageModal visible={form && (!controlled || (canRecord && !dayTaken))} screen="biometry" onClose={dismiss}>
           <Screen
             top={<TopBar title={title} start={<BackButton label="انصراف" onPress={dismiss} />} />}
             footer={

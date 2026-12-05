@@ -46,15 +46,23 @@ export function PondSurvival({
   wide,
   access,
   summary = false,
+  open: openProp,
+  onOpenChange,
 }: {
   pond: DirectoryPond;
   day: string;
   wide: boolean;
   access?: Access;
   summary?: boolean;
+  /** Controlled by the «بازماندگی» tile (frame پ-۴); the parent remounts it with a new key to start fresh. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const { c } = useAz();
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const controlled = openProp !== undefined;
+  const open = controlled ? openProp : ownOpen;
+  const setOpen = onOpenChange ?? setOwnOpen;
   const [recordDay, setRecordDay] = useState(day);
   const [editingDay, setEditingDay] = useState(false);
   const [value, setValue] = useState('');
@@ -262,16 +270,17 @@ export function PondSurvival({
   return (
     <>
       {summary ? (
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
           <StatTile
             label="میانگین وزن"
-            value={pond.sample ? formatNumber(pond.sample.weight) + ' گرم' : 'قابل محاسبه نیست'}
+            value={pond.sample ? formatNumber(pond.sample.weight, { decimals: 1 }) + ' گرم' : 'قابل محاسبه نیست'}
             unavailable={!pond.sample}
             sub={
               pond.sample
                 ? 'زیست‌سنجی ' +
-                  formatNumber((Date.parse(day) - Date.parse(pond.sample.day)) / 86400000) +
-                  ' روز پیش'
+                  (pond.sample.day === day
+                    ? 'امروز'
+                    : formatNumber((Date.parse(day) - Date.parse(pond.sample.day)) / 86400000) + ' روز پیش')
                 : 'زیست‌سنجی ثبت نشده'
             }
           />
@@ -296,7 +305,7 @@ export function PondSurvival({
       )}
       {declined && <InlineWarning>سرور این برآورد را نپذیرفت. ثبت‌های امروز را بررسی کنید.</InlineWarning>}
       {!!error && !open && <InlineWarning>{error}</InlineWarning>}
-      {access?.canRecord && !taken && (
+      {!controlled && access?.canRecord && !taken && (
         <Button
           full={!wide}
           kind="secondary"
@@ -313,7 +322,7 @@ export function PondSurvival({
           }}
         />
       )}
-      {open &&
+      {open && (!controlled || (!!access?.canRecord && !taken)) &&
         (wide ? (
           <MotionModal visible maxWidth={560} onClose={cancel}>
             <View style={{ gap: 16, padding: 20, borderRadius: 22, backgroundColor: c.surface }}>

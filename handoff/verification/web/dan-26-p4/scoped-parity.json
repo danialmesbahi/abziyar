@@ -1,0 +1,195 @@
+{
+  "frame": "پ-۴",
+  "scenario": "phone-pond-detail",
+  "before": {
+    "dayDifferingPixels": 208235,
+    "nightDifferingPixels": 181741
+  },
+  "themes": {
+    "day": {
+      "status": "different-displayed-values",
+      "missingValues": [
+        "1,860",
+        "3.6",
+        "6:48",
+        "7:20"
+      ],
+      "extraValues": [
+        "6:15"
+      ],
+      "pixels": {
+        "status": "different-pixels",
+        "referenceSize": [
+          393,
+          798
+        ],
+        "actualSize": [
+          393,
+          798
+        ],
+        "differingPixels": 124702,
+        "totalPixels": 313614
+      }
+    },
+    "night": {
+      "status": "different-displayed-values",
+      "missingValues": [
+        "1,860",
+        "3.6",
+        "6:48",
+        "7:20"
+      ],
+      "extraValues": [
+        "6:15"
+      ],
+      "pixels": {
+        "status": "different-pixels",
+        "referenceSize": [
+          393,
+          798
+        ],
+        "actualSize": [
+          393,
+          798
+        ],
+        "differingPixels": 109071,
+        "totalPixels": 313614
+      }
+    }
+  },
+  "related": {
+    "ک۱۰-۱": {
+      "day": {
+        "status": "different-pixels",
+        "referenceSize": [
+          393,
+          539
+        ],
+        "actualSize": [
+          393,
+          539
+        ],
+        "differingPixels": 1726,
+        "totalPixels": 211827
+      },
+      "night": {
+        "status": "different-pixels",
+        "referenceSize": [
+          393,
+          539
+        ],
+        "actualSize": [
+          393,
+          539
+        ],
+        "differingPixels": 1700,
+        "totalPixels": 211827
+      }
+    },
+    "ک۱۰-۲": {
+      "day": {
+        "status": "different-displayed-values",
+        "missingValues": [
+          "12"
+        ],
+        "extraValues": [
+          "11"
+        ],
+        "pixels": {
+          "status": "different-pixels",
+          "referenceSize": [
+            393,
+            798
+          ],
+          "actualSize": [
+            393,
+            798
+          ],
+          "differingPixels": 2932,
+          "totalPixels": 313614
+        }
+      },
+      "night": {
+        "status": "different-displayed-values",
+        "missingValues": [
+          "12"
+        ],
+        "extraValues": [
+          "11"
+        ],
+        "pixels": {
+          "status": "different-pixels",
+          "referenceSize": [
+            393,
+            798
+          ],
+          "actualSize": [
+            393,
+            798
+          ],
+          "differingPixels": 1858,
+          "totalPixels": 313614
+        }
+      }
+    },
+    "ک۴-۱": {
+      "day": {
+        "status": "different-displayed-values",
+        "missingValues": [
+          "1",
+          "10:50"
+        ],
+        "extraValues": [
+          "6:10",
+          "6:15",
+          "6:18"
+        ],
+        "pixels": {
+          "status": "different-pixels",
+          "referenceSize": [
+            393,
+            539
+          ],
+          "actualSize": [
+            393,
+            539
+          ],
+          "differingPixels": 96893,
+          "totalPixels": 211827
+        }
+      },
+      "night": {
+        "status": "different-displayed-values",
+        "missingValues": [
+          "1",
+          "10:50"
+        ],
+        "extraValues": [
+          "6:10",
+          "6:15",
+          "6:18"
+        ],
+        "pixels": {
+          "status": "different-pixels",
+          "referenceSize": [
+            393,
+            539
+          ],
+          "actualSize": [
+            393,
+            539
+          ],
+          "differingPixels": 112342,
+          "totalPixels": 211827
+        }
+      }
+    }
+  },
+  "open": [
+    "ردیف «اندازه‌گیری دوباره» و برچسب اکسیژن ۳٫۶ ساعت ۶:۴۸: داده اندازه‌گیری دوباره در API نیست",
+    "زی‌توده ۱٬۸۶۰ کیلوگرم تخمینی: محاسبه زی‌توده (packages/domain standingBiomassKg) به API وصل نیست",
+    "ردیف «پیش‌بینی ۱۰ روز»: مشاور هوشمند ساخته نشده",
+    "کاشی‌های «یادداشت و عکس» و «برداشت» غیرفعال‌اند چون این ثبت‌ها ساخته نشده‌اند",
+    "مقصد «سابقه» در مرجع تعریف نشده؛ فهرست کامل قبلی استخر را باز می‌کند"
+  ]
+}

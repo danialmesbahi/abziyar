@@ -11,7 +11,9 @@ import {
   SectionHeader,
   SegmentedControl,
   StatusPill,
+  ActionTiles,
 } from '@abziyar/ui';
+import { BasketIcon, CameraIcon, CheckIcon, DropHalfIcon, HeartBreakIcon, PercentIcon, ScalesIcon } from 'phosphor-react-native';
 import { PondSurvival } from './pond-survival';
 import { PondBiometry } from './biometry';
 import type { SyncOp } from '@abziyar/sync';
@@ -59,6 +61,8 @@ export function PondDirectory({
 }) {
   const [history, setHistory] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
+  // «ثبت تازه» tiles open these forms; the survival form remounts on each open so it starts empty.
+  const [form, setForm] = useState<{ kind: 'biometry' | 'survival'; n: number } | null>(null);
   const directory: DirectoryPond[] =
     context.directory ??
     context.ponds.map((p) => ({
@@ -89,12 +93,12 @@ export function PondDirectory({
       p.meals == null ? '' : meals ? faDigits(p.meals) + ' از ' + faDigits(meals) : faDigits(p.meals);
     const meal = held ? 'وعده ' + faDigits(held.meal) + ' ' + held.skipReason : mealCount && 'وعده ' + mealCount;
     const line = biometryDue ? [age, 'زیست‌سنجی ' + faDigits(sampleAge!) + ' روز پیش'] : [age, oxygen, meal];
-    return { morning, critical, age, oxygen, mealCount, biometryDue, line: line.filter(Boolean).join(' | ') };
+    return { morning, critical, age, oxygen, mealCount, held, biometryDue, line: line.filter(Boolean).join(' | ') };
   }
   const selectedPond = directory.find((p) => selected === p.id);
   if (selectedPond) {
     const p = selectedPond;
-    const { age, critical, oxygen, morning, mealCount } = details(p);
+    const { age, critical, oxygen, morning, mealCount, held } = details(p);
     const stocked =
       p.stockedOn &&
       new Intl.DateTimeFormat('fa-IR', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(
@@ -103,7 +107,7 @@ export function PondDirectory({
     const compact = !wide && !!p.cycleId && !!biometry && !p.survival && !morning &&
       !p.meals && p.mortalities == null && !!p.sample;
     if (compact && history !== p.id) return <>
-      <View style={{ marginHorizontal: -16, marginTop: -26, marginBottom: -8 }}>
+      <View style={{ marginHorizontal: -16, marginTop: -2, marginBottom: -8 }}>
         <TopBar title={'استخر ' + faDigits(p.label)}
           start={<BackButton label="استخرها" onPress={() => open(null)} />}
           end={<GlassButton label="سابقه" showLabel onPress={() => setHistory(p.id)} />} />
@@ -114,9 +118,74 @@ export function PondDirectory({
       <SectionHeader title="وضعیت دوره" />
       <PondSurvival key={p.cycleId + context.day} pond={p} day={context.day} access={biometry} wide={false} summary/>
     </>;
+    const clock = (at: string) =>
+      new Intl.DateTimeFormat('fa-IR', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: context.timeZone }).format(new Date(at));
+    const reading = morning && (morning.oxygen != null || morning.temp != null);
+    // Frame پ-۴: the phone page of an open cycle. «سابقه» shows the detailed list below it.
+    if (!wide && !compact && p.cycleId && history !== p.id) return <>
+      <View style={{ marginHorizontal: -16, marginTop: -2, marginBottom: -8 }}>
+        <TopBar title={'استخر ' + faDigits(p.label)}
+          start={<BackButton label="استخرها" onPress={() => open(null)} />}
+          end={<GlassButton label="سابقه" showLabel onPress={() => setHistory(p.id)} />} />
+      </View>
+      <View style={{ gap: 6 }}>
+        <AzText variant="footnote" color="text2">
+          {[age && age + ' دوره', stocked && 'ذخیره‌سازی ' + stocked].filter(Boolean).join(' | ')}
+        </AzText>
+        {morning?.oxygen != null && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <StatusPill tone={critical ? 'crit' : 'neutral'} icon={critical ? undefined : null}
+              label={'اکسیژن ' + decimal(morning.oxygen) + (morning.occurredAt ? ' | ' + clock(morning.occurredAt) : '')} />
+            {morning.actionAt && <StatusPill tone="neutral" icon={null} label={'هواده روشن ' + clock(morning.actionAt)} />}
+          </View>
+        )}
+      </View>
+      <SectionHeader title="امروز" />
+      <ListGroup>
+        <ListRow
+          title="اکسیژن و دمای صبح"
+          icon={reading ? CheckIcon : undefined}
+          value={
+            reading
+              ? [morning.oxygen, morning.temp].map((n) => (n == null ? '—' : decimal(n))).join(' | ')
+              : morning?.skipped
+                ? 'اندازه‌گیری نشد'
+                : 'ثبت نشده'
+          }
+        />
+        <ListRow
+          title="وعده‌ها"
+          value={mealCount || 'داده‌ای در دسترس نیست'}
+          subtitle={held ? 'وعده ' + faDigits(held.meal) + ' نگه داشته شد' : undefined}
+        />
+        <ListRow title="تلفات" value={p.mortalities == null ? 'ثبت نشده' : faDigits(p.mortalities)} />
+      </ListGroup>
+      <SectionHeader title="ثبت تازه" />
+      <ActionTiles items={[
+        { label: 'تلفات', icon: HeartBreakIcon, onPress: observe && (() => observe('mortality', p.id)), disabled: !observe },
+        { label: 'تعویض آب', icon: DropHalfIcon, onPress: observe && (() => observe('exchange', p.id)), disabled: !observe },
+        // Not built yet: notes and photos (ک۹), harvest (ک۱۰).
+        { label: 'یادداشت و عکس', icon: CameraIcon, disabled: true },
+        { label: 'زیست‌سنجی', icon: ScalesIcon, onPress: () => setForm({ kind: 'biometry', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord },
+        { label: 'بازماندگی', icon: PercentIcon, onPress: () => setForm({ kind: 'survival', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord },
+        { label: 'برداشت', icon: BasketIcon, disabled: true },
+      ]} />
+      <SectionHeader title="وضعیت دوره" />
+      {(() => {
+        const tiles = (sample: DirectoryPond['sample']) => (
+          <PondSurvival key={p.cycleId + context.day + ':' + (form?.kind === 'survival' ? form.n : 0)} pond={{ ...p, sample }}
+            day={context.day} access={biometry} wide={false} summary
+            open={form?.kind === 'survival'} onOpenChange={(v) => { if (!v) setForm(null); }} />
+        );
+        return biometry ? (
+          <PondBiometry key={p.cycleId} pond={p} day={context.day} wide={false} {...biometry} renderSummary={tiles}
+            open={form?.kind === 'biometry'} onOpenChange={(v) => { if (!v) setForm(null); }} />
+        ) : tiles(p.sample);
+      })()}
+    </>;
     return (
       <>
-        <BackButton label="استخرها" onPress={() => { if (compact) setHistory(null); else open(null); }} />
+        <BackButton label="استخرها" onPress={() => { if (history === p.id) setHistory(null); else open(null); }} />
         <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header">
           {'استخر ' + faDigits(p.label)}
         </AzText>

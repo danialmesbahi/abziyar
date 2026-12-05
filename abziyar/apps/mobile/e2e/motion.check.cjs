@@ -355,7 +355,7 @@ async function additionalFlows(browser, engine, base, preference) {
           await page.getByTestId('az-modal-presentation').waitFor({state:'hidden'});
           await opening('biometry-page','route-key:biometry',button('زیست‌سنجی'));
         }else{
-          await opening('survival-page','route-key:pond-survival',button('ثبت برآورد بازماندگی'));
+          await opening('survival-page','route-key:pond-survival',button('ثبت برآورد بازماندگی').or(button('بازماندگی')));
         }
       }
     }catch(error){report.errors.push({engine,preference,persona,message:error.message});}
