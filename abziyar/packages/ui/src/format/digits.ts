@@ -14,6 +14,14 @@ export function faDigits(input: string | number): string {
   });
 }
 
+/**
+ * Marks a run of numbers as right-to-left («۲٫۸ | ۲۸٫۴»). Persian digits are weak for bidi, so a value made
+ * only of numbers and «|» otherwise lays out left to right and the first number lands on the left.
+ */
+export function rtlRun(input: string): string {
+  return '\u200F' + input;
+}
+
 /** Turns Persian/Arabic digits and separators back into a plain Latin number string ("2.8"). */
 export function latinDigits(input: string): string {
   return input

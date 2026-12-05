@@ -5,6 +5,7 @@ import {
   TopBar,
   Card,
   faDigits,
+  rtlRun,
   formatNumber,
   ListGroup,
   ListRow,
@@ -150,7 +151,7 @@ export function PondDirectory({
             icon={reading ? CheckIcon : undefined}
             value={
               reading
-                ? [morning.oxygen, morning.temp].map((n) => (n == null ? '—' : decimal(n))).join(' | ')
+                ? rtlRun([morning.oxygen, morning.temp].map((n) => (n == null ? '—' : decimal(n))).join(' | '))
                 : morning?.skipped
                   ? 'اندازه‌گیری نشد'
                   : 'ثبت نشده'
@@ -262,7 +263,7 @@ export function PondDirectory({
                 title="اکسیژن و دمای صبح"
                 value={
                   morning && (morning.oxygen != null || morning.temp != null)
-                    ? [morning.oxygen, morning.temp].map((n) => (n == null ? '—' : decimal(n))).join(' | ')
+                    ? rtlRun([morning.oxygen, morning.temp].map((n) => (n == null ? '—' : decimal(n))).join(' | '))
                     : morning?.skipped
                       ? 'اندازه‌گیری نشد'
                       : 'ثبت نشده'

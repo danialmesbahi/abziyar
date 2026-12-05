@@ -3,7 +3,7 @@ export { useReducedMotion } from './theme/Motion';
 // Import fonts separately: `import { useAzFonts } from '@abziyar/ui/fonts'`.
 export { AzThemeProvider, AzScheme, useAz, type AzTheme, type SchemePreference } from './theme/ThemeProvider';
 export { FONT_FAMILY, fontFamily } from './theme/fontFamily';
-export { faDigits, latinDigits, formatNumber, parseNumber, cleanNumberInput, DECIMAL, THOUSANDS } from './format/digits';
+export { faDigits, rtlRun, latinDigits, formatNumber, parseNumber, cleanNumberInput, DECIMAL, THOUSANDS } from './format/digits';
 
 export { AzText, textStyle, type AzTextProps, type TypeVariant } from './primitives/AzText';
 export { GlassScene } from './primitives/GlassScene';
