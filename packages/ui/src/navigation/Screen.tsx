@@ -1,5 +1,12 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAz } from '../theme/ThemeProvider';
 
@@ -9,10 +16,28 @@ import { useAz } from '../theme/ThemeProvider';
  * Without `scroll` the content fills the screen and moves up with the keyboard on iOS (a bottom button stays visible).
  * `maxWidth` centres the content column on wide screens (desktop and web), e.g. 480 for sign-in.
  */
-export function Screen({ children, top, scroll = true, grey, bottomSpace = 16, maxWidth, contentStyle }: { children: ReactNode; top?: ReactNode; scroll?: boolean; grey?: boolean; bottomSpace?: number; maxWidth?: number; contentStyle?: StyleProp<ViewStyle> }) {
+export function Screen({
+  children,
+  top,
+  scroll = true,
+  grey,
+  gradientHeight = 300,
+  bottomSpace = 16,
+  maxWidth,
+  contentStyle,
+}: {
+  children: ReactNode;
+  top?: ReactNode;
+  scroll?: boolean;
+  grey?: boolean;
+  gradientHeight?: number;
+  bottomSpace?: number;
+  maxWidth?: number;
+  contentStyle?: StyleProp<ViewStyle>;
+}) {
   const { c } = useAz();
   const insets = useSafeAreaInsets();
-  const bg = grey ? undefined : `linear-gradient(180deg, ${c.bgTint} 0px, ${c.bg} 300px)`;
+  const bg = grey ? undefined : `linear-gradient(180deg, ${c.bgTint} 0px, ${c.bg} ${gradientHeight}px)`;
   const pad: StyleProp<ViewStyle> = [
     { paddingTop: 8, paddingHorizontal: 16, paddingBottom: bottomSpace + insets.bottom, gap: 16 },
     maxWidth ? { width: '100%', maxWidth, alignSelf: 'center' } : null,
@@ -22,7 +47,11 @@ export function Screen({ children, top, scroll = true, grey, bottomSpace = 16, m
     <View style={{ flex: 1, backgroundColor: c.bg, backgroundImage: bg, paddingTop: insets.top }}>
       {top}
       {scroll ? (
-        <ScrollView contentContainerStyle={pad} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        <ScrollView
+          contentContainerStyle={pad}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+        >
           {children}
         </ScrollView>
       ) : (

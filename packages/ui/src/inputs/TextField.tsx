@@ -6,11 +6,17 @@ import { AzText, textStyle } from '../primitives/AzText';
 import { ring } from '../primitives/shadow';
 import { FieldFrame, INPUT_RESET, type FieldFrameProps } from './Field';
 
-export interface TextFieldProps extends Omit<TextInputProps, 'style' | 'editable'>, Omit<FieldFrameProps, 'children'> {
+export interface TextFieldProps
+  extends Omit<TextInputProps, 'style' | 'editable'>,
+    Omit<FieldFrameProps, 'children'> {
   ref?: import('react').Ref<import('react').ComponentRef<typeof TextInput>>;
   disabled?: boolean;
   /** Read-only: shown, never edited (e.g. the farm name for an expert). */
   readOnly?: boolean;
+  /** Keep the active form surface for the confirmed mobile number above the OTP. */
+  confirmedNumber?: boolean;
+  /** Localized display over an uncontrolled native telephone input, preserving IME edits. */
+  displayValue?: string;
   /** Left-to-right content inside an RTL form: phone numbers, codes. */
   ltr?: boolean;
   /** Desktop size: 36 high, 15 text. */
@@ -20,10 +26,35 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style' | 'editable
 }
 
 /** Text field: 48 on phones (17 text, radius 14), 36 on desktop; white control fill, 1px edge, 2px focus ring. */
-export function TextField({ label, labelNote, helper, error, warning, disabled, readOnly, ltr, desk, unit, multiline, onFocus, onBlur, ...input }: TextFieldProps) {
+export function TextField({
+  label,
+  labelNote,
+  helper,
+  error,
+  warning,
+  disabled,
+  readOnly,
+  confirmedNumber,
+  displayValue,
+  ltr,
+  desk,
+  unit,
+  multiline,
+  onFocus,
+  onBlur,
+  ...input
+}: TextFieldProps) {
   const { c } = useAz();
   const [focus, setFocus] = useState(false);
-  const edge = error ? ring(2, c.crit) : warning ? ring(2, c.warnDot) : focus ? ring(2, c.focus) : disabled || readOnly ? undefined : ring(1, c.controlLine);
+  const edge = error
+    ? ring(2, c.crit)
+    : warning
+      ? ring(2, c.warnDot)
+      : focus
+        ? ring(2, c.focus)
+        : disabled || (readOnly && !confirmedNumber)
+          ? undefined
+          : ring(1, c.controlLine);
   const h = desk ? size.dField : size.field;
   return (
     <FieldFrame label={label} labelNote={labelNote} helper={helper} error={error} warning={warning}>
@@ -31,7 +62,7 @@ export function TextField({ label, labelNote, helper, error, warning, disabled, 
         style={{
           minHeight: multiline ? 112 : h,
           borderRadius: desk ? radius.dField : radius.md,
-          backgroundColor: disabled || readOnly ? c.fill1 : c.control,
+          backgroundColor: disabled || (readOnly && !confirmedNumber) ? c.fill1 : c.control,
           boxShadow: edge,
           paddingHorizontal: desk ? 12 : 14,
           paddingVertical: multiline ? 12 : 0,
@@ -48,15 +79,53 @@ export function TextField({ label, labelNote, helper, error, warning, disabled, 
           accessibilityLabel={input.accessibilityLabel ?? label}
           placeholderTextColor={c.text3}
           selectionColor={c.focus}
-          onFocus={(e) => { setFocus(true); onFocus?.(e); }}
-          onBlur={(e) => { setFocus(false); onBlur?.(e); }}
+          onFocus={(e) => {
+            setFocus(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocus(false);
+            onBlur?.(e);
+          }}
           style={[
             textStyle(desk ? 'dBody' : 'body'),
             INPUT_RESET,
-            { flex: 1, color: disabled ? c.textDisabled : c.text, paddingVertical: 0, textAlign: ltr ? 'left' : 'right', writingDirection: ltr ? 'ltr' : 'rtl', minHeight: multiline ? 88 : undefined, textAlignVertical: multiline ? 'top' : 'center' },
+            {
+              flex: 1,
+              color: displayValue ? 'transparent' : disabled ? c.textDisabled : c.text,
+              paddingVertical: 0,
+              textAlign: ltr && !confirmedNumber ? 'left' : 'right',
+              writingDirection: ltr ? 'ltr' : 'rtl',
+              minHeight: multiline ? 88 : undefined,
+              textAlignVertical: multiline ? 'top' : 'center',
+            },
           ]}
         />
-        {unit ? <AzText variant="subhead" color={disabled ? 'textDisabled' : 'text2'}>{unit}</AzText> : null}
+        {displayValue ? (
+          <View
+            pointerEvents="none"
+            accessible={false}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={{
+              position: 'absolute',
+              left: desk ? 12 : 14,
+              right: desk ? 12 : 14,
+              top: 0,
+              bottom: 0,
+              justifyContent: 'center',
+            }}
+          >
+            <AzText variant={desk ? 'dBody' : 'body'} align="left" style={{ writingDirection: 'ltr' }}>
+              {displayValue}
+            </AzText>
+          </View>
+        ) : null}
+        {unit ? (
+          <AzText variant="subhead" color={disabled ? 'textDisabled' : 'text2'}>
+            {unit}
+          </AzText>
+        ) : null}
       </View>
     </FieldFrame>
   );

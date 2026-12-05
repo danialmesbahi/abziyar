@@ -3,7 +3,7 @@ import type { OpResult, SyncOp, skipReasons } from '@abziyar/sync';
 export type SkipReason = (typeof skipReasons)[number];
 export const reasonLabel: Record<SkipReason, string> = {
   empty_pond: 'استخر خالی است',
-  equipment_failure: 'دستگاه خراب است',
+  equipment_failure: 'دستگاه اندازه‌گیری خراب است',
   inaccessible: 'دسترسی نشد',
   other: 'دلیل دیگر',
 };
@@ -38,6 +38,7 @@ export type Form = {
   time: string;
   reason?: SkipReason;
   note: string;
+  oxygenAlert?: { value: number; time: string; action: 'started' | 'later'; actionAt?: string };
   confirmed: Partial<Record<Field, Confirmation>>;
 };
 export type Row = {
@@ -59,6 +60,7 @@ export type Round = {
   current: string | null;
   rows: Record<string, Row>;
   scratch: Record<string, Form>;
+  pendingCritical?: { pondId: string; form: Form; threshold: number; resumeSave: boolean };
   submitted?: boolean;
   submittedAt?: string;
 };
@@ -73,7 +75,10 @@ export function farmClock(timeZone: string, date = new Date()) {
     hourCycle: 'h23',
   }).formatToParts(date);
   const get = (key: string) => parts.find((p) => p.type === key)!.value;
-  return { day: [get('year'), get('month'), get('day')].join('-'), time: get('hour') + ':' + get('minute') };
+  return {
+    day: [get('year'), get('month'), get('day')].join('-'),
+    time: get('hour') + ':' + get('minute'),
+  };
 }
 export const emptyForm = (): Form => ({ oxygen: '', temp: '', time: '', note: '', confirmed: {} });
 
@@ -115,7 +120,8 @@ export function inspect(form: Form, pond: Pond) {
       (previous !== null && Math.abs(previous - value) > 3.0000001) ||
       (field === 'oxygen' ? value > 15 : value < 20 || value > 35);
     const consent = form.confirmed[field];
-    if (unusual && !(consent && consent.value === value && consent.previous === previous)) needs.push(field);
+    if (unusual && !(consent && consent.value === value && consent.previous === previous))
+      needs.push(field);
   }
   return { errors, needs };
 }

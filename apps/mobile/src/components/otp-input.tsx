@@ -35,10 +35,10 @@ export function OtpInput({ length, value, onChange, error, disabled }: Props) {
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={[styles.row, { gap: 8 }]}
+        style={[styles.row, { gap: 10 }]}
       >
         {boxes.map((d, i) => {
-          const active = focused && i === Math.min(value.length, length - 1);
+          const active = !disabled && focused && i === Math.min(value.length, length - 1);
           return (
             <View
               key={i}
@@ -52,7 +52,9 @@ export function OtpInput({ length, value, onChange, error, disabled }: Props) {
                 },
               ]}
             >
-              <AzText variant="numEntry">{d ? toPersianDigits(d) : ''}</AzText>
+              <AzText variant="title2" style={{ fontSize: 28, lineHeight: 36 }}>
+                {d ? toPersianDigits(d) : ''}
+              </AzText>
             </View>
           );
         })}
@@ -69,7 +71,7 @@ export function OtpInput({ length, value, onChange, error, disabled }: Props) {
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         editable={!disabled}
-        autoFocus
+        autoFocus={!disabled}
         keyboardType="number-pad"
         textContentType="oneTimeCode"
         autoComplete="one-time-code"
@@ -84,7 +86,7 @@ export function OtpInput({ length, value, onChange, error, disabled }: Props) {
 const styles = StyleSheet.create({
   wrap: { alignSelf: 'stretch' },
   row: { flexDirection: 'row', direction: 'ltr', justifyContent: 'center' },
-  box: { width: 56, height: 64, alignItems: 'center', justifyContent: 'center' },
+  box: { width: 52, maxWidth: '17%', height: 62, alignItems: 'center', justifyContent: 'center' },
   hidden: {
     position: 'absolute',
     top: 0,

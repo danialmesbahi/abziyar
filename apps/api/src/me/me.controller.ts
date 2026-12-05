@@ -1,4 +1,12 @@
-import { Controller, ForbiddenException, Get, Inject, Param, ParseUUIDPipe, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  ForbiddenException,
+  Get,
+  Inject,
+  Param,
+  ParseUUIDPipe,
+  UseGuards,
+} from '@nestjs/common';
 import {
   type Db,
   farms,
@@ -127,7 +135,12 @@ export class MeController {
         .from(users)
         .where(eq(users.id, auth.userId));
       const farmRows = await tx
-        .select({ id: farms.id, name: farms.name, role: memberships.role })
+        .select({
+          id: farms.id,
+          name: farms.name,
+          role: memberships.role,
+          pondCount: tx.$count(ponds, eq(ponds.farmId, farms.id)),
+        })
         .from(memberships)
         .innerJoin(farms, eq(farms.id, memberships.farmId))
         .where(and(eq(memberships.userId, auth.userId), isNull(memberships.revokedAt)))

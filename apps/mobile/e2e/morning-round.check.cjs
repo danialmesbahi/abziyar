@@ -61,7 +61,8 @@ async function run(browserType, base, out) {
     await page.getByText('مزرعه نمونه', { exact: true }).click();
     await btn('ادامه دور').click();
     await page.getByText('استخر ۴', { exact: true }).waitFor();
-    await page.getByLabel('ساعت اندازه‌گیری', { exact: true }).focus();
+    await btn('ساعت اندازه‌گیری').click();
+    await btn('برگشت به الان').waitFor();
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.waitForTimeout(120);
     assert.equal(await page.locator('input:focus').getAttribute('aria-label'), 'ساعت اندازه‌گیری');
@@ -72,17 +73,17 @@ async function run(browserType, base, out) {
       .first()
       .waitFor();
     await shot('review');
-    await page.getByText('استخر ۱', { exact: true }).click();
+    await page.getByRole('button', { name: /^استخر ۱،/ }).click();
     await oxygen().fill('6.1');
     await btn('انصراف').click();
     await page
-      .getByText(/۹٫۴ میلی‌گرم/)
+      .getByText(/تأیید اکسیژن ۹٫۴/)
       .first()
       .waitFor();
     await page.setViewportSize({ width: 393, height: 852 });
     await context.setOffline(true);
     await page.getByText(/اتصال قطع است/).waitFor();
-    assert.equal(await btn('ثبت دور').isDisabled(), true);
+    assert.equal(await page.getByRole('button', { name: /^ثبت دور/ }).isDisabled(), true);
     await context.setOffline(false);
     let drop = true;
     await page.route('**/api/sync/push', async (route) => {
@@ -91,14 +92,41 @@ async function run(browserType, base, out) {
         await route.abort('internetdisconnected');
       } else await route.continue();
     });
-    await btn('ثبت دور').click();
-    await btn('ثبت با استخرهای مانده').click();
+    await page.getByRole('button', { name: /^ثبت دور/ }).click();
+    await btn('همین‌طور ثبت کن').click();
     await btn('تلاش دوباره برای ارسال').waitFor();
     await context.setOffline(false);
     await btn('تلاش دوباره برای ارسال').click();
     await page.getByText('رسید', { exact: true }).first().waitFor();
     assert.equal(await page.getByText('رسید', { exact: true }).count(), 3);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+    // A low, unusual reading must survive a restart and warn before asking for confirmation.
+    const warning = await browser.newContext({ viewport: { width: 393, height: 852 } });
+    try {
+      const q = await warning.newPage();
+      const action = (name) => q.getByRole('button', { name, exact: true });
+      await q.goto(base);
+      await q.evaluate(() => sessionStorage.setItem('abziyar.session', 'preview-refresh'));
+      await q.reload();
+      const farm = q.getByText('مزرعه نمونه', { exact: true });
+      await farm.click();
+      await action('شروع').click();
+      await q.getByRole('textbox', { name: 'اکسیژن محلول، میلی‌گرم در لیتر' }).fill('1.5');
+      await q.getByRole('textbox', { name: 'دمای آب، درجه سانتی‌گراد' }).fill('28.1');
+      await action('ذخیره و استخر بعدی').click();
+      await action('هواده روشن شد').waitFor();
+      assert.equal(await action('درست است').count(), 0);
+      await q.reload();
+      await farm.click();
+      await action('هواده روشن شد').click();
+      await action('درست است').click();
+      await q.getByText('استخر ۲', { exact: true }).waitFor();
+      await q.getByRole('button', { name: /، انتخاب استخر$/ }).click();
+      await action('بازبینی دور').click();
+      await q.getByText(/بحرانی.*هواده روشن شد/).waitFor();
+    } finally {
+      await warning.close();
+    }
     // A new browser context represents an upgrade from the disposable pilot build.
     const upgrade = await browser.newContext({ viewport: { width: 393, height: 852 } });
     try {

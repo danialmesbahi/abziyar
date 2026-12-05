@@ -86,7 +86,7 @@ it.skipIf(!process.env.MORNING_WEB_DIST)(
       await page.getByRole('textbox', { name: 'اکسیژن محلول، میلی‌گرم در لیتر', exact: true }).fill('۵٫۶');
       await page.getByRole('textbox', { name: 'دمای آب، درجه سانتی‌گراد', exact: true }).fill('۲۸٫۱');
       await page.getByRole('button', { name: 'ذخیره و استخر بعدی' }).click();
-      await page.getByRole('button', { name: 'ثبت دور', exact: true }).click();
+      await page.getByRole('button', { name: /^ثبت دور/ }).click();
       await page.getByText('رسید', { exact: true }).waitFor();
       const stored = await withUser(db, owner, (tx) =>
         tx.select().from(waterReadings).where(eq(waterReadings.farmId, farm)),

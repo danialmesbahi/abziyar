@@ -27,15 +27,23 @@ export interface NumberFieldProps extends Omit<FieldFrameProps, 'children' | 'wa
    * The «درست است؟» question for an unusual value: the value is kept, the person confirms or fixes it.
    * Nothing is accepted or cleared silently.
    */
-  ask?: { question: string; onConfirm: () => void; onFix: () => void; confirmLabel?: string; fixLabel?: string };
+  ask?: {
+    question: string;
+    onConfirm: () => void;
+    onFix: () => void;
+    confirmLabel?: string;
+    fixLabel?: string;
+  };
   /** Locked after «ثبت» (only the owner may correct it, with a reason, within the time limit). */
   locked?: boolean;
   autoFocus?: boolean;
   inputRef?: Ref<import('react').ComponentRef<typeof TextInput>>;
   onFocus?: () => void;
+  onBlur?: () => void;
   compact?: boolean;
   onSubmitEditing?: () => void;
   returnKeyType?: 'done' | 'next';
+  unitInLabel?: boolean;
   trailing?: ReactNode;
 }
 
@@ -44,22 +52,61 @@ export interface NumberFieldProps extends Omit<FieldFrameProps, 'children' | 'wa
  * Persian digits as you type, one decimal separator, capped fraction, previous value under the field,
  * a «درست است؟» check for unusual values and a red message for impossible ones.
  */
-export function NumberField({ label, labelNote, helper, error, value, onChangeValue, unit, decimals = 1, big = true, ask, locked, autoFocus, inputRef, onFocus, compact, onSubmitEditing, returnKeyType, trailing }: NumberFieldProps) {
+export function NumberField({
+  label,
+  labelNote,
+  helper,
+  error,
+  value,
+  onChangeValue,
+  unit,
+  decimals = 1,
+  big = true,
+  ask,
+  locked,
+  autoFocus,
+  inputRef,
+  onFocus,
+  onBlur,
+  compact,
+  onSubmitEditing,
+  returnKeyType,
+  trailing,
+  unitInLabel,
+}: NumberFieldProps) {
   const { c } = useAz();
   const [focus, setFocus] = useState(false);
-  const edge = error ? ring(2, c.crit) : focus ? ring(2, c.focus) : locked ? undefined : ring(1, c.controlLine);
+  const edge = error
+    ? ring(2, c.crit)
+    : focus
+      ? ring(2, c.focus)
+      : locked
+        ? undefined
+        : ring(1, c.controlLine);
   return (
     <FieldFrame
       label={compact ? undefined : label}
-      labelNote={labelNote}
+      labelNote={unitInLabel ? unit : labelNote}
       helper={helper}
       error={error}
       after={
         ask ? (
-          <View style={{ backgroundColor: c.surface, boxShadow: ring(2, c.warnSolid), borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 16, gap: 10 }} accessibilityLiveRegion="polite">
+          <View
+            style={{
+              backgroundColor: c.surface,
+              boxShadow: ring(2, c.warnSolid),
+              borderRadius: radius.md,
+              paddingVertical: 12,
+              paddingHorizontal: 16,
+              gap: 10,
+            }}
+            accessibilityLiveRegion="polite"
+          >
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
               <WarningCircleIcon size={18} color={c.warn} style={{ marginTop: 2 }} />
-              <AzText variant="subhead" weight={500} style={{ flex: 1 }}>{ask.question}</AzText>
+              <AzText variant="subhead" weight={500} style={{ flex: 1 }}>
+                {ask.question}
+              </AzText>
             </View>
             <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
               <Button label={ask.confirmLabel ?? 'درست است'} size="sm" onPress={ask.onConfirm} />
@@ -96,16 +143,33 @@ export function NumberField({ label, labelNote, helper, error, value, onChangeVa
           returnKeyType={returnKeyType}
           accessibilityLabel={label ? `${label}${unit ? `، ${unit}` : ''}` : unit}
           selectionColor={c.focus}
-          onFocus={() => { setFocus(true); onFocus?.(); }}
-          onBlur={() => setFocus(false)}
+          onFocus={() => {
+            setFocus(true);
+            onFocus?.();
+          }}
+          onBlur={() => {
+            setFocus(false);
+            onBlur?.();
+          }}
           style={[
             big ? textStyle('numEntry') : textStyle('body'),
             INPUT_RESET,
-            { color: c.text, padding: 0, minWidth: 24, maxWidth: '70%', textAlign: 'right' },
+            {
+              color: c.text,
+              padding: 0,
+              minWidth: 24,
+              flex: unitInLabel || compact ? 1 : undefined,
+              maxWidth: unitInLabel || compact ? undefined : '70%',
+              textAlign: 'right',
+            },
           ]}
         />
-        {unit && !compact ? <AzText variant="subhead" color="text2" numberOfLines={1} style={{ flexShrink: 1 }}>{unit}</AzText> : null}
-        <View style={{ flex: 1 }} />
+        {unit && !compact && !unitInLabel ? (
+          <AzText variant="subhead" color="text2" numberOfLines={1} style={{ flexShrink: 1 }}>
+            {unit}
+          </AzText>
+        ) : null}
+        {!compact && !unitInLabel && <View style={{ flex: 1 }} />}
         {trailing}
       </View>
     </FieldFrame>

@@ -32,8 +32,8 @@ async function fixture(req, res, url) {
     return json(res, 200, {
       user: { id: user, mobile: '+989120000001', fullName: 'علی رضایی' },
       farms: [
-        { id: farm, name: 'مزرعه نمونه', role: 'farm_expert' },
-        { id: second, name: 'مزرعه دوم', role: 'farm_expert' },
+        { id: farm, name: 'مزرعه نمونه', pondCount: 8, role: 'farm_expert' },
+        { id: second, name: 'مزرعه دوم', pondCount: 4, role: 'farm_expert' },
       ],
     });
   if (url.startsWith('/me/farms/')) {
@@ -130,5 +130,7 @@ function preview(dist, port) {
 module.exports = { preview };
 if (require.main === module) {
   const server = preview(process.argv[2] || 'dist', Number(process.argv[3] || 8475));
-  server.on('listening', () => console.log('Local sample farm at http://127.0.0.1:' + server.address().port));
+  server.on('listening', () =>
+    console.log('Local sample farm at http://127.0.0.1:' + server.address().port),
+  );
 }

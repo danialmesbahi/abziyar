@@ -60,7 +60,7 @@ const fail = (m) => { console.error('FAIL', m); process.exitCode = 1; };
     if (xs !== '۱۳۵۷') fail('boxes not left to right: ' + xs);
     await p.keyboard.type('9');
     await p.getByText('کد درست نیست').waitFor({ timeout: 4000 }).catch(() => fail('no «کد درست نیست»'));
-    const reds = await p.evaluate(() => [...document.querySelectorAll('div')].filter((d) => /0px 0px 0px 2px inset/.test(getComputedStyle(d).boxShadow) && d.getBoundingClientRect().width === 56).map((d) => getComputedStyle(d).boxShadow));
+    const reds = await p.evaluate(() => [...document.querySelectorAll('div')].filter((d) => /0px 0px 0px 2px inset/.test(getComputedStyle(d).boxShadow) && d.getBoundingClientRect().width === 52).map((d) => getComputedStyle(d).boxShadow));
     if (reds.length !== 5 || new Set(reds).size !== 1) fail('wrong code: expected 5 red boxes, got ' + reds.length);
     await p.screenshot({ path: `${out}/code-wrong_${tag}.png` });
     await otp.focus(); await p.keyboard.type('24680');

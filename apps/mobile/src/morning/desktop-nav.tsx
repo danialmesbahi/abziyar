@@ -17,10 +17,12 @@ export function DesktopNav(props: {
   return (
     <View
       style={{
-        width: 218,
+        width: 248,
+
         gap: 20,
         padding: 16,
         margin: 12,
+        marginEnd: 0,
         borderRadius: 22,
         backgroundColor: c.surface,
         boxShadow: shadow['1'],

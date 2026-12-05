@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MorningWorkspace } from '@/morning/workspace';
 import { formatIranMobile } from '@abziyar/domain';
-import { AzText, Button, Card, ListGroup, ListRow, Screen } from '@abziyar/ui';
+import { AzText, Button, Card, ListGroup, ListRow, Screen, TopBar, faDigits } from '@abziyar/ui';
 import { View } from 'react-native';
 import { useSession } from '@/auth/session';
 
@@ -24,23 +24,39 @@ export function HomeScreen() {
         onBack={me.farms.length > 1 ? () => choose(null) : undefined}
       />
     );
+  if (!farm && me && me.farms.length > 1)
+    return (
+      <Screen top={<TopBar title="انتخاب مزرعه" />} maxWidth={560}>
+        <AzText variant="subhead" color="text2">
+          {'شما در ' +
+            (me.farms.length === 2 ? 'دو' : faDigits(me.farms.length)) +
+            ' مزرعه نقش دارید. بعداً از «بیشتر» عوض می‌شود.'}
+        </AzText>
+        <ListGroup>
+          {me.farms.map((f) => (
+            <ListRow
+              key={f.id}
+              title={f.name}
+              subtitle={
+                roleName[f.role] + (f.pondCount != null ? ' | ' + faDigits(f.pondCount) + ' استخر' : '')
+              }
+              onPress={() => choose(f.id)}
+            />
+          ))}
+        </ListGroup>
+      </Screen>
+    );
   return (
     <Screen scroll={false} maxWidth={480}>
       <AzText variant="largeTitle" accessibilityRole="header" style={{ paddingTop: 16 }}>
-        {me && me.farms.length > 1 ? 'انتخاب مزرعه' : 'امروز'}
+        امروز
       </AzText>
       {me ? (
         <>
-          {me.farms.length > 1 ? (
-            <AzText variant="subhead" color="text2">
-              مزرعه‌ای را که امروز در آن کار می‌کنید انتخاب کنید.
-            </AzText>
-          ) : (
-            <AzText variant="subhead" color="text2">
-              وارد شدید با{' '}
-              <AzText variant="subhead" color="text2">{`⁦${formatIranMobile(me.user.mobile)}⁩`}</AzText>
-            </AzText>
-          )}
+          <AzText variant="subhead" color="text2">
+            وارد شدید با{' '}
+            <AzText variant="subhead" color="text2">{`⁦${formatIranMobile(me.user.mobile)}⁩`}</AzText>
+          </AzText>
           {me.farms.length === 0 ? (
             <Card>
               <AzText color="text2">هنوز مزرعه‌ای برای شما ثبت نشده است.</AzText>
@@ -62,6 +78,9 @@ export function HomeScreen() {
         <AzText color="text2">بدون اینترنت؛ اطلاعات بعداً به‌روز می‌شود.</AzText>
       )}
       <View style={{ flex: 1 }} />
+      {me && me.farms.length > 1 && (
+        <Button kind="secondary" label="انتخاب مزرعه" onPress={() => choose(null)} />
+      )}
       <Button kind="plain" label="خروج از حساب" onPress={s.signOut} style={{ alignSelf: 'center' }} />
     </Screen>
   );

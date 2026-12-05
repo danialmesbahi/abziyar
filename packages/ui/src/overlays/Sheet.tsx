@@ -19,6 +19,7 @@ export interface SheetProps {
   /** Optional strong capsule at the end of the header («تمام»). Prefer a full-width primary button in the body. */
   doneLabel?: string;
   onDone?: () => void;
+  doneDisabled?: boolean;
   /** Grey footnote under the body. */
   footnote?: string;
   children: ReactNode;
@@ -51,7 +52,7 @@ export function Sheet({ visible, onClose, ...panel }: SheetProps) {
 }
 
 /** The sheet itself without the modal, for custom presentation and previews. */
-export function SheetPanel({ onClose, title, subtitle, cancelLabel = 'لغو', doneLabel, onDone, footnote, children }: Omit<SheetProps, 'visible'>) {
+export function SheetPanel({ onClose, title, subtitle, cancelLabel = 'لغو', doneLabel, onDone, doneDisabled, footnote, children }: Omit<SheetProps, 'visible'>) {
   const { c } = useAz();
   const insets = useSafeAreaInsets();
   return (
@@ -67,7 +68,7 @@ export function SheetPanel({ onClose, title, subtitle, cancelLabel = 'لغو', d
             {subtitle ? <AzText variant="footnote" color="text2" align="center" style={{ lineHeight: 18, marginTop: 1 }}>{subtitle}</AzText> : null}
           </View>
           <View style={{ flex: 1, flexBasis: 0, alignItems: 'flex-end' }}>
-            {doneLabel ? <GlassButton label={doneLabel} showLabel strong onPress={onDone} /> : null}
+            {doneLabel ? <GlassButton label={doneLabel} showLabel strong disabled={doneDisabled} onPress={onDone} /> : null}
           </View>
         </View>
         <View style={{ gap: 16, paddingHorizontal: 16, paddingBottom: 30 + Math.max(0, insets.bottom - 34) }}>

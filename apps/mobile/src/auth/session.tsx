@@ -5,7 +5,7 @@ import { clearSession, loadProfile, saveProfile, loadSession, saveSession } from
 type Tokens = { accessToken: string; accessExpiresIn: number; refreshToken: string; refreshExpiresAt: string };
 export type Me = {
   user: { id: string; mobile: string; fullName: string | null };
-  farms: { id: string; name: string; role: 'owner' | 'farm_expert' | 'storekeeper' }[];
+  farms: { id: string; name: string; pondCount?:number; role: 'owner' | 'farm_expert' | 'storekeeper' }[];
 };
 
 type State =

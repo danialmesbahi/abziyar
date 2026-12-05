@@ -10,3 +10,9 @@
 - Calculations live in `packages/domain` as pure functions with tests; anything that can be missing returns «قابل محاسبه نیست» (`notComputable`) instead of a guess, and carries a formula version.
 - Expo: install packages with `npx expo install`, read the docs for the SDK in `apps/mobile/package.json`.
 - Before pushing: `pnpm typecheck && pnpm test`. For changes to the web app, also export it and run the checks in `apps/mobile/e2e`.
+
+## Checking a screen against the final design
+
+Use the board ID, its device and its interaction notes in `product/design/final-ui/all-flows/final-ui-all.html` in the design workspace. Use the components and tokens from the project design system and the shared Expo implementation specified in `product/abziyar-architecture-plan.fa.md`. The older review export has different revisions of several boards.
+
+From this repository, export the Expo web app with `EXPO_PUBLIC_API_URL=/api`. With Playwright and its Chromium binary installed, run `node apps/mobile/e2e/design-reference.check.cjs <export-dir> <report-dir> [design-workspace]`. The report links every board to its flow and places reference and implementation screenshots beside one another for the covered states in day and night. Add the affected board and its real interactions to the check when extending a flow. Check native keyboard, focus, system back and offline behavior on the target platform. Keep visible copy and geometry discrepancies open until verified against the board.
