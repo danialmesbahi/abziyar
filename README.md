@@ -19,9 +19,10 @@
 از پوشهٔ `abziyar/` با Node 22 و pnpm 10 اجرا کنید. راهنمای توسعه ساخت پایگاه محلی و متغیرهای مورد نیاز را توضیح می‌دهد.
 
 ```sh
+corepack enable   # turbo باید pnpm را روی PATH پیدا کند
 cd abziyar
 pnpm install --frozen-lockfile
-pnpm typecheck
+pnpm typecheck && pnpm lint && pnpm test
 ```
 
 برای کار با طرح HTML، فایل را بعد از clone در مرورگر محلی باز کنید. تست طراحی در برابر نسخهٔ واقعی برنامه اجرا می‌شود. وضعیت پذیرش ۱۴ آذر ۱۴۰۵ در [گزارش مقایسه](handoff/verification/web/parity.json) ثبت شده است. در آن اجرا ۷۴ قاب در هر دو تم مقایسه شدند، ۴ قاب از نظر پیکسل منطبق بودند و ۱۲۶ قاب جفت تصویر کامل نداشتند. پذیرش کل محصول باز است.
