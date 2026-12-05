@@ -306,6 +306,9 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await measure(p, scheme, name, false);
       // Expo navigation and RN Animated can still be drawing after the target exists in the DOM.
       // Compare settled frames; a running animation cannot be used as a final-state baseline.
+      // Ambient decoration (the sign-in water light) loops forever by design; Reduce Motion holds it still,
+      // so the comparison sees one frame. Everything else has already settled above.
+      await p.emulateMedia({ reducedMotion: 'reduce' });
       let png, previous, stable = 0;
       const deadline = Date.now() + 5000;
       while (Date.now() < deadline) {
@@ -315,6 +318,7 @@ async function appBoards(browser, base, scheme, wide, persona) {
         previous = png;
         await p.waitForTimeout(80);
       }
+      await p.emulateMedia({ reducedMotion: 'no-preference' });
       assert.equal(stable, 2, 'Screen did not settle: ' + name);
       await fs.writeFile(path.join(output, scheme + '-' + name + '-app.png'), png);
       // React Native Web mounts dialogs in a sibling of #root.
