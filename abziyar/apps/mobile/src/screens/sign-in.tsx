@@ -3,7 +3,7 @@ import { AzText, Button, Reveal, TextField, useAz, usePop, useShake } from '@abz
 import { router } from 'expo-router';
 import { useId, useRef, useState } from 'react';
 import { Animated, Platform, View, useWindowDimensions } from 'react-native';
-import { AuthFrame, FormCard, RememberBrowser } from '@/components/auth-frame';
+import { AuthFrame, RememberBrowser } from '@/components/auth-frame';
 import { usePhoneCaret } from '@/components/phone-caret';
 import { VerifyScreen, type Challenge } from './verify';
 import { api, errorMessage } from '@/utils/api';
@@ -57,7 +57,7 @@ export function SignInScreen() {
   return (
     <AuthFrame>
       <Reveal delay={90}>
-        <AzText variant={desktop ? 'title2' : 'largeTitle'} align="center">
+        <AzText variant="title2" align="center">
           ورود به آبزیار
         </AzText>
       </Reveal>
@@ -68,9 +68,6 @@ export function SignInScreen() {
           </AzText>
         </Reveal>
       )}
-      {/* Phone: the form rests in a glass card at the foot of the screen, under the thumb and above the keyboard. */}
-      {!desktop && <View style={{ flex: 1 }} />}
-      <FormCard glass={!desktop}>
       <Reveal delay={210}>
       <Animated.View style={shaking}>
       <TextField
@@ -97,6 +94,7 @@ export function SignInScreen() {
       />
       </Animated.View>
       </Reveal>
+      {!desktop && <View style={{ flex: 1 }} />}
       <Reveal delay={270}>
         <Animated.View style={ready}>
           <Button
@@ -109,7 +107,6 @@ export function SignInScreen() {
           />
         </Animated.View>
       </Reveal>
-      </FormCard>
       {desktop && (
         <Reveal delay={320}>
           <RememberBrowser />
