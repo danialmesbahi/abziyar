@@ -99,7 +99,18 @@ export function usePop(trigger: unknown, peak = 1.04) {
  * Only the block's own height moves, never the content above. `space` is the gap above the block, kept inside it so
  * a closed block takes no room. Reduce Motion shows and hides it at once.
  */
-export function Collapsible({ open, children, space = 0 }: { open: boolean; children: ReactNode; space?: number }) {
+/** `overlay` floats the content below its anchor instead of pushing the layout, so the surface around it keeps its size. */
+export function Collapsible({
+  open,
+  children,
+  space = 0,
+  overlay = false,
+}: {
+  open: boolean;
+  children: ReactNode;
+  space?: number;
+  overlay?: boolean;
+}) {
   const reduced = useReducedMotion();
   const t = useRef(new Animated.Value(open ? 1 : 0)).current;
   const h = useRef(new Animated.Value(0)).current;
@@ -122,17 +133,20 @@ export function Collapsible({ open, children, space = 0 }: { open: boolean; chil
   }, [open, reduced, t]);
   if (!mounted) return null;
   return (
-    <Animated.View style={{ height: Animated.multiply(t, h), overflow: 'hidden' }}>
+    <Animated.View style={overlay ? { height: 0, zIndex: 10 } : { height: Animated.multiply(t, h), overflow: 'hidden' }}>
       <Animated.View
         onLayout={(e) => h.setValue(e.nativeEvent.layout.height)}
         style={{
           position: 'absolute',
           top: 0,
           start: 0,
-          end: 0,
+          ...(overlay ? {} : { end: 0 }),
           paddingTop: space,
           opacity: t,
-          transform: [{ translateY: t.interpolate({ inputRange: [0, 1], outputRange: [-8, 0] }) }],
+          transform: [
+            { translateY: t.interpolate({ inputRange: [0, 1], outputRange: [-8, 0] }) },
+            ...(overlay ? [{ scale: t.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }) }] : []),
+          ],
         }}
       >
         {children}

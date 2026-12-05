@@ -62,7 +62,7 @@ export function PondSurvival({
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
-  const { c } = useAz();
+  const { c, shadow } = useAz();
   const [ownOpen, setOwnOpen] = useState(false);
   const controlled = openProp !== undefined;
   const open = controlled ? openProp : ownOpen;
@@ -252,8 +252,14 @@ export function PondSurvival({
           />
         </ListGroup>
       )}
-      <Collapsible open={editingDay} space={8}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+      <Collapsible open={editingDay} space={8} overlay={wide}>
+        <View
+          style={[
+            { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+            // Desktop: a small popover over the form, so the dialog keeps its height while the date is edited.
+            wide && { flexWrap: 'nowrap', padding: 8, borderRadius: radius.dField + 4, backgroundColor: c.raised, boxShadow: shadow['2'] },
+          ]}
+        >
           <Button
             kind="secondary"
             size="sm"
@@ -353,7 +359,7 @@ export function PondSurvival({
           <MotionModal visible maxWidth={560} onClose={cancel}>
             <View style={{ gap: 16, padding: 20, borderRadius: 22, backgroundColor: c.surface }}>
               <AzText variant="title2">{'برآورد ' + title}</AzText>
-              <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, zIndex: 2 }}>
                 <View style={{ flex: 1 }}>{field}</View>
                 <View style={{ flex: 1 }}>{date}</View>
               </View>
