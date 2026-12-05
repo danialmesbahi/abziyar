@@ -58,7 +58,7 @@ async function fixture(req, res, url, inventory) {
       farms: [{ id: farm, name: 'مزرعه نمونه', pondCount: 8, role: 'owner' }],
     });
   if (url === '/me/farms/' + farm + '/staff')
-    return json(res, 200, [{ id: user, name: 'علی رضایی', role: 'farm_expert', mobile: null, revokedAt: null, lastReceivedAt: inventory.lastPush ?? null }]);
+    return json(res, 200, [{ id: user, name: 'علی رضایی', role: 'farm_expert', mobile: null, revokedAt: null, lastReceivedAt: inventory.lastPush ?? null, device: 'وب' }]);
   if (url === '/me/farms/' + farm + '/oxygen-alerts' && req.method === 'GET')
     return json(res, 200, [...inventory.alerts.values()].sort((a, b) => (a.occurredAt < b.occurredAt ? 1 : -1)));
   if (url === '/me')

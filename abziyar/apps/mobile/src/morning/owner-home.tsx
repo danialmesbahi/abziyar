@@ -33,6 +33,7 @@ import { AccountProfile, Avatar, Support, appVersion } from './account';
 import { FarmOverview, FarmTeam } from './owner-farm';
 import { PondDirectory } from './pond-directory';
 import { PageSkeleton } from '@/components/page-skeleton';
+import { DeskTable } from '@/components/desk-table';
 import type { WorkspaceNavigation } from './use-workspace-navigation';
 
 type Tab = 'today' | 'ponds' | 'stock' | 'account';
@@ -58,6 +59,13 @@ function clock(date: string | Date, zone: string) {
   return new Intl.DateTimeFormat('fa-IR', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: zone }).format(
     new Date(date),
   );
+}
+
+function sentAt(at: string, context: Context) {
+  const day = new Intl.DateTimeFormat('sv-SE', { timeZone: context.timeZone }).format(new Date(at));
+  const yesterday = new Date(Date.parse(context.day) - 86_400_000).toISOString().slice(0, 10);
+  const time = clock(at, context.timeZone);
+  return day === context.day ? time : day === yesterday ? 'دیروز ' + time : dated(day) + ' ' + time;
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
@@ -178,7 +186,14 @@ export function OwnerHome({
   const [revision, setRevision] = useState(0);
   const [now, setNow] = useState(() => new Date());
   const [staff, setStaff] = useState<
-    { id: string; name: string | null; role: string; revokedAt: string | null; lastReceivedAt: string | null }[]
+    {
+      id: string;
+      name: string | null;
+      role: string;
+      revokedAt: string | null;
+      lastReceivedAt: string | null;
+      device?: string | null;
+    }[]
   >([]);
   useEffect(() => {
     let alive = true;
@@ -243,6 +258,9 @@ export function OwnerHome({
     .filter((m) => m.role !== 'owner' && !m.revokedAt && m.lastReceivedAt)
     .sort((a, b) => (a.lastReceivedAt! < b.lastReceivedAt! ? 1 : -1))[0];
   const names = Object.fromEntries(staff.map((m) => [m.id, m.name]));
+  const phones = staff
+    .filter((m) => m.role !== 'owner' && !m.revokedAt && m.lastReceivedAt)
+    .sort((a, b) => (a.lastReceivedAt! < b.lastReceivedAt! ? 1 : -1));
   const latest = ranked
     .map((p) => p.morning?.receivedAt)
     .filter((at): at is string => !!at)
@@ -264,7 +282,7 @@ export function OwnerHome({
       timeZone: 'UTC',
     }).format(new Date(context.day)) +
       ' | ' +
-      (records ? 'ساعت ' + clock(now, context.timeZone) : farm.name);
+      (records ? 'ساعت ' + clock(now, context.timeZone) + (wide ? ' | تا این لحظه دریافت شده' : '') : farm.name);
   const tabBar = !wide && (
     <TabBar
       items={tabs}
@@ -397,7 +415,8 @@ export function OwnerHome({
                   <PondDirectory context={context} wide={wide} selected={directoryPond} open={openPond} />
                 ) : (
                   <>
-                    {destination === 'today' && records && (
+                    {/* Desktop م۲-۲ says «تا این لحظه دریافت شده» in the subtitle and lists the phones below. */}
+                    {destination === 'today' && records && !wide && (
                       <SyncBar
                         state="sending"
                         text={
@@ -479,6 +498,25 @@ export function OwnerHome({
                           ))}
                         </View>
                       ))}
+                    {destination === 'today' && wide && context && phones.length > 0 && (
+                      <Card gap={10} style={{ borderRadius: 20, paddingHorizontal: 18 }}>
+                        <AzText variant="dTitle3">گوشی‌ها</AzText>
+                        <DeskTable
+                          columns={[1.2, 1.2, 1, 1]}
+                          head={['گوشی', 'کاربر', 'آخرین ارسال', 'در صف']}
+                          rows={phones.map((m) => ({
+                            key: m.id,
+                            cells: [
+                              <AzText key="d" variant="dBody">{m.device ? faDigits(m.device) : 'نامشخص'}</AzText>,
+                              <AzText key="n" variant="dBody">{m.name ?? 'بی‌نام'}</AzText>,
+                              <AzText key="t" variant="dBody">{sentAt(m.lastReceivedAt!, context)}</AzText>,
+                              // The server cannot see what is still waiting on a phone.
+                              <AzText key="q" variant="dBody" color="text2">نامعلوم</AzText>,
+                            ],
+                          }))}
+                        />
+                      </Card>
+                    )}
                   </>
                 ))}
             </>

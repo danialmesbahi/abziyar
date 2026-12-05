@@ -23,9 +23,10 @@ import {
   waterReadings,
   waterExchanges,
   users,
+  sessions,
   withUser,
 } from '@abziyar/db';
-import { and, between, desc, eq, isNull, lte, lt, or, sql } from 'drizzle-orm';
+import { and, between, desc, eq, inArray, isNull, lte, lt, or, sql } from 'drizzle-orm';
 import { Auth, AuthGuard } from '../auth/auth.guard';
 import type { AccessClaims } from '../auth/tokens';
 import { DB } from '../db/db.module';
@@ -329,7 +330,16 @@ export class MeController {
         id: syncOps.userId, receivedAt: syncOps.receivedAt,
       }).from(syncOps).where(eq(syncOps.farmId, farmId)).orderBy(syncOps.userId, desc(syncOps.receivedAt));
       const last = new Map(receipts.map((r) => [r.id, r.receivedAt]));
-      return members.map((m) => ({ ...m, lastReceivedAt: last.get(m.id) ?? null }));
+      // Board م۲-۲ «گوشی‌ها»: the label of each member's most recently seen signed-in device.
+      const devices = members.length
+        ? await tx
+            .selectDistinctOn([sessions.userId], { id: sessions.userId, label: sessions.deviceLabel })
+            .from(sessions)
+            .where(and(inArray(sessions.userId, members.map((m) => m.id)), isNull(sessions.revokedAt)))
+            .orderBy(sessions.userId, sql`${sessions.lastSeenAt} desc nulls last`)
+        : [];
+      const device = new Map(devices.map((d) => [d.id, d.label]));
+      return members.map((m) => ({ ...m, lastReceivedAt: last.get(m.id) ?? null, device: device.get(m.id) ?? null }));
     });
   }
 
