@@ -525,10 +525,8 @@ export function MorningWorkspace({
       <GlassScene overlay={!medium && tabs}>
         {view.closing && destination === 'today' ? <DayCloseScreen report={dayReport.report} error={dayReport.failure} busy={dayReport.busy} wide={wide}
           back={home} close={()=>void dayReport.close().then(done=>{if(done)home();})} refresh={dayReport.refresh} open={openMissing}/> : view.meal != null && destination==='today' && !closed ? (
-          <Screen maxWidth={wide?undefined:560} contentStyle={{paddingHorizontal:wide?32:16,paddingTop:wide?26:8}}>
             <MealRound key={context.day+':'+view.meal} user={user} farm={farm.id} context={context} initialPond={view.taskPond} number={view.meal} wide={wide}
               close={home} onSubmitted={meals.refresh}/>
-          </Screen>
         ) : destination !== 'today' ? (
           <Screen
             gradientHeight={260}

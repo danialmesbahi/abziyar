@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform, Pressable, View, type ViewStyle } from 'react-native';
 import {
   AlertDialog,
+  Screen,
+  TopBar,
   AzText,
   BackButton,
   Button,
@@ -10,7 +12,6 @@ import {
   faDigits,
   formatNumber,
   InlineWarning,
-  ListGroup,
   ListRow,
   NumberField,
   parseNumber,
@@ -28,6 +29,7 @@ import {
 } from '@abziyar/sync';
 import { useSession } from '@/auth/session';
 import { type Context, type Pond } from '@/morning/model';
+import { ReviewFrame } from '@/morning/round-review';
 import { newId } from '@/morning/use-round';
 import { keys, read, write } from '@/morning/storage';
 import type { InventoryData } from './inventory';
@@ -142,7 +144,7 @@ export function MealRound({
   onSubmitted: () => void;
 }) {
   const { authed } = useSession();
-  const { c } = useAz();
+  const { c, shadow } = useAz();
   const inputs = useRef(new Map<string, { focus(): void }>());
   const [focused, setFocused] = useState<string | null>(null);
   const key = prefix(user, farm) + context.day + ':' + number;
@@ -414,67 +416,140 @@ export function MealRound({
     parseNumber(r.amount) <= 5000 &&
     items.some((i) => i.id === r.item);
   const stockAtFocus = activePond ? items.find((i) => i.id === rowOf(activePond).item) : undefined;
+  const action = (
+    <Button
+      full
+      size={wide ? 'desk' : 'lg'}
+      label={locked ? 'امروز' : 'ثبت ' + title + ' | ' + formatNumber(total, { decimals: 1 }) + ' کیلوگرم'}
+      disabled={!locked && !done}
+      onPress={locked ? close : () => void submit()}
+    />
+  );
+  const headers = ['استخر', 'کیلوگرم', 'خوراک', 'وضعیت'];
+  const reviewCells: ViewStyle[] = [{ width: 40 }, { width: 64 }, { width: 72 }, { flex: 1, minWidth: 0 }];
   return (
-    <>
-      <BackButton label="امروز" onPress={close} />
-      <AzText variant={wide ? 'dTitle1' : 'title2'} accessibilityRole="header">
-        {summary ? 'بازبینی ' + title : title}
-      </AzText>
+    <Screen
+      maxWidth={wide ? undefined : 560}
+      contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: wide ? 26 : 8, gap: summary ? 12 : 16 }}
+      top={
+        wide ? undefined : (
+          <TopBar
+            title={summary ? 'بازبینی ' + title : title}
+            start={<BackButton label="امروز" onPress={close} />}
+          />
+        )
+      }
+      footer={!wide && summary ? action : undefined}
+    >
+      {wide && (
+        <>
+          <BackButton label="امروز" onPress={close} />
+          <AzText variant="dTitle1" accessibilityRole="header">
+            {title}
+          </AzText>
+        </>
+      )}
       {!!error && <InlineWarning>{error}</InlineWarning>}
       {summary ? (
-        <>
-          <AzText color="text2">
+        <ReviewFrame
+          dialog={wide}
+          title={'بازبینی ' + title}
+          onClose={locked ? close : () => setReview(false)}
+        >
+          <AzText variant="subhead" color="text2">
             {locked ? 'وعده ثبت شد.' : 'هنوز ثبت نشده. بعد از ثبت، فقط صاحب مزرعه می‌تواند اصلاح کند.'}
           </AzText>
-          <ListGroup>
-            {ponds.map((p) => {
+          <View
+            style={{
+              backgroundColor: c.surface,
+              borderRadius: 18,
+              overflow: 'hidden',
+              boxShadow: shadow['1'],
+            }}
+          >
+            <View
+              style={{
+                flexDirection: 'row',
+                gap: 6,
+                paddingHorizontal: 14,
+                paddingVertical: 9,
+                borderBottomWidth: 1,
+                borderColor: c.border,
+              }}
+            >
+              {headers.map((h, i) => (
+                <AzText key={h} variant="caption" weight={600} color="text3" style={reviewCells[i]}>
+                  {h}
+                </AzText>
+              ))}
+            </View>
+            {ponds.map((p, index) => {
               const r = rowOf(p);
+              const values = [
+                faDigits(p.label),
+                r.saved && !r.reason ? formatNumber(parseNumber(r.amount), { decimals: 1 }) : '—',
+                r.saved && !r.reason ? itemName(r.item) : '—',
+                r.result && r.result.status !== 'applied'
+                  ? 'پذیرفته نشد'
+                  : r.reason
+                    ? 'غذا داده نشد'
+                    : r.saved
+                      ? 'وارد شد'
+                      : 'مانده',
+              ];
+              const canEdit = !locked && !readOnlyRow(p);
               return (
-                <ListRow
+                <Pressable
                   key={p.id}
-                  title={'استخر ' + faDigits(p.label)}
-                  subtitle={r.reason || itemName(r.item)}
-                  value={
-                    r.reason
-                      ? 'غذا داده نشد'
-                      : !r.saved
-                        ? 'مانده'
-                        : formatNumber(parseNumber(r.amount)) + ' کیلوگرم'
+                  accessibilityRole={canEdit ? 'button' : undefined}
+                  disabled={!canEdit}
+                  accessibilityLabel={'استخر ' + values.join('، ')}
+                  onPress={() =>
+                    select(p, () => {
+                      setEditing(true);
+                      setReview(false);
+                    })
                   }
-                  end={
-                    r.result && r.result.status !== 'applied' ? (
-                      <AzText color="crit">ارسال نشد</AzText>
-                    ) : undefined
-                  }
-                  onPress={
-                    locked || readOnlyRow(p)
-                      ? undefined
-                      : () => {
-                          select(p);
-                          setEditing(true);
-                          setReview(false);
-                        }
-                  }
-                />
+                  style={{
+                    paddingHorizontal: 14,
+                    paddingVertical: 10,
+                    borderTopWidth: index ? 1 : 0,
+                    borderColor: c.border,
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+                    {values.map((v, i) => (
+                      <AzText key={headers[i]} variant="subhead" style={reviewCells[i]}>
+                        {v}
+                      </AzText>
+                    ))}
+                  </View>
+                  {r.reason && (
+                    <AzText variant="caption" color="text3" style={{ marginTop: 4, lineHeight: 18 }}>
+                      {r.reason}
+                    </AzText>
+                  )}
+                </Pressable>
               );
             })}
-          </ListGroup>
-          <Card title="جمع این وعده">
-            <AzText>{formatNumber(total) + ' کیلوگرم'}</AzText>
-            <AzText color="text2">
-              {Array.from(sums, ([id, sum]) => itemName(id) + ' ' + formatNumber(sum)).join(' | ')}
+          </View>
+          <Card>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <AzText variant="headline">جمع این وعده</AzText>
+              <AzText variant="headline">{formatNumber(total, { decimals: 1 }) + ' کیلوگرم'}</AzText>
+            </View>
+            <AzText variant="footnote" color="text2">
+              {'از انبار: ' +
+                Array.from(sums, ([id, kg]) => itemName(id) + ' ' + formatNumber(kg, { decimals: 1 })).join(
+                  ' | ',
+                )}
             </AzText>
           </Card>
           {locked && amendable.length > 0 && !Object.values(meal.rows).some((r) => r.op && !r.result) && (
             <Button full kind="secondary" label="تکمیل استخرهای باقی‌مانده" onPress={resume} />
           )}
-          <Button
-            full
-            label={locked ? 'امروز' : 'ثبت وعده'}
-            disabled={!locked && !done}
-            onPress={locked ? close : () => void submit()}
-          />
-        </>
+          {wide && action}
+        </ReviewFrame>
       ) : wide ? (
         <>
           <View style={{ borderRadius: 16, overflow: 'hidden', backgroundColor: c.surface }}>
@@ -739,6 +814,6 @@ export function MealRound({
           { label: 'همین‌طور ثبت کن', onPress: () => void submit() },
         ]}
       />
-    </>
+    </Screen>
   );
 }

@@ -32,8 +32,8 @@ async function run(engine, dist) {
     await btn('ثبت دلیل').click();
     await page.getByText('استخر ۳', { exact: true }).waitFor();
     await btn('بازبینی وعده').click();
-    await page.getByText('۶ کیلوگرم', { exact: true }).first().waitFor();
-    await btn('ثبت وعده').click();
+    await page.getByText('۶٫۰ کیلوگرم', { exact: true }).first().waitFor();
+    await page.getByRole('button',{name:/^ثبت وعده/}).click();
     await btn('همین‌طور ثبت کن').click();
     await page.getByText('وعده ثبت شد.', { exact: true }).waitFor();
     await btn('امروز').last().click();
@@ -46,7 +46,7 @@ async function run(engine, dist) {
     await page.getByRole('textbox', { name: /مقدار غذا/ }).fill('2');
     await btn('ذخیره و استخر بعدی').click();
     await btn('بازبینی وعده').click();
-    await btn('ثبت وعده').click();
+    await page.getByRole('button',{name:/^ثبت وعده/}).click();
     await btn('همین‌طور ثبت کن').click();
     await page.getByText('وعده ثبت شد.', { exact: true }).waitFor();
     await btn('امروز').last().click();
