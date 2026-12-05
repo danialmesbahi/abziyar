@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, Pressable, View } from 'react-native';
+import { Animated, Platform, Pressable, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { useReducedMotion } from '../theme/Motion';
+import { homeIndicatorBand } from './Screen';
 import { Glass } from '../primitives/Glass';
 import { AzText } from '../primitives/AzText';
 import type { AzIcon } from '../primitives/icon';
@@ -50,6 +51,7 @@ export function TabBar<K extends string>({
 }) {
   const { c, isNight } = useAz();
   const insets = useSafeAreaInsets();
+  const win = useWindowDimensions();
   const reduced = useReducedMotion();
   const hoverFill = isNight ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.04)';
   // One lozenge slides from the old tab to the new one. Its two edges are separate springs and the
@@ -133,7 +135,7 @@ export function TabBar<K extends string>({
   });
   if (rail)
     return (
-      <Glass radius={26} style={{ width: 92, marginStart: 12, marginTop: 4 + insets.top, marginBottom: Math.max(12,insets.bottom) }}>
+      <Glass radius={26} style={{ width: 92, marginStart: 12, marginTop: 4 + insets.top, marginBottom: 12 + homeIndicatorBand(insets.bottom, win.width, win.height) }}>
         <View accessibilityRole="tablist" style={{ alignItems: 'center', gap: 6, paddingTop: 12 }}>
           {tabs}
         </View>

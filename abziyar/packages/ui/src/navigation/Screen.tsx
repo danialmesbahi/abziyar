@@ -19,9 +19,14 @@ import { useAz } from '../theme/ThemeProvider';
  * does, on a full-height screen; a short one means the keyboard has the bottom. No change on blur, so a button
  * never jumps under the finger.
  */
-/** Bottom safe area; phone-width web reserves the 34 home-indicator band the board draws (no real inset there). */
+/**
+ * Bottom safe area; phone- and tablet-width web reserves the 34 home-indicator band the board draws (`.p-home`,
+ * no real inset there). Desktop widths (840 and up) have none.
+ */
 export function homeIndicatorBand(insetBottom: number, width: number, height: number) {
-  return Platform.OS === 'web' && width < 600 && height >= 640 ? Math.max(insetBottom, 34) : insetBottom;
+  // A short window means the keyboard has the bottom (phone under 640, tablet under 900).
+  const full = height >= (width < 600 ? 640 : 900);
+  return Platform.OS === 'web' && width < 840 && full ? Math.max(insetBottom, 34) : insetBottom;
 }
 
 /**
@@ -80,8 +85,9 @@ export function Screen({
   const footerBottom = useFooterBottom(insets.bottom, width, height);
   const bg = grey ? undefined : `linear-gradient(180deg, ${c.bgTint} 0px, ${c.bg} ${gradientHeight}px)`;
   const pad: StyleProp<ViewStyle> = [
+    // Tablet-width web keeps the board's 34 home band under the last row (phones keep theirs under the tab bar).
     // flexGrow: a short page fills the screen like .p-content (flex: 1), so a spacer can push an action to the bottom.
-    { flexGrow: 1, paddingTop: 8, paddingHorizontal: 16, paddingBottom: bottomSpace + insets.bottom, gap: 16 },
+    { flexGrow: 1, paddingTop: 8, paddingHorizontal: 16, paddingBottom: bottomSpace + (width >= 600 ? homeIndicatorBand(insets.bottom, width, height) : insets.bottom), gap: 16 },
     maxWidth ? { width: '100%', maxWidth, alignSelf: 'center' } : null,
     contentStyle,
   ];
