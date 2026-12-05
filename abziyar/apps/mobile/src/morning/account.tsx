@@ -34,7 +34,7 @@ type Device = {
 
 function Avatar({ large = false }: { large?: boolean }) {
   const { c } = useAz();
-  const size = large ? 60 : 36;
+  const size = large ? 64 : 40;
   return (
     <View
       style={{
@@ -42,11 +42,12 @@ function Avatar({ large = false }: { large?: boolean }) {
         height: size,
         borderRadius: size / 2,
         alignItems: 'center',
-        justifyContent: 'center',
+        justifyContent: 'flex-end',
+        overflow: 'hidden',
         backgroundColor: c.fill2,
       }}
     >
-      <UserIcon size={large ? 34 : 22} weight="fill" color={c.text2} />
+      <UserIcon size={size * 0.8} weight="fill" color={c.text3} style={{ marginBottom: -size * 0.1 }} />
     </View>
   );
 }
@@ -163,7 +164,7 @@ export function AccountMenu({
         <ListRow title="تماس با پشتیبانی" onPress={() => open('support')} />
         <ListRow title="درباره" value={'نسخه ' + appVersion} onPress={() => open('about')} />
       </ListGroup>
-      <Button label="خروج از حساب" kind="destructive" full onPress={() => setConfirm(true)} />
+      <Button label="خروج از حساب" kind="plain" danger full onPress={() => setConfirm(true)} />
       <AlertDialog
         visible={confirm}
         title={pending?.total ? faDigits(pending.total) + ' ثبت هنوز ارسال نشده' : 'خروج از حساب؟'}

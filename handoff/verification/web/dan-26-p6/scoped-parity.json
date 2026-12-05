@@ -1,0 +1,60 @@
+{
+  "frame": "پ-۶",
+  "scenario": "phone-more",
+  "before": {
+    "dayDifferingPixels": 54243
+  },
+  "themes": {
+    "day": {
+      "status": "different-displayed-values",
+      "missingValues": [
+        "1.0.0",
+        "3",
+        "38"
+      ],
+      "extraValues": [
+        "0",
+        "0.1.0"
+      ],
+      "pixels": {
+        "status": "different-pixels",
+        "referenceSize": [
+          393,
+          798
+        ],
+        "actualSize": [
+          393,
+          798
+        ],
+        "differingPixels": 2436,
+        "totalPixels": 313614
+      }
+    },
+    "night": {
+      "status": "different-displayed-values",
+      "missingValues": [
+        "1.0.0",
+        "3",
+        "38"
+      ],
+      "extraValues": [
+        "0",
+        "0.1.0"
+      ],
+      "pixels": {
+        "status": "different-pixels",
+        "referenceSize": [
+          393,
+          798
+        ],
+        "actualSize": [
+          393,
+          798
+        ],
+        "differingPixels": 1793,
+        "totalPixels": 313614
+      }
+    }
+  },
+  "dataOnlyDifferences": "ثبت‌های امروز ۳۸ و «۳ در صف» از داده نمونه؛ نسخه ۱٫۰٫۰ در مرجع، ۰٫۱٫۰ در اپ"
+}

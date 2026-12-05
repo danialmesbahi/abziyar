@@ -551,12 +551,15 @@ export function MorningWorkspace({
             {destination === 'stock' ? <Inventory farm={farm} user={user} wide={wide}/> : destination === 'ponds' ? (
               <PondDirectory biometry={{user,farm:farm.id,canRecord:!closed && !!dayReport.report,enqueue:dayReport.enqueue}} observe={closed || !dayReport.report ? undefined : (kind,pond)=>patch({observation:{kind,pond}})} context={context} round={round} wide={wide} selected={view.directoryPond}
                 open={(directoryPond) => patch({ directoryPond })} />
-            ) : <>
-            <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header">
+            ) : (
+            // Phone: final UI .p-large (title, 2 to the grey line, 10 + 8 to the content); desktop keeps the 16 gap.
+            <View style={{ gap: wide ? 16 : 2, marginBottom: wide ? 0 : 2 }}>
+            <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header" style={wide ? undefined : { letterSpacing: -0.2 }}>
               {!wide && destination === 'account' ? 'بیشتر' : destinationTitle[destination]}
             </AzText>
             {['records','sync','settings','guide','alerts'].includes(destination) && <AzText variant="subhead" color="text2">{date + ' | ' + farm.name}</AzText>}
-            </>}
+            </View>
+            )}
             {destination === 'records' && <>
               <DailyRecords farm={farm.id} user={user} context={context} wide={wide}/>
               {!round.submitted && <Button kind="plain" label="بازبینی دور" onPress={()=>{home();setPage('review');}}/>}

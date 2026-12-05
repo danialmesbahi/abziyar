@@ -28,6 +28,8 @@ export interface ButtonProps {
   loading?: boolean;
   /** Stretches to the parent's width (default for `lg`). */
   full?: boolean;
+  /** Red label on a `plain` button (`.btn.plain.danger`), e.g. «خروج از حساب». */
+  danger?: boolean;
   accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -50,6 +52,7 @@ export function Button({
   disabled,
   loading,
   full,
+  danger,
   accessibilityHint,
   style,
 }: ButtonProps) {
@@ -62,7 +65,9 @@ export function Button({
     : kind === 'primary' || kind === 'danger'
       ? c.onPrimary
       : kind === 'plain'
-        ? c.accentText
+        ? danger
+          ? c.crit
+          : c.accentText
         : kind === 'destructive'
           ? c.crit
           : c.text;
