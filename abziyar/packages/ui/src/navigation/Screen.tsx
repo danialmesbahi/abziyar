@@ -24,6 +24,14 @@ export function homeIndicatorBand(insetBottom: number, width: number, height: nu
   return Platform.OS === 'web' && width < 600 && height >= 640 ? Math.max(insetBottom, 34) : insetBottom;
 }
 
+/**
+ * Top band on phone-width web. The board draws the iPhone status bar there (54); a browser has its own bar instead,
+ * so 16 is kept, which puts a large title 24 from the top (space-24) instead of tight under the browser bar.
+ */
+export function statusBand(insetTop: number, width: number, height: number) {
+  return Platform.OS === 'web' && width < 600 && height >= 640 ? Math.max(insetTop, 16) : insetTop;
+}
+
 function useFooterBottom(insetBottom: number, width: number, height: number) {
   const [keyboard, setKeyboard] = useState(false);
   useEffect(() => {
@@ -78,7 +86,7 @@ export function Screen({
     contentStyle,
   ];
   return (
-    <GlassSurface style={{ flex: 1, backgroundColor: c.bg, backgroundImage: bg, paddingTop: insets.top }}>
+    <GlassSurface style={{ flex: 1, backgroundColor: c.bg, backgroundImage: bg, paddingTop: statusBand(insets.top, width, height) }}>
       {top && maxWidth && width > maxWidth ? (
         <View style={{ width: '100%', maxWidth, alignSelf: 'center' }}>{top}</View>
       ) : top}

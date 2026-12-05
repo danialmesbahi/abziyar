@@ -80,6 +80,8 @@ async function fixture(req, res, url, inventory) {
   if (url === inventoryPath) return json(res, 200, {
     asOf: new Date().toISOString(), day: dayAt(Date.now()), items: inventory.items, movements: Array.from(inventory.entries.values()).reverse(),
   });
+  // Other farms of the sample people: an empty store, so their stock page opens instead of failing.
+  if (/^\/me\/farms\/[^/]+\/inventory$/.test(url) && req.method === 'GET') return json(res, 200, { asOf: new Date().toISOString(), day: dayAt(Date.now()), items: [], movements: [] });
   if (/^\/me\/farms\/[^/]+\/morning(?:\?|$)/.test(url)) {
     const sample = url.split('?')[0] === '/me/farms/' + farm + '/morning';
     return json(res, 200, {
