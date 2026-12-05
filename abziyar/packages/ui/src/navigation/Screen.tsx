@@ -44,7 +44,8 @@ export function Screen({
   const { width } = useWindowDimensions();
   const bg = grey ? undefined : `linear-gradient(180deg, ${c.bgTint} 0px, ${c.bg} ${gradientHeight}px)`;
   const pad: StyleProp<ViewStyle> = [
-    { paddingTop: 8, paddingHorizontal: 16, paddingBottom: bottomSpace + insets.bottom, gap: 16 },
+    // flexGrow: a short page fills the screen like .p-content (flex: 1), so a spacer can push an action to the bottom.
+    { flexGrow: 1, paddingTop: 8, paddingHorizontal: 16, paddingBottom: bottomSpace + insets.bottom, gap: 16 },
     maxWidth ? { width: '100%', maxWidth, alignSelf: 'center' } : null,
     contentStyle,
   ];

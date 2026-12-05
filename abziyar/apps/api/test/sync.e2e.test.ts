@@ -421,6 +421,9 @@ describe('feed store and recorded meals', () => {
     expect((await push(expertToken,farmF,[op])).body.results[0].status).toBe('applied');
     expect((await push(expertToken,farmF,[op])).body.results[0].repeated).toBe(true);
     expect((await get(ownerToken)).body.items.find((i:{id:string})=>i.id===item.id).balance).toBe(-5);
+    const round=(await get(ownerToken)).body.movements.find((m:{kind:string;meal:number})=>m.kind==='consumed'&&m.meal===12);
+    expect(round).toMatchObject({kg:-25,ponds:1});
+    expect(typeof round.at).toBe('string');
     const keeper=await upsertUserByMobile(db,'+989123330008');
     await admin.query("insert into memberships(farm_id,user_id,role) values($1,$2,'storekeeper')",[farmF,keeper]);
     const keeperToken=await signIn('+989123330008');

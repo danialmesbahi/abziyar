@@ -135,7 +135,7 @@ async function fixture(req, res, url, inventory) {
         if (item) {
           item.balance -= data.feedKg;
           inventory.entries.set(op.recordId, { id: op.recordId, day: data.localDate, kind: 'consumed',
-            name: item.name, kg: -data.feedKg, actor: 'علی رضایی' });
+            name: item.name, kg: -data.feedKg, actor: 'علی رضایی', at: op.occurredAt, meal: data.meal, ponds: 1 });
         }
         inventory.meals.push({ cycleId: data.cycleId, meal: data.meal, day: data.localDate, kg: data.feedKg,
           itemId: data.feedItemId ?? null, skipReason: data.skipReason ?? null, occurredAt: op.occurredAt });

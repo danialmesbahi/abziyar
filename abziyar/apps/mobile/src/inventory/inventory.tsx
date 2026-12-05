@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { PlusIcon } from 'phosphor-react-native';
 import { AppState, Platform, View } from 'react-native';
 import {
   AzText,
@@ -31,9 +32,13 @@ type Movement = {
   kg: number;
   kind: 'received' | 'counted' | 'consumed';
   day: string;
+  at?: string;
   reason?: string;
+  /** A consumption row is one meal round: its number and how many ponds it fed. */
+  meal?: number | null;
+  ponds?: number | null;
 };
-export type InventoryData = { asOf: string; day: string; items: Item[]; movements: Movement[] };
+export type InventoryData = { asOf: string; day: string; timeZone?: string; items: Item[]; movements: Movement[] };
 type Entry = {
   id: string;
   localDate: string;
@@ -50,6 +55,16 @@ const coverage = (item: Item) =>
   item.dailyUse > 0 ? Math.max(0, Math.floor(item.balance / item.dailyUse)) : null;
 const asDate = (date: string) =>
   new Intl.DateTimeFormat('fa-IR', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(date));
+const clock = (at: string, timeZone?: string) =>
+  new Intl.DateTimeFormat('fa-IR', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone }).format(new Date(at));
+/** Today's movement shows its time, yesterday's «دیروز», older ones their date (frame پ-۵). */
+function when(m: Movement, data: InventoryData) {
+  if (m.day === data.day && m.at) return clock(m.at, data.timeZone);
+  const yesterday = new Date(Date.parse(data.day + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
+  return m.day === yesterday ? 'دیروز' : asDate(m.day);
+}
+/** «خوراک پرورش، دانه ۳» reads «دانه ۳» in a movement line. */
+const shortName = (name: string) => name.split('، ').pop() ?? name;
 
 export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; user: string; wide: boolean }) {
   const { authed } = useSession();
@@ -178,18 +193,16 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
   }
   return (
     <>
-      <View style={{ gap: 4 }}>
-        <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header">
+      <View style={{ gap: wide ? 4 : 2, marginBottom: wide ? 0 : 2 }}>
+        <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header" style={wide ? undefined : { letterSpacing: -0.2 }}>
           انبار
         </AzText>
         <AzText variant="subhead" color="text2">
-          {farm.name}
-          {data
-            ? ' | موجودی تا ' +
-              new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' }).format(
-                new Date(data.asOf),
-              )
-            : ''}
+          {wide
+            ? farm.name + (data ? ' | موجودی تا ' + clock(data.asOf, data.timeZone) : '')
+            : data
+              ? 'موجودی تا ' + clock(data.asOf, data.timeZone) + ' امروز'
+              : farm.name}
         </AzText>
       </View>
       {!!error && (
@@ -225,12 +238,11 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
       {!!pendingCount && <AzText color="text2">{faDigits(pendingCount) + ' ثبت در صف ارسال'}</AzText>}
       {data && (
         <>
-          {writable && (
+          {writable && wide && (
             <Button
               label="ورود خوراک"
-              size={wide ? 'desk' : 'md'}
-              full={!wide}
-              style={wide ? { alignSelf: 'flex-start' } : undefined}
+              size="desk"
+              style={{ alignSelf: 'flex-start' }}
               onPress={() => {
                 setError('');
                 setMode('received');
@@ -253,7 +265,7 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
                           ? undefined
                           : 'کافی برای حدود ' + faDigits(days) + ' روز'
                     }
-                    titleEnd={item.balance < 0 ? <StatusPill tone="warn" label="موجودی منفی" /> : undefined}
+                    titleEnd={item.balance < 0 ? <StatusPill tone="warn" label="موجودی منفی" icon={null} /> : undefined}
                   />
                 );
               })}
@@ -277,15 +289,41 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
             <>
               <SectionHeader title="گردش‌های اخیر" />
               <ListGroup>
-                {data.movements.map((m) => (
-                  <ListRow
-                    key={m.id}
-                    title={movementName[m.kind]}
-                    value={weight(m.kg)}
-                    subtitle={[m.name, m.actor, asDate(m.day), m.reason].filter(Boolean).join(' | ')}
-                  />
-                ))}
+                {data.movements.map((m) => {
+                  const round = m.kind === 'consumed' && m.meal != null;
+                  return (
+                    <ListRow
+                      key={m.id}
+                      title={movementName[m.kind] + (round ? ' ' + faDigits(m.meal!) : '')}
+                      value={round ? (m.kg < 0 ? 'منفی ' : '') + formatNumber(Math.abs(m.kg), { decimals: 1 }) : weight(m.kg)}
+                      subtitle={[
+                        round ? (m.ponds ? faDigits(m.ponds) + ' استخر' : null) : shortName(m.name),
+                        m.actor,
+                        when(m, data),
+                        m.reason,
+                      ]
+                        .filter(Boolean)
+                        .join(' | ')}
+                    />
+                  );
+                })}
               </ListGroup>
+            </>
+          )}
+          {writable && !wide && (
+            <>
+              {/* Phone: the delivery action sits at the bottom of the page (.btn.out full, frame پ-۵). */}
+              <View style={{ flexGrow: 1 }} />
+              <Button
+                label="ورود خوراک"
+                kind="secondary"
+                icon={PlusIcon}
+                full
+                onPress={() => {
+                  setError('');
+                  setMode('received');
+                }}
+              />
             </>
           )}
           {mode && (

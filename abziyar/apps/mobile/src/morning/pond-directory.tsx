@@ -111,7 +111,7 @@ export function PondDirectory({
       <AzText variant="footnote" color="text2">
         {[age && age + ' دوره', stocked && 'ذخیره‌سازی ' + stocked].filter(Boolean).join(' | ')}
       </AzText>
-      <View style={{ marginBottom: -6 }}><SectionHeader title="وضعیت دوره" /></View>
+      <SectionHeader title="وضعیت دوره" />
       <PondSurvival key={p.cycleId + context.day} pond={p} day={context.day} access={biometry} wide={false} summary/>
     </>;
     return (

@@ -74,7 +74,7 @@ export function FarmTeam({ farmId, zone, wide }: { farmId: string; zone: string;
       {groups.map(
         ([members, title]) =>
           members.length > 0 && (
-            <View key={title} style={{ gap: 8 }}>
+            <View key={title} style={{ gap: 16 }}>
               <SectionHeader title={title} />
               {wide ? (
                 <Card gap={0}>

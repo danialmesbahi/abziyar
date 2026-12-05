@@ -132,7 +132,8 @@ async function useDesignFixtures(page, persona = 'expert', { realAnimationClock 
     inventory.day = day;
     inventory.asOf = at('10:40');
     inventory.movements.push(
-      { id: 'design-feed-1', name: 'خوراک پرورش، دانه ۲', actor: 'علی رضایی', kg: -33, kind: 'consumed', day },
+      { id: 'design-feed-1', name: 'خوراک پرورش، دانه ۲', actor: 'علی رضایی', kg: -33, kind: 'consumed', day,
+        at: at('07:20'), meal: 1, ponds: 6 },
       { id: 'design-receipt', name: 'خوراک پرورش، دانه ۳', actor: 'مریم احمدی', kg: 2000, kind: 'received', day: daysBefore(1) },
     );
     await route.fulfill({ json: inventory });

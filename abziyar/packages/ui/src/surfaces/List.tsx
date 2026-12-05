@@ -7,10 +7,10 @@ import { AzText } from '../primitives/AzText';
 import type { AzIcon } from '../primitives/icon';
 import { useInsideSurface } from './nesting';
 
-/** Grey heading above a group: 13 semibold, with an optional link at the end («همه»). */
+/** Grey heading above a group: 13 semibold, with an optional link at the end («همه»). Like final UI .p-sect it sits 8 above its group inside a 16 gap. */
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 16, marginBottom: -2 }}>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 16, marginBottom: -8 }}>
       <AzText variant="footnote" weight={600} color="text3" accessibilityRole="header">{title}</AzText>
       {action ? (
         <Pressable onPress={onAction} accessibilityRole="button" hitSlop={12}>
