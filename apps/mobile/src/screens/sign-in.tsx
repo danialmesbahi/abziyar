@@ -6,7 +6,6 @@ import { Platform, View, useWindowDimensions } from 'react-native';
 import { rememberBrowser } from '@/utils/token-store';
 import { AuthFrame } from '@/components/auth-frame';
 import { CodeStep, type Challenge } from './verify';
-import { OtpInput } from '@/components/otp-input';
 import { api, errorMessage } from '@/utils/api';
 
 /** Board ک1-2: mobile number. Persian/Latin digits and 09…, 9…, +98… all accepted. */
@@ -20,7 +19,7 @@ export function SignInScreen() {
   const normal = normalizeIranMobile(mobile);
 
   async function submit() {
-    if (!normal || busy) return;
+    if (!normal || busy || challenge) return;
     setBusy(true);
     setError(null);
     try {
@@ -62,6 +61,7 @@ export function SignInScreen() {
         </AzText>
       )}
       <TextField
+        key={challenge ? 'confirmed' : 'editable'}
         label="شماره موبایل"
         desk={desktop}
         confirmedNumber={!!challenge}
@@ -78,25 +78,20 @@ export function SignInScreen() {
         keyboardType="phone-pad"
         textContentType="telephoneNumber"
         autoComplete="tel"
-        autoFocus
+        autoFocus={!challenge}
         ltr
         error={error ?? undefined}
         onSubmitEditing={submit}
         returnKeyType="next"
       />
-      {desktop &&
-        (challenge ? (
-          <CodeStep key={challenge.challengeId} {...challenge} desktop onChangeNumber={changeNumber} />
-        ) : (
-          <View style={{ gap: 10 }}>
-            <AzText variant="footnote">کد ۵ رقمی پیامک‌شده</AzText>
-            <OtpInput length={5} disabled value="" onChange={() => {}} />
-          </View>
-        ))}
+      {desktop && challenge && (
+        <CodeStep key={challenge.challengeId} {...challenge} desktop onChangeNumber={changeNumber} />
+      )}
       {!desktop && <View style={{ flex: 1 }} />}
       {!challenge && (
         <Button
           label="دریافت کد"
+          full
           size={desktop ? 'desk' : 'lg'}
           onPress={submit}
           disabled={!normal}

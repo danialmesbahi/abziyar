@@ -133,6 +133,20 @@ async function appBoards(browser, base, scheme, wide) {
       );
     };
     await p.goto(base);
+    if (wide) {
+      await p.setViewportSize({ width: 1388, height: 990 });
+      await button('دریافت کد').waitFor();
+      assert.equal(await field('کد تأیید').count(), 0);
+      assert.equal(await button('دریافت کد').isDisabled(), true);
+      await shot('desktop-number');
+      await field('شماره موبایل').fill('۰۹۱۲۳۴۵۶۷۸۹');
+      await button('دریافت کد').click();
+      await field('کد تأیید').waitFor();
+      await button('شماره را عوض کنید').click();
+      assert.equal(await field('کد تأیید').count(), 0);
+      assert.equal(await field('شماره موبایل').evaluate((el) => document.activeElement === el), true);
+      await p.setViewportSize({ width: 1440, height: 860 });
+    }
     await field('شماره موبایل').fill('09123456789');
     if (!wide) await shot('phone-login');
     const route = p.url();
@@ -176,12 +190,23 @@ async function appBoards(browser, base, scheme, wide) {
       }
       assert.equal(await button('انبار').isDisabled(), true);
       assert.equal(await button('خروج از حساب').count(), 0);
+      await button('شروع').click();
+      const temp = p.getByRole('textbox', { name: /^دمای آب/ }).nth(1);
+      await temp.fill('۲۸');
+      await button('امروز').click();
+      await p.getByText('ادامه از استخر ۲ | پیش‌نویس دارد').waitFor();
+      await p.getByText('۰ از ۷ وارد شد', { exact: true }).waitFor();
+      await shot('desktop-today-draft');
+      await button('ادامه').click();
+      assert.equal(await temp.evaluate((el) => document.activeElement === el), true);
+      assert.match(await temp.inputValue(), /۲۸|28/);
+      await button('امروز').click();
       await button('ثبت‌های امروز').click();
       await button('بازبینی دور').waitFor();
       await button('حساب کاربری').click();
       await button('خروج از حساب').waitFor();
       await button('امروز').click();
-      await button('شروع').waitFor();
+      await button('ادامه').waitFor();
     } else {
       await p.setViewportSize({ width: 520, height: 990 });
       await button('شروع').click();

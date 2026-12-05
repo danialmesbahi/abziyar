@@ -59,7 +59,7 @@ async function run(browserType, base, out) {
     await page.getByText('استخر ۴', { exact: true }).waitFor();
     await page.reload();
     await page.getByText('مزرعه نمونه', { exact: true }).click();
-    await btn('ادامه دور').click();
+    await btn('ادامه').click();
     await page.getByText('استخر ۴', { exact: true }).waitFor();
     await btn('ساعت اندازه‌گیری').click();
     await btn('برگشت به الان').waitFor();
@@ -162,14 +162,14 @@ async function run(browserType, base, out) {
       });
       await q.reload();
       await q.getByText('مزرعه نمونه', { exact: true }).click();
-      await q.getByRole('button', { name: 'ادامه دور', exact: true }).click();
+      await q.getByRole('button', { name: 'ادامه', exact: true }).click();
       await q.getByText('استخر ۲', { exact: true }).waitFor();
       const other = await upgrade.newPage();
       await other.goto(base);
       await other.evaluate(() => sessionStorage.setItem('abziyar.session', 'preview-refresh'));
       await other.reload();
       await other.getByText('مزرعه نمونه', { exact: true }).click();
-      await other.getByRole('button', { name: 'ادامه دور', exact: true }).click();
+      await other.getByRole('button', { name: 'ادامه', exact: true }).click();
       const field = { name: 'اکسیژن محلول، میلی‌گرم در لیتر', exact: true };
       await q.getByRole('textbox', field).fill('5.1');
       await q.getByRole('button', { name: 'امروز', exact: true }).click();

@@ -115,6 +115,11 @@ export function MorningWorkspace({
   const count = faDigits(completed) + ' از ' + faDigits(ponds.length) + ' استخر';
   const pond =
     ponds.find((p) => p.id === (editing ?? desktopFocus ?? round.current)) ?? remaining[0] ?? ponds[0];
+  const resume = anyDraft && !round.submitted && remaining.length > 0;
+  const resumePond =
+    remaining.find((p) => p.id === round.current) ??
+    remaining.find((p) => state.unsaved[p.id] || round.scratch[p.id]) ??
+    remaining[0];
   const date = new Intl.DateTimeFormat('fa-IR', {
     weekday: 'long',
     month: 'long',
@@ -326,9 +331,11 @@ export function MorningWorkspace({
         ? faDigits(waiting) + ' ثبت در صف ارسال'
         : round.submitted
           ? 'همه ثبت‌های دور رسید'
-          : anyDraft
-            ? 'پیش‌نویس روی این دستگاه ذخیره شده'
-            : 'آنلاین | پیش‌نویسی نیست';
+          : Object.keys(state.unsaved).length
+            ? 'پیش‌نویس در انتظار ذخیره روی دستگاه'
+            : anyDraft
+              ? 'پیش‌نویس روی این دستگاه ذخیره شده'
+              : 'آنلاین | پیش‌نویسی نیست';
   const status = (
     <SyncBar
       state={!state.connected ? 'offline' : rejected ? 'failed' : waiting ? 'sending' : 'sent'}
@@ -356,7 +363,14 @@ export function MorningWorkspace({
     />
   );
   return (
-    <View style={{ flex: 1, flexDirection: 'row', backgroundColor: c.bg }}>
+    <View
+      style={{
+        flex: 1,
+        flexDirection: 'row',
+        backgroundColor: c.bg,
+        backgroundImage: wide ? `linear-gradient(180deg, ${c.bgTint} 0px, ${c.bg} 260px)` : undefined,
+      }}
+    >
       {wide && (
         <DesktopNav
           farm={farm.name}
@@ -580,18 +594,30 @@ export function MorningWorkspace({
                   style={wide ? { flex: 1, paddingHorizontal: 18, borderRadius: 20 } : undefined}
                 >
                   <AzText variant="caption" color="text2">
-                    {anyDraft ? 'دور صبح' : 'کار بعدی'}
+                    {resume ? 'ادامه دور' : anyDraft ? 'دور صبح' : 'کار بعدی'}
                   </AzText>
                   <AzText variant={wide ? 'dTitle2' : 'title3'}>اکسیژن و دمای صبح</AzText>
+                  {resume && (
+                    <Progress
+                      label={faDigits(completed) + ' از ' + faDigits(ponds.length) + ' وارد شد'}
+                      value={completed / ponds.length}
+                    />
+                  )}
                   <AzText variant="footnote" color="text2">
-                    {ponds.length
-                      ? anyDraft
-                        ? count
-                        : faDigits(ponds.length) +
-                          ' استخر' +
-                          (morningTime ? ' | از ' + faDigits(morningTime.replace(/^0/, '')) : '') +
-                          (wide ? ' | جدول ورود برای همه استخرها' : '')
-                      : 'استخری با دوره فعال وجود ندارد.'}
+                    {resume
+                      ? 'ادامه از استخر ' +
+                        faDigits(resumePond.label) +
+                        (state.unsaved[resumePond.id] || round.scratch[resumePond.id]
+                          ? ' | پیش‌نویس دارد'
+                          : '')
+                      : ponds.length
+                        ? anyDraft
+                          ? count
+                          : faDigits(ponds.length) +
+                            ' استخر' +
+                            (morningTime ? ' | از ' + faDigits(morningTime.replace(/^0/, '')) : '') +
+                            (wide ? ' | جدول ورود برای همه استخرها' : '')
+                        : 'استخری با دوره فعال وجود ندارد.'}
                   </AzText>
                   {ponds.length > 0 && (
                     <Button
@@ -599,14 +625,15 @@ export function MorningWorkspace({
                         round.submitted || completed === ponds.length
                           ? 'مشاهده دور'
                           : anyDraft
-                            ? 'ادامه دور'
+                            ? 'ادامه'
                             : 'شروع'
                       }
                       size={wide ? 'desk' : 'lg'}
                       style={wide ? { alignSelf: 'flex-start' } : undefined}
-                      onPress={() =>
-                        setPage(round.submitted || completed === ponds.length ? 'review' : 'entry')
-                      }
+                      onPress={() => {
+                        if (resume) focusPond(resumePond.id);
+                        setPage(round.submitted || completed === ponds.length ? 'review' : 'entry');
+                      }}
                     />
                   )}
                 </Card>

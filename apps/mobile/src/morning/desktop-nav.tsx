@@ -12,6 +12,7 @@ import {
   WavesIcon,
 } from 'phosphor-react-native';
 import { Pressable, ScrollView, View } from 'react-native';
+import './desktop-nav.css';
 import { Logo } from '@/components/logo';
 
 export type Destination =
@@ -57,6 +58,7 @@ export function DesktopNav({
         accessibilityState={{ selected: on, disabled: !d }}
         onPress={() => d && open(d)}
         style={{
+          outlineColor: c.focus,
           height: 40,
           paddingHorizontal: 12,
           gap: 12,
@@ -110,7 +112,7 @@ export function DesktopNav({
         </AzText>
         {farms && <CaretDownIcon size={14} color={c.text2} />}
       </Pressable>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 2 }}>
+      <ScrollView nativeID="expert-desktop-menu" style={{ flex: 1 }} contentContainerStyle={{ gap: 2 }}>
         {item('امروز', HouseIcon, 'today')}
         {item('استخرها', WavesIcon, 'ponds')}
         {item('انبار', PackageIcon)}

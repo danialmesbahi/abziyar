@@ -33,6 +33,7 @@ export type Context = {
 export type Field = 'oxygen' | 'temp';
 export type Confirmation = { at: string; value: number; previous: number | null };
 export type Form = {
+  lastField?: Field | 'time';
   oxygen: string;
   temp: string;
   time: string;

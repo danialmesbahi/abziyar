@@ -81,6 +81,7 @@ export function PondEntry({
   const tempInput = useRef<import('react').ComponentRef<typeof TextInput>>(null);
   const timeInput = useRef<import('react').ComponentRef<typeof TextInput>>(null);
   const focused = useRef<Field | 'time' | null>(null);
+  const resumeField = useRef(active ? initial?.lastField : undefined).current;
   const layout = useRef(wide);
   useLayoutEffect(() => {
     const changed = layout.current !== wide;
@@ -103,7 +104,7 @@ export function PondEntry({
   const when = measuredAt(context.day, form.time || now(), context.timeZone);
   const noteValid = form.reason !== 'other' || form.note.trim().length >= 4;
   function update(next: Form) {
-    next = { ...next, time: next.time || now() };
+    next = { ...next, lastField: focused.current ?? next.lastField, time: next.time || now() };
     setForm(next);
     setFailure('');
     onDraft(next);
@@ -200,7 +201,11 @@ export function PondEntry({
           compact={wide}
           unitInLabel={!wide}
           inputRef={ref}
-          autoFocus={!wide && oxygen && active && !skipOpen}
+          autoFocus={
+            active &&
+            !skipOpen &&
+            (resumeField === field || (!wide && oxygen && (!resumeField || resumeField === 'time')))
+          }
           onFocus={() => {
             focused.current = field;
             select();
@@ -275,6 +280,7 @@ export function PondEntry({
       label={wide ? undefined : 'ساعت اندازه‌گیری'}
       accessibilityLabel="ساعت اندازه‌گیری"
       ref={timeInput}
+      autoFocus={wide && active && resumeField === 'time'}
       desk={wide}
       onFocus={() => {
         focused.current = 'time';
@@ -284,7 +290,7 @@ export function PondEntry({
       maxLength={5}
       ltr
       onChangeText={(s) => {
-        const next = { ...form, time: latinDigits(s) };
+        const next: Form = { ...form, time: latinDigits(s), lastField: 'time' };
         setForm(next);
         onDraft(next);
       }}

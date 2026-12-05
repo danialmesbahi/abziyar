@@ -1,0 +1,9 @@
+#expert-desktop-menu [role="button"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+#expert-desktop-menu [role="button"]:focus-visible {
+  outline-style: solid;
+  outline-width: 2px;
+  outline-offset: -2px;
+}
