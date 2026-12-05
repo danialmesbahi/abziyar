@@ -90,7 +90,6 @@ async function captureMeal(page, shot) {
   assert.equal(await amount.inputValue(), '۶٫۵');
   await feed();
   await shot('phone-meal-feed');
-  await text('خوراک').click();
   await page.getByRole('radio', { name: /خوراک پرورش، دانه ۳/ }).click();
   await button('تأیید').click();
   await save.click();

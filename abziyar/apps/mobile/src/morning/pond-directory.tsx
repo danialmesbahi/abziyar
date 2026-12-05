@@ -161,7 +161,8 @@ export function PondDirectory({
             value={mealCount || 'داده‌ای در دسترس نیست'}
             subtitle={held ? 'وعده ' + faDigits(held.meal) + ' نگه داشته شد' : undefined}
           />
-          <ListRow title="تلفات" value={p.mortalities == null ? 'ثبت نشده' : faDigits(p.mortalities)} />
+          <ListRow title="تلفات" value={p.mortalities == null ? 'ثبت نشده' : faDigits(p.mortalities)}
+            onPress={observe ? () => observe('mortality', p.id) : undefined} />
         </ListGroup>
       );
       const cycle = (() => {
@@ -186,7 +187,7 @@ export function PondDirectory({
             {actions.filter((a) => !a.disabled && a.onPress).map((a) => (
               // A button alone needs the verb the phone tile gets from its «ثبت تازه» heading.
               <Button key={a.label} size="desk" kind="secondary"
-                label={{ 'تلفات': 'ثبت تلفات', 'بازماندگی': 'برآورد بازماندگی' }[a.label] ?? a.label} onPress={a.onPress!} />
+                label={{ 'تلفات': 'ثبت تلفات', 'بازماندگی': 'ثبت برآورد بازماندگی' }[a.label] ?? a.label} onPress={a.onPress!} />
             ))}
             <Button size="desk" kind="secondary" label="سابقه" onPress={() => setHistory(p.id)} />
           </View>
