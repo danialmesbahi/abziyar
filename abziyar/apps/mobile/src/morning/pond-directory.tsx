@@ -12,6 +12,7 @@ import {
   SegmentedControl,
   StatusPill,
   ActionTiles,
+  Button,
 } from '@abziyar/ui';
 import { BasketIcon, CameraIcon, CheckIcon, DropHalfIcon, HeartBreakIcon, PercentIcon, ScalesIcon } from 'phosphor-react-native';
 import { PondSurvival } from './pond-survival';
@@ -121,47 +122,11 @@ export function PondDirectory({
     const clock = (at: string) =>
       new Intl.DateTimeFormat('fa-IR', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: context.timeZone }).format(new Date(at));
     const reading = morning && (morning.oxygen != null || morning.temp != null);
-    // Frame پ-۴: the phone page of an open cycle. «سابقه» shows the detailed list below it.
-    if (!wide && !compact && p.cycleId && history !== p.id) return <>
-      <View style={{ marginHorizontal: -16, marginTop: -2, marginBottom: -8 }}>
-        <TopBar title={'استخر ' + faDigits(p.label)}
-          start={<BackButton label="استخرها" onPress={() => open(null)} />}
-          end={<GlassButton label="سابقه" showLabel onPress={() => setHistory(p.id)} />} />
-      </View>
-      <View style={{ gap: 6 }}>
-        <AzText variant="footnote" color="text2">
-          {[age && age + ' دوره', stocked && 'ذخیره‌سازی ' + stocked].filter(Boolean).join(' | ')}
-        </AzText>
-        {morning?.oxygen != null && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <StatusPill tone={critical ? 'crit' : 'neutral'} icon={critical ? undefined : null}
-              label={'اکسیژن ' + decimal(morning.oxygen) + (morning.occurredAt ? ' | ' + clock(morning.occurredAt) : '')} />
-            {morning.actionAt && <StatusPill tone="neutral" icon={null} label={'هواده روشن ' + clock(morning.actionAt)} />}
-          </View>
-        )}
-      </View>
-      <SectionHeader title="امروز" />
-      <ListGroup>
-        <ListRow
-          title="اکسیژن و دمای صبح"
-          icon={reading ? CheckIcon : undefined}
-          value={
-            reading
-              ? [morning.oxygen, morning.temp].map((n) => (n == null ? '—' : decimal(n))).join(' | ')
-              : morning?.skipped
-                ? 'اندازه‌گیری نشد'
-                : 'ثبت نشده'
-          }
-        />
-        <ListRow
-          title="وعده‌ها"
-          value={mealCount || 'داده‌ای در دسترس نیست'}
-          subtitle={held ? 'وعده ' + faDigits(held.meal) + ' نگه داشته شد' : undefined}
-        />
-        <ListRow title="تلفات" value={p.mortalities == null ? 'ثبت نشده' : faDigits(p.mortalities)} />
-      </ListGroup>
-      <SectionHeader title="ثبت تازه" />
-      <ActionTiles items={[
+    // Frame پ-۴: the page of an open cycle. «سابقه» shows the detailed list below it.
+    // Desktop has no board of its own for the expert: it keeps پ-۴'s order, with the header and actions laid out
+    // like the owner's desktop pond page (م۳-۲): title at the start, actions as desk buttons at the end, two columns.
+    if (!compact && p.cycleId && history !== p.id) {
+      const actions = [
         { label: 'تلفات', icon: HeartBreakIcon, onPress: observe && (() => observe('mortality', p.id)), disabled: !observe },
         { label: 'تعویض آب', icon: DropHalfIcon, onPress: observe && (() => observe('exchange', p.id)), disabled: !observe },
         // Not built yet: notes and photos (ک۹), harvest (ک۱۰).
@@ -169,20 +134,93 @@ export function PondDirectory({
         { label: 'زیست‌سنجی', icon: ScalesIcon, onPress: () => setForm({ kind: 'biometry', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord },
         { label: 'بازماندگی', icon: PercentIcon, onPress: () => setForm({ kind: 'survival', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord },
         { label: 'برداشت', icon: BasketIcon, disabled: true },
-      ]} />
-      <SectionHeader title="وضعیت دوره" />
-      {(() => {
+      ];
+      const facts = [age && age + ' دوره', stocked && 'ذخیره‌سازی ' + stocked].filter(Boolean).join(' | ');
+      const pills = morning?.oxygen != null && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <StatusPill tone={critical ? 'crit' : 'neutral'} icon={critical ? undefined : null}
+            label={'اکسیژن ' + decimal(morning.oxygen) + (morning.occurredAt ? ' | ' + clock(morning.occurredAt) : '')} />
+          {morning.actionAt && <StatusPill tone="neutral" icon={null} label={'هواده روشن ' + clock(morning.actionAt)} />}
+        </View>
+      );
+      const today = (
+        <ListGroup>
+          <ListRow
+            title="اکسیژن و دمای صبح"
+            icon={reading ? CheckIcon : undefined}
+            value={
+              reading
+                ? [morning.oxygen, morning.temp].map((n) => (n == null ? '—' : decimal(n))).join(' | ')
+                : morning?.skipped
+                  ? 'اندازه‌گیری نشد'
+                  : 'ثبت نشده'
+            }
+          />
+          <ListRow
+            title="وعده‌ها"
+            value={mealCount || 'داده‌ای در دسترس نیست'}
+            subtitle={held ? 'وعده ' + faDigits(held.meal) + ' نگه داشته شد' : undefined}
+          />
+          <ListRow title="تلفات" value={p.mortalities == null ? 'ثبت نشده' : faDigits(p.mortalities)} />
+        </ListGroup>
+      );
+      const cycle = (() => {
         const tiles = (sample: DirectoryPond['sample']) => (
           <PondSurvival key={p.cycleId + context.day + ':' + (form?.kind === 'survival' ? form.n : 0)} pond={{ ...p, sample }}
-            day={context.day} access={biometry} wide={false} summary
+            day={context.day} access={biometry} wide={wide} summary
             open={form?.kind === 'survival'} onOpenChange={(v) => { if (!v) setForm(null); }} />
         );
         return biometry ? (
-          <PondBiometry key={p.cycleId} pond={p} day={context.day} wide={false} {...biometry} renderSummary={tiles}
+          <PondBiometry key={p.cycleId} pond={p} day={context.day} wide={wide} {...biometry} renderSummary={tiles}
             open={form?.kind === 'biometry'} onOpenChange={(v) => { if (!v) setForm(null); }} />
         ) : tiles(p.sample);
-      })()}
-    </>;
+      })();
+      if (wide) return <>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
+          <BackButton label="استخرها" onPress={() => open(null)} />
+          <View style={{ flex: 1, minWidth: 240, gap: 4 }}>
+            <AzText variant="dTitle1" accessibilityRole="header">{'استخر ' + faDigits(p.label)}</AzText>
+            <AzText variant="subhead" color="text2" style={{ fontSize: 14, lineHeight: 24 }}>{facts}</AzText>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', paddingTop: 4 }}>
+            {actions.filter((a) => !a.disabled && a.onPress).map((a) => (
+              // A button alone needs the verb the phone tile gets from its «ثبت تازه» heading.
+              <Button key={a.label} size="desk" kind="secondary"
+                label={{ 'تلفات': 'ثبت تلفات', 'بازماندگی': 'برآورد بازماندگی' }[a.label] ?? a.label} onPress={a.onPress!} />
+            ))}
+            <Button size="desk" kind="secondary" label="سابقه" onPress={() => setHistory(p.id)} />
+          </View>
+        </View>
+        {pills}
+        <View style={{ flexDirection: 'row', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          <View style={{ flex: 1, minWidth: 320, gap: 8 }}>
+            <SectionHeader title="امروز" />
+            {today}
+          </View>
+          <View style={{ flex: 1, minWidth: 320, gap: 8 }}>
+            <SectionHeader title="وضعیت دوره" />
+            {cycle}
+          </View>
+        </View>
+      </>;
+      return <>
+        <View style={{ marginHorizontal: -16, marginTop: -2, marginBottom: -8 }}>
+          <TopBar title={'استخر ' + faDigits(p.label)}
+            start={<BackButton label="استخرها" onPress={() => open(null)} />}
+            end={<GlassButton label="سابقه" showLabel onPress={() => setHistory(p.id)} />} />
+        </View>
+        <View style={{ gap: 6 }}>
+          <AzText variant="footnote" color="text2">{facts}</AzText>
+          {pills}
+        </View>
+        <SectionHeader title="امروز" />
+        {today}
+        <SectionHeader title="ثبت تازه" />
+        <ActionTiles items={actions} />
+        <SectionHeader title="وضعیت دوره" />
+        {cycle}
+      </>;
+    }
     return (
       <>
         <BackButton label="استخرها" onPress={() => { if (history === p.id) setHistory(null); else open(null); }} />

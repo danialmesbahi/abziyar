@@ -75,7 +75,12 @@ export function GlassButton({
 
 /** Back: a 44 glass circle with the chevron only (iOS 26). In RTL the chevron points right, toward where you came from. */
 export function BackButton({ onPress, label = 'برگشت' }: { onPress?: () => void; label?: string }) {
-  return <GlassButton label={label} onPress={onPress} icon={BackChevron} />;
+  // A row wrapper keeps the 44 circle its own size in a column (it would otherwise stretch to a full-width bar).
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <GlassButton label={label} onPress={onPress} icon={BackChevron} />
+    </View>
+  );
 }
 
 function BackChevron({ size: s = 22, color }: { size?: number; color?: string }) {
