@@ -387,11 +387,13 @@ export function PondEntry({
         focused.current = 'time';
         select('time');
       }}
-      value={faDigits(form.time || (active ? now() : ''))}
+      // ک۲-۱۴ writes «۶:۱۰» at the start of the cell, like the numbers beside it.
+      value={faDigits((form.time || (active ? now() : '')).replace(/^0(?=\d:)/, ''))}
       maxLength={5}
-      ltr
+      ltr={!wide}
       onChangeText={(s) => {
-        const next: Form = { ...form, time: latinDigits(s), lastField: 'time', manualTime: true };
+        const typed = latinDigits(s);
+        const next: Form = { ...form, time: /^\d:\d\d$/.test(typed) ? '0' + typed : typed, lastField: 'time', manualTime: true };
         setForm(next);
         onDraft(next);
       }}
@@ -531,7 +533,7 @@ export function PondEntry({
               borderRadius: 12,
             }}
           >
-            <DotsThreeIcon size={22} color={c.text2} weight="bold" />
+            <DotsThreeIcon size={22} color={c.text2} />
           </Pressable>
         )}
       </View>

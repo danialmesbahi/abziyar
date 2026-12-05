@@ -395,6 +395,15 @@ export function MorningWorkspace({
   }
   // Board ک۲-۷ shortens the skip reason in the pond list.
   const listReason: Partial<Record<keyof typeof reasonLabel, string>> = { equipment_failure: 'دستگاه خراب است' };
+  /** « دیروز ۶:۰۵» after the previous value (ک۲-۱۴); the day counts from the round's day, as on the phone. */
+  function previousWhen(previous: NonNullable<Pond['previous']>, field: 'oxygen' | 'temp') {
+    const at = previous[field === 'oxygen' ? 'oxygenAt' : 'tempAt'];
+    if (!at) return '';
+    const from = previous[field === 'oxygen' ? 'oxygenDay' : 'tempDay'] ?? previous.day;
+    const days = Math.round((Date.parse(context.day) - Date.parse(from)) / 86400000);
+    if (days !== 1) return ' ' + receiptLabel(at, context.timeZone, context.day);
+    return ' دیروز ' + new Intl.DateTimeFormat('fa-IR', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: context.timeZone }).format(new Date(at));
+  }
   function pondList() {
     return (
       <ListGroup>
@@ -699,7 +708,8 @@ export function MorningWorkspace({
                     {page === 'entry' ? 'دور ' + roundTitle : title}
                   </AzText>
                   <AzText variant="subhead" color="text2" style={{fontSize:14,lineHeight:24}}>
-                    {date} | {farm.name}
+                    {/* ک۲-۱۴: the round page counts its ponds; today names the farm (پ-۷). */}
+                    {date} | {page === 'entry' ? faDigits(ponds.length) + ' استخر' : farm.name}
                   </AzText>
                 </View>
                 {page === 'today' && status}
@@ -1053,7 +1063,10 @@ export function MorningWorkspace({
                     backgroundColor: c.fill1, borderRadius: 16, padding: 16 }}>
                     <AzText variant="headline">{'خانه فعال: ' + (desktopField === 'oxygen' ? 'اکسیژن' : desktopField === 'temp' ? 'دما' : 'ساعت') + ' استخر ' + faDigits(pond.label)}</AzText>
                     <AzText variant="footnote" color="text2">{desktopField === 'time' ? 'ساعت اندازه‌گیری | ۲۴ ساعته' :
-                      (pond.previous?.[desktopField] != null ? 'قبلی: ' + formatNumber(pond.previous[desktopField]!, { decimals: 1 }) : 'قبلی ندارد') +
+                      (pond.previous?.[desktopField] != null
+                        ? 'قبلی: ' + formatNumber(pond.previous[desktopField]!, { decimals: 1 }) +
+                          previousWhen(pond.previous, desktopField)
+                        : 'قبلی ندارد') +
                       (desktopField === 'oxygen' ? ((pond.threshold ?? context.threshold) != null ? ' | هشدار زیر ' + formatNumber((pond.threshold ?? context.threshold)!, { decimals: 1 }) : '') + ' | ناممکن زیر ۰ و بالای ۲۰' : ' | عادی ۲۰ تا ۳۵ | ناممکن زیر ۵ و بالای ۴۵')}</AzText>
                   </View>
                 )}
@@ -1068,7 +1081,7 @@ export function MorningWorkspace({
                       }}
                     />
                     <AzText variant="footnote" color="text2">
-                      {faDigits(completed) + ' استخر وارد شده، ' + faDigits(remaining.length) + ' مانده.'}
+                      {faDigits(completed) + ' استخر وارد شده، ' + faDigits(remaining.length) + ' مانده. پیش از ثبت، بازبینی همه ردیف‌ها باز می‌شود.'}
                     </AzText>
                   </View>
                 )}

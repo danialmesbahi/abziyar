@@ -21,6 +21,9 @@ export type Pond = {
     tempDay?: string;
     oxygenSlot?: string;
     tempSlot?: string;
+    /** When that reading was taken; the desktop round shows «قبلی: ۵٫۲ دیروز ۶:۰۵». */
+    oxygenAt?: string | null;
+    tempAt?: string | null;
   } | null;
 };
 export type Context = {

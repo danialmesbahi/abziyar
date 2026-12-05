@@ -111,7 +111,9 @@ async function fixture(req, res, url, inventory) {
         label: String(n),
         // v19 ک۲ boards: yesterday morning per pond (۲: ۵٫۶ و ۲۸٫۰، ۶: ۵٫۰ و ۲۸٫۰، the rest ۵٫۲ و ۲۸٫۱).
         previous: { day: dayAt(Date.now() - 86400000), oxygen: { 2: 5.6, 6: 5.0 }[n] ?? 5.2,
-          temp: { 2: 28.0, 6: 28.0 }[n] ?? 28.1, oxygenSlot: 'morning', tempSlot: 'morning' },
+          temp: { 2: 28.0, 6: 28.0 }[n] ?? 28.1, oxygenSlot: 'morning', tempSlot: 'morning',
+          // ک۲-۱۴: «قبلی: ۵٫۲ دیروز ۶:۰۵».
+          oxygenAt: dayAt(Date.now() - 86400000) + 'T06:05:00+03:30', tempAt: dayAt(Date.now() - 86400000) + 'T06:05:00+03:30' },
       })),
     });
   }

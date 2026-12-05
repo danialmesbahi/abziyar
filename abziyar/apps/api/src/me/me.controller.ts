@@ -224,6 +224,7 @@ export class MeController {
             cycleId: waterReadings.cycleId,
             day: waterReadings.localDate,
             slot: waterReadings.slot,
+            at: waterReadings.occurredAt,
             value: column,
           })
           .from(waterReadings)
@@ -302,6 +303,8 @@ export class MeController {
                     tempDay: t?.day,
                     oxygenSlot: o?.slot,
                     tempSlot: t?.slot,
+                    oxygenAt: o?.at,
+                    tempAt: t?.at,
                   }
                 : null,
           };
