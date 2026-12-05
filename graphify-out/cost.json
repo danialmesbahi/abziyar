@@ -1,0 +1,215 @@
+{
+  "runs": [
+    {
+      "date": "2026-10-18T14:27:19.036787+00:00",
+      "input_tokens": 602257,
+      "output_tokens": 0,
+      "files": 157
+    },
+    {
+      "date": "2026-10-20T21:59:30.583658+00:00",
+      "input_tokens": 122774,
+      "output_tokens": 0,
+      "files": 1
+    },
+    {
+      "date": "2026-10-21T06:59:14.270866+00:00",
+      "input_tokens": 106831,
+      "output_tokens": 0,
+      "files": 2
+    },
+    {
+      "date": "2026-10-22T09:57:57.669977+00:00",
+      "input_tokens": 253359,
+      "output_tokens": 0,
+      "files": 10
+    },
+    {
+      "date": "2026-10-22T10:57:08.567663+00:00",
+      "input_tokens": 274416,
+      "output_tokens": 0,
+      "files": 9
+    },
+    {
+      "date": "2026-10-22T12:01:36.691778+00:00",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 5
+    },
+    {
+      "date": "2026-10-25T01:22:40.599538+00:00",
+      "input_tokens": 233392,
+      "output_tokens": 0,
+      "files": 42
+    },
+    {
+      "date": "2026-10-27T23:30:09.499184+00:00",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 2
+    },
+    {
+      "date": "2026-10-28T00:02:06.914953+00:00",
+      "input_tokens": 226783,
+      "output_tokens": 0,
+      "files": 2
+    },
+    {
+      "date": "2026-10-28T00:59:24.254996+00:00",
+      "input_tokens": 135451,
+      "output_tokens": 0,
+      "files": 2
+    },
+    {
+      "date": "2026-10-28T01:34:57.750351+00:00",
+      "input_tokens": 105973,
+      "output_tokens": 0,
+      "files": 5
+    },
+    {
+      "date": "2026-10-28T04:10:07.300582+00:00",
+      "input_tokens": 253747,
+      "output_tokens": 0,
+      "files": 17,
+      "note": "update blocked by shrink guard; graph not written"
+    },
+    {
+      "date": "2026-11-08T09:32:58.125328+00:00",
+      "input_tokens": 885642,
+      "output_tokens": 0,
+      "files": 225
+    },
+    {
+      "date": "2026-11-08T10:09:11.884905+00:00",
+      "input_tokens": 170994,
+      "output_tokens": 0,
+      "files": 16
+    },
+    {
+      "date": "2026-11-13T02:48:38.046053+00:00",
+      "input_tokens": 713688,
+      "output_tokens": 0,
+      "files": 114
+    },
+    {
+      "date": "2026-11-16T16:14:40.126821+00:00",
+      "input_tokens": 320985,
+      "output_tokens": 0,
+      "files": 46
+    },
+    {
+      "date": "2026-12-05",
+      "input_tokens": null,
+      "output_tokens": null,
+      "files": 210,
+      "note": "Host semantic extraction; token usage unavailable. No external API."
+    },
+    {
+      "date": "2026-12-05",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 3,
+      "note": "Code-only AST refresh."
+    },
+    {
+      "date": "2026-12-05",
+      "input_tokens": null,
+      "output_tokens": null,
+      "files": 24,
+      "note": "Host semantic extraction; token usage unavailable. No external API."
+    },
+    {
+      "date": "2026-12-05",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 3,
+      "note": "Code-only AST refresh."
+    },
+    {
+      "date": "2026-12-05",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 4,
+      "note": "Code-only AST refresh."
+    },
+    {
+      "date": "2026-12-05",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 5,
+      "note": "Code-only AST refresh."
+    },
+    {
+      "date": "2026-12-05",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 7,
+      "note": "Code-only AST refresh."
+    },
+    {
+      "date": "2026-12-05",
+      "input_tokens": null,
+      "output_tokens": null,
+      "files": 44,
+      "note": "Host semantic extraction; token usage unavailable. No external API."
+    },
+    {
+      "date": "2026-12-05",
+      "input_tokens": null,
+      "output_tokens": null,
+      "files": 93,
+      "note": "Host semantic extraction; token usage unavailable. No external API."
+    },
+    {
+      "date": "2026-12-05",
+      "input_tokens": null,
+      "output_tokens": null,
+      "files": 2,
+      "note": "Host semantic extraction; token usage unavailable. No external API."
+    },
+    {
+      "date": "2026-12-05",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 9,
+      "note": "Code-only incremental extraction. No external API."
+    },
+    {
+      "date": "2026-12-05",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 1,
+      "note": "Code-only incremental extraction. No external API."
+    },
+    {
+      "date": "2026-12-05",
+      "input_tokens": null,
+      "output_tokens": null,
+      "files": 71,
+      "note": "Host semantic extraction; token usage unavailable. No external API."
+    },
+    {
+      "date": "2026-12-05",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 2,
+      "note": "Code-only incremental extraction. No external API."
+    },
+    {
+      "date": "2026-12-05",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 5,
+      "note": "Code-only incremental extraction. No external API."
+    },
+    {
+      "date": "2026-12-05",
+      "input_tokens": null,
+      "output_tokens": null,
+      "files": 17,
+      "note": "Host semantic extraction; token usage unavailable. No external API."
+    }
+  ],
+  "total_input_tokens": 4406292,
+  "total_output_tokens": 0
+}

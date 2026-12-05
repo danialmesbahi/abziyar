@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "scope": "shared-component-gallery",
+  "cases": [
+    {
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "immediateCriticalOpacity": 1,
+        "shortLoadVisible": false,
+        "firstSkeletonMs": 314,
+        "minPulseOpacity": 0.55,
+        "rotatingFrames": 783,
+        "toastGoneMs": 4247,
+        "undoGoneMs": 6247
+      }
+    },
+    {
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "immediateCriticalOpacity": 1,
+        "shortLoadVisible": false,
+        "firstSkeletonMs": 322,
+        "minPulseOpacity": 1,
+        "rotatingFrames": 0,
+        "toastGoneMs": 4246,
+        "undoGoneMs": 6251
+      }
+    },
+    {
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "immediateCriticalOpacity": 1,
+        "shortLoadVisible": false,
+        "firstSkeletonMs": 320,
+        "minPulseOpacity": 0.55,
+        "rotatingFrames": 395,
+        "toastGoneMs": 4244,
+        "undoGoneMs": 6250
+      }
+    },
+    {
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "immediateCriticalOpacity": 1,
+        "shortLoadVisible": false,
+        "firstSkeletonMs": 319,
+        "minPulseOpacity": 1,
+        "rotatingFrames": 0,
+        "toastGoneMs": 4252,
+        "undoGoneMs": 6258
+      }
+    }
+  ],
+  "passed": true
+}

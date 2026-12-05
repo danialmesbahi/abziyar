@@ -1,0 +1,68 @@
+{
+ "frames": 35,
+ "totals": {
+  "font": 0,
+  "space": 1,
+  "margin": 2,
+  "abs": 0,
+  "outside": 0,
+  "overlap": 0,
+  "wrap": 0,
+  "align": 0,
+  "size": 2
+ },
+ "sum": 5,
+ "res": {
+  "A1": {},
+  "A5": {},
+  "A6": {},
+  "A7": {},
+  "A8": {},
+  "A1a": {},
+  "A7b": {},
+  "A8a": {},
+  "A7a": {},
+  "A8b": {},
+  "I1": {},
+  "I5": {},
+  "I6": {
+   "space": [
+    "Sheet.pBottom=34"
+   ]
+  },
+  "I8": {},
+  "E1": {},
+  "E2": {},
+  "E3": {},
+  "A6a": {},
+  "A8c": {},
+  "E4": {},
+  "A2": {},
+  "A3": {},
+  "A4": {},
+  "I2": {},
+  "I2se": {},
+  "A2d": {},
+  "A7c": {},
+  "A2b": {},
+  "MP1": {},
+  "MP2": {},
+  "TL1": {},
+  "A2a": {
+   "margin": [
+    "«اندازه‌گیری نشد» L12 R178"
+   ]
+  },
+  "A2e": {
+   "margin": [
+    "«اندازه‌گیری نشد» L12 R178"
+   ]
+  },
+  "A2c": {},
+  "A2f": {}
+ },
+ "sizeIssues": [
+  "Button v2 / Kind=Primary, State=Default@android: 40[A7a,A2b] 48[A6,A7a,A6a]",
+  "Button v2 / Kind=Secondary, State=Default@android: 40[A7a,A3] 48[A8c,A2f]"
+ ]
+}

@@ -1,0 +1,455 @@
+<title>سیستم رنگ آبزیار</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap">
+<style>
+/* Layout: a single reading column of numbered chapters; the brand's own navy owns the opening band, the rest sits on the page's neutral ground */
+:root{
+  --bg:#F3F6F9; --panel:#FFFFFF; --fg:#15263A; --muted:#4A5868; --line:#D5DDE5; --chip:#E8EDF2; --focus:#1A70B4;
+  --band:#0A1C31; --band-fg:#F2F6FB; --band-muted:#A0B9D6;
+  --font:"Vazirmatn",Tahoma,"Segoe UI",sans-serif; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B1622; --panel:#102030; --fg:#E5EDF5; --muted:#A9B9CA; --line:#2A3F55; --chip:#172A3E; --focus:#6FB4EE;
+  --band:#060F1A; --band-fg:#E5EDF5; --band-muted:#A0B9D6; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1622; --panel:#102030; --fg:#E5EDF5; --muted:#A9B9CA; --line:#2A3F55; --chip:#172A3E; --focus:#6FB4EE;
+  --band:#060F1A; --band-fg:#E5EDF5; --band-muted:#A0B9D6; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15.5px;line-height:1.9;direction:rtl;margin:0}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1000px;margin:0 auto}
+main.wrap{display:flex;flex-direction:column;gap:56px;padding-block:40px 72px}
+h1,h2,h3{text-wrap:balance;line-height:1.35;margin:0}
+h2{font-size:24px;font-weight:800;display:flex;gap:12px;align-items:baseline}
+h2 .k{font-size:14px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+h3{font-size:16.5px;font-weight:800}
+p{margin:0;max-width:70ch}
+section{display:flex;flex-direction:column;gap:18px}
+.muted{color:var(--muted)}
+code{font-family:var(--mono);font-size:12.5px;direction:ltr;unicode-bidi:isolate}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* opening band */
+.hero{background:var(--band);color:var(--band-fg);padding-block:44px 40px;position:relative;overflow:hidden}
+.hero .wrap{display:flex;flex-direction:column;gap:16px;position:relative}
+.hero .eb{color:var(--band-muted);font-size:13.5px}
+.hero h1{font-size:clamp(32px,6vw,52px);font-weight:900;letter-spacing:-.01em}
+.hero p{font-size:17.5px;max-width:62ch}
+.hero .dawnline{position:absolute;inset:auto 0 0 0;height:6px;background:linear-gradient(90deg,#0A1C31 0%,#4FA6E6 55%,#F28F5E 100%)}
+.trio{display:grid;grid-template-columns:5fr 3fr 1.4fr;gap:6px;margin-top:10px;max-width:640px}
+.trio div{height:86px;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;justify-content:flex-end;font-size:13px;line-height:1.5;min-width:0}
+.trio b{font-size:15px}
+.trio code{font-size:12px}
+@media (max-width:520px){.trio{grid-template-columns:2fr 1.5fr 1.2fr}.trio div{font-size:11.5px;padding:8px}.trio b{font-size:13px}.trio code{font-size:10.5px}}
+
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+ul,ol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px;max-width:74ch}
+.lvl{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:0 10px;margin-inline-start:6px;vertical-align:2px}
+.lvl.s{background:#D3EBDA;color:#21633B}.lvl.m{background:#FDEBB8;color:#805500}.lvl.i{background:#E3ECF6;color:#17385C}
+
+/* core swatches */
+.core{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.cs{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-width:0}
+.cs .c{height:120px;padding:12px 14px;display:flex;align-items:flex-end;font-weight:800;font-size:18px}
+.cs .t{padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.cs .t .h{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted)}
+.ratio{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.ratio span{display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden}
+
+/* ramps */
+.ramps{display:flex;flex-direction:column;gap:14px;overflow-x:auto;padding-bottom:4px}
+.ramp{display:grid;grid-template-columns:110px repeat(11,minmax(52px,1fr));gap:4px;min-width:720px;align-items:stretch}
+.ramp .nm{font-weight:800;font-size:14px;display:flex;flex-direction:column;justify-content:center;line-height:1.4}
+.ramp .nm small{font-weight:400;color:var(--muted);font-size:12px}
+.ramp .st{border-radius:6px;height:58px;padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between;font-size:10.5px;line-height:1.2;font-family:var(--mono);direction:ltr}
+.ramp .st.core{outline:2.5px solid var(--fg);outline-offset:1px}
+
+/* status */
+.status{display:flex;flex-wrap:wrap;gap:10px}
+.pill{display:inline-flex;gap:8px;align-items:center;border-radius:10px;padding:8px 14px;font-weight:700;font-size:14.5px}
+.pill i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff}
+
+/* mockups */
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:start}
+.phone{background:#0A0D10;border-radius:32px;padding:9px;max-width:310px;width:100%;margin-inline:auto}
+.scr{border-radius:24px;overflow:hidden;font-size:13px;line-height:1.6}
+.scr.day{background:#F3F6F9;color:#15263A}
+.scr.night{background:#0B1622;color:#E5EDF5}
+.bar{padding:14px 16px 12px;display:flex;justify-content:space-between;align-items:flex-end}
+.day .bar{background:#17385C;color:#fff}
+.night .bar{background:#102030;color:#E5EDF5;border-bottom:1px solid #2A3F55}
+.bar .wm{font-weight:900;font-size:20px}
+.bar small{font-size:11.5px;opacity:.85}
+.strip{display:flex;justify-content:space-between;padding:8px 16px;font-size:12px}
+.day .strip{background:#E3ECF6;color:#24466D}
+.night .strip{background:#172A3E;color:#A9B9CA}
+.cards{display:flex;flex-direction:column;gap:8px;padding:12px}
+.pc{border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.day .pc{background:#fff;border:1px solid #D5DDE5}
+.night .pc{background:#172A3E;border:1px solid #2A3F55}
+.pc .r{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.pc b{font-size:14px}
+.pc .m{font-size:12px}
+.day .pc .m{color:#3F4D5D}.night .pc .m{color:#A9B9CA}
+.chip{display:inline-flex;gap:4px;align-items:center;border-radius:99px;padding:1px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.day .ok{background:#EBF6EE;color:#21633B}.day .at{background:#FFF6DD;color:#805500}.day .cr{background:#FDEEEF;color:#A52D36}.day .nd{background:#E8EDF2;color:#3F4D5D}
+.night .ok{background:#12301F;color:#8FD0A4}.night .at{background:#33280A;color:#F0C65A}.night .cr{background:#3A1418;color:#F2A0A6}.night .nd{background:#1C2733;color:#A9B9CA}
+.cta{margin:2px 12px 8px;border-radius:12px;text-align:center;padding:11px;font-weight:800;font-size:14px}
+.day .cta{background:#17385C;color:#fff}
+.night .cta{background:#6FB4EE;color:#0B1A2A}
+.hint{font-size:10.5px;text-align:center;padding-bottom:10px;opacity:.75}
+.cap{font-size:13px;color:var(--muted);text-align:center;margin-top:8px}
+
+/* chart */
+.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto}
+.chartbox svg{display:block;min-width:620px;width:100%;height:auto;direction:ltr}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+
+/* physical */
+.phys{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.ob{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ob .lab{font-size:13px;color:var(--muted)}
+.icon{width:120px;height:120px;border-radius:27px;background:#17385C;position:relative;overflow:hidden;box-shadow:0 6px 16px rgba(10,28,49,.25)}
+.icon:before{content:"";position:absolute;left:18%;right:18%;top:28%;height:30%;border-radius:0 0 60px 60px;border:7px solid #4FA6E6;border-top:0}
+.icon:after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#F28F5E;left:calc(50% - 9px);top:18%}
+.bcard{aspect-ratio:85/55;width:100%;max-width:340px;border-radius:8px;background:#FFFFFF;box-shadow:0 1px 0 rgba(0,0,0,.05),0 6px 18px rgba(10,28,49,.12);display:grid;grid-template-rows:1fr auto;overflow:hidden;color:#15263A}
+.bcard .tp{padding:7% 8%;display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.6}
+.bcard .tp b{font-size:15px}
+.bcard .bt{background:#17385C;color:#fff;padding:8px 8%;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.bcard .bt .wm{font-weight:900;font-size:17px}
+.bcard .bt i{display:block;width:26px;height:4px;border-radius:2px;background:#F28F5E}
+.sign{border-radius:6px;background:#17385C;color:#fff;padding:16px 18px;display:flex;flex-direction:column;gap:4px;box-shadow:0 7px 0 -3px #0A1C31;max-width:340px}
+.sign .wm{font-weight:900;font-size:30px;line-height:1.15}
+.sign .s{font-size:13px;color:#C7D7EA}
+.sign .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.sign .row span{border-radius:5px;padding:2px 10px;font-weight:800;font-size:13px}
+.shirt{width:100%;max-width:240px;aspect-ratio:1/1;position:relative}
+.shirt svg{width:100%;height:100%}
+.report{background:#fff;color:#15263A;border-radius:6px;box-shadow:0 6px 18px rgba(10,28,49,.12);max-width:340px;overflow:hidden;font-size:11.5px;line-height:1.7}
+.report .hd{border-bottom:3px solid #17385C;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+.report .hd b{font-size:15px;color:#17385C;font-weight:900}
+.report .bd{padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.report .rw{display:flex;justify-content:space-between;border-bottom:1px solid #E8EDF2;padding-bottom:4px}
+.sack{max-width:240px;border-radius:6px;background:#E9DFC9;padding:16px;color:#15263A}
+.sack .lb{background:#fff;border-radius:6px;border-top:8px solid #17385C;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:12px}
+.sack .lb b{font-size:15px}
+.sack .lb .qr{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.sack .lb .qr span{width:34px;height:34px;background:repeating-conic-gradient(#15263A 0 25%,#fff 0 50%) 0 0/8px 8px;border:2px solid #15263A}
+
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:13.5px}
+th,td{padding:8px 12px;text-align:right;vertical-align:middle;border-bottom:1px solid var(--line)}
+th{font-weight:800;background:var(--chip)}
+tr:last-child td{border-bottom:0}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pair{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:28px;border-radius:6px;font-weight:800;font-size:13px;padding:0 8px}
+.ok{font-weight:700}
+
+.dd{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.dd .box h3 .y{color:#21633B}.dd .box h3 .x{color:#A52D36}
+pre{margin:0;background:#0A1C31;color:#E5EDF5;border-radius:12px;padding:16px;overflow:auto;max-height:420px;font-size:12.5px;line-height:1.7;direction:ltr;text-align:left}
+.copy{align-self:flex-start;font-family:var(--font);font-size:14px;font-weight:700;border:1.5px solid var(--fg);background:transparent;color:var(--fg);border-radius:10px;padding:6px 16px;cursor:pointer}
+.next{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+footer{font-size:13px;color:var(--muted)}
+</style>
+
+<header class="hero pad">
+  <div class="wrap">
+    <div class="eb">آبزیار · مدیریت مزرعهٔ میگو · سیستم رنگ نسخهٔ ۱ · ۳۰ مهر ۱۴۰۵</div>
+    <h1>سیستم رنگ آبزیار</h1>
+    <p>بر پایهٔ مسیری که انتخاب کردی، یعنی سرمه‌ای و آب. ایدهٔ اصلی <b>«سحر روی استخر»</b> است: سرمه‌ای برای شب‌های مزرعه، که اکسیژن پایین می‌آید و نگرانی بالا می‌رود. آبی برای خود آب و داده‌ها. سحر هم برای لحظه‌ای که هوا روشن می‌شود و تصویر روشن است. قول آبزیار به مزرعه‌دار همین تصویر روشن است.</p>
+    <div class="trio" aria-hidden="true">
+      <div style="background:#17385C;color:#F2F6FB;border:1px solid #355A85"><b>سرمه‌ای شب</b><code>#17385C</code></div>
+      <div style="background:#4FA6E6;color:#0A1C31"><b>آبی آب</b><code>#4FA6E6</code></div>
+      <div style="background:#F28F5E;color:#15263A"><b>سحر</b><code>#F28F5E</code></div>
+    </div>
+  </div>
+  <div class="dawnline"></div>
+</header>
+
+<main class="wrap pad">
+
+<section aria-labelledby="s1">
+  <h2 id="s1"><span class="k">۱</span>این رنگ‌ها باید برای چه کسی و کجا کار کنند</h2>
+  <p>انتخاب رنگ از کاربر و شرایط کار شروع شد، نه از سلیقه. هر ردیف یک الزام است که بقیهٔ سیستم از آن می‌آید.</p>
+  <div class="tw"><table>
+    <thead><tr><th>کاربر یا شرایط</th><th>واقعیت</th><th>الزام برای رنگ</th></tr></thead>
+    <tbody>
+      <tr><td>کارگر استخر، زیر آفتاب جنوب</td><td>صفحهٔ گوشی زیر نور مستقیم کم‌کنتراست می‌شود</td><td>متن همیشه تیره روی روشن یا سفید روی سرمه‌ای. حالت روز پیش‌فرض است</td></tr>
+      <tr><td>سرکشی شبانه به هواده‌ها</td><td>شب فتوسنتز متوقف است و اکسیژن استخر پایین می‌آید (<a href="https://www.globalseafood.org/advocate/dissolved-oxygen-dynamics/" target="_blank" rel="noopener">Boyd، Global Seafood Alliance</a>)</td><td>یک «حالت شب» واقعی، تیره و کم‌نور، که چشم را خیره نکند</td></tr>
+      <tr><td>مالک و کارشناس مسن‌تر</td><td>با سن، حساسیت به کنتراست و تشخیص آبی از سبز کم می‌شود (<a href="https://www.w3.org/WAI/older-users/" target="_blank" rel="noopener">W3C</a>)</td><td>کنتراست متن اصلی دست‌کم ۷ (بالاتر از حداقل ۴٫۵). هیچ معنایی فقط با فرق آبی و سبز گفته نمی‌شود</td></tr>
+      <tr><td>مردهای با ضعف دید قرمز‌ـ‌سبز</td><td>حدود ۵ تا ۸ درصد مردها</td><td>هر وضعیت آیکون و متن دارد. رنگ‌ها با شبیه‌ساز رنگ‌کوری ممیزی شدند</td></tr>
+      <tr><td>گوشی‌های ارزان</td><td>نمایشگرهای کم‌کیفیت رنگ‌های نزدیک به هم را یکی نشان می‌دهند</td><td>تعداد رنگ‌های معنادار کم: یک رنگ برند، چهار وضعیت، و رنگ‌های نمودار با خط و نشانهٔ جدا</td></tr>
+      <tr><td>شرکت و مدیریت</td><td>محصول باید جدی، قابل اعتماد و قابل فروش به‌عنوان نرم‌افزار حرفه‌ای باشد</td><td>رنگ اصلی تیره و آرام، بدون رنگ‌های جیغ و بازیگوش</td></tr>
+      <tr><td>دنیای فیزیکی: تابلو، کیسه، لباس، چاپ</td><td>آفتاب تند، گرما، چاپ ارزان، کپی سیاه‌وسفید</td><td>نشان باید با یک رنگ هم کار کند. رنگ‌های گرم در فضای باز فقط جزئیات‌اند</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="s2">
+  <h2 id="s2"><span class="k">۲</span>روانشناسی و معنا</h2>
+  <p>هر ادعا یک برچسب دارد: <span class="lvl s">پشتوانهٔ پژوهشی</span> <span class="lvl m">قرارداد جاافتاده</span> <span class="lvl i">تفسیر طراحی ما</span>. تفسیرها باید در مصاحبه با مزرعه‌دارها آزموده شوند.</p>
+  <div class="grid3">
+    <div class="box"><h3>چرا آبی و سرمه‌ای</h3><ul>
+      <li>آبی در پژوهش‌های زیادی محبوب‌ترین رنگ است، میان فرهنگ‌ها و هر دو جنس (<a href="https://eprints.ncl.ac.uk/76026" target="_blank" rel="noopener">Hurlbert و Ling، ۲۰۰۷</a>). <span class="lvl s">پژوهشی</span></li>
+      <li>نظریهٔ «ارزش بوم‌شناختی»: ما رنگ چیزهایی را دوست داریم که دوستشان داریم؛ آبی را به‌خاطر آسمان صاف و <b>آب تمیز</b> (<a href="https://palmerlab.berkeley.edu/pdf/Palmer%26Schloss%282010%29.pdf" target="_blank" rel="noopener">Palmer و Schloss، ۲۰۱۰</a>). برای کسی که زندگی‌اش به آب سالم استخر بسته است، این ربط مستقیم است. <span class="lvl s">پژوهشی</span></li>
+      <li>سرمه‌ای در ایران رنگ آشنای جدیت و رسمیت است، و آبی و لاجوردی در هنر ایرانی ریشهٔ عمیق دارند. <span class="lvl i">تفسیر</span></li>
+    </ul></div>
+    <div class="box"><h3>چرا «سحر» و چرا کم</h3><ul>
+      <li>یک رنگ گرم روی زمینهٔ سرد بیشتر به چشم می‌آید. برای همین سحر فقط جایی می‌آید که باید دیده شود: نقطهٔ نشان، یک خط روی کارت. <span class="lvl s">ادراک بصری</span></li>
+      <li>سحر یعنی پایان شب نگرانی و رسیدن «یار». نیمهٔ گرم و انسانی نام است و به رنگ میگو هم نزدیک است. <span class="lvl i">تفسیر</span></li>
+      <li>سحر هیچ‌وقت هشدار نیست. اگر رنگ برند شبیه هشدار شود، یا برند ترسناک دیده می‌شود یا هشدار جدی گرفته نمی‌شود. <span class="lvl i">قاعدهٔ طراحی</span></li>
+    </ul></div>
+    <div class="box"><h3>چه رنگ‌هایی را عمداً نداریم</h3><ul>
+      <li>زیتونی، زرد تیره و قهوه‌ای در همان پژوهش جزو منفورترین رنگ‌ها بودند، چون یادآور چیزهای فاسدند. در مزرعه هم یادآور آب کدر و بد استخرند. <span class="lvl s">پژوهشی</span></li>
+      <li>سبز پررنگ به‌عنوان رنگ برند: با «موفق» قاطی می‌شود و در ایران تداعی‌های مذهبی و سیاسی هم دارد. <span class="lvl i">تفسیر</span></li>
+      <li>معنی رنگ تا حد زیادی میان فرهنگ‌ها مشترک است، ولی زمینه آن را عوض می‌کند. پس ادعای «این رنگ فروش را بالا می‌برد» نمی‌کنیم (<a href="https://journals.sagepub.com/doi/abs/10.1177/0956797620948810" target="_blank" rel="noopener">Jonauskaite و همکاران، ۲۰۲۰</a>؛ <a href="https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2015.00368/full" target="_blank" rel="noopener">Elliot، ۲۰۱۵</a>). <span class="lvl s">پژوهشی</span></li>
+    </ul></div>
+  </div>
+  <p class="muted">رنگ‌های وضعیت از قرارداد علائم ایمنی ISO 3864 پیروی می‌کنند که مزرعه‌دار از تابلوهای ایمنی می‌شناسد: قرمز برای خطر، زرد و کهربایی برای هشدار، سبز برای ایمن، و آبی برای اطلاع و دستور. <span class="lvl m">قرارداد</span></p>
+</section>
+
+<section aria-labelledby="s3">
+  <h2 id="s3"><span class="k">۳</span>رنگ‌های هسته و نسبت استفاده</h2>
+  <div class="core">
+    <div class="cs"><div class="c" style="background:#17385C;color:#fff">سرمه‌ای شب</div><div class="t"><div class="h"><code>#17385C</code><code>rgb 23 56 92</code></div><div>رنگ اصلی برند. نشان، دکمهٔ اصلی، نوار بالای اپ، تابلو. سفید روی آن ۱۲٫۰.</div></div></div>
+    <div class="cs"><div class="c" style="background:#4FA6E6;color:#0A1C31">آبی آب</div><div class="t"><div class="h"><code>#4FA6E6</code><code>rgb 79 166 230</code></div><div>درخشش برند روی سرمه‌ای، تصویرسازی، پترن. برای متن روی سفید از پلهٔ ۷۰۰ استفاده می‌شود.</div></div></div>
+    <div class="cs"><div class="c" style="background:#F28F5E;color:#15263A">سحر</div><div class="t"><div class="h"><code>#F28F5E</code><code>rgb 242 143 94</code></div><div>اکسنت گرم و کم. نقطهٔ نشان، خط تأکید. هرگز دکمه، هشدار یا متن روی سفید.</div></div></div>
+    <div class="cs"><div class="c" style="background:#F3F6F9;color:#15263A;border-bottom:1px solid #D5DDE5">مه و جوهر</div><div class="t"><div class="h"><code>#F3F6F9</code><code>#15263A</code></div><div>زمینهٔ صفحه و متن اصلی. متن روی زمینه ۱۴٫۲. خاکستری‌ها همه کمی به سرمه‌ای مایل‌اند.</div></div></div>
+  </div>
+  <h3>نسبت در برند و تبلیغات</h3>
+  <div class="ratio" role="img" aria-label="۶۰ درصد مه و سفید، ۲۵ درصد سرمه‌ای، ۱۰ درصد آبی، ۵ درصد سحر">
+    <span style="flex:60;background:#F3F6F9;color:#15263A">مه و سفید ۶۰٪</span><span style="flex:25;background:#17385C;color:#fff">سرمه‌ای ۲۵٪</span><span style="flex:10;background:#4FA6E6;color:#0A1C31">آبی ۱۰٪</span><span style="flex:5;background:#F28F5E;color:#15263A">۵٪</span>
+  </div>
+  <h3>نسبت در اپ و پنل</h3>
+  <div class="ratio" role="img" aria-label="۸۵ درصد مه و سفید، ۱۰ درصد سرمه‌ای، ۴ درصد آبی، ۱ درصد سحر">
+    <span style="flex:85;background:#F3F6F9;color:#15263A">مه و سفید ۸۵٪</span><span style="flex:10;background:#17385C;color:#fff">۱۰٪</span><span style="flex:4;background:#4FA6E6"></span><span style="flex:1;background:#F28F5E"></span>
+  </div>
+  <p class="muted">در اپ، رنگ باید برای داده و وضعیت جا بگذارد. هرچه برند ساکت‌تر باشد، هشدار «اکسیژن پایین» بلندتر دیده می‌شود.</p>
+</section>
+
+<section aria-labelledby="s4">
+  <h2 id="s4"><span class="k">۴</span>پله‌های کامل</h2>
+  <p>هر خانواده ۱۱ پله دارد، از ۵۰ (روشن‌ترین) تا ۹۵۰. پله‌ای که دور آن خط کشیده شده، رنگ هسته است. وجود یک پله یعنی برای سطح و گرافیک مجاز است؛ اینکه برای متن هم مجاز باشد را جدول ممیزی می‌گوید.</p>
+  <div class="ramps"><div class="ramp"><div class="nm">سرمه‌ای شب<small>برند</small></div><div class="st" style="background:#F2F6FB;color:#15263A"><span>50</span><span>F2F6FB</span></div><div class="st" style="background:#E3ECF6;color:#15263A"><span>100</span><span>E3ECF6</span></div><div class="st" style="background:#C7D7EA;color:#15263A"><span>200</span><span>C7D7EA</span></div><div class="st" style="background:#A0B9D6;color:#15263A"><span>300</span><span>A0B9D6</span></div><div class="st" style="background:#7495BD;color:#15263A"><span>400</span><span>7495BD</span></div><div class="st" style="background:#4F74A0;color:#FFFFFF"><span>500</span><span>4F74A0</span></div><div class="st" style="background:#355A85;color:#FFFFFF"><span>600</span><span>355A85</span></div><div class="st" style="background:#24466D;color:#FFFFFF"><span>700</span><span>24466D</span></div><div class="st core" style="background:#17385C;color:#FFFFFF"><span>800</span><span>17385C</span></div><div class="st" style="background:#102A47;color:#FFFFFF"><span>900</span><span>102A47</span></div><div class="st" style="background:#0A1C31;color:#FFFFFF"><span>950</span><span>0A1C31</span></div></div>
+<div class="ramp"><div class="nm">آبی آب<small>درخشش</small></div><div class="st" style="background:#EFF7FE;color:#15263A"><span>50</span><span>EFF7FE</span></div><div class="st" style="background:#DCEEFD;color:#15263A"><span>100</span><span>DCEEFD</span></div><div class="st" style="background:#B6DCFA;color:#15263A"><span>200</span><span>B6DCFA</span></div><div class="st" style="background:#86C3F2;color:#15263A"><span>300</span><span>86C3F2</span></div><div class="st core" style="background:#4FA6E6;color:#15263A"><span>400</span><span>4FA6E6</span></div><div class="st" style="background:#2A8AD2;color:#15263A"><span>500</span><span>2A8AD2</span></div><div class="st" style="background:#1A70B4;color:#FFFFFF"><span>600</span><span>1A70B4</span></div><div class="st" style="background:#165A92;color:#FFFFFF"><span>700</span><span>165A92</span></div><div class="st" style="background:#144874;color:#FFFFFF"><span>800</span><span>144874</span></div><div class="st" style="background:#10385A;color:#FFFFFF"><span>900</span><span>10385A</span></div><div class="st" style="background:#0B263E;color:#FFFFFF"><span>950</span><span>0B263E</span></div></div>
+<div class="ramp"><div class="nm">سحر<small>اکسنت گرم</small></div><div class="st" style="background:#FFF5EF;color:#15263A"><span>50</span><span>FFF5EF</span></div><div class="st" style="background:#FFE8DB;color:#15263A"><span>100</span><span>FFE8DB</span></div><div class="st" style="background:#FFD0B5;color:#15263A"><span>200</span><span>FFD0B5</span></div><div class="st" style="background:#FBB088;color:#15263A"><span>300</span><span>FBB088</span></div><div class="st core" style="background:#F28F5E;color:#15263A"><span>400</span><span>F28F5E</span></div><div class="st" style="background:#E0733F;color:#15263A"><span>500</span><span>E0733F</span></div><div class="st" style="background:#C25A2A;color:#FFFFFF"><span>600</span><span>C25A2A</span></div><div class="st" style="background:#9C4520;color:#FFFFFF"><span>700</span><span>9C4520</span></div><div class="st" style="background:#7A361B;color:#FFFFFF"><span>800</span><span>7A361B</span></div><div class="st" style="background:#5A2914;color:#FFFFFF"><span>900</span><span>5A2914</span></div><div class="st" style="background:#3D1C0E;color:#FFFFFF"><span>950</span><span>3D1C0E</span></div></div>
+<div class="ramp"><div class="nm">مه<small>خاکستری‌ها</small></div><div class="st core" style="background:#F3F6F9;color:#15263A"><span>50</span><span>F3F6F9</span></div><div class="st" style="background:#E8EDF2;color:#15263A"><span>100</span><span>E8EDF2</span></div><div class="st" style="background:#D5DDE5;color:#15263A"><span>200</span><span>D5DDE5</span></div><div class="st" style="background:#B7C3CF;color:#15263A"><span>300</span><span>B7C3CF</span></div><div class="st" style="background:#8E9CAB;color:#15263A"><span>400</span><span>8E9CAB</span></div><div class="st" style="background:#6B7A8B;color:#FFFFFF"><span>500</span><span>6B7A8B</span></div><div class="st" style="background:#536273;color:#FFFFFF"><span>600</span><span>536273</span></div><div class="st" style="background:#3F4D5D;color:#FFFFFF"><span>700</span><span>3F4D5D</span></div><div class="st" style="background:#2C3946;color:#FFFFFF"><span>800</span><span>2C3946</span></div><div class="st" style="background:#1C2733;color:#FFFFFF"><span>900</span><span>1C2733</span></div><div class="st" style="background:#15263A;color:#FFFFFF"><span>950</span><span>15263A</span></div></div>
+<div class="ramp" style="grid-template-columns:110px repeat(6,minmax(52px,1fr));min-width:480px"><div class="nm">موفق<small>وضعیت</small></div><div class="st" style="background:#EBF6EE;color:#15263A"><span>50</span><span>EBF6EE</span></div><div class="st" style="background:#D3EBDA;color:#15263A"><span>100</span><span>D3EBDA</span></div><div class="st" style="background:#8FD0A4;color:#15263A"><span>300</span><span>8FD0A4</span></div><div class="st" style="background:#3E9A5E;color:#15263A"><span>500</span><span>3E9A5E</span></div><div class="st core" style="background:#21633B;color:#FFFFFF"><span>700</span><span>21633B</span></div><div class="st" style="background:#12301F;color:#FFFFFF"><span>900</span><span>12301F</span></div></div>
+<div class="ramp" style="grid-template-columns:110px repeat(6,minmax(52px,1fr));min-width:480px"><div class="nm">نیاز به بررسی<small>وضعیت</small></div><div class="st" style="background:#FFF6DD;color:#15263A"><span>50</span><span>FFF6DD</span></div><div class="st" style="background:#FDEBB8;color:#15263A"><span>100</span><span>FDEBB8</span></div><div class="st" style="background:#F0C65A;color:#15263A"><span>300</span><span>F0C65A</span></div><div class="st" style="background:#C08A12;color:#15263A"><span>500</span><span>C08A12</span></div><div class="st core" style="background:#805500;color:#FFFFFF"><span>700</span><span>805500</span></div><div class="st" style="background:#33280A;color:#FFFFFF"><span>900</span><span>33280A</span></div></div>
+<div class="ramp" style="grid-template-columns:110px repeat(6,minmax(52px,1fr));min-width:480px"><div class="nm">بحرانی<small>وضعیت</small></div><div class="st" style="background:#FDEEEF;color:#15263A"><span>50</span><span>FDEEEF</span></div><div class="st" style="background:#F9D6D9;color:#15263A"><span>100</span><span>F9D6D9</span></div><div class="st" style="background:#F2A0A6;color:#15263A"><span>300</span><span>F2A0A6</span></div><div class="st" style="background:#D2434E;color:#FFFFFF"><span>500</span><span>D2434E</span></div><div class="st core" style="background:#A52D36;color:#FFFFFF"><span>700</span><span>A52D36</span></div><div class="st" style="background:#3A1418;color:#FFFFFF"><span>900</span><span>3A1418</span></div></div></div>
+</section>
+
+<section aria-labelledby="s5">
+  <h2 id="s5"><span class="k">۵</span>رنگ‌های وضعیت</h2>
+  <div class="status">
+    <span class="pill" style="background:#EBF6EE;color:#21633B"><i style="background:#21633B">✓</i>ثبت کامل</span>
+    <span class="pill" style="background:#FFF6DD;color:#805500"><i style="background:#805500">!</i>نیاز به بررسی</span>
+    <span class="pill" style="background:#FDEEEF;color:#A52D36"><i style="background:#A52D36">×</i>بحرانی</span>
+    <span class="pill" style="background:#E8EDF2;color:#3F4D5D"><i style="background:#3F4D5D">○</i>ثبت نشده</span>
+    <span class="pill" style="background:#E3ECF6;color:#17385C"><i style="background:#17385C">i</i>اطلاع</span>
+  </div>
+  <ul>
+    <li><b>اطلاع‌رسانی رنگ جدا ندارد</b> و از خود سرمه‌ای برند استفاده می‌کند. در پیشنهاد قبلی «آبی اطلاع» با سرمه‌ای برند قاطی می‌شد؛ این مشکل حل شد و یک رنگ کمتر هم داریم.</li>
+    <li>«ثبت کامل» یعنی داده ثبت شده، نه اینکه وضع استخر خوب است. خوب یا بد بودن عدد را آستانه‌های کارشناس تعیین می‌کند.</li>
+    <li>سبز و قرمز برای کسی که قرمز‌ـ‌سبز را ضعیف می‌بیند به هم نزدیک می‌شوند (فاصلهٔ رنگ ۱۱). برای همین هر وضعیت آیکون و متن خودش را دارد و این قاعده استثنا ندارد.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="s6">
+  <h2 id="s6"><span class="k">۶</span>هر شاخص، یک رنگ ثابت</h2>
+  <p>اکسیژن در همهٔ آبزیار آبی است، دما نارنجی، خوراک سبزآبی. مزرعه‌دار بعد از چند روز بدون خواندن راهنما می‌فهمد کدام خط چیست. هر شاخص یک نوع خط و نشانهٔ جدا هم دارد، و در هر نمودار حداکثر سه شاخص می‌آید.</p>
+  <div class="legend"><span><svg width="34" height="14" aria-hidden="true"><line x1="2" x2="32" y1="7" y2="7" stroke="#1F6FB5" stroke-width="3" /></svg><b style="color:#1F6FB5">اکسیژن محلول</b><span class="muted">خط پیوسته · دایره · <code>#1F6FB5</code></span></span><span><svg width="34" height="14" aria-hidden="true"><line x1="2" x2="32" y1="7" y2="7" stroke="#C8571B" stroke-width="3" stroke-dasharray="8 5"/></svg><b style="color:#C8571B">دما</b><span class="muted">خط‌چین · مربع · <code>#C8571B</code></span></span><span><svg width="34" height="14" aria-hidden="true"><rect x="4" y="2" width="26" height="10" rx="2" fill="#138A7A"/></svg><b style="color:#138A7A">خوراک</b><span class="muted">میله‌ای · <code>#138A7A</code></span></span><span><svg width="34" height="14" aria-hidden="true"><line x1="2" x2="32" y1="7" y2="7" stroke="#7A4FA3" stroke-width="3" stroke-dasharray="2 4"/></svg><b style="color:#7A4FA3">رشد و وزن</b><span class="muted">نقطه‌چین · لوزی · <code>#7A4FA3</code></span></span><span><svg width="34" height="14" aria-hidden="true"><line x1="2" x2="32" y1="7" y2="7" stroke="#B0457F" stroke-width="3" stroke-dasharray="10 4 2 4"/></svg><b style="color:#B0457F">pH و شوری</b><span class="muted">خط‌ـ‌نقطه · مثلث · <code>#B0457F</code></span></span><span><svg width="34" height="14" aria-hidden="true"><rect x="4" y="2" width="26" height="10" rx="2" fill="#4A5562"/></svg><b style="color:#4A5562">تلفات</b><span class="muted">میله‌ای خاکستری · <code>#4A5562</code></span></span></div>
+  <div class="chartbox"><svg viewBox="0 0 760 300" role="img" aria-label="نمودار نمونهٔ اکسیژن و دما در ۲۴ ساعت"><rect x="573.6666666666666" y="20" width="138.33333333333337" height="240" fill="#17385C" fill-opacity=".10"/><rect x="48.0" y="20" width="166.0" height="240" fill="#17385C" fill-opacity=".10"/><text x="117.16666666666667" y="36" text-anchor="middle" font-size="12" fill="currentColor" opacity=".75" font-family="Vazirmatn,Tahoma">شب</text><text x="642.8333333333334" y="36" text-anchor="middle" font-size="12" fill="currentColor" opacity=".75" font-family="Vazirmatn,Tahoma">شب</text><line x1="48" x2="712" y1="260.0" y2="260.0" stroke="currentColor" stroke-opacity=".12"/><text x="40" y="264.0" text-anchor="end" font-size="11" fill="#1F6FB5" font-family="Vazirmatn,Tahoma">۲</text><line x1="48" x2="712" y1="180.0" y2="180.0" stroke="currentColor" stroke-opacity=".12"/><text x="40" y="184.0" text-anchor="end" font-size="11" fill="#1F6FB5" font-family="Vazirmatn,Tahoma">۴</text><line x1="48" x2="712" y1="100.0" y2="100.0" stroke="currentColor" stroke-opacity=".12"/><text x="40" y="104.0" text-anchor="end" font-size="11" fill="#1F6FB5" font-family="Vazirmatn,Tahoma">۶</text><line x1="48" x2="712" y1="20.0" y2="20.0" stroke="currentColor" stroke-opacity=".12"/><text x="40" y="24.0" text-anchor="end" font-size="11" fill="#1F6FB5" font-family="Vazirmatn,Tahoma">۸</text><text x="720" y="229.7" font-size="11" fill="#C8571B" font-family="Vazirmatn,Tahoma">۲۷°</text><text x="720" y="161.1" font-size="11" fill="#C8571B" font-family="Vazirmatn,Tahoma">۲۹°</text><text x="720" y="92.6" font-size="11" fill="#C8571B" font-family="Vazirmatn,Tahoma">۳۱°</text><text x="720" y="24.0" font-size="11" fill="#C8571B" font-family="Vazirmatn,Tahoma">۳۳°</text><text x="48.0" y="278" text-anchor="middle" font-size="11" fill="currentColor" opacity=".8" font-family="Vazirmatn,Tahoma">۰۰:۰۰</text><text x="131.0" y="278" text-anchor="middle" font-size="11" fill="currentColor" opacity=".8" font-family="Vazirmatn,Tahoma">۰۳:۰۰</text><text x="214.0" y="278" text-anchor="middle" font-size="11" fill="currentColor" opacity=".8" font-family="Vazirmatn,Tahoma">۰۶:۰۰</text><text x="297.0" y="278" text-anchor="middle" font-size="11" fill="currentColor" opacity=".8" font-family="Vazirmatn,Tahoma">۰۹:۰۰</text><text x="380.0" y="278" text-anchor="middle" font-size="11" fill="currentColor" opacity=".8" font-family="Vazirmatn,Tahoma">۱۲:۰۰</text><text x="463.0" y="278" text-anchor="middle" font-size="11" fill="currentColor" opacity=".8" font-family="Vazirmatn,Tahoma">۱۵:۰۰</text><text x="546.0" y="278" text-anchor="middle" font-size="11" fill="currentColor" opacity=".8" font-family="Vazirmatn,Tahoma">۱۸:۰۰</text><text x="629.0" y="278" text-anchor="middle" font-size="11" fill="currentColor" opacity=".8" font-family="Vazirmatn,Tahoma">۲۱:۰۰</text><text x="712.0" y="278" text-anchor="middle" font-size="11" fill="currentColor" opacity=".8" font-family="Vazirmatn,Tahoma">۲۴:۰۰</text><line x1="48" x2="712" y1="180.0" y2="180.0" stroke="#805500" stroke-width="1.5" stroke-dasharray="2 4"/><text x="54" y="174.0" font-size="11.5" fill="#805500" font-family="Vazirmatn,Tahoma">آستانهٔ کارشناس (نمونه)</text><path d="M48.0,205.6 L61.8,211.5 L75.7,216.5 L89.5,220.5 L103.3,223.4 L117.2,225.1 L131.0,225.7 L144.8,225.1 L158.7,223.4 L172.5,220.5 L186.3,216.5 L200.2,211.5 L214.0,205.6 L227.8,198.9 L241.7,191.4 L255.5,183.4 L269.3,174.9 L283.2,166.1 L297.0,157.1 L310.8,148.2 L324.7,139.4 L338.5,130.9 L352.3,122.9 L366.2,115.4 L380.0,108.7 L393.8,102.7 L407.7,97.8 L421.5,93.8 L435.3,90.9 L449.2,89.2 L463.0,88.6 L476.8,89.2 L490.7,90.9 L504.5,93.8 L518.3,97.8 L532.2,102.7 L546.0,108.7 L559.8,115.4 L573.7,122.9 L587.5,130.9 L601.3,139.4 L615.2,148.2 L629.0,157.1 L642.8,166.1 L656.7,174.9 L670.5,183.4 L684.3,191.4 L698.2,198.9 L712.0,205.6" fill="none" stroke="#C8571B" stroke-width="2.5" stroke-dasharray="8 5"/><path d="M48.0,176.0 L61.8,185.6 L75.7,194.2 L89.5,201.8 L103.3,208.2 L117.2,213.3 L131.0,217.0 L144.8,219.2 L158.7,220.0 L172.5,219.2 L186.3,217.0 L200.2,213.3 L214.0,208.2 L227.8,201.8 L241.7,194.2 L255.5,185.6 L269.3,176.0 L283.2,165.7 L297.0,154.8 L310.8,143.5 L324.7,132.0 L338.5,120.5 L352.3,109.2 L366.2,98.3 L380.0,88.0 L393.8,78.4 L407.7,69.8 L421.5,62.2 L435.3,55.8 L449.2,50.7 L463.0,47.0 L476.8,44.8 L490.7,44.0 L504.5,44.8 L518.3,47.0 L532.2,50.7 L546.0,55.8 L559.8,62.2 L573.7,69.8 L587.5,78.4 L601.3,88.0 L615.2,98.3 L629.0,109.2 L642.8,120.5 L656.7,132.0 L670.5,143.5 L684.3,154.8 L698.2,165.7 L712.0,176.0" fill="none" stroke="#1F6FB5" stroke-width="3"/><circle cx="48.0" cy="176.0" r="4" fill="#1F6FB5" stroke="#fff" stroke-width="1.5"/><rect x="44.5" y="202.1" width="7" height="7" fill="#C8571B" stroke="#fff" stroke-width="1.5"/><circle cx="131.0" cy="217.0" r="4" fill="#1F6FB5" stroke="#fff" stroke-width="1.5"/><rect x="127.5" y="222.2" width="7" height="7" fill="#C8571B" stroke="#fff" stroke-width="1.5"/><circle cx="214.0" cy="208.2" r="4" fill="#1F6FB5" stroke="#fff" stroke-width="1.5"/><rect x="210.5" y="202.1" width="7" height="7" fill="#C8571B" stroke="#fff" stroke-width="1.5"/><circle cx="297.0" cy="154.8" r="4" fill="#1F6FB5" stroke="#fff" stroke-width="1.5"/><rect x="293.5" y="153.6" width="7" height="7" fill="#C8571B" stroke="#fff" stroke-width="1.5"/><circle cx="380.0" cy="88.0" r="4" fill="#1F6FB5" stroke="#fff" stroke-width="1.5"/><rect x="376.5" y="105.2" width="7" height="7" fill="#C8571B" stroke="#fff" stroke-width="1.5"/><circle cx="463.0" cy="47.0" r="4" fill="#1F6FB5" stroke="#fff" stroke-width="1.5"/><rect x="459.5" y="85.1" width="7" height="7" fill="#C8571B" stroke="#fff" stroke-width="1.5"/><circle cx="546.0" cy="55.8" r="4" fill="#1F6FB5" stroke="#fff" stroke-width="1.5"/><rect x="542.5" y="105.2" width="7" height="7" fill="#C8571B" stroke="#fff" stroke-width="1.5"/><circle cx="629.0" cy="109.2" r="4" fill="#1F6FB5" stroke="#fff" stroke-width="1.5"/><rect x="625.5" y="153.6" width="7" height="7" fill="#C8571B" stroke="#fff" stroke-width="1.5"/><circle cx="712.0" cy="176.0" r="4" fill="#1F6FB5" stroke="#fff" stroke-width="1.5"/><rect x="708.5" y="202.1" width="7" height="7" fill="#C8571B" stroke="#fff" stroke-width="1.5"/><circle cx="158.7" cy="220.0" r="7" fill="none" stroke="#A52D36" stroke-width="2"/><text x="168.7" y="238.0" font-size="12" font-weight="700" fill="#A52D36" font-family="Vazirmatn,Tahoma">کمترین اکسیژن، پیش از سحر</text><text x="476.8" y="32.8" font-size="12.5" font-weight="700" fill="#1F6FB5" font-family="Vazirmatn,Tahoma">اکسیژن (mg/L)</text><text x="385.5" y="132.2" font-size="12.5" font-weight="700" fill="#C8571B" font-family="Vazirmatn,Tahoma">دما (°C)</text></svg></div>
+  <p class="muted">نمودار با دادهٔ نمونه ساخته شده و آستانه هم نمونه است، نه توصیهٔ فنی. جفت‌هایی که معمولاً با هم می‌آیند (اکسیژن و دما، خوراک و رشد) بیشترین فاصلهٔ رنگ را دارند. اکسیژن و رشد، و خوراک و pH، برای بعضی انواع رنگ‌کوری شبیه هم دیده می‌شوند، پس هیچ‌وقت در یک نمودار نمی‌آیند.</p>
+</section>
+
+<section aria-labelledby="s7">
+  <h2 id="s7"><span class="k">۷</span>اپ در حالت روز و شب</h2>
+  <div class="duo">
+    <div>
+      <div class="phone"><div class="scr day">
+        <div class="bar"><div><div class="wm">آبزیار</div><small>مزرعهٔ نمونه · ۶ استخر</small></div><small>روز</small></div>
+        <div class="strip"><span>پنجشنبه ۱ آبان · ۱۰:۲۰</span><span>۴ از ۶ ثبت کامل</span></div>
+        <div class="cards">
+          <div class="pc"><div class="r"><b>استخر ۱</b><span class="chip ok">✓ ثبت کامل</span></div><div class="m">روز ۴۲ · اکسیژن ۵٫۸ · غذا ۲ از ۴ وعده</div></div>
+          <div class="pc"><div class="r"><b>استخر ۳</b><span class="chip at">! نیاز به بررسی</span></div><div class="m">روز ۴۲ · اکسیژن صبح ۳٫۴ · زیر آستانهٔ کارشناس</div></div>
+          <div class="pc"><div class="r"><b>استخر ۵</b><span class="chip nd">○ ثبت نشده</span></div><div class="m">روز ۳۸ · آخرین ثبت دیروز ۱۸:۰۰</div></div>
+        </div>
+        <div class="cta">ثبت وعدهٔ بعدی</div><div class="hint">دادهٔ نمونه</div>
+      </div></div>
+      <div class="cap">حالت روز: پیش‌فرض، برای کار زیر آفتاب</div>
+    </div>
+    <div>
+      <div class="phone"><div class="scr night">
+        <div class="bar"><div><div class="wm">آبزیار</div><small>مزرعهٔ نمونه · ۶ استخر</small></div><small>شب</small></div>
+        <div class="strip"><span>جمعه ۲ آبان · ۰۳:۴۰</span><span>سرکشی شبانه</span></div>
+        <div class="cards">
+          <div class="pc"><div class="r"><b>استخر ۳</b><span class="chip cr">× بحرانی</span></div><div class="m">اکسیژن ۲٫۶ · هواده ۲ خاموش است</div></div>
+          <div class="pc"><div class="r"><b>استخر ۴</b><span class="chip at">! نیاز به بررسی</span></div><div class="m">اکسیژن ۳٫۸ · رو به پایین</div></div>
+          <div class="pc"><div class="r"><b>استخر ۱</b><span class="chip ok">✓ ثبت کامل</span></div><div class="m">اکسیژن ۴٫۹</div></div>
+        </div>
+        <div class="cta">ثبت اکسیژن</div><div class="hint">دادهٔ نمونه</div>
+      </div></div>
+      <div class="cap">حالت شب: برای سرکشی ساعت ۲ تا ۵ صبح، بدون خیره کردن چشم</div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="s8">
+  <h2 id="s8"><span class="k">۸</span>در دنیای فیزیکی</h2>
+  <p>نوشتهٔ نام و آیکون اینجا فقط برای دیدن رنگ‌ها روی جنس و اندازهٔ واقعی‌اند. لوگو مرحلهٔ بعد طراحی می‌شود.</p>
+  <div class="phys">
+    <div class="ob"><div class="lab">آیکون اپ (فقط آزمون رنگ)</div><div class="icon" role="img" aria-label="آیکون نمونه با زمینهٔ سرمه‌ای"></div></div>
+    <div class="ob"><div class="lab">کارت ویزیت · ۸۵ × ۵۵ میلی‌متر</div>
+      <div class="bcard"><div class="tp"><b>نام کارشناس</b>کارشناس آبزی‌پروری<br><span style="font-variant-numeric:tabular-nums">۰۹۱۲ ۰۰۰ ۰۰۰۰ · استان بوشهر</span></div><div class="bt"><span class="wm">آبزیار</span><i></i><span>مدیریت مزرعهٔ میگو</span></div></div></div>
+    <div class="ob"><div class="lab">تابلوی کنار استخر · ورق آلومینیوم</div>
+      <div class="sign"><div class="wm">آبزیار</div><div class="s">این مزرعه با آبزیار مدیریت می‌شود</div><div class="row"><span style="background:#F3F6F9;color:#15263A">استخر ۳</span><span style="background:#4FA6E6;color:#0A1C31">ذخیره‌سازی ۱۵ فروردین</span></div></div></div>
+    <div class="ob"><div class="lab">لباس کار میدانی: پارچهٔ روشن، نشان سرمه‌ای</div>
+      <div class="shirt"><svg viewBox="0 0 200 200" role="img" aria-label="پیراهن کار روشن با نشان سرمه‌ای"><path d="M60 30 L85 20 Q100 34 115 20 L140 30 L178 62 L160 88 L145 78 L145 180 L55 180 L55 78 L40 88 L22 62 Z" fill="#E9EEF2" stroke="#B7C3CF" stroke-width="2"/><path d="M85 20 Q100 34 115 20" fill="none" stroke="#17385C" stroke-width="4"/><rect x="112" y="64" width="22" height="10" rx="2" fill="#17385C"/><circle x="0" cx="128" cy="69" r="2.4" fill="#F28F5E"/></svg></div></div>
+    <div class="ob"><div class="lab">برچسب کیسهٔ خوراک در انبار</div>
+      <div class="sack"><div class="lb"><b>خوراک · سایز ۳</b><span>ورود: ۲۸ مهر · ۴۰ کیسه</span><div class="qr"><span aria-hidden="true"></span><b style="color:#17385C">آبزیار</b></div></div></div></div>
+    <div class="ob"><div class="lab">گزارش چاپی (در کپی سیاه‌وسفید هم خوانا)</div>
+      <div class="report"><div class="hd"><b>آبزیار</b><span>گزارش هفتگی · استخر ۳</span></div><div class="bd"><div class="rw"><span>میانگین اکسیژن صبح</span><b>۴٫۱</b></div><div class="rw"><span>خوراک مصرفی</span><b>۳۱۲ کیلو</b></div><div class="rw" style="border:0"><span>ضریب تبدیل تا امروز</span><b>۱٫۲۸</b></div></div></div></div>
+  </div>
+  <div class="grid3">
+    <div class="box"><h3>لباس و کلاه</h3><p>سرمه‌ای زیر آفتاب جنوب گرما را جذب می‌کند. لباس و کلاه کار روشن باشند و نشان سرمه‌ای روی آن‌ها بیاید. سرمه‌ای برای جلیقه و لباس دفتری مناسب است.</p></div>
+    <div class="box"><h3>تابلو و فضای باز</h3><p>رنگ‌های گرم مثل سحر معمولاً زودتر از آبی و سرمه‌ای زیر آفتاب رنگ می‌بازند. تابلو با زمینهٔ سرمه‌ای و مرکب مقاوم به نور خورشید ساخته شود و سحر فقط جزئیات باشد.</p></div>
+    <div class="box"><h3>چاپ</h3><p>این کدها مرجع صفحه‌اند (sRGB). کد CMYK و پنتون با پروفایل چاپخانه و نمونهٔ چاپی واقعی انتخاب می‌شود. سرمه‌ای روی کاغذ بدون پوشش تیره‌تر درمی‌آید، پس اول نمونهٔ چاپی بگیریم.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="s9">
+  <h2 id="s9"><span class="k">۹</span>ممیزی خوانایی</h2>
+  <p><b>همهٔ ۳۶ جفت‌رنگ تعریف‌شده از حد لازم بالاترند.</b> حد لازم برای متن اصلی ۷، برای متن عادی ۴٫۵ و برای گرافیک و کادر ۳ است (معیار WCAG). ستون «زیر آفتاب» یک مدل ساده است: فرض می‌کند نور محیط یک‌چهارم سفیدِ صفحه را اضافه می‌کند. فقط برای مقایسه است، نه اندازه‌گیری روی گوشی.</p>
+  <div class="tw"><table>
+    <thead><tr><th>نمونه</th><th>کاربرد</th><th>کنتراست</th><th>زیر آفتاب</th><th>حد لازم</th></tr></thead>
+    <tbody><tr><td><span class="pair" style="background:#FFFFFF;color:#15263A;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>متن اصلی روی سطح سفید</td><td class="n ok">۱۵٫۳</td><td class="n">۴٫۱</td><td class="n">۷</td></tr><tr><td><span class="pair" style="background:#F3F6F9;color:#15263A;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>متن اصلی روی زمینهٔ صفحه</td><td class="n ok">۱۴٫۱</td><td class="n">۳٫۸</td><td class="n">۷</td></tr><tr><td><span class="pair" style="background:#FFFFFF;color:#3F4D5D;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>متن دوم روی سفید</td><td class="n ok">۸٫۶</td><td class="n">۳٫۵</td><td class="n">۷</td></tr><tr><td><span class="pair" style="background:#F3F6F9;color:#3F4D5D;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>متن دوم روی زمینه</td><td class="n ok">۸٫۰</td><td class="n">۳٫۳</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#FFFFFF;color:#536273;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>متن کمکی/placeholder</td><td class="n ok">۶٫۲</td><td class="n">۳٫۱</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#FFFFFF;color:#6B7A8B;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>کادر ورودی (کنترل)</td><td class="n ok">۴٫۴</td><td class="n">۲٫۷</td><td class="n">۳</td></tr><tr><td><span class="pair" style="background:#17385C;color:#FFFFFF;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>دکمهٔ اصلی</td><td class="n ok">۱۲٫۰</td><td class="n">۳٫۸</td><td class="n">۷</td></tr><tr><td><span class="pair" style="background:#102A47;color:#FFFFFF;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>دکمهٔ اصلی فشرده</td><td class="n ok">۱۴٫۵</td><td class="n">۴٫۰</td><td class="n">۷</td></tr><tr><td><span class="pair" style="background:#FFFFFF;color:#17385C;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>لینک و عنوان برند</td><td class="n ok">۱۲٫۰</td><td class="n">۳٫۸</td><td class="n">۷</td></tr><tr><td><span class="pair" style="background:#E3ECF6;color:#17385C;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>آیتم انتخاب‌شده</td><td class="n ok">۱۰٫۰</td><td class="n">۳٫۳</td><td class="n">۷</td></tr><tr><td><span class="pair" style="background:#DCEEFD;color:#17385C;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>برچسب آبی نرم</td><td class="n ok">۱۰٫۱</td><td class="n">۳٫۴</td><td class="n">۷</td></tr><tr><td><span class="pair" style="background:#FFFFFF;color:#165A92;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>لینک/آیکون آبی روی سفید</td><td class="n ok">۷٫۲</td><td class="n">۳٫۳</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#17385C;color:#4FA6E6;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>نشان آبی روی سرمه‌ای (گرافیک)</td><td class="n ok">۴٫۵</td><td class="n">۱٫۹</td><td class="n">۳</td></tr><tr><td><span class="pair" style="background:#17385C;color:#86C3F2;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>متن آبی روی سرمه‌ای</td><td class="n ok">۶٫۳</td><td class="n">۲٫۴</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#17385C;color:#F28F5E;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>اکسنت سحر روی سرمه‌ای (گرافیک)</td><td class="n ok">۵٫۰</td><td class="n">۲٫۱</td><td class="n">۳</td></tr><tr><td><span class="pair" style="background:#17385C;color:#FBB088;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>متن سحری روی سرمه‌ای</td><td class="n ok">۶٫۶</td><td class="n">۲٫۵</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#F28F5E;color:#15263A;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>متن تیره روی سحر</td><td class="n ok">۶٫۵</td><td class="n">۲٫۲</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#FFE8DB;color:#15263A;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>متن روی سحر نرم</td><td class="n ok">۱۳٫۰</td><td class="n">۳٫۶</td><td class="n">۷</td></tr><tr><td><span class="pair" style="background:#FFFFFF;color:#9C4520;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>متن سحری روی سفید</td><td class="n ok">۶٫۴</td><td class="n">۳٫۱</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#0A1C31;color:#FFFFFF;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>سفید روی سرمه‌ای خیلی تیره</td><td class="n ok">۱۷٫۲</td><td class="n">۴٫۲</td><td class="n">۷</td></tr><tr><td><span class="pair" style="background:#EBF6EE;color:#21633B;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>پیام موفق</td><td class="n ok">۶٫۵</td><td class="n">۳٫۰</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#FFF6DD;color:#805500;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>پیام نیاز به بررسی</td><td class="n ok">۶٫۱</td><td class="n">۳٫۰</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#FDEEEF;color:#A52D36;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>پیام بحرانی</td><td class="n ok">۶٫۲</td><td class="n">۲٫۹</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#A52D36;color:#FFFFFF;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>دکمهٔ خطرناک</td><td class="n ok">۶٫۹</td><td class="n">۳٫۲</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#E8EDF2;color:#3F4D5D;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>بدون داده / غیرفعال</td><td class="n ok">۷٫۳</td><td class="n">۳٫۱</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#0B1622;color:#E5EDF5;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>شب: متن روی زمینه</td><td class="n ok">۱۵٫۴</td><td class="n">۳٫۷</td><td class="n">۷</td></tr><tr><td><span class="pair" style="background:#172A3E;color:#E5EDF5;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>شب: متن روی کارت</td><td class="n ok">۱۲٫۴</td><td class="n">۳٫۵</td><td class="n">۷</td></tr><tr><td><span class="pair" style="background:#102030;color:#A9B9CA;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>شب: متن دوم</td><td class="n ok">۸٫۲</td><td class="n">۲٫۵</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#6FB4EE;color:#0B1A2A;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>شب: دکمهٔ اصلی</td><td class="n ok">۷٫۹</td><td class="n">۲٫۳</td><td class="n">۷</td></tr><tr><td><span class="pair" style="background:#102030;color:#6FB4EE;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>شب: لینک</td><td class="n ok">۷٫۴</td><td class="n">۲٫۳</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#102030;color:#5F7690;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>شب: کادر کنترل</td><td class="n ok">۳٫۵</td><td class="n">۱٫۵</td><td class="n">۳</td></tr><tr><td><span class="pair" style="background:#12301F;color:#8FD0A4;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>شب: موفق</td><td class="n ok">۸٫۰</td><td class="n">۲٫۶</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#33280A;color:#F0C65A;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>شب: نیاز به بررسی</td><td class="n ok">۸٫۹</td><td class="n">۲٫۸</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#3A1418;color:#F2A0A6;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>شب: بحرانی</td><td class="n ok">۸٫۰</td><td class="n">۲٫۴</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#102030;color:#E79A72;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>شب: اکسنت سحر</td><td class="n ok">۷٫۳</td><td class="n">۲٫۳</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#FFFFFF;color:#1A70B4;border:1px solid rgba(128,128,128,.25)">آبزیار ۴٫۲</span></td><td>حلقهٔ فوکوس روی سفید</td><td class="n ok">۵٫۲</td><td class="n">۲٫۹</td><td class="n">۳</td></tr></tbody>
+  </table></div>
+  <p class="muted">رنگ‌کوری با ماتریس‌های Machado (۲۰۰۹) برای سه نوع پروتان، دوتان و تریتان شبیه‌سازی شد. کمترین فاصله میان رنگ برند و رنگ‌های وضعیت ۱۸ است (قابل تشخیص). میان «موفق» و «بحرانی» ۱۱ است، که با آیکون و متن جبران می‌شود.</p>
+</section>
+
+<section aria-labelledby="s10">
+  <h2 id="s10"><span class="k">۱۰</span>باید و نباید</h2>
+  <div class="dd">
+    <div class="box"><h3><span class="y">✓</span> باید</h3><ul>
+      <li>یک دکمهٔ اصلی سرمه‌ای در هر صفحه.</li>
+      <li>متن همیشه جوهر <code>#15263A</code> یا سفید.</li>
+      <li>هر وضعیت با آیکون و کلمه، نه فقط رنگ.</li>
+      <li>رنگ هر شاخص در همهٔ اپ و گزارش ثابت بماند.</li>
+      <li>نشان روی هر زمینه‌ای، با یک رنگ هم خوانا باشد.</li>
+    </ul></div>
+    <div class="box"><h3><span class="x">×</span> نباید</h3><ul>
+      <li>سحر روی دکمه، هشدار یا متن کوچک.</li>
+      <li>متن آبی روشن روی سفید، یا متن آبی روی سرمه‌ای زیر پلهٔ ۳۰۰.</li>
+      <li>گرادیان و سایه برای نشان دادن وضعیت.</li>
+      <li>زیتونی و قهوه‌ای در هیچ جای برند.</li>
+      <li>کم کردن شفافیت متن به جای استفاده از پلهٔ رنگ.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section aria-labelledby="s11">
+  <h2 id="s11"><span class="k">۱۱</span>توکن‌های طراحی</h2>
+  <p>همین کد پایهٔ اپ و پنل است. نسخهٔ JSON و همین CSS در فولدر <code>brand/colors/</code> پروژه ذخیره شده‌اند.</p>
+  <button class="copy" id="copy" type="button">کپی کد CSS</button>
+  <pre id="tokens">:root{
+  /* آبزیار · سیستم رنگ نسخهٔ ۱ · ۳۰ مهر ۱۴۰۵ · sRGB */
+  --shab-50:#F2F6FB; --shab-100:#E3ECF6; --shab-200:#C7D7EA; --shab-300:#A0B9D6; --shab-400:#7495BD; --shab-500:#4F74A0; --shab-600:#355A85; --shab-700:#24466D; --shab-800:#17385C; --shab-900:#102A47; --shab-950:#0A1C31;
+  --ab-50:#EFF7FE; --ab-100:#DCEEFD; --ab-200:#B6DCFA; --ab-300:#86C3F2; --ab-400:#4FA6E6; --ab-500:#2A8AD2; --ab-600:#1A70B4; --ab-700:#165A92; --ab-800:#144874; --ab-900:#10385A; --ab-950:#0B263E;
+  --sahar-50:#FFF5EF; --sahar-100:#FFE8DB; --sahar-200:#FFD0B5; --sahar-300:#FBB088; --sahar-400:#F28F5E; --sahar-500:#E0733F; --sahar-600:#C25A2A; --sahar-700:#9C4520; --sahar-800:#7A361B; --sahar-900:#5A2914; --sahar-950:#3D1C0E;
+  --mah-0:#FFFFFF; --mah-25:#F8FAFC; --mah-50:#F3F6F9; --mah-100:#E8EDF2; --mah-200:#D5DDE5; --mah-300:#B7C3CF; --mah-400:#8E9CAB; --mah-500:#6B7A8B; --mah-600:#536273; --mah-700:#3F4D5D; --mah-800:#2C3946; --mah-900:#1C2733; --mah-950:#15263A;
+  --success-50:#EBF6EE; --success-100:#D3EBDA; --success-300:#8FD0A4; --success-500:#3E9A5E; --success-700:#21633B; --success-900:#12301F;
+  --attention-50:#FFF6DD; --attention-100:#FDEBB8; --attention-300:#F0C65A; --attention-500:#C08A12; --attention-700:#805500; --attention-900:#33280A;
+  --critical-50:#FDEEEF; --critical-100:#F9D6D9; --critical-300:#F2A0A6; --critical-500:#D2434E; --critical-700:#A52D36; --critical-900:#3A1418;
+  /* نقش‌ها */
+  --brand:var(--shab-800);
+  --brand-strong:var(--shab-900);
+  --brand-soft:var(--shab-100);
+  --water:var(--ab-400);
+  --dawn:var(--sahar-400);
+  --dawn-soft:var(--sahar-100);
+  --canvas:var(--mah-50);
+  --surface:var(--mah-0);
+  --surface-sunken:var(--mah-100);
+  --text:var(--mah-950);
+  --text-2:var(--mah-700);
+  --text-3:var(--mah-600);
+  --border:var(--mah-200);
+  --border-control:var(--mah-500);
+  --link:var(--shab-800);
+  --focus:var(--ab-600);
+  --btn-primary-bg:var(--shab-800);
+  --btn-primary-fg:var(--mah-0);
+  --btn-primary-pressed:var(--shab-900);
+  --ok-fg:var(--success-700);
+  --ok-bg:var(--success-50);
+  --attn-fg:var(--attention-700);
+  --attn-bg:var(--attention-50);
+  --crit-fg:var(--critical-700);
+  --crit-bg:var(--critical-50);
+  --nodata-fg:var(--mah-700);
+  --nodata-bg:var(--mah-100);
+  /* رنگ شاخص‌ها در نمودار */
+  --chart-oxygen:#1F6FB5;
+  --chart-temp:#C8571B;
+  --chart-feed:#138A7A;
+  --chart-growth:#7A4FA3;
+  --chart-ph:#B0457F;
+  --chart-mortality:#4A5562;
+}
+/* حالت شب */
+[data-mode=&quot;night&quot;]{
+  --canvas:#0B1622;
+  --surface:#102030;
+  --surface-raised:#172A3E;
+  --text:#E5EDF5;
+  --text-2:#A9B9CA;
+  --border:#2A3F55;
+  --border-control:#5F7690;
+  --btn-primary-bg:#6FB4EE;
+  --btn-primary-fg:#0B1A2A;
+  --link:#6FB4EE;
+  --dawn:#E79A72;
+  --brand-soft:#1B3550;
+  --ok-fg:var(--success-300);
+  --ok-bg:var(--success-900);
+  --attn-fg:var(--attention-300);
+  --attn-bg:var(--attention-900);
+  --crit-fg:var(--critical-300);
+  --crit-bg:var(--critical-900);
+  --chart-oxygen:#6FB4EE;
+  --chart-temp:#F09A6A;
+  --chart-feed:#4CC3B0;
+  --chart-growth:#B99AE0;
+  --chart-ph:#E58DBB;
+  --chart-mortality:#AEB9C6;
+}
+</pre>
+</section>
+
+<section class="next" aria-labelledby="s12">
+  <h2 id="s12"><span class="k">۱۲</span>قدم بعدی</h2>
+  <ol>
+    <li>تو این نسخه را نگاه می‌کنی؛ هر چیزی که باید عوض شود را بگو.</li>
+    <li>بعد از تأیید، طراحی لوگو با همین سه رنگ شروع می‌شود. نشان باید اول با یک رنگ کار کند.</li>
+    <li>در مصاحبه‌های آبان، حالت روز و شب را روی گوشی واقعی سر استخر و در شب امتحان می‌کنیم.</li>
+  </ol>
+</section>
+
+<footer>آبزیار · سیستم رنگ نسخهٔ ۱ · ۳۰ مهر ۱۴۰۵ · فضای رنگ sRGB</footer>
+</main>
+
+<script>
+document.getElementById('copy').addEventListener('click',async e=>{
+  const t=document.getElementById('tokens').textContent;
+  try{await navigator.clipboard.writeText(t);e.target.textContent='کپی شد'}
+  catch(err){const r=document.createRange();r.selectNodeContents(document.getElementById('tokens'));const s=getSelection();s.removeAllRanges();s.addRange(r);e.target.textContent='متن انتخاب شد؛ کپی کن'}
+});
+</script>

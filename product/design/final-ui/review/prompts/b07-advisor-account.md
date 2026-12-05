@@ -1,0 +1,2 @@
+Read BRIEF.md first, then the sections of boards-text.md for flows: h1, h2, h3, h4, u1, u2, u3, u4 (headings «## <flow>»).
+The attached screenshots (17 images, day theme) show those flows. Review them exactly as BRIEF.md says and output only the verdict, the findings table and the cross-cutting notes for these flows.

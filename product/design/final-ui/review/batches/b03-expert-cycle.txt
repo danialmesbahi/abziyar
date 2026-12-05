@@ -1,0 +1,12 @@
+img/day/k10_d_3.png
+img/day/k10_p0_1-2.png
+img/day/k11_d_3.png
+img/day/k11_p0_1-2.png
+img/day/k12_d_5.png
+img/day/k12_p0_1-2-3-4.png
+img/day/k9_d_5.png
+img/day/k9_d_6.png
+img/day/k9_p0_1-2-3-4.png
+img/day/n1_p0_1-2-3.png
+img/day/n2_d_3.png
+img/day/n2_p0_1-2.png

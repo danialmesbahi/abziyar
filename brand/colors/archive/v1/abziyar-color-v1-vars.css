@@ -1,0 +1,72 @@
+:root{
+  /* آبزیار · سیستم رنگ نسخهٔ ۱ · ۳۰ مهر ۱۴۰۵ · sRGB */
+  --shab-50:#F2F6FB; --shab-100:#E3ECF6; --shab-200:#C7D7EA; --shab-300:#A0B9D6; --shab-400:#7495BD; --shab-500:#4F74A0; --shab-600:#355A85; --shab-700:#24466D; --shab-800:#17385C; --shab-900:#102A47; --shab-950:#0A1C31;
+  --ab-50:#EFF7FE; --ab-100:#DCEEFD; --ab-200:#B6DCFA; --ab-300:#86C3F2; --ab-400:#4FA6E6; --ab-500:#2A8AD2; --ab-600:#1A70B4; --ab-700:#165A92; --ab-800:#144874; --ab-900:#10385A; --ab-950:#0B263E;
+  --sahar-50:#FFF5EF; --sahar-100:#FFE8DB; --sahar-200:#FFD0B5; --sahar-300:#FBB088; --sahar-400:#F28F5E; --sahar-500:#E0733F; --sahar-600:#C25A2A; --sahar-700:#9C4520; --sahar-800:#7A361B; --sahar-900:#5A2914; --sahar-950:#3D1C0E;
+  --mah-0:#FFFFFF; --mah-25:#F8FAFC; --mah-50:#F3F6F9; --mah-100:#E8EDF2; --mah-200:#D5DDE5; --mah-300:#B7C3CF; --mah-400:#8E9CAB; --mah-500:#6B7A8B; --mah-600:#536273; --mah-700:#3F4D5D; --mah-800:#2C3946; --mah-900:#1C2733; --mah-950:#15263A;
+  --success-50:#EBF6EE; --success-100:#D3EBDA; --success-300:#8FD0A4; --success-500:#3E9A5E; --success-700:#21633B; --success-900:#12301F;
+  --attention-50:#FFF6DD; --attention-100:#FDEBB8; --attention-300:#F0C65A; --attention-500:#C08A12; --attention-700:#805500; --attention-900:#33280A;
+  --critical-50:#FDEEEF; --critical-100:#F9D6D9; --critical-300:#F2A0A6; --critical-500:#D2434E; --critical-700:#A52D36; --critical-900:#3A1418;
+  /* نقش‌ها */
+  --brand:var(--shab-800);
+  --brand-strong:var(--shab-900);
+  --brand-soft:var(--shab-100);
+  --water:var(--ab-400);
+  --dawn:var(--sahar-400);
+  --dawn-soft:var(--sahar-100);
+  --canvas:var(--mah-50);
+  --surface:var(--mah-0);
+  --surface-sunken:var(--mah-100);
+  --text:var(--mah-950);
+  --text-2:var(--mah-700);
+  --text-3:var(--mah-600);
+  --border:var(--mah-200);
+  --border-control:var(--mah-500);
+  --link:var(--shab-800);
+  --focus:var(--ab-600);
+  --btn-primary-bg:var(--shab-800);
+  --btn-primary-fg:var(--mah-0);
+  --btn-primary-pressed:var(--shab-900);
+  --ok-fg:var(--success-700);
+  --ok-bg:var(--success-50);
+  --attn-fg:var(--attention-700);
+  --attn-bg:var(--attention-50);
+  --crit-fg:var(--critical-700);
+  --crit-bg:var(--critical-50);
+  --nodata-fg:var(--mah-700);
+  --nodata-bg:var(--mah-100);
+  /* رنگ شاخص‌ها در نمودار */
+  --chart-oxygen:#1F6FB5;
+  --chart-temp:#C8571B;
+  --chart-feed:#138A7A;
+  --chart-growth:#7A4FA3;
+  --chart-ph:#B0457F;
+  --chart-mortality:#4A5562;
+}
+/* حالت شب */
+[data-mode="night"]{
+  --canvas:#0B1622;
+  --surface:#102030;
+  --surface-raised:#172A3E;
+  --text:#E5EDF5;
+  --text-2:#A9B9CA;
+  --border:#2A3F55;
+  --border-control:#5F7690;
+  --btn-primary-bg:#6FB4EE;
+  --btn-primary-fg:#0B1A2A;
+  --link:#6FB4EE;
+  --dawn:#E79A72;
+  --brand-soft:#1B3550;
+  --ok-fg:var(--success-300);
+  --ok-bg:var(--success-900);
+  --attn-fg:var(--attention-300);
+  --attn-bg:var(--attention-900);
+  --crit-fg:var(--critical-300);
+  --crit-bg:var(--critical-900);
+  --chart-oxygen:#6FB4EE;
+  --chart-temp:#F09A6A;
+  --chart-feed:#4CC3B0;
+  --chart-growth:#B99AE0;
+  --chart-ph:#E58DBB;
+  --chart-mortality:#AEB9C6;
+}

@@ -1,0 +1,607 @@
+{
+  "scope": "Specified sRGB dark UI color pairs only; not whole-product conformance or field testing",
+  "pairs": 60,
+  "passed": 60,
+  "results": [
+    {
+      "route": "water-field",
+      "foregroundRole": "text",
+      "backgroundRole": "canvas",
+      "foreground": "#E8F0ED",
+      "background": "#0F1C20",
+      "ratio": 15.007479807615152,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "muted",
+      "backgroundRole": "canvas",
+      "foreground": "#B6C8C6",
+      "background": "#0F1C20",
+      "ratio": 9.994591120098665,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "primary",
+      "backgroundRole": "canvas",
+      "foreground": "#7FC8C2",
+      "background": "#0F1C20",
+      "ratio": 9.064354730371074,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "secondary",
+      "backgroundRole": "canvas",
+      "foreground": "#E1A083",
+      "background": "#0F1C20",
+      "ratio": 7.916680415362169,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "border-control",
+      "backgroundRole": "canvas",
+      "foreground": "#7B9598",
+      "background": "#0F1C20",
+      "ratio": 5.462380821334393,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "text",
+      "backgroundRole": "surface",
+      "foreground": "#E8F0ED",
+      "background": "#172B30",
+      "ratio": 12.717454868066435,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "muted",
+      "backgroundRole": "surface",
+      "foreground": "#B6C8C6",
+      "background": "#172B30",
+      "ratio": 8.469494087217484,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "primary",
+      "backgroundRole": "surface",
+      "foreground": "#7FC8C2",
+      "background": "#172B30",
+      "ratio": 7.681204550623155,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "secondary",
+      "backgroundRole": "surface",
+      "foreground": "#E1A083",
+      "background": "#172B30",
+      "ratio": 6.708656428522155,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "border-control",
+      "backgroundRole": "surface",
+      "foreground": "#7B9598",
+      "background": "#172B30",
+      "ratio": 4.6288639037356765,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "text",
+      "backgroundRole": "card",
+      "foreground": "#E8F0ED",
+      "background": "#20383D",
+      "ratio": 10.692483414146087,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "muted",
+      "backgroundRole": "card",
+      "foreground": "#B6C8C6",
+      "background": "#20383D",
+      "ratio": 7.120915780183152,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "primary",
+      "backgroundRole": "card",
+      "foreground": "#7FC8C2",
+      "background": "#20383D",
+      "ratio": 6.458143796085575,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "secondary",
+      "backgroundRole": "card",
+      "foreground": "#E1A083",
+      "background": "#20383D",
+      "ratio": 5.640452302551308,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "border-control",
+      "backgroundRole": "card",
+      "foreground": "#7B9598",
+      "background": "#20383D",
+      "ratio": 3.8918204177246922,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "primary",
+      "backgroundRole": "selected",
+      "foreground": "#7FC8C2",
+      "background": "#223F40",
+      "ratio": 5.905459666133767,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "on-primary",
+      "backgroundRole": "primary",
+      "foreground": "#10272B",
+      "background": "#7FC8C2",
+      "ratio": 8.123329412536231,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "on-primary",
+      "backgroundRole": "primary-hover",
+      "foreground": "#10272B",
+      "background": "#93D5CF",
+      "ratio": 9.39729125158516,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "on-primary",
+      "backgroundRole": "primary-pressed",
+      "foreground": "#10272B",
+      "background": "#6FB7B2",
+      "ratio": 6.749321533290366,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "foregroundRole": "on-primary",
+      "backgroundRole": "accent",
+      "foreground": "#10272B",
+      "background": "#F2B896",
+      "ratio": 8.961354199355656,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "text",
+      "backgroundRole": "canvas",
+      "foreground": "#EDF2F7",
+      "background": "#101923",
+      "ratio": 15.729341690870998,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "muted",
+      "backgroundRole": "canvas",
+      "foreground": "#B8C8D8",
+      "background": "#101923",
+      "ratio": 10.36935305886434,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "primary",
+      "backgroundRole": "canvas",
+      "foreground": "#9AC7EE",
+      "background": "#101923",
+      "ratio": 9.93625894657083,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "secondary",
+      "backgroundRole": "canvas",
+      "foreground": "#7FC9D8",
+      "background": "#101923",
+      "ratio": 9.489685710123746,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "border-control",
+      "backgroundRole": "canvas",
+      "foreground": "#8298AB",
+      "background": "#101923",
+      "ratio": 5.929464936486034,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "text",
+      "backgroundRole": "surface",
+      "foreground": "#EDF2F7",
+      "background": "#172635",
+      "ratio": 13.658368371025926,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "muted",
+      "backgroundRole": "surface",
+      "foreground": "#B8C8D8",
+      "background": "#172635",
+      "ratio": 9.0040922646745,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "primary",
+      "backgroundRole": "surface",
+      "foreground": "#9AC7EE",
+      "background": "#172635",
+      "ratio": 8.628020650154204,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "secondary",
+      "backgroundRole": "surface",
+      "foreground": "#7FC9D8",
+      "background": "#172635",
+      "ratio": 8.240244614264823,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "border-control",
+      "backgroundRole": "surface",
+      "foreground": "#8298AB",
+      "background": "#172635",
+      "ratio": 5.1487734157756435,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "text",
+      "backgroundRole": "card",
+      "foreground": "#EDF2F7",
+      "background": "#1D3042",
+      "ratio": 12.000338424955784,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "muted",
+      "backgroundRole": "card",
+      "foreground": "#B8C8D8",
+      "background": "#1D3042",
+      "ratio": 7.911058733401577,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "primary",
+      "backgroundRole": "card",
+      "foreground": "#9AC7EE",
+      "background": "#1D3042",
+      "ratio": 7.5806395703164275,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "secondary",
+      "backgroundRole": "card",
+      "foreground": "#7FC9D8",
+      "background": "#1D3042",
+      "ratio": 7.239936820372159,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "border-control",
+      "backgroundRole": "card",
+      "foreground": "#8298AB",
+      "background": "#1D3042",
+      "ratio": 4.523748502331707,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "primary",
+      "backgroundRole": "selected",
+      "foreground": "#9AC7EE",
+      "background": "#253F55",
+      "ratio": 6.131680487811884,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "on-primary",
+      "backgroundRole": "primary",
+      "foreground": "#13283B",
+      "background": "#9AC7EE",
+      "ratio": 8.446877344580878,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "on-primary",
+      "backgroundRole": "primary-hover",
+      "foreground": "#13283B",
+      "background": "#AED5F5",
+      "ratio": 9.779363454785361,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "on-primary",
+      "backgroundRole": "primary-pressed",
+      "foreground": "#13283B",
+      "background": "#85B6DF",
+      "ratio": 6.995348766421955,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "foregroundRole": "on-primary",
+      "backgroundRole": "accent",
+      "foreground": "#13283B",
+      "background": "#B5DBEA",
+      "ratio": 10.245177815474287,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "text",
+      "backgroundRole": "canvas",
+      "foreground": "#EDF1E8",
+      "background": "#141D17",
+      "ratio": 15.065952422478494,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "muted",
+      "backgroundRole": "canvas",
+      "foreground": "#C1CDBB",
+      "background": "#141D17",
+      "ratio": 10.442548450994412,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "primary",
+      "backgroundRole": "canvas",
+      "foreground": "#A9CCAD",
+      "background": "#141D17",
+      "ratio": 9.793858278608477,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "secondary",
+      "backgroundRole": "canvas",
+      "foreground": "#D6B271",
+      "background": "#141D17",
+      "ratio": 8.593609387373627,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "border-control",
+      "backgroundRole": "canvas",
+      "foreground": "#8CA38F",
+      "background": "#141D17",
+      "ratio": 6.364100327907633,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "text",
+      "backgroundRole": "surface",
+      "foreground": "#EDF1E8",
+      "background": "#1D2B22",
+      "ratio": 12.913204064583395,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "muted",
+      "backgroundRole": "surface",
+      "foreground": "#C1CDBB",
+      "background": "#1D2B22",
+      "ratio": 8.950430435502895,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "primary",
+      "backgroundRole": "surface",
+      "foreground": "#A9CCAD",
+      "background": "#1D2B22",
+      "ratio": 8.39443050029725,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "secondary",
+      "backgroundRole": "surface",
+      "foreground": "#D6B271",
+      "background": "#1D2B22",
+      "ratio": 7.365683134967669,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "border-control",
+      "backgroundRole": "surface",
+      "foreground": "#8CA38F",
+      "background": "#1D2B22",
+      "ratio": 5.454744839041103,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "text",
+      "backgroundRole": "card",
+      "foreground": "#EDF1E8",
+      "background": "#27392D",
+      "ratio": 10.733679980670964,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "muted",
+      "backgroundRole": "card",
+      "foreground": "#C1CDBB",
+      "background": "#27392D",
+      "ratio": 7.439753565688343,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "primary",
+      "backgroundRole": "card",
+      "foreground": "#A9CCAD",
+      "background": "#27392D",
+      "ratio": 6.977596742027575,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "secondary",
+      "backgroundRole": "card",
+      "foreground": "#D6B271",
+      "background": "#27392D",
+      "ratio": 6.12248402599056,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "border-control",
+      "backgroundRole": "card",
+      "foreground": "#8CA38F",
+      "background": "#27392D",
+      "ratio": 4.534078853370359,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "primary",
+      "backgroundRole": "selected",
+      "foreground": "#A9CCAD",
+      "background": "#2D4434",
+      "ratio": 5.9997465602614914,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "on-primary",
+      "backgroundRole": "primary",
+      "foreground": "#1B2E21",
+      "background": "#A9CCAD",
+      "ratio": 8.17314692683399,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "on-primary",
+      "backgroundRole": "primary-hover",
+      "foreground": "#1B2E21",
+      "background": "#BCDABD",
+      "ratio": 9.525850722529082,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "on-primary",
+      "backgroundRole": "primary-pressed",
+      "foreground": "#1B2E21",
+      "background": "#96BA9A",
+      "ratio": 6.706348930450361,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "foregroundRole": "on-primary",
+      "backgroundRole": "accent",
+      "foreground": "#1B2E21",
+      "background": "#E8D6AC",
+      "ratio": 10.035553197036142,
+      "minimum": 4.5,
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+**No. I would not mark this flow «بازبینی‌شده» yet.** The contract now resolves most first-review gaps, but several frames and annotations still contradict it.
+
+I accept the supplied measurements for labels, markers, targets, contrast, and clipping. I do not count deferred SMS, Critical Alerts permission, company approval of numeric ranges, or the marked farm-instruction placeholder as failures.
+
+**A) First-review findings**
+
+1. **FIXED** — A1, A1a and I1 now distinguish the oxygen round as the primary entry.
+2. **FIXED** — A4 correctly associates oxygen with previous ۴٫۶ and temperature with previous ۲۹٫۰.
+3. **FIXED** — A2b restores measurement time and «اندازه‌گیری نشد».
+4. **FIXED** — E1 provides previous value, timestamp, threshold and validation context through active-cell details.
+5. **FIXED** — A2c and the contract specify selection, confirmation, cancellation and future-time rejection.
+6. **FIXED** — A6a supplies the other-reason field, keyboard, minimum length and retained text.
+7. **FIXED** — Replacement confirmation, preserved history and the new queued reason are explicitly specified.
+8. **PARTLY** — Combined validation is specified correctly, but A3’s annotation still says confirmation immediately saves and advances.
+9. **FIXED** — A2d designs local-save failure; its notes explicitly extend the pattern to reasons and aerator actions.
+10. **FIXED** — Summary captions restore both units.
+11. **PARTLY** — Completion and delivery are largely separated, but severity remains missing or misplaced; MP2 also omits delivery status.
+12. **FIXED** — A7c specifies edit mode, save-and-return, cancellation, version history and finished-round behavior.
+13. **FIXED** — A8c and its notes define completion with a remaining pond and later entry.
+14. **FIXED** — Pending, success, total failure, partial acceptance and duplicate prevention are explicitly specified; E4 illustrates partial acceptance.
+15. **FIXED** — Editable time and the keyboard-accessible per-row reason action are specified.
+16. **FIXED** — Immediate aerator submission and browser-draft fallback are specified.
+17. **FIXED** — Reconnection feedback, draft preservation, button recovery and manual submission are specified.
+18. **FIXED** — E3 now has actual column headings and units.
+19. **FIXED** — Tablet interruptions are mapped explicitly. The later portrait-column decision supersedes the old two-panel layout.
+
+**B) Verdict per frame**
+
+PASS means the active state is sufficiently designed or explicitly covered by the contract. It does not mean every equivalent state needs another screenshot.
+
+| Frame | Verdict | Reason |
+|---|---|---|
+| A1 | PASS | Entry hierarchy, offline reassurance and round action are resolved. |
+| A1a | PASS | Excluded pond and seven-pond denominator are explained. |
+| A2 | PASS | Fields, context, time, top secondary action and pinned primary are present. |
+| A2a | **FAIL** | The 200% construction does not contain the complete scrollable form it claims to demonstrate. |
+| A2b | **FAIL** | Controls return, but the narrow action column is an undocumented exception to the full-width pinned-primary rule. |
+| A2c | PASS | Future time has an explicit error and disabled confirmation; cancellation is defined. |
+| A2d | PASS | Failed persistence retains values, prevents advancement and provides retry instructions. |
+| A3 | **FAIL** | Confirmation annotation contradicts the combined-validation contract. |
+| A4 | PASS | Correct previous values, retained impossible input and explicit correction behavior. |
+| A5 | PASS | Critical state, local intervention persistence and notification limitation are specified. |
+| A6 | PASS | Single selection, required reason and commit behavior are defined. |
+| A6a | PASS | Other-reason input, keyboard avoidance, validation and retained text are defined. |
+| A7 | **FAIL** | The critical reading has only an amber triangle; the promised severity word is absent. |
+| A7a | PASS | Remaining count, affected pond, return action and finish-anyway consequence are explicit. |
+| A7b | **FAIL** | Version/queue behavior is specified, but the summary severity defect remains. |
+| A7c | PASS | Current version, edit commit, cancellation and return destination are explicit. |
+| A8 | **FAIL** | After oxygen completion, the next scheduled round is not promoted to the primary entry. |
+| A8a | PASS | All four send-strip states have distinct wording, symbols and recovery behavior. |
+| A8b | PASS | Resume position and the boundary between saved and unsaved values are explicit. |
+| A8c | **FAIL** | Remaining counts are resolved, but the next scheduled round still lacks primary hierarchy. |
+| I1 | PASS | iOS entry hierarchy and navigation differences are specified. |
+| I2 | PASS | Navigation action, system keyboard, field switching and pinned primary are resolved. |
+| I2se | PASS | Both fields and the primary remain visible at the supplied keyboard height. |
+| I5 | PASS | Foreground alert and background notification behavior avoid assuming Critical Alerts permission. |
+| I6 | PASS | Sheet presentation, cancellation and reason selection are defined. |
+| I8 | **FAIL** | Completion feedback is resolved; the next round remains visually secondary. |
+| MP1 | PASS | Portrait column, rail, keyboard and interruption mapping follow the revised decision. |
+| MP2 | **FAIL** | Delivery status is absent, and the critical reading inherits the summary severity defect. |
+| TL1 | **FAIL** | Active numeric entry lacks previous-value and threshold/range context. |
+| E1 | **FAIL** | Pond 3’s ۲٫۸ appears without a persistent severity indicator. |
+| E2 | PASS | Critical modal, focus behavior and intervention persistence are specified. |
+| E3 | **FAIL** | «ثبت شد، هشدار» still mixes completion and severity in one status cell. |
+| E4 | **FAIL** | The same status conflation remains; row rejection is also misleadingly attached to a valid oxygen value. |
+
+Supporting boards:
+
+| Board | Verdict | Reason |
+|---|---|---|
+| Guide | PASS | Reading order, annotation convention and revision provenance are supplied. |
+| Coverage | PASS | Scope and revised tablet size classes are explicit. |
+| Kit v2 | PASS | System keyboards and pinned action are supplied; the retained custom keypad is explicitly marked deprecated. |
+
+**C) Concrete problems**
+
+1. **[MAJOR] A2a — incomplete 200% form — evidence:** the scroll-content construction contains the oxygen control and a temperature heading, but omits the temperature input, measurement-time control, «اندازه‌گیری نشد» and oxygen threshold. Its annotation claims those controls exist above the fields. **Fix:** construct the complete reflowed form and show another scroll position proving access to the remaining controls. Scrolling is allowed; omission is not.
+
+2. **[MAJOR] A2b — undocumented primary-action exception — evidence:** «ذخیره و استخر بعدی» occupies the narrow left column rather than the full form width. The note promises visibility without clearly separating the fixed action from scrolling content. **Fix:** explicitly design independent action pinning and either meet the full-width rule or record an approved compact-height exception in the contract.
+
+3. **[MAJOR] A3 — premature commit in the annotation — evidence:** note 3 says «درست است» saves and advances. The contract forbids saving until *all* unusual-field questions have been answered. **Fix:** state that confirmation proceeds to the next pending question; only the final confirmation commits, then opens any critical alert before advancement.
+
+4. **[MAJOR] A7 / A7b / MP2 / E1 — critical-reading presentation is incomplete — evidence:** the same ۲٫۸ reading presented as «بحرانی» in A5 becomes an amber triangle without a severity word in the summaries, and is unmarked in E1. **Fix:** retain an explicit severity label and symbol beside the reading. If intervention changes the alert’s status, specify and display that status separately.
+
+5. **[MAJOR] E3 / E4 — severity still occupies the completion column — evidence:** pond 3 says «ثبت شد، هشدار», directly contradicting the supplemental summary rule. **Fix:** keep completion in the status column and place severity beside oxygen. E4’s separately specified «پذیرفته نشد» outcome is legitimate; the problem is the appended warning.
+
+6. **[MAJOR] MP2 — delivery information disappears on tablet — evidence:** the summary has completion counts and values, but no equivalent of A7’s local-save status or A7b’s queued-version status. Its annotation nevertheless promises the same phone summary. **Fix:** add the aggregate delivery state above the table and the specified per-pond queue indicator.
+
+7. **[MAJOR] TL1 — numeric context is missing during entry — evidence:** focused pond 3 shows ۲٫۸ and ۲۹٫۱, but no previous reading, previous timestamp, oxygen threshold or temperature normal range. “Same rules as phone” describes validation behavior, not accessible comparison context. **Fix:** provide active-cell details, as E1 does, and keep them available with the keyboard open.
+
+8. **[MINOR] A8 / A8c / I8 — Today hierarchy stops updating after completion — evidence:** the oxygen round is finished while the upcoming feeding «شروع» controls retain secondary styling. The contract says the nearest upcoming round supplies Today’s primary action. **Fix:** promote that round after completion.
+
+9. **[MINOR] E4 — row rejection looks like invalid oxygen — evidence:** valid oxygen ۶٫۲ receives the numeric error border/icon, although the stated failure is a closed production cycle. **Fix:** attach the rejection to the pond/row and its corrective action; preserve normal styling for valid measurements.
+
+**D) Overall**
+
+**No.** Most first-review gaps are now fixed or explicitly specified, but the handoff still contains contradictory commit instructions, incomplete accessibility coverage, missing tablet context/status, and inconsistent severity presentation. Resolve those major issues before marking the flow «بازبینی‌شده».

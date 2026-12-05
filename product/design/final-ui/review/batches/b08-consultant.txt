@@ -1,0 +1,12 @@
+img/day/s1_d_2.png
+img/day/s1_d_7.png
+img/day/s1_p0_1-3-4-5.png
+img/day/s1_p1_6.png
+img/day/s2_d_1.png
+img/day/s2_d_3.png
+img/day/s2_p0_2.png
+img/day/s3_d_1.png
+img/day/s3_p0_2.png
+img/day/s4_d_6.png
+img/day/s4_p0_1-2-3-4.png
+img/day/s4_p1_5.png

@@ -1,0 +1,101 @@
+{
+ "frames": 35,
+ "totals": {
+  "font": 0,
+  "space": 0,
+  "margin": 0,
+  "abs": 0,
+  "outside": 20,
+  "overlap": 0,
+  "wrap": 0,
+  "align": 0,
+  "size": 3
+ },
+ "sum": 23,
+ "res": {
+  "A1": {},
+  "A5": {},
+  "A6": {},
+  "A7": {
+   "outside": [
+    "Summary in Content",
+    "ثبت شد in C",
+    "اندازه‌گیری نشد in C"
+   ]
+  },
+  "A8": {},
+  "A1a": {},
+  "A7b": {
+   "outside": [
+    "Summary in Content",
+    "ثبت شد in C",
+    "اندازه‌گیری نشد in C",
+    "Spacer in Content"
+   ]
+  },
+  "A8a": {},
+  "A7a": {
+   "outside": [
+    "ثبت شد in C",
+    "اندازه‌گیری نشد in C",
+    "مانده in C"
+   ]
+  },
+  "A8b": {},
+  "I1": {},
+  "I5": {},
+  "I6": {},
+  "I8": {},
+  "E1": {
+   "outside": [
+    "Actions cell in Grid row",
+    "Cell in Grid row"
+   ]
+  },
+  "E2": {
+   "outside": [
+    "Actions cell in Grid row",
+    "Cell in Grid row"
+   ]
+  },
+  "E3": {
+   "outside": [
+    "Actions cell in Grid row",
+    "Cell in Grid row"
+   ]
+  },
+  "A6a": {},
+  "A8c": {},
+  "E4": {
+   "outside": [
+    "Actions cell in Grid row",
+    "Cell in Grid row"
+   ]
+  },
+  "A2": {},
+  "A3": {},
+  "A4": {},
+  "I2": {},
+  "I2se": {},
+  "A2d": {},
+  "A7c": {},
+  "A2b": {},
+  "MP1": {},
+  "MP2": {
+   "outside": [
+    "ثبت شد in C",
+    "اندازه‌گیری نشد in C"
+   ]
+  },
+  "TL1": {},
+  "A2a": {},
+  "A2e": {},
+  "A2c": {},
+  "A2f": {}
+ },
+ "sizeIssues": [
+  "Numeric field v2 / State=Empty@android: 104[A2b] 156[A6,A2,A4]",
+  "Button v2 / Kind=Primary, State=Default@android: 48[A6,A7a,A6a,A2b] 56[A7a]",
+  "Numeric field v2 / State=Focus@android: 104[A2b] 156[A2,A7c]"
+ ]
+}

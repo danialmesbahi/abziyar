@@ -1,0 +1,128 @@
+[
+  {
+    "route": "water-field",
+    "appearance": "light",
+    "path": "C:\\Users\\Danial\\Desktop\\Shrimp\\tmp\\pdfs\\brand-review-v4\\app-1.png",
+    "expected": {
+      "primary": "#124C50",
+      "secondary": "#A6573E",
+      "accent": "#F2B896",
+      "soft": "#E5F1EE",
+      "canvas": "#F7F6F2",
+      "text": "#172D32"
+    },
+    "expertSurface": "#F2B896"
+  },
+  {
+    "route": "water-field",
+    "appearance": "dark",
+    "path": "C:\\Users\\Danial\\Desktop\\Shrimp\\tmp\\pdfs\\brand-review-v4\\app-2.png",
+    "expected": {
+      "primary": "#7FC8C2",
+      "secondary": "#E1A083",
+      "accent": "#F2B896",
+      "soft": "#223F40",
+      "canvas": "#0F1C20",
+      "text": "#E8F0ED"
+    },
+    "expertSurface": "#40332E"
+  },
+  {
+    "route": "water-field",
+    "appearance": "light",
+    "path": "C:\\Users\\Danial\\Desktop\\Shrimp\\tmp\\pdfs\\brand-review-v4\\app-3.png",
+    "expected": {
+      "primary": "#124C50",
+      "secondary": "#A6573E",
+      "accent": "#F2B896",
+      "soft": "#E5F1EE",
+      "canvas": "#F7F6F2",
+      "text": "#172D32"
+    },
+    "expertSurface": "#F2B896"
+  },
+  {
+    "route": "control-data",
+    "appearance": "light",
+    "path": "C:\\Users\\Danial\\Desktop\\Shrimp\\tmp\\pdfs\\brand-review-v4\\app-4.png",
+    "expected": {
+      "primary": "#193B5B",
+      "secondary": "#25798A",
+      "accent": "#C3E1E8",
+      "soft": "#EAF1F7",
+      "canvas": "#F4F6F8",
+      "text": "#182F43"
+    },
+    "expertSurface": "#C3E1E8"
+  },
+  {
+    "route": "control-data",
+    "appearance": "dark",
+    "path": "C:\\Users\\Danial\\Desktop\\Shrimp\\tmp\\pdfs\\brand-review-v4\\app-5.png",
+    "expected": {
+      "primary": "#9AC7EE",
+      "secondary": "#7FC9D8",
+      "accent": "#B5DBEA",
+      "soft": "#253F55",
+      "canvas": "#101923",
+      "text": "#EDF2F7"
+    },
+    "expertSurface": "#243B46"
+  },
+  {
+    "route": "control-data",
+    "appearance": "light",
+    "path": "C:\\Users\\Danial\\Desktop\\Shrimp\\tmp\\pdfs\\brand-review-v4\\app-6.png",
+    "expected": {
+      "primary": "#193B5B",
+      "secondary": "#25798A",
+      "accent": "#C3E1E8",
+      "soft": "#EAF1F7",
+      "canvas": "#F4F6F8",
+      "text": "#182F43"
+    },
+    "expertSurface": "#C3E1E8"
+  },
+  {
+    "route": "care-cultivation",
+    "appearance": "light",
+    "path": "C:\\Users\\Danial\\Desktop\\Shrimp\\tmp\\pdfs\\brand-review-v4\\app-7.png",
+    "expected": {
+      "primary": "#2B503C",
+      "secondary": "#876020",
+      "accent": "#E8D6AC",
+      "soft": "#EAF0E8",
+      "canvas": "#F7F5EF",
+      "text": "#26372B"
+    },
+    "expertSurface": "#E8D6AC"
+  },
+  {
+    "route": "care-cultivation",
+    "appearance": "dark",
+    "path": "C:\\Users\\Danial\\Desktop\\Shrimp\\tmp\\pdfs\\brand-review-v4\\app-8.png",
+    "expected": {
+      "primary": "#A9CCAD",
+      "secondary": "#D6B271",
+      "accent": "#E8D6AC",
+      "soft": "#2D4434",
+      "canvas": "#141D17",
+      "text": "#EDF1E8"
+    },
+    "expertSurface": "#3C3527"
+  },
+  {
+    "route": "care-cultivation",
+    "appearance": "light",
+    "path": "C:\\Users\\Danial\\Desktop\\Shrimp\\tmp\\pdfs\\brand-review-v4\\app-9.png",
+    "expected": {
+      "primary": "#2B503C",
+      "secondary": "#876020",
+      "accent": "#E8D6AC",
+      "soft": "#EAF0E8",
+      "canvas": "#F7F5EF",
+      "text": "#26372B"
+    },
+    "expertSurface": "#E8D6AC"
+  }
+]

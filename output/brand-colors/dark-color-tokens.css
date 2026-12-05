@@ -1,0 +1,56 @@
+/* سبزآبی و مسی */
+[data-palette="water-field"][data-appearance="dark"] {
+  --shrimp-canvas: #0F1C20;
+  --shrimp-surface: #172B30;
+  --shrimp-card: #20383D;
+  --shrimp-primary: #7FC8C2;
+  --shrimp-primary-hover: #93D5CF;
+  --shrimp-primary-pressed: #6FB7B2;
+  --shrimp-on-primary: #10272B;
+  --shrimp-secondary: #E1A083;
+  --shrimp-accent: #F2B896;
+  --shrimp-expert-surface: #40332E;
+  --shrimp-text: #E8F0ED;
+  --shrimp-muted: #B6C8C6;
+  --shrimp-selected: #223F40;
+  --shrimp-border-decorative: #3E565B;
+  --shrimp-border-control: #7B9598;
+}
+
+/* سرمه‌ای و آبی */
+[data-palette="control-data"][data-appearance="dark"] {
+  --shrimp-canvas: #101923;
+  --shrimp-surface: #172635;
+  --shrimp-card: #1D3042;
+  --shrimp-primary: #9AC7EE;
+  --shrimp-primary-hover: #AED5F5;
+  --shrimp-primary-pressed: #85B6DF;
+  --shrimp-on-primary: #13283B;
+  --shrimp-secondary: #7FC9D8;
+  --shrimp-accent: #B5DBEA;
+  --shrimp-expert-surface: #243B46;
+  --shrimp-text: #EDF2F7;
+  --shrimp-muted: #B8C8D8;
+  --shrimp-selected: #253F55;
+  --shrimp-border-decorative: #496076;
+  --shrimp-border-control: #8298AB;
+}
+
+/* سبز و اخرایی */
+[data-palette="care-cultivation"][data-appearance="dark"] {
+  --shrimp-canvas: #141D17;
+  --shrimp-surface: #1D2B22;
+  --shrimp-card: #27392D;
+  --shrimp-primary: #A9CCAD;
+  --shrimp-primary-hover: #BCDABD;
+  --shrimp-primary-pressed: #96BA9A;
+  --shrimp-on-primary: #1B2E21;
+  --shrimp-secondary: #D6B271;
+  --shrimp-accent: #E8D6AC;
+  --shrimp-expert-surface: #3C3527;
+  --shrimp-text: #EDF1E8;
+  --shrimp-muted: #C1CDBB;
+  --shrimp-selected: #2D4434;
+  --shrimp-border-decorative: #4D6452;
+  --shrimp-border-control: #8CA38F;
+}

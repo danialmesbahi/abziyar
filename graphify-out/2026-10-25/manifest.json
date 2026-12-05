@@ -1,0 +1,1226 @@
+{
+  "output/brand-colors/build-review-report-v2.cjs": {
+    "mtime": 1792224438.0,
+    "seen": 1792663045.2758431,
+    "ast_hash": "262ef929991cb40422030b0d467ebcdc",
+    "semantic_hash": "262ef929991cb40422030b0d467ebcdc"
+  },
+  "output/brand-colors/build-review-report-v3.cjs": {
+    "mtime": 1792224726.0,
+    "seen": 1792663045.275844,
+    "ast_hash": "eb3228a8f653ba5f524ccda7b36334b2",
+    "semantic_hash": "eb3228a8f653ba5f524ccda7b36334b2"
+  },
+  "output/brand-colors/build-review-report-v4.cjs": {
+    "mtime": 1792225244.0,
+    "seen": 1792663045.275845,
+    "ast_hash": "0056c2ff33bf08b0cf14db2cb8879009",
+    "semantic_hash": "0056c2ff33bf08b0cf14db2cb8879009"
+  },
+  "output/brand-colors/build-review-report.cjs": {
+    "mtime": 1792223798.0,
+    "seen": 1792663045.275846,
+    "ast_hash": "f652cea3675100580580f564b2dd9a8c",
+    "semantic_hash": "f652cea3675100580580f564b2dd9a8c"
+  },
+  "output/brand-colors/build_colors.py": {
+    "mtime": 1792194130.0,
+    "seen": 1792663045.275846,
+    "ast_hash": "9e76db18f2ff20d4eee6f5446eb6f92e",
+    "semantic_hash": "9e76db18f2ff20d4eee6f5446eb6f92e"
+  },
+  "output/brand-colors/contrast-audit.json": {
+    "mtime": 1792194266.0,
+    "seen": 1792663045.275847,
+    "ast_hash": "684939ce86c8dbe899a60f8df5b3b699",
+    "semantic_hash": "684939ce86c8dbe899a60f8df5b3b699"
+  },
+  "output/brand-colors/dark-contrast-audit.json": {
+    "mtime": 1792225248.0,
+    "seen": 1792663045.275848,
+    "ast_hash": "26aa9f33bddf09d2450f6511f776a224",
+    "semantic_hash": "26aa9f33bddf09d2450f6511f776a224"
+  },
+  "output/brand-colors/dark-palettes.json": {
+    "mtime": 1792225220.0,
+    "seen": 1792663045.275848,
+    "ast_hash": "16c9121d02cb3eee2fee0a0228147483",
+    "semantic_hash": "16c9121d02cb3eee2fee0a0228147483"
+  },
+  "output/brand-colors/mockup-color-captures.json": {
+    "mtime": 1792225250.0,
+    "seen": 1792663045.275848,
+    "ast_hash": "6450befc7eaa9b96d7b0206063e17cea",
+    "semantic_hash": "6450befc7eaa9b96d7b0206063e17cea"
+  },
+  "output/brand-colors/mockup-contrast-audit.json": {
+    "mtime": 1792225250.0,
+    "seen": 1792663045.2758489,
+    "ast_hash": "dc92f22a900cb95166d0f09ce9259815",
+    "semantic_hash": "dc92f22a900cb95166d0f09ce9259815"
+  },
+  "output/brand-colors/mockup-visible-colors-audit.json": {
+    "mtime": 1792225266.0,
+    "seen": 1792663045.2758489,
+    "ast_hash": "316f8a79a822464a45963eaf2ff19ca5",
+    "semantic_hash": "316f8a79a822464a45963eaf2ff19ca5"
+  },
+  "output/brand-colors/palette.json": {
+    "mtime": 1792194196.0,
+    "seen": 1792663045.27585,
+    "ast_hash": "40400a12ed32100abca59c382fd46106",
+    "semantic_hash": "40400a12ed32100abca59c382fd46106"
+  },
+  "output/brand-colors/preview-verification.json": {
+    "mtime": 1792194342.0,
+    "seen": 1792663045.27585,
+    "ast_hash": "e09e029317998986940abb9560fc2f5b",
+    "semantic_hash": "e09e029317998986940abb9560fc2f5b"
+  },
+  "output/brand-colors/review-report-verification.json": {
+    "mtime": 1792225302.0,
+    "seen": 1792663045.275851,
+    "ast_hash": "53b179021460749cba29cc63e190a783",
+    "semantic_hash": "53b179021460749cba29cc63e190a783"
+  },
+  "output/brand-colors/verify-preview.cjs": {
+    "mtime": 1792194296.0,
+    "seen": 1792663045.275851,
+    "ast_hash": "c08a98ac1a79d6df40169dca70375c7e",
+    "semantic_hash": "c08a98ac1a79d6df40169dca70375c7e"
+  },
+  "output/catalog/app-icons-ready.json": {
+    "mtime": 1792187506.0,
+    "seen": 1792663045.275852,
+    "ast_hash": "8838a0e0194e5e1c8e487f869fc8f283",
+    "semantic_hash": "8838a0e0194e5e1c8e487f869fc8f283"
+  },
+  "output/catalog/assemble-photo-catalog.cjs": {
+    "mtime": 1792187484.0,
+    "seen": 1792663045.275852,
+    "ast_hash": "6a310279078fe044779237bcb12ce586",
+    "semantic_hash": "6a310279078fe044779237bcb12ce586"
+  },
+  "output/catalog/asset-corrections-v2.json": {
+    "mtime": 1792189864.0,
+    "seen": 1792663045.2758532,
+    "ast_hash": "f6f270dab4567ab2d45fdac5dbdaaa3d",
+    "semantic_hash": "f6f270dab4567ab2d45fdac5dbdaaa3d"
+  },
+  "output/catalog/build-catalog.py": {
+    "mtime": 1792166062.0,
+    "seen": 1792663045.2758532,
+    "ast_hash": "942ff361462fadb7b9547d9df0bf1d65",
+    "semantic_hash": "942ff361462fadb7b9547d9df0bf1d65"
+  },
+  "output/catalog/check-interactions.cjs": {
+    "mtime": 1792187296.0,
+    "seen": 1792663045.2758532,
+    "ast_hash": "e6a0dad686473529eb6d63b6efd1096e",
+    "semantic_hash": "e6a0dad686473529eb6d63b6efd1096e"
+  },
+  "output/catalog/check-native-download.cjs": {
+    "mtime": 1792189858.0,
+    "seen": 1792663045.275854,
+    "ast_hash": "8924c53c0e01a744a55e713cf68f230e",
+    "semantic_hash": "8924c53c0e01a744a55e713cf68f230e"
+  },
+  "output/catalog/claude-design-data.json": {
+    "mtime": 1792165806.0,
+    "seen": 1792663045.275854,
+    "ast_hash": "c14ac89b004524067f64b2f102199cdd",
+    "semantic_hash": "c14ac89b004524067f64b2f102199cdd"
+  },
+  "output/catalog/complete-native-layout.py": {
+    "mtime": 1792188842.0,
+    "seen": 1792663045.275855,
+    "ast_hash": "14270cff6e094425af45b018565ac416",
+    "semantic_hash": "14270cff6e094425af45b018565ac416"
+  },
+  "output/catalog/convert-claude.cjs": {
+    "mtime": 1792165806.0,
+    "seen": 1792663045.275855,
+    "ast_hash": "6fc2c37b5c87461b7ddf72bbf958ecea",
+    "semantic_hash": "6fc2c37b5c87461b7ddf72bbf958ecea"
+  },
+  "output/catalog/delivery-verification.json": {
+    "mtime": 1792189912.0,
+    "seen": 1792663045.275855,
+    "ast_hash": "4551a3872b8268136cd65e47a7e97ffe",
+    "semantic_hash": "4551a3872b8268136cd65e47a7e97ffe"
+  },
+  "output/catalog/fetch-fonts.py": {
+    "mtime": 1792166862.0,
+    "seen": 1792663045.2758558,
+    "ast_hash": "e1b72dc0783ff080882242f3976142bc",
+    "semantic_hash": "e1b72dc0783ff080882242f3976142bc"
+  },
+  "output/catalog/identity-assets/manifest.json": {
+    "mtime": 1792187038.0,
+    "seen": 1792663045.2758558,
+    "ast_hash": "b5dc85d66c33869aecd282345488c196",
+    "semantic_hash": "b5dc85d66c33869aecd282345488c196"
+  },
+  "output/catalog/inspect-native-export.cjs": {
+    "mtime": 1792189544.0,
+    "seen": 1792663045.275857,
+    "ast_hash": "decb1678095936b13f5e846bc3f7dae9",
+    "semantic_hash": "decb1678095936b13f5e846bc3f7dae9"
+  },
+  "output/catalog/names.json": {
+    "mtime": 1792164878.0,
+    "seen": 1792663045.275857,
+    "ast_hash": "976d329b272ff4d2c101cbc7db30fb1e",
+    "semantic_hash": "976d329b272ff4d2c101cbc7db30fb1e"
+  },
+  "output/catalog/pack-handoff.py": {
+    "mtime": 1792167058.0,
+    "seen": 1792663045.275858,
+    "ast_hash": "6462a18071c153451f0323ecda7e5bdf",
+    "semantic_hash": "6462a18071c153451f0323ecda7e5bdf"
+  },
+  "output/catalog/package-final.py": {
+    "mtime": 1792187484.0,
+    "seen": 1792663045.275858,
+    "ast_hash": "34b97907e7617f547e03ae5d414aae50",
+    "semantic_hash": "34b97907e7617f547e03ae5d414aae50"
+  },
+  "output/catalog/prepare-app-icons.cjs": {
+    "mtime": 1792187482.0,
+    "seen": 1792663045.2758589,
+    "ast_hash": "ffcaad21676988bfef079aed93b28ae3",
+    "semantic_hash": "ffcaad21676988bfef079aed93b28ae3"
+  },
+  "output/catalog/prepare-identity-assets.cjs": {
+    "mtime": 1792187028.0,
+    "seen": 1792663045.2758589,
+    "ast_hash": "336098fea0804ac51bc8bbbf4f929572",
+    "semantic_hash": "336098fea0804ac51bc8bbbf4f929572"
+  },
+  "output/catalog/render-catalog.cjs": {
+    "mtime": 1792165226.0,
+    "seen": 1792663045.27586,
+    "ast_hash": "024b1176a90296045e708a0d61f67cc9",
+    "semantic_hash": "024b1176a90296045e708a0d61f67cc9"
+  },
+  "output/catalog/review-pdf.py": {
+    "mtime": 1792164878.0,
+    "seen": 1792663045.27586,
+    "ast_hash": "de07b08f60080b2e7d53d99cd0cb74ab",
+    "semantic_hash": "de07b08f60080b2e7d53d99cd0cb74ab"
+  },
+  "output/catalog/verify-native-layout.cjs": {
+    "mtime": 1792189782.0,
+    "seen": 1792663045.275861,
+    "ast_hash": "7503bc13026b7c61651f9ef9a7f10e74",
+    "semantic_hash": "7503bc13026b7c61651f9ef9a7f10e74"
+  },
+  "research/global/naming-round2-web-log.json": {
+    "mtime": 1792076902.0,
+    "seen": 1792663045.275861,
+    "ast_hash": "cc833a39335689d697ff5eb86f61cac8",
+    "semantic_hash": "cc833a39335689d697ff5eb86f61cac8"
+  },
+  "research/global/web-research-log.json": {
+    "mtime": 1792076652.0,
+    "seen": 1792663045.275862,
+    "ast_hash": "fa6c574de3483b08ee288529d91ea48f",
+    "semantic_hash": "fa6c574de3483b08ee288529d91ea48f"
+  },
+  "research/iran/search-log.json": {
+    "mtime": 1792076674.0,
+    "seen": 1792663045.275862,
+    "ast_hash": "6a257f18ad43fbfcbd0012c9a99fdb6c",
+    "semantic_hash": "6a257f18ad43fbfcbd0012c9a99fdb6c"
+  },
+  "research/root/2026-10-15-source-output.json": {
+    "mtime": 1792076568.0,
+    "seen": 1792663045.275862,
+    "ast_hash": "c2c867f1d047183b023b4c58354e77bb",
+    "semantic_hash": "c2c867f1d047183b023b4c58354e77bb"
+  },
+  "research/root/creative-screen-1.json": {
+    "mtime": 1792076866.0,
+    "seen": 1792663045.275863,
+    "ast_hash": "6c163706ca52114e281a5032d9a380dd",
+    "semantic_hash": "6c163706ca52114e281a5032d9a380dd"
+  },
+  "research/root/creative-screen-2.json": {
+    "mtime": 1792076866.0,
+    "seen": 1792663045.275863,
+    "ast_hash": "947628340a5ec186440c8828c7c9bdfe",
+    "semantic_hash": "947628340a5ec186440c8828c7c9bdfe"
+  },
+  "research/root/creative-screen-3.json": {
+    "mtime": 1792076866.0,
+    "seen": 1792663045.2758641,
+    "ast_hash": "052a364e4d81267e966aceb6804c657e",
+    "semantic_hash": "052a364e4d81267e966aceb6804c657e"
+  },
+  "research/root/extra-name-screen.json": {
+    "mtime": 1792076866.0,
+    "seen": 1792663045.2758641,
+    "ast_hash": "d8acd9e09fa5a126ed543f5959c69c5a",
+    "semantic_hash": "d8acd9e09fa5a126ed543f5959c69c5a"
+  },
+  "research/root/meyuna-variant-screen.json": {
+    "mtime": 1792076990.0,
+    "seen": 1792663045.275865,
+    "ast_hash": "62d035a571d9044b9339230660954bc0",
+    "semantic_hash": "62d035a571d9044b9339230660954bc0"
+  },
+  "research/root/synthesis-validation.json": {
+    "mtime": 1792077122.0,
+    "seen": 1792663045.275865,
+    "ast_hash": "c7b1150e3fbe97b02bfaadf79af5df2c",
+    "semantic_hash": "c7b1150e3fbe97b02bfaadf79af5df2c"
+  },
+  "research/round-02/anchored-coined.json": {
+    "mtime": 1792109592.0,
+    "seen": 1792663045.275865,
+    "ast_hash": "9306eacbe523dc9b8fa931c8a1b6b02b",
+    "semantic_hash": "9306eacbe523dc9b8fa931c8a1b6b02b"
+  },
+  "research/round-02/brand-evidence.json": {
+    "mtime": 1792110016.0,
+    "seen": 1792663045.275866,
+    "ast_hash": "ef05e94aef9df67f5082ae6907db223c",
+    "semantic_hash": "ef05e94aef9df67f5082ae6907db223c"
+  },
+  "research/round-02/claude-response-authenticated.json": {
+    "mtime": 1792109874.0,
+    "seen": 1792663045.275866,
+    "ast_hash": "ed08fdd185427a48cc55fba91298c68e",
+    "semantic_hash": "ed08fdd185427a48cc55fba91298c68e"
+  },
+  "research/round-02/claude-response-retry.json": {
+    "mtime": 1792109352.0,
+    "seen": 1792663045.275867,
+    "ast_hash": "cee363a0179dff248ab2976a85d7da5d",
+    "semantic_hash": "cee363a0179dff248ab2976a85d7da5d"
+  },
+  "research/round-02/claude-response.json": {
+    "mtime": 1792109326.0,
+    "seen": 1792663045.275867,
+    "ast_hash": "2ef9eb98db28e11fa7275c5da52a7b7a",
+    "semantic_hash": "2ef9eb98db28e11fa7275c5da52a7b7a"
+  },
+  "research/round-02/claude-screen.json": {
+    "mtime": 1792110016.0,
+    "seen": 1792663045.275868,
+    "ast_hash": "cc78d99bfcb84a313b72b55a3872310c",
+    "semantic_hash": "cc78d99bfcb84a313b72b55a3872310c"
+  },
+  "research/round-02/claude-top-screen.json": {
+    "mtime": 1792110016.0,
+    "seen": 1792663045.275868,
+    "ast_hash": "4a5dbcafaf061095f17b4099daa61ba3",
+    "semantic_hash": "4a5dbcafaf061095f17b4099daa61ba3"
+  },
+  "research/round-02/daylight-screen.json": {
+    "mtime": 1792109592.0,
+    "seen": 1792663045.275869,
+    "ast_hash": "553d70130d349a8b1a687dece5af8ec8",
+    "semantic_hash": "553d70130d349a8b1a687dece5af8ec8"
+  },
+  "research/round-02/final-new-screen.json": {
+    "mtime": 1792109594.0,
+    "seen": 1792663045.275869,
+    "ast_hash": "b6347ede9a73f48ebdea0db0a2a69f7d",
+    "semantic_hash": "b6347ede9a73f48ebdea0db0a2a69f7d"
+  },
+  "research/round-02/objects-screen.json": {
+    "mtime": 1792109862.0,
+    "seen": 1792663045.275869,
+    "ast_hash": "51a1fec49e843637824915c60e9db03e",
+    "semantic_hash": "51a1fec49e843637824915c60e9db03e"
+  },
+  "research/round-02/order-screen.json": {
+    "mtime": 1792109592.0,
+    "seen": 1792663045.2758698,
+    "ast_hash": "a98877a70e9bf6ebe4441c4d3e653252",
+    "semantic_hash": "a98877a70e9bf6ebe4441c4d3e653252"
+  },
+  "research/round-02/own-concepts.json": {
+    "mtime": 1792109592.0,
+    "seen": 1792663045.2758698,
+    "ast_hash": "ed51eef407b970cef4fb59850832e8ba",
+    "semantic_hash": "ed51eef407b970cef4fb59850832e8ba"
+  },
+  "research/round-02/own-exploration.json": {
+    "mtime": 1792109592.0,
+    "seen": 1792663045.275871,
+    "ast_hash": "1931df44d60346db5aabe51de657d038",
+    "semantic_hash": "1931df44d60346db5aabe51de657d038"
+  },
+  "research/round-02/taste-new-screen.json": {
+    "mtime": 1792109862.0,
+    "seen": 1792663045.275871,
+    "ast_hash": "dc1217f0912e1712b68d2ef3e86e5840",
+    "semantic_hash": "dc1217f0912e1712b68d2ef3e86e5840"
+  },
+  "research/round-03/focus-screen.json": {
+    "mtime": 1792111558.0,
+    "seen": 1792663045.275872,
+    "ast_hash": "b6347ede9a73f48ebdea0db0a2a69f7d",
+    "semantic_hash": "b6347ede9a73f48ebdea0db0a2a69f7d"
+  },
+  "research/round-03/persian-exact-name-screen.json": {
+    "mtime": 1792110884.0,
+    "seen": 1792663045.275872,
+    "ast_hash": "e186d0dfaed7cdc5c45da6d1371cdddd",
+    "semantic_hash": "e186d0dfaed7cdc5c45da6d1371cdddd"
+  },
+  "research/round-03/refined-screen.json": {
+    "mtime": 1792111558.0,
+    "seen": 1792663045.275873,
+    "ast_hash": "b6347ede9a73f48ebdea0db0a2a69f7d",
+    "semantic_hash": "b6347ede9a73f48ebdea0db0a2a69f7d"
+  },
+  "research/round-04/screen-1.json": {
+    "mtime": 1792111880.0,
+    "seen": 1792663045.275873,
+    "ast_hash": "61c148c2dd8fa42180a9f7b0e93af491",
+    "semantic_hash": "61c148c2dd8fa42180a9f7b0e93af491"
+  },
+  "research/round-04/screen-2.json": {
+    "mtime": 1792111880.0,
+    "seen": 1792663045.275873,
+    "ast_hash": "7b3eb1ddc764c8f0e8323ed4ab86bb73",
+    "semantic_hash": "7b3eb1ddc764c8f0e8323ed4ab86bb73"
+  },
+  "research/round-04/screen-3.json": {
+    "mtime": 1792111882.0,
+    "seen": 1792663045.2758741,
+    "ast_hash": "caec4e50425d7f589a483fc3bd12bfdb",
+    "semantic_hash": "caec4e50425d7f589a483fc3bd12bfdb"
+  },
+  "research/round-04/screen-4.json": {
+    "mtime": 1792111882.0,
+    "seen": 1792663045.275875,
+    "ast_hash": "6b21cce6312718437f9ada2c1429438e",
+    "semantic_hash": "6b21cce6312718437f9ada2c1429438e"
+  },
+  "research/round-04/screen-5.json": {
+    "mtime": 1792111882.0,
+    "seen": 1792663045.275875,
+    "ast_hash": "586e1ae03a066a8eada9a8d3b964f06e",
+    "semantic_hash": "586e1ae03a066a8eada9a8d3b964f06e"
+  },
+  "research/round-04/shrimp-roots-screen.json": {
+    "mtime": 1792111882.0,
+    "seen": 1792663045.275875,
+    "ast_hash": "bbbafb02affe7be788d12a79c324a491",
+    "semantic_hash": "bbbafb02affe7be788d12a79c324a491"
+  },
+  "research/round-06/abshaban-rdap.json": {
+    "mtime": 1792158912.0,
+    "seen": 1792663045.275876,
+    "ast_hash": "8c5b6e0743a7ae38d11033d91baea470",
+    "semantic_hash": "8c5b6e0743a7ae38d11033d91baea470"
+  },
+  "research/round-06/claude-response.json": {
+    "mtime": 1792158726.0,
+    "seen": 1792663045.275876,
+    "ast_hash": "fb50bc15edb61866815d2697e3771702",
+    "semantic_hash": "fb50bc15edb61866815d2697e3771702"
+  },
+  "research/round-06/domain-rdap.json": {
+    "mtime": 1792158818.0,
+    "seen": 1792663045.2758772,
+    "ast_hash": "70a062f125381380a3bb233522babd26",
+    "semantic_hash": "70a062f125381380a3bb233522babd26"
+  },
+  "research/round-06/rubiyar-rdap.json": {
+    "mtime": 1792158872.0,
+    "seen": 1792663045.2758772,
+    "ast_hash": "a96e6fd67d1c2a6fdddcd4586cbc44aa",
+    "semantic_hash": "a96e6fd67d1c2a6fdddcd4586cbc44aa"
+  },
+  "research/round-07/claude-response.json": {
+    "mtime": 1792159452.0,
+    "seen": 1792663045.275878,
+    "ast_hash": "4083b2e2c01af746ff7aa11cd759917f",
+    "semantic_hash": "4083b2e2c01af746ff7aa11cd759917f"
+  },
+  "research/round-07/domain-rdap.json": {
+    "mtime": 1792159586.0,
+    "seen": 1792663045.275878,
+    "ast_hash": "28414409ab96eaae8ee4f9e4b66b69ae",
+    "semantic_hash": "28414409ab96eaae8ee4f9e4b66b69ae"
+  },
+  "research/round-08/build_naming_book.py": {
+    "mtime": 1792253330.0,
+    "seen": 1792663045.275879,
+    "ast_hash": "11bd144696133addf6d96f5d869f8e98",
+    "semantic_hash": "11bd144696133addf6d96f5d869f8e98"
+  },
+  "research/round-08/lifecycle-candidates.json": {
+    "mtime": 1792253332.0,
+    "seen": 1792663045.275879,
+    "ast_hash": "1a395d7380715c9684923e113dd502d2",
+    "semantic_hash": "1a395d7380715c9684923e113dd502d2"
+  },
+  "output/brand-colors/color-strategy.fa.md": {
+    "mtime": 1792224768.0,
+    "seen": 1792666628.564312,
+    "ast_hash": "823b298ac7032902b112c92e5c717aab",
+    "semantic_hash": "823b298ac7032902b112c92e5c717aab"
+  },
+  "output/brand-colors/contrast-audit.md": {
+    "mtime": 1792194266.0,
+    "seen": 1792666628.5643132,
+    "ast_hash": "2fb7237dc61d68304fb144154b203007",
+    "semantic_hash": "2fb7237dc61d68304fb144154b203007"
+  },
+  "output/brand-colors/preview-qa.html": {
+    "mtime": 1792194340.0,
+    "seen": 1792666628.5643132,
+    "ast_hash": "e3c15868092edaf2e9691bd693149df4",
+    "semantic_hash": "e3c15868092edaf2e9691bd693149df4"
+  },
+  "output/catalog/README.fa.md": {
+    "mtime": 1792189858.0,
+    "seen": 1792666628.5643141,
+    "ast_hash": "1f0e02d5097ad93d51dad634613f0d55",
+    "semantic_hash": "1f0e02d5097ad93d51dad634613f0d55"
+  },
+  "output/catalog/catalog-brief.fa.md": {
+    "mtime": 1792164848.0,
+    "seen": 1792666628.5643141,
+    "ast_hash": "19db7a337efda26fbba608e154777837",
+    "semantic_hash": "19db7a337efda26fbba608e154777837"
+  },
+  "output/catalog/claude-design-original.dc.html": {
+    "mtime": 1792165688.0,
+    "seen": 1792666628.5643141,
+    "ast_hash": "96204a31d218083702d098f37bb8d3a0",
+    "semantic_hash": "96204a31d218083702d098f37bb8d3a0"
+  },
+  "output/catalog/claude-supplied-assets-draft.dc.html": {
+    "mtime": 1792188452.0,
+    "seen": 1792666628.5643148,
+    "ast_hash": "7b88e6955508ca33f4adda50635eb610",
+    "semantic_hash": "7b88e6955508ca33f4adda50635eb610"
+  },
+  "output/catalog/identity-assets/01-stima/mockup-prompt.txt": {
+    "mtime": 1792166330.0,
+    "seen": 1792666628.5643148,
+    "ast_hash": "985ef5ca1b81514c643cb15bb33b1f11",
+    "semantic_hash": "985ef5ca1b81514c643cb15bb33b1f11"
+  },
+  "output/catalog/identity-assets/02-regia/mockup-prompt.txt": {
+    "mtime": 1792166378.0,
+    "seen": 1792666628.5643158,
+    "ast_hash": "0fb27c2c4d61d69e00dd171de33872fc",
+    "semantic_hash": "0fb27c2c4d61d69e00dd171de33872fc"
+  },
+  "output/catalog/identity-assets/03-ronda/mockup-prompt.txt": {
+    "mtime": 1792166528.0,
+    "seen": 1792666628.5643158,
+    "ast_hash": "403b68e9d991308f8020474d8fc4c227",
+    "semantic_hash": "403b68e9d991308f8020474d8fc4c227"
+  },
+  "output/catalog/identity-assets/04-ritmo/mockup-prompt.txt": {
+    "mtime": 1792166574.0,
+    "seen": 1792666628.564317,
+    "ast_hash": "24b8144ccd0ae6b0e4f64d40f6095f32",
+    "semantic_hash": "24b8144ccd0ae6b0e4f64d40f6095f32"
+  },
+  "output/catalog/identity-assets/05-sillon/mockup-prompt.txt": {
+    "mtime": 1792166612.0,
+    "seen": 1792666628.564317,
+    "ast_hash": "96717bc3ae413aa14d940f901f23b6cd",
+    "semantic_hash": "96717bc3ae413aa14d940f901f23b6cd"
+  },
+  "output/catalog/identity-assets/06-balise/mockup-prompt.txt": {
+    "mtime": 1792166688.0,
+    "seen": 1792666628.564318,
+    "ast_hash": "b5a528b6b72b1b72c72fecbccab319c5",
+    "semantic_hash": "b5a528b6b72b1b72c72fecbccab319c5"
+  },
+  "output/catalog/identity-assets/07-essor/mockup-prompt.txt": {
+    "mtime": 1792166734.0,
+    "seen": 1792666628.564318,
+    "ast_hash": "f6c8a048e1f061a78b104a9b79b6def7",
+    "semantic_hash": "f6c8a048e1f061a78b104a9b79b6def7"
+  },
+  "output/catalog/identity-assets/08-amont/mockup-prompt.txt": {
+    "mtime": 1792166802.0,
+    "seen": 1792666628.564319,
+    "ast_hash": "7ff2dde5382f8c8284b09283f91ea29a",
+    "semantic_hash": "7ff2dde5382f8c8284b09283f91ea29a"
+  },
+  "output/catalog/identity-assets/09-regivo/mockup-prompt.txt": {
+    "mtime": 1792166854.0,
+    "seen": 1792666628.564319,
+    "ast_hash": "1292308426f082cb0642b23918480014",
+    "semantic_hash": "1292308426f082cb0642b23918480014"
+  },
+  "output/catalog/identity-assets/10-elano/mockup-prompt.txt": {
+    "mtime": 1792166916.0,
+    "seen": 1792666628.56432,
+    "ast_hash": "98ec9cfdfbeccd3f80a3065f88818181",
+    "semantic_hash": "98ec9cfdfbeccd3f80a3065f88818181"
+  },
+  "output/catalog/identity-assets/11-abzidar/mockup-prompt.txt": {
+    "mtime": 1792166210.0,
+    "seen": 1792666628.56432,
+    "ast_hash": "126e4e557bd94d0d4ca926208070a45f",
+    "semantic_hash": "126e4e557bd94d0d4ca926208070a45f"
+  },
+  "output/catalog/identity-assets/12-abziban/mockup-prompt.txt": {
+    "mtime": 1792166210.0,
+    "seen": 1792666628.564321,
+    "ast_hash": "b4fba029620673d892f22b88293054f6",
+    "semantic_hash": "b4fba029620673d892f22b88293054f6"
+  },
+  "output/catalog/identity-assets/13-migoban/mockup-prompt.txt": {
+    "mtime": 1792166440.0,
+    "seen": 1792666628.564321,
+    "ast_hash": "6dd67e67e767a7f81e07caeea8416437",
+    "semantic_hash": "6dd67e67e767a7f81e07caeea8416437"
+  },
+  "output/catalog/identity-assets/14-migodar/mockup-prompt.txt": {
+    "mtime": 1792166988.0,
+    "seen": 1792666628.564322,
+    "ast_hash": "ff69ebe740a13b47b969ed0a8848397f",
+    "semantic_hash": "ff69ebe740a13b47b969ed0a8848397f"
+  },
+  "output/catalog/identity-assets/15-abzigar/mockup-prompt.txt": {
+    "mtime": 1792167082.0,
+    "seen": 1792666628.564322,
+    "ast_hash": "39a636fa02e8cfe28fa8b9f741a0c8e4",
+    "semantic_hash": "39a636fa02e8cfe28fa8b9f741a0c8e4"
+  },
+  "output/catalog/identity-assets/16-abzin/mockup-prompt.txt": {
+    "mtime": 1792169766.0,
+    "seen": 1792666628.5643232,
+    "ast_hash": "90f1f5682ff6b13520643bf943fd7cc4",
+    "semantic_hash": "90f1f5682ff6b13520643bf943fd7cc4"
+  },
+  "output/catalog/identity-assets/17-abzi/mockup-prompt.txt": {
+    "mtime": 1792169766.0,
+    "seen": 1792666628.5643232,
+    "ast_hash": "9ed73326c652b5d67c18c5690c595af8",
+    "semantic_hash": "9ed73326c652b5d67c18c5690c595af8"
+  },
+  "output/catalog/identity-assets/18-abzik/mockup-prompt.txt": {
+    "mtime": 1792169766.0,
+    "seen": 1792666628.5643232,
+    "ast_hash": "44cf1c6adc5b40c1d8f89106fe8a3d0f",
+    "semantic_hash": "44cf1c6adc5b40c1d8f89106fe8a3d0f"
+  },
+  "output/catalog/identity-assets/19-abzikar/mockup-prompt.txt": {
+    "mtime": 1792169766.0,
+    "seen": 1792666628.5643241,
+    "ast_hash": "09c1a0603382d245cd7544209e315cd0",
+    "semantic_hash": "09c1a0603382d245cd7544209e315cd0"
+  },
+  "output/catalog/identity-assets/20-mirab/mockup-prompt.txt": {
+    "mtime": 1792169766.0,
+    "seen": 1792666628.564325,
+    "ast_hash": "a80880316ccb26bb648b6bd9c6cdf6f8",
+    "semantic_hash": "a80880316ccb26bb648b6bd9c6cdf6f8"
+  },
+  "output/catalog/identity-assets/21-migosam/mockup-prompt.txt": {
+    "mtime": 1792169766.0,
+    "seen": 1792666628.564325,
+    "ast_hash": "e0af505bb1f80b90e6c939d87f838f29",
+    "semantic_hash": "e0af505bb1f80b90e6c939d87f838f29"
+  },
+  "output/catalog/identity-assets/22-migab/mockup-prompt.txt": {
+    "mtime": 1792184742.0,
+    "seen": 1792666628.564325,
+    "ast_hash": "1577e2e96a5fec6115eae2678d6e934c",
+    "semantic_hash": "1577e2e96a5fec6115eae2678d6e934c"
+  },
+  "output/catalog/identity-assets/23-migoran/mockup-prompt.txt": {
+    "mtime": 1792184786.0,
+    "seen": 1792666628.5643258,
+    "ast_hash": "40cd7c5c0298ba13e99a5f1322b70bae",
+    "semantic_hash": "40cd7c5c0298ba13e99a5f1322b70bae"
+  },
+  "output/catalog/identity-assets/24-migosh/mockup-prompt.txt": {
+    "mtime": 1792184826.0,
+    "seen": 1792666628.5643258,
+    "ast_hash": "db5ae8617ca4d5fb144b6a2204659306",
+    "semantic_hash": "db5ae8617ca4d5fb144b6a2204659306"
+  },
+  "output/catalog/identity-assets/25-migodan/mockup-prompt.txt": {
+    "mtime": 1792184888.0,
+    "seen": 1792666628.564327,
+    "ast_hash": "7572e2d158b4e7b752bf3c51e1a8e305",
+    "semantic_hash": "7572e2d158b4e7b752bf3c51e1a8e305"
+  },
+  "output/catalog/identity-assets/26-migokar/mockup-prompt.txt": {
+    "mtime": 1792184926.0,
+    "seen": 1792666628.564327,
+    "ast_hash": "22688d3a7a80b0ddb3568f893e353193",
+    "semantic_hash": "22688d3a7a80b0ddb3568f893e353193"
+  },
+  "output/catalog/identity-assets/27-migor/mockup-prompt.txt": {
+    "mtime": 1792184972.0,
+    "seen": 1792666628.564328,
+    "ast_hash": "52d1586278ceeda4359ea403a714d3c5",
+    "semantic_hash": "52d1586278ceeda4359ea403a714d3c5"
+  },
+  "output/catalog/identity-assets/28-migostan/mockup-prompt.txt": {
+    "mtime": 1792185010.0,
+    "seen": 1792666628.564328,
+    "ast_hash": "500f20e0faf89877e2f59e3cebfe0b78",
+    "semantic_hash": "500f20e0faf89877e2f59e3cebfe0b78"
+  },
+  "output/catalog/identity-assets/29-parvarban/mockup-prompt.txt": {
+    "mtime": 1792185074.0,
+    "seen": 1792666628.564329,
+    "ast_hash": "cc215ebb7f89dd1566d0f6d61182e87f",
+    "semantic_hash": "cc215ebb7f89dd1566d0f6d61182e87f"
+  },
+  "output/catalog/identity-assets/30-abshaban/mockup-prompt.txt": {
+    "mtime": 1792185054.0,
+    "seen": 1792666628.564329,
+    "ast_hash": "4486074639bf50fcf30fcec2490e60a3",
+    "semantic_hash": "4486074639bf50fcf30fcec2490e60a3"
+  },
+  "output/catalog/identity-assets/31-parvarab/mockup-prompt.txt": {
+    "mtime": 1792185114.0,
+    "seen": 1792666628.56433,
+    "ast_hash": "32117f135bf884d4474c7596faaf8ba4",
+    "semantic_hash": "32117f135bf884d4474c7596faaf8ba4"
+  },
+  "output/catalog/identity-assets/32-rubiyar/mockup-prompt.txt": {
+    "mtime": 1792185158.0,
+    "seen": 1792666628.56433,
+    "ast_hash": "07645cb9711221270df9c5f728c2b692",
+    "semantic_hash": "07645cb9711221270df9c5f728c2b692"
+  },
+  "output/catalog/identity-assets/33-abziyar/mockup-prompt.txt": {
+    "mtime": 1792185222.0,
+    "seen": 1792666628.56433,
+    "ast_hash": "d698831f9f3d71414dbd925caae973f2",
+    "semantic_hash": "d698831f9f3d71414dbd925caae973f2"
+  },
+  "output/catalog/identity-assets/34-merosha/mockup-prompt.txt": {
+    "mtime": 1792185260.0,
+    "seen": 1792666628.564331,
+    "ast_hash": "46bad1e7284df37423c12fadbc1f2f17",
+    "semantic_hash": "46bad1e7284df37423c12fadbc1f2f17"
+  },
+  "output/catalog/identity-assets/35-meyuna/mockup-prompt.txt": {
+    "mtime": 1792185320.0,
+    "seen": 1792666628.564331,
+    "ast_hash": "22a3410b38d093796975f2472f42cb4c",
+    "semantic_hash": "22a3410b38d093796975f2472f42cb4c"
+  },
+  "output/catalog/identity-assets/36-vemara/mockup-prompt.txt": {
+    "mtime": 1792185382.0,
+    "seen": 1792666628.564332,
+    "ast_hash": "6d31983f5ed9205e9676c72ac49040c3",
+    "semantic_hash": "6d31983f5ed9205e9676c72ac49040c3"
+  },
+  "output/catalog/identity-assets/37-parreh/mockup-prompt.txt": {
+    "mtime": 1792185418.0,
+    "seen": 1792666628.564332,
+    "ast_hash": "8816cc15c82ac24f71fc0e93bd0f6a1b",
+    "semantic_hash": "8816cc15c82ac24f71fc0e93bd0f6a1b"
+  },
+  "output/catalog/identity-assets/38-shakhak/mockup-prompt.txt": {
+    "mtime": 1792185134.0,
+    "seen": 1792666628.564333,
+    "ast_hash": "0a6c05421f92ea0b6dff1a8bb31db168",
+    "semantic_hash": "0a6c05421f92ea0b6dff1a8bb31db168"
+  },
+  "output/catalog/identity-assets/39-rowzan/mockup-prompt.txt": {
+    "mtime": 1792185170.0,
+    "seen": 1792666628.564333,
+    "ast_hash": "f3bd9dcc444dcb35e012dad5e85e8479",
+    "semantic_hash": "f3bd9dcc444dcb35e012dad5e85e8479"
+  },
+  "output/catalog/identity-assets/40-hammoj/mockup-prompt.txt": {
+    "mtime": 1792185228.0,
+    "seen": 1792666628.5643342,
+    "ast_hash": "80d90dae6357f0d8ba038705aa4a9180",
+    "semantic_hash": "80d90dae6357f0d8ba038705aa4a9180"
+  },
+  "output/catalog/identity-assets/41-berkeh/mockup-prompt.txt": {
+    "mtime": 1792185268.0,
+    "seen": 1792666628.5643342,
+    "ast_hash": "cd8ffca8a0e5ed6b5af70bf46091c08d",
+    "semantic_hash": "cd8ffca8a0e5ed6b5af70bf46091c08d"
+  },
+  "output/catalog/identity-assets/42-abzar/mockup-prompt.txt": {
+    "mtime": 1792185328.0,
+    "seen": 1792666628.564335,
+    "ast_hash": "8f1d2f4db2a5dc29d5e1c185e465770d",
+    "semantic_hash": "8f1d2f4db2a5dc29d5e1c185e465770d"
+  },
+  "output/catalog/identity-assets/43-nabz/mockup-prompt.txt": {
+    "mtime": 1792185380.0,
+    "seen": 1792666628.564335,
+    "ast_hash": "0354ed51b854aa72c3f8bce94e2a181a",
+    "semantic_hash": "0354ed51b854aa72c3f8bce94e2a181a"
+  },
+  "output/catalog/identity-assets/44-shrimgo/mockup-prompt.txt": {
+    "mtime": 1792185420.0,
+    "seen": 1792666628.564335,
+    "ast_hash": "3912092cd95c1bd34f3c4302bcf22993",
+    "semantic_hash": "3912092cd95c1bd34f3c4302bcf22993"
+  },
+  "output/catalog/identity-assets/45-pondcore/mockup-prompt.txt": {
+    "mtime": 1792185462.0,
+    "seen": 1792666628.564336,
+    "ast_hash": "2063ca25076ae2e5c08c4e38a7f70476",
+    "semantic_hash": "2063ca25076ae2e5c08c4e38a7f70476"
+  },
+  "output/catalog/identity-assets/DESIGN-HANDOFF.fa.md": {
+    "mtime": 1792187532.0,
+    "seen": 1792666628.564336,
+    "ast_hash": "b4fac13c4489b8b8cb00d42734d467fd",
+    "semantic_hash": "b4fac13c4489b8b8cb00d42734d467fd"
+  },
+  "output/catalog/mockup-batch-orchestration.js.txt": {
+    "mtime": 1792166634.0,
+    "seen": 1792666628.564337,
+    "ast_hash": "e89b7ca53236bc1f2e7f01d080c383ca",
+    "semantic_hash": "e89b7ca53236bc1f2e7f01d080c383ca"
+  },
+  "research/00-brand-brief.fa.md": {
+    "mtime": 1792076808.0,
+    "seen": 1792666628.564339,
+    "ast_hash": "4a6681fbae78b0da50452b325db02a36",
+    "semantic_hash": "4a6681fbae78b0da50452b325db02a36"
+  },
+  "research/01-naming-recommendation.fa.md": {
+    "mtime": 1792109590.0,
+    "seen": 1792666628.564339,
+    "ast_hash": "ccaa6a017d5df70b4e52828439852730",
+    "semantic_hash": "ccaa6a017d5df70b4e52828439852730"
+  },
+  "research/global/global-landscape.md": {
+    "mtime": 1792076652.0,
+    "seen": 1792666628.5643399,
+    "ast_hash": "1e6df9dc88b718d2be565b9da130004e",
+    "semantic_hash": "1e6df9dc88b718d2be565b9da130004e"
+  },
+  "research/global/naming-round2-global.md": {
+    "mtime": 1792076902.0,
+    "seen": 1792666628.5643399,
+    "ast_hash": "5cfc9fd5f5640e7c618858e2397d51bb",
+    "semantic_hash": "5cfc9fd5f5640e7c618858e2397d51bb"
+  },
+  "research/iran/iran-landscape-fa.md": {
+    "mtime": 1792076674.0,
+    "seen": 1792666628.564341,
+    "ast_hash": "9b390a07e772496c7398385e308531db",
+    "semantic_hash": "9b390a07e772496c7398385e308531db"
+  },
+  "research/iran/naming-round2-iran.md": {
+    "mtime": 1792076930.0,
+    "seen": 1792666628.564342,
+    "ast_hash": "327cfab8c826711dddcfec8c05cbd51e",
+    "semantic_hash": "327cfab8c826711dddcfec8c05cbd51e"
+  },
+  "research/naming/persian-naming-strategy.md": {
+    "mtime": 1792076912.0,
+    "seen": 1792666628.564342,
+    "ast_hash": "dbb0b376c26020c6476bff5d855bee38",
+    "semantic_hash": "dbb0b376c26020c6476bff5d855bee38"
+  },
+  "research/round-02/02-synthesis-with-claude.fa.md": {
+    "mtime": 1792110014.0,
+    "seen": 1792666628.564343,
+    "ast_hash": "6710539e17e68314797788f1be954649",
+    "semantic_hash": "6710539e17e68314797788f1be954649"
+  },
+  "research/round-02/claude-brief.txt": {
+    "mtime": 1792109148.0,
+    "seen": 1792666628.564343,
+    "ast_hash": "48d2cc1c6d7b7ad16b6dc86de2319a96",
+    "semantic_hash": "48d2cc1c6d7b7ad16b6dc86de2319a96"
+  },
+  "research/round-02/claude-independent-proposal.fa.md": {
+    "mtime": 1792109880.0,
+    "seen": 1792666628.5643442,
+    "ast_hash": "83d521ec55c01ae6190b08f79c248d82",
+    "semantic_hash": "83d521ec55c01ae6190b08f79c248d82"
+  },
+  "research/round-02/claude-taste-update.txt": {
+    "mtime": 1792109640.0,
+    "seen": 1792666628.5643442,
+    "ast_hash": "ceac4e9941600096b3aea1dd851388f3",
+    "semantic_hash": "ceac4e9941600096b3aea1dd851388f3"
+  },
+  "research/round-02/naming-round-02.fa.md": {
+    "mtime": 1792110014.0,
+    "seen": 1792666628.5643451,
+    "ast_hash": "79e1d5021ea45b693e5f27a79953c25c",
+    "semantic_hash": "79e1d5021ea45b693e5f27a79953c25c"
+  },
+  "research/round-02/working-decisions.fa.md": {
+    "mtime": 1792110014.0,
+    "seen": 1792666628.5643451,
+    "ast_hash": "ef9d03795887172161e190ebcab3386f",
+    "semantic_hash": "ef9d03795887172161e190ebcab3386f"
+  },
+  "research/round-03/02-developed-shrimp-names.fa.md": {
+    "mtime": 1792111558.0,
+    "seen": 1792666628.564346,
+    "ast_hash": "610054a5a20038256e47e33da972e503",
+    "semantic_hash": "610054a5a20038256e47e33da972e503"
+  },
+  "research/round-03/brief-correction.fa.md": {
+    "mtime": 1792110858.0,
+    "seen": 1792666628.564346,
+    "ast_hash": "ab3f505164f4aa8bdfe35a0663ad659c",
+    "semantic_hash": "ab3f505164f4aa8bdfe35a0663ad659c"
+  },
+  "research/round-03/shrimp-rooted-options.fa.md": {
+    "mtime": 1792110884.0,
+    "seen": 1792666628.564346,
+    "ast_hash": "40d2c2d38a413714f5909bd420140f71",
+    "semantic_hash": "40d2c2d38a413714f5909bd420140f71"
+  },
+  "research/round-04/bilingual-brief-and-options.fa.md": {
+    "mtime": 1792111880.0,
+    "seen": 1792666628.5643468,
+    "ast_hash": "1844c90b7b835f728e89a957a79d8cf3",
+    "semantic_hash": "1844c90b7b835f728e89a957a79d8cf3"
+  },
+  "research/round-04/local-first-audience-correction.fa.md": {
+    "mtime": 1792112358.0,
+    "seen": 1792666628.5643468,
+    "ast_hash": "38707e5e95ad3706f7f934a10cb4e08c",
+    "semantic_hash": "38707e5e95ad3706f7f934a10cb4e08c"
+  },
+  "research/round-05/naming-proposal.fa.md": {
+    "mtime": 1792114974.0,
+    "seen": 1792666628.564348,
+    "ast_hash": "00405d6e759e7e22e7c6fe2bcbdc0c7d",
+    "semantic_hash": "00405d6e759e7e22e7c6fe2bcbdc0c7d"
+  },
+  "research/round-06/claude-brief.txt": {
+    "mtime": 1792158536.0,
+    "seen": 1792666628.564348,
+    "ast_hash": "de296373d486d776a2155749b41ab6a6",
+    "semantic_hash": "de296373d486d776a2155749b41ab6a6"
+  },
+  "research/round-06/claude-proposal.fa.md": {
+    "mtime": 1792158746.0,
+    "seen": 1792666628.564349,
+    "ast_hash": "2f583adf87852449a5793e2cb48e97c7",
+    "semantic_hash": "2f583adf87852449a5793e2cb48e97c7"
+  },
+  "research/round-06/naming-synthesis.fa.md": {
+    "mtime": 1792159096.0,
+    "seen": 1792666628.564349,
+    "ast_hash": "4e2a55c34eff8afff8bce03986a9b78f",
+    "semantic_hash": "4e2a55c34eff8afff8bce03986a9b78f"
+  },
+  "research/round-07/claude-brief.txt": {
+    "mtime": 1792159378.0,
+    "seen": 1792666628.56435,
+    "ast_hash": "1cc0dd553eb398604aeaf62f5abbc6d9",
+    "semantic_hash": "1cc0dd553eb398604aeaf62f5abbc6d9"
+  },
+  "research/round-07/claude-critique.fa.md": {
+    "mtime": 1792159462.0,
+    "seen": 1792666628.56435,
+    "ast_hash": "9988baa7374b8e3721cbb97520ca0c9a",
+    "semantic_hash": "9988baa7374b8e3721cbb97520ca0c9a"
+  },
+  "research/round-07/shortlist.fa.md": {
+    "mtime": 1792159758.0,
+    "seen": 1792666628.564351,
+    "ast_hash": "2fed6ad1ba6f365de9537b8d62937413",
+    "semantic_hash": "2fed6ad1ba6f365de9537b8d62937413"
+  },
+  "research/round-08/lifecycle-naming-longlist.fa.md": {
+    "mtime": 1792253332.0,
+    "seen": 1792666628.564351,
+    "ast_hash": "2dfa8d836dfc20f8c897b5a815e10cbb",
+    "semantic_hash": "2dfa8d836dfc20f8c897b5a815e10cbb"
+  },
+  ".claude/settings.json": {
+    "mtime": 1792632320.9041505,
+    "seen": 1792663045.27584,
+    "ast_hash": "681e95bb95ec71248aafa2f469229ba7",
+    "semantic_hash": "681e95bb95ec71248aafa2f469229ba7"
+  },
+  "CLAUDE.md": {
+    "mtime": 1792632320.9035475,
+    "seen": 1792663045.275879,
+    "ast_hash": "67d88e9d0760c3ba54c75dfd9551c1c5",
+    "semantic_hash": "67d88e9d0760c3ba54c75dfd9551c1c5"
+  },
+  "research/round-09/naming-round-09.fa.md": {
+    "mtime": 1792410816.0,
+    "seen": 1792666628.564352,
+    "ast_hash": "60e10d347b9a3feb5b7a46acd2b0378d",
+    "semantic_hash": "60e10d347b9a3feb5b7a46acd2b0378d"
+  },
+  "research/round-10/blind-panel-results.fa.md": {
+    "mtime": 1792411764.0,
+    "seen": 1792666628.564352,
+    "ast_hash": "3512aa431db48e0af4c8d98bacd70a2e",
+    "semantic_hash": "3512aa431db48e0af4c8d98bacd70a2e"
+  },
+  "research/round-11/gpt-meaning-check.md": {
+    "mtime": 1792533188.0,
+    "seen": 1792666628.564353,
+    "ast_hash": "94429d7eae0fc01102410a0fb2af170b",
+    "semantic_hash": "94429d7eae0fc01102410a0fb2af170b"
+  },
+  "research/round-11/shortlist-after-avata.fa.md": {
+    "mtime": 1792532192.0,
+    "seen": 1792666628.564353,
+    "ast_hash": "9cc97c7a9495d139c4b74dab070725db",
+    "semantic_hash": "9cc97c7a9495d139c4b74dab070725db"
+  },
+  "research/round-12/gpt-risk-check.md": {
+    "mtime": 1792565728.0,
+    "seen": 1792666628.564354,
+    "ast_hash": "ca02df8f25317aad8c8690c683d0f366",
+    "semantic_hash": "ca02df8f25317aad8c8690c683d0f366"
+  },
+  "research/round-12/shortlist.fa.md": {
+    "mtime": 1792565754.0,
+    "seen": 1792666628.564354,
+    "ast_hash": "7027136f0b1782a646704be913e6e651",
+    "semantic_hash": "7027136f0b1782a646704be913e6e651"
+  },
+  "brand/abziyar-brand-basics.fa.md": {
+    "mtime": 1792666212.029849,
+    "seen": 1792666579.138873,
+    "ast_hash": "70c64dd6f5b7a78da6d759dde9b085e3",
+    "semantic_hash": "70c64dd6f5b7a78da6d759dde9b085e3"
+  },
+  "brand/colors/abziyar-color-system.fa.md": {
+    "mtime": 1792666209.3614843,
+    "seen": 1792666579.1388748,
+    "ast_hash": "a75fdd05d08148d5b96830964cdae7dd",
+    "semantic_hash": "a75fdd05d08148d5b96830964cdae7dd"
+  },
+  "brand/colors/abziyar-color-system.html": {
+    "mtime": 1792666210.119327,
+    "seen": 1792666579.1388748,
+    "ast_hash": "0b97c07481c383da4648262af43f276e",
+    "semantic_hash": "0b97c07481c383da4648262af43f276e"
+  },
+  "brand/colors/abziyar-palette.fa.md": {
+    "mtime": 1792662602.627265,
+    "seen": 1792663045.275882,
+    "ast_hash": "0850910afcc9691ed44ec8878aa79aa5",
+    "semantic_hash": "0850910afcc9691ed44ec8878aa79aa5"
+  },
+  "brand/colors/abziyar-palette.html": {
+    "mtime": 1792662603.198334,
+    "seen": 1792663045.275882,
+    "ast_hash": "ceea3e2cd3731deaeb29c5706f657273",
+    "semantic_hash": "ceea3e2cd3731deaeb29c5706f657273"
+  },
+  "product/abziyar-product-brief.fa.md": {
+    "mtime": 1792634012.3336842,
+    "seen": 1792663045.275883,
+    "ast_hash": "eac3c78fbf2a948448f1dbc9369a4b1d",
+    "semantic_hash": "eac3c78fbf2a948448f1dbc9369a4b1d"
+  },
+  "product/decision-log.fa.md": {
+    "mtime": 1792666212.500978,
+    "seen": 1792666579.138877,
+    "ast_hash": "3ef8392778a5574fd40b7c1daabbd8b3",
+    "semantic_hash": "3ef8392778a5574fd40b7c1daabbd8b3"
+  },
+  "research/interviews/farmer-interview-guide.fa.md": {
+    "mtime": 1792634013.2837746,
+    "seen": 1792663045.275885,
+    "ast_hash": "a91904bf7de1f75a2f3ddfd16b662ea1",
+    "semantic_hash": "a91904bf7de1f75a2f3ddfd16b662ea1"
+  },
+  "brand/colors/abziyar-color-vars.json": {
+    "mtime": 1792666211.051213,
+    "seen": 1792666579.1388302,
+    "ast_hash": "6907551d0591513939c1ff1c65e0bc8c",
+    "semantic_hash": "6907551d0591513939c1ff1c65e0bc8c"
+  },
+  "brand/colors/archive/v1/abziyar-color-v1-vars.json": {
+    "mtime": 1792662602.1915734,
+    "seen": 1792666579.1388311,
+    "ast_hash": "3791918776dc76d1c41273a70f8a8edd",
+    "semantic_hash": "3791918776dc76d1c41273a70f8a8edd"
+  },
+  "brand/colors/abziyar-color-modern.html": {
+    "mtime": 1792665738.927292,
+    "seen": 1792666579.138874,
+    "ast_hash": "ea92987170324d3e06ef3f049f014358",
+    "semantic_hash": "ea92987170324d3e06ef3f049f014358"
+  },
+  "brand/colors/archive/v1/abziyar-color-system-v1.fa.md": {
+    "mtime": 1792666211.5853846,
+    "seen": 1792666579.138876,
+    "ast_hash": "2f6d64651610016ed8302c2f0ebb3353",
+    "semantic_hash": "2f6d64651610016ed8302c2f0ebb3353"
+  },
+  "brand/colors/archive/v1/abziyar-color-system-v1.html": {
+    "mtime": 1792662601.2151496,
+    "seen": 1792666579.138876,
+    "ast_hash": "04b1e9667665c2979c3bb069819c7ed1",
+    "semantic_hash": "04b1e9667665c2979c3bb069819c7ed1"
+  },
+  "brand/logo/src/final.py": {
+    "mtime": 1792670218.3965938,
+    "seen": 1792670469.553405,
+    "ast_hash": "68b4da6d25ea33084c83d0ddb7719779",
+    "semantic_hash": "68b4da6d25ea33084c83d0ddb7719779"
+  },
+  "brand/logo/src/gen.py": {
+    "mtime": 1792670217.4745154,
+    "seen": 1792670469.553406,
+    "ast_hash": "9f8a961a6aad251334c64dafea50aa38",
+    "semantic_hash": "9f8a961a6aad251334c64dafea50aa38"
+  },
+  "brand/logo/src/word.py": {
+    "mtime": 1792670217.8944347,
+    "seen": 1792670469.553407,
+    "ast_hash": "1dff45f51e35b5468378a2b8c5e87970",
+    "semantic_hash": "1dff45f51e35b5468378a2b8c5e87970"
+  },
+  "brand/logo/abziyar-logo-proposal.fa.md": {
+    "mtime": 1792670216.1433706,
+    "seen": 1792670469.553449,
+    "ast_hash": "1c43625694f9a4d808a212b10f11a179",
+    "semantic_hash": "1c43625694f9a4d808a212b10f11a179"
+  },
+  "brand/logo/abziyar-logo-proposal.html": {
+    "mtime": 1792670216.9470916,
+    "seen": 1792670469.553449,
+    "ast_hash": "8ec6206c825051ebd47c5e91db59dc66",
+    "semantic_hash": "8ec6206c825051ebd47c5e91db59dc66"
+  },
+  ".claude/settings.local.json": {
+    "mtime": 1792777313.526584,
+    "seen": 1792799402.404823,
+    "ast_hash": "923fcf5e258fd05ba9a94eb585c536c0",
+    "semantic_hash": ""
+  },
+  "brand/logo/etudes/src/batch3.py": {
+    "mtime": 1792671083.1722715,
+    "seen": 1792799402.4048278,
+    "ast_hash": "e50ab762c006222fd14931ea5dfbc59c",
+    "semantic_hash": ""
+  },
+  "brand/logo/etudes/src/boteh.py": {
+    "mtime": 1792675972.4813316,
+    "seen": 1792799402.404829,
+    "ast_hash": "3b01feb69d8eddb11167b94fab8b8edd",
+    "semantic_hash": ""
+  },
+  "brand/logo/etudes/src/drop.py": {
+    "mtime": 1792678581.5826266,
+    "seen": 1792799402.404829,
+    "ast_hash": "8ced597cdefc27dd85006e23a8e3b2ee",
+    "semantic_hash": ""
+  },
+  "brand/logo/etudes/src/et.py": {
+    "mtime": 1792671083.6144905,
+    "seen": 1792799402.40483,
+    "ast_hash": "81b2586821885102f7c4a4004599f368",
+    "semantic_hash": ""
+  },
+  "brand/logo/etudes/src/r2.py": {
+    "mtime": 1792672094.1056101,
+    "seen": 1792799402.40483,
+    "ast_hash": "29da75cc7491d22e0dcd7ea65efcf40b",
+    "semantic_hash": ""
+  },
+  "brand/logo/etudes/src/r3.py": {
+    "mtime": 1792675972.907888,
+    "seen": 1792799402.404831,
+    "ast_hash": "0591e804e5cc882d2683365b45bc3fd4",
+    "semantic_hash": ""
+  },
+  "brand/logo/etudes/src/r4.py": {
+    "mtime": 1792678582.0087783,
+    "seen": 1792799402.404831,
+    "ast_hash": "1da6ac2a38caf594c7ce777f22fdae5b",
+    "semantic_hash": ""
+  },
+  "brand/logo/etudes/src/shrimp.py": {
+    "mtime": 1792671084.0229545,
+    "seen": 1792799402.404832,
+    "ast_hash": "33e8d8139a116f9acb92a2016b6de6e0",
+    "semantic_hash": ""
+  },
+  "brand/logo/explore/round-05/prompts.json": {
+    "mtime": 1792763733.893578,
+    "seen": 1792799402.404832,
+    "ast_hash": "871ea765b0ccdb142d6fc132b7ac3e43",
+    "semantic_hash": ""
+  },
+  "brand/logo/etudes/round-01.html": {
+    "mtime": 1792671082.722926,
+    "seen": 1792799402.404883,
+    "ast_hash": "32d03979ed86828805b8a0c34e12cf47",
+    "semantic_hash": ""
+  },
+  "brand/logo/etudes/round-02.html": {
+    "mtime": 1792672093.6510618,
+    "seen": 1792799402.4048839,
+    "ast_hash": "728ac49a949abce991aed80dc3649134",
+    "semantic_hash": ""
+  },
+  "brand/logo/etudes/round-03.html": {
+    "mtime": 1792675971.1416123,
+    "seen": 1792799402.4048839,
+    "ast_hash": "e12a2127957329de9c32bd25dea05de5",
+    "semantic_hash": ""
+  },
+  "brand/logo/etudes/round-04.html": {
+    "mtime": 1792678580.3134022,
+    "seen": 1792799402.404885,
+    "ast_hash": "234316b448fca1453949e982da4363e1",
+    "semantic_hash": ""
+  },
+  "brand/logo/explore/gen.sh": {
+    "mtime": 1792878251.0525947,
+    "seen": 1792878726.188429,
+    "ast_hash": "d2b4f3d2afd5df01b5f59e81f63768e5",
+    "semantic_hash": ""
+  },
+  "brand/logo/explore/round-05/gallery.html": {
+    "mtime": 1792800140.0454643,
+    "seen": 1792800141.380259,
+    "ast_hash": "e8a62f03d339c4594d6f14d282eb505c",
+    "semantic_hash": ""
+  },
+  "brand/logo/explore/round-06/prompts.json": {
+    "mtime": 1792878682.573131,
+    "seen": 1792878726.188431,
+    "ast_hash": "7d5955e6d5cfa1e208356453292b6488",
+    "semantic_hash": ""
+  },
+  "brand/logo/explore/round-06/gallery.html": {
+    "mtime": 1792878724.728603,
+    "seen": 1792878726.18849,
+    "ast_hash": "9d4d7f91db08e30817889f9a956d0628",
+    "semantic_hash": ""
+  },
+  "brand/logo/src/a2_mark.py": {
+    "mtime": 1792879712.5571747,
+    "seen": 1792879774.190825,
+    "ast_hash": "11324b7a97819923c057585639054a42",
+    "semantic_hash": ""
+  },
+  "brand/logo/src/a2_sheets.py": {
+    "mtime": 1792879729.211828,
+    "seen": 1792879774.190826,
+    "ast_hash": "578e65aec476d711bd8b6ff072300704",
+    "semantic_hash": ""
+  },
+  "brand/logo/explore/round-07/gallery.html": {
+    "mtime": 1792879773.1249566,
+    "seen": 1792879774.190889,
+    "ast_hash": "14e7902056a01abf4dd783ffbd0d59ac",
+    "semantic_hash": ""
+  }
+}

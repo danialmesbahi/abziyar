@@ -1,0 +1,130 @@
+{
+ "frames": 35,
+ "totals": {
+  "font": 10,
+  "space": 0,
+  "margin": 0,
+  "abs": 0,
+  "outside": 7,
+  "overlap": 0,
+  "wrap": 4,
+  "align": 0,
+  "size": 17
+ },
+ "sum": 38,
+ "res": {
+  "A1": {},
+  "A5": {},
+  "A6": {},
+  "A7": {
+   "wrap": [
+    "«اندازه‌گیری نشد» h40"
+   ]
+  },
+  "A8": {},
+  "A1a": {},
+  "A7b": {
+   "wrap": [
+    "«اندازه‌گیری نشد» h40"
+   ]
+  },
+  "A8a": {},
+  "A7a": {
+   "wrap": [
+    "«وضعیت در دور» h32",
+    "«اندازه‌گیری نشد» h40"
+   ]
+  },
+  "A8b": {},
+  "I1": {},
+  "I5": {},
+  "I6": {
+   "outside": [
+    "انصراف in Close"
+   ]
+  },
+  "I8": {},
+  "E1": {
+   "font": [
+    "22«دور اکسیژن و د»",
+    "22«آبزیار»"
+   ],
+   "outside": [
+    "Actions in Web header"
+   ]
+  },
+  "E2": {
+   "font": [
+    "22«دور اکسیژن و د»",
+    "22«آبزیار»",
+    "22«بحرانی»",
+    "32«اکسیژن استخر ۳»"
+   ],
+   "outside": [
+    "Actions in Web header"
+   ]
+  },
+  "E3": {
+   "font": [
+    "22«دور اکسیژن و د»",
+    "22«آبزیار»"
+   ],
+   "outside": [
+    "Actions in Web header"
+   ]
+  },
+  "A6a": {},
+  "A8c": {
+   "outside": [
+    "Sub in Sub row"
+   ]
+  },
+  "E4": {
+   "font": [
+    "22«دور اکسیژن و د»",
+    "22«آبزیار»"
+   ],
+   "outside": [
+    "Actions in Web header"
+   ]
+  },
+  "A2": {},
+  "A3": {
+   "outside": [
+    "Label in Button v2"
+   ]
+  },
+  "A4": {},
+  "I2": {},
+  "I2se": {},
+  "A2d": {},
+  "A7c": {},
+  "A2b": {},
+  "MP1": {},
+  "MP2": {},
+  "TL1": {},
+  "A2a": {},
+  "A2e": {},
+  "A2c": {},
+  "A2f": {}
+ },
+ "sizeIssues": [
+  "Round card v2@android: 72[A8,A8c] 80[A1,A8,A1a,A8b,A8c]",
+  "Icon/critical@android: 16[A7,A7b,A7a] 24[A4,A2c] 32[A5]",
+  "Numeric field v2@android: 104[A2b] 156[A6,A2,A3,A4,A2d] 204[A4]",
+  "Button v2@android: 48[A6,A7,A7a,A6a,A8c] 56[A7a]",
+  "Icon/warning@android: 16[A8] 24[A8,A3]",
+  "Banner@android: 68[A1a] 88[A8c] 108[A2d]",
+  "iOS status bar@ios: 20[I2se] 54[I1,I5,I6,I8,I2]",
+  "Nav bar iOS@ios: 44[I6,I2,I2se] 93[I1,I8]",
+  "Round card v2@ios: 72[I8] 74[I1] 76[I1,I8]",
+  "Icon/warning@ios: 16[I8] 24[I8]",
+  "Grid row@desktop: 40[E1,E2,E3,E4] 56[E1,E2,E3,E4]",
+  "Icon/critical@desktop: 24[E1,E3,E4] 32[E2]",
+  "System keyboard@android: 172[A2b] 260[A2,A4,A7c,A2a,A2e]",
+  "Icon/chevron-down@ios: 20[I2,I2se] 24[I2,I2se]",
+  "System keyboard@ios: 260[I2se] 291[I2]",
+  "Navigation rail@tablet: 654[MP1] 974[MP2]",
+  "System keyboard@tablet: 300[TL1] 320[MP1]"
+ ]
+}

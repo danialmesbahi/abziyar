@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; padding: 10px 12px; font: 12px/1.4 Inter, system-ui, sans-serif; color: #0B1220; background: #fff; }
+  .row { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #c7ccd4; flex: none; }
+  .dot.on { background: #10a36b; }
+  .dot.wait { background: #e0a100; }
+  .sub { margin-top: 6px; color: #5b6472; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+  <div class="row"><span id="dot" class="dot"></span><span id="state">Starting…</span></div>
+  <div class="sub" id="last">No jobs yet</div>
+<script>
+  // Polls the local bridge for jobs, hands them to code.js, posts results back.
+  const BASE = 'http://localhost:3055';
+  let file = '';
+  let count = 0;
+
+  const $ = (id) => document.getElementById(id);
+  function setState(kind, label) {
+    $('dot').className = 'dot' + (kind === 'on' ? ' on' : kind === 'wait' ? ' wait' : '');
+    $('state').textContent = label;
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // text/plain keeps these POSTs "simple" requests (no CORS preflight).
+  function post(path, body) {
+    return fetch(BASE + path, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) });
+  }
+
+  window.onmessage = async (e) => {
+    const msg = e.data && e.data.pluginMessage;
+    if (!msg) return;
+    if (msg.type === 'init') { file = msg.file || ''; loop(); return; }
+    try {
+      if (msg.type === 'result') {
+        await post('/result', { id: msg.id, ok: msg.ok, value: msg.value, error: msg.error });
+        $('last').textContent = `Job ${count}: ${msg.ok ? 'done' : 'error'}`;
+      } else if (msg.type === 'image') {
+        await post('/image', { id: msg.id, name: msg.name, base64: msg.base64 });
+        $('last').textContent = `Job ${count}: screenshot ${msg.name}.png`;
+      }
+    } catch (err) {
+      $('last').textContent = 'Could not send result: ' + err;
+    }
+  };
+
+  let started = false;
+  async function loop() {
+    if (started) return;
+    started = true;
+    for (;;) {
+      try {
+        const r = await fetch(BASE + '/poll?file=' + encodeURIComponent(file));
+        setState('on', 'Connected to bridge');
+        if (r.status === 200) {
+          const job = await r.json();
+          count += 1;
+          $('last').textContent = `Job ${count}: running ${job.type}…`;
+          parent.postMessage({ pluginMessage: { type: 'job', job } }, '*');
+        }
+      } catch (err) {
+        setState('wait', 'Waiting for bridge…');
+        await sleep(2000);
+      }
+    }
+  }
+</script>
+</body>
+</html>

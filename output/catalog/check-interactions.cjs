@@ -1,0 +1,23 @@
+const {chromium}=require('C:/Users/Danial/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const path=require('path');
+(async()=>{
+ const browser=await chromium.launch({headless:true,channel:'chrome'});
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('file:///'+path.join(__dirname,process.argv[2]||'brand-catalog-visual.html').replaceAll('\\','/'));
+ await page.evaluate(()=>document.fonts.ready);
+ const images=await page.locator('img').evaluateAll(els=>({total:els.length,broken:els.filter(e=>!e.complete||!e.naturalWidth).map(e=>e.alt)}));
+ if(images.broken.length)throw Error('Broken images: '+JSON.stringify(images.broken));
+ await page.locator('#search').fill('Stima');
+ if(await page.locator('.board:not(.hidden)').count()!==1)throw Error('Search count mismatch');
+ await page.locator('#search').fill('');
+ await page.locator('#n11 .save').click();
+ await page.locator('#favorites').click();
+ if(!(await page.locator('.favorites-panel').innerText()).includes('Abzidar'))throw Error('Shortlist mismatch');
+ await page.reload();
+ if(!(await page.locator('#n11 .save').getAttribute('class')).includes('selected'))throw Error('Persistence mismatch');
+ await page.locator('#n11 .save').click();
+ console.log(JSON.stringify({brandPages:await page.locator('.board').count(),images,search:true,shortlist:true,persistence:true,errors}));
+ if(errors.length)process.exitCode=1;
+ await browser.close();
+})();

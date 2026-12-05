@@ -1,0 +1,10 @@
+img/day/m10_d_1.png
+img/day/m10_d_2.png
+img/day/m10_p0_3-4.png
+img/day/m7_d_7.png
+img/day/m7_p0_1-2-3-4.png
+img/day/m7_p1_5-6-8.png
+img/day/m8_d_5.png
+img/day/m8_p0_1-2-3-4.png
+img/day/m9_d_2.png
+img/day/m9_p0_1.png

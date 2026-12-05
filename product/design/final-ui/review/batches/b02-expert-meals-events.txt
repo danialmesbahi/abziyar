@@ -1,0 +1,13 @@
+img/day/k3_d_6.png
+img/day/k3_p0_1-2-3-4.png
+img/day/k3_p1_5.png
+img/day/k4_d_5.png
+img/day/k4_p0_1-2-3-4.png
+img/day/k5_d_3.png
+img/day/k5_p0_1-2.png
+img/day/k6_d_5.png
+img/day/k6_p0_1-2-3-4.png
+img/day/k7_d_3.png
+img/day/k7_p0_1-2.png
+img/day/k8_d_4.png
+img/day/k8_p0_1-2-3.png

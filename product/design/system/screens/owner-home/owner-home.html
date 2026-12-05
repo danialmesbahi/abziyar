@@ -1,0 +1,1031 @@
+<title>داشبورد صاحب مزرعه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap">
+<style>/* سیستم دیزاین آبزیار — generated from tokens.json */
+:root, [data-theme="day"] {
+  --bg: #f5f7fa;
+  --bg-tint: #e9fbfe;
+  --surface: #ffffff;
+  --tile: #f5f7fa;
+  --surface-sunken: #eef1f5;
+  --raised: #ffffff;
+  --fill-1: #eef1f5;
+  --fill-2: #e2e7ed;
+  --fill-raised: #eef1f5;
+  --thumb: #ffffff;
+  --switch-on: #2bd47a;
+  --glass: rgba(255,255,255,0.58);
+  --glass-thick: rgba(250,252,253,0.84);
+  --glass-tint: rgba(9,183,220,0.16);
+  --material-bar: rgba(243,246,249,0.80);
+  --scrim: rgba(11,18,32,0.40);
+  --border: #e2e7ed;
+  --border-control: #808c9c;
+  --text: #0b1220;
+  --text-2: #525d6c;
+  --text-3: #667283;
+  --text-disabled: #9aa5b4;
+  --primary: #09b7dc;
+  --primary-hover: #5adafa;
+  --primary-pressed: #08a0c4;
+  --on-primary: #0b1220;
+  --primary-text: #027493;
+  --control: #ffffff;
+  --control-line: #cbd3dc;
+  --control-pressed: #eef1f5;
+  --fill-disabled: #eef1f5;
+  --danger: #c21f3a;
+  --danger-pressed: #c21f3a;
+  --accent: #09b7dc;
+  --accent-graphic: #0589aa;
+  --accent-text: #027493;
+  --accent-soft: #e9fbfe;
+  --accent-deep: #0a3a52;
+  --focus: #0589aa;
+  --focus-halo: #0589aa;
+  --ok: #0f7a43;
+  --ok-bg: #e6f6ec;
+  --ok-dot: #2bd47a;
+  --warn: #8a5300;
+  --warn-bg: #fff4d9;
+  --warn-dot: #f5a524;
+  --ok-solid: #0f7a43;
+  --on-ok-solid: #ffffff;
+  --warn-solid: #f5a524;
+  --on-warn-solid: #3f2903;
+  --info-solid: #027493;
+  --on-info-solid: #ffffff;
+  --crit: #c21f3a;
+  --crit-bg: #fdebee;
+  --crit-dot: #c21f3a;
+  --crit-solid: #c21f3a;
+  --on-crit-solid: #ffffff;
+  --metric-oxygen: #0589aa;
+  --metric-temp: #c8571b;
+  --metric-feed: #4338ca;
+  --metric-growth: #a06cf0;
+  --metric-ph: #b0307a;
+  --metric-mortality: #3a4452;
+  --chart-grid: #e2e7ed;
+  --chart-band: rgba(9,183,220,0.16);
+  --shadow-1: 0 1px 2px rgba(11,18,32,0.05), 0 8px 24px rgba(11,40,60,0.06);
+  --shadow-2: 0 12px 32px rgba(11,40,60,0.14), 0 0 0 0.5px rgba(11,18,32,0.06);
+  --shadow-3: 0 20px 60px rgba(11,40,60,0.22);
+  --shadow-glass: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 0 0 1px rgba(255,255,255,0.55), 0 10px 30px rgba(11,40,60,0.16);
+  --shadow-thumb: 0 2px 8px rgba(11,18,32,0.14), 0 0 0 0.5px rgba(11,18,32,0.04);
+}
+[data-theme="night"] {
+  --bg: #0b1220;
+  --bg-tint: #0a2435;
+  --surface: #121a27;
+  --tile: #1a2333;
+  --surface-sunken: #0b1220;
+  --raised: #1a2333;
+  --fill-1: #1a2333;
+  --fill-2: #263142;
+  --fill-raised: #263142;
+  --thumb: #3a4452;
+  --glass: rgba(36,47,66,0.56);
+  --glass-thick: rgba(28,37,53,0.86);
+  --glass-tint: rgba(63,203,235,0.20);
+  --material-bar: rgba(11,18,32,0.78);
+  --scrim: rgba(0,0,0,0.60);
+  --border: #263142;
+  --border-control: #5c687b;
+  --text: #e8edf4;
+  --text-2: #a3aebd;
+  --text-3: #8a96a8;
+  --text-disabled: #56627a;
+  --primary-text: #3fcbeb;
+  --control: #252d39;
+  --control-line: #3a4452;
+  --control-pressed: #3a4452;
+  --fill-disabled: #252d39;
+  --danger: #d42a47;
+  --danger-pressed: #d42a47;
+  --accent-graphic: #09b7dc;
+  --accent-text: #3fcbeb;
+  --accent-soft: #0f2b3a;
+  --focus: #3fcbeb;
+  --focus-halo: #3fcbeb;
+  --ok: #3dd68c;
+  --ok-bg: #0f2a20;
+  --ok-dot: #5ee89a;
+  --warn: #f5b544;
+  --warn-bg: #2e2410;
+  --ok-solid: #3dd68c;
+  --on-ok-solid: #0b1220;
+  --info-solid: #3fcbeb;
+  --on-info-solid: #0b1220;
+  --crit: #ff6b7f;
+  --crit-bg: #34141c;
+  --crit-dot: #e5324f;
+  --crit-solid: #d42a47;
+  --metric-oxygen: #09b7dc;
+  --metric-temp: #f08a4b;
+  --metric-feed: #6e72f0;
+  --metric-growth: #a98bfa;
+  --metric-ph: #d9468f;
+  --metric-mortality: #a3aebd;
+  --chart-grid: #263142;
+  --chart-band: rgba(9,183,220,0.22);
+  --shadow-1: 0 0 0 1px rgba(255,255,255,0.06);
+  --shadow-2: 0 12px 32px rgba(0,0,0,0.50), 0 0 0 1px rgba(255,255,255,0.08);
+  --shadow-3: 0 20px 60px rgba(0,0,0,0.62), 0 0 0 1px rgba(255,255,255,0.08);
+  --shadow-glass: inset 0 1px 0 rgba(255,255,255,0.16), inset 0 0 0 1px rgba(255,255,255,0.08), 0 10px 30px rgba(0,0,0,0.50);
+  --shadow-thumb: 0 2px 8px rgba(0,0,0,0.45);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-2xl: 36px;
+  --radius-pill: 999px;
+  --size-touch-target: 48px;
+  --size-button-lg: 50px;
+  --size-button-md: 44px;
+  --size-button-sm: 34px;
+  --size-glass-button: 44px;
+  --size-fab: 56px;
+  --size-segmented: 40px;
+  --size-field: 52px;
+  --size-field-number: 72px;
+  --size-row: 52px;
+  --size-row-2: 68px;
+  --size-tabbar: 62px;
+  --size-topbar: 52px;
+  --size-d-button: 36px;
+  --size-d-button-sm: 28px;
+  --size-d-field: 36px;
+  --size-d-row: 44px;
+  --size-d-header: 64px;
+  --size-sidebar: 256px;
+  --size-rail: 80px;
+  --size-glass-blur: 24px;
+  --size-form-max: 560px;
+  --size-content-max: 1120px;
+  --duration-fast: 120ms;
+  --duration-base: 220ms;
+  --duration-slow: 340ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --z-bar: 10;
+  --z-sheet: 30;
+  --z-dialog: 40;
+  --z-toast: 50;
+  --z-critical: 60;
+  --font-sans: "Vazirmatn", "Vazir", -apple-system, "Segoe UI", Tahoma, sans-serif;
+}
+.large-title { font-family: var(--font-sans); font-size: 32px; line-height: 44px; font-weight: 700; }
+.title-2 { font-family: var(--font-sans); font-size: 22px; line-height: 32px; font-weight: 700; }
+.title-3 { font-family: var(--font-sans); font-size: 19px; line-height: 28px; font-weight: 600; }
+.headline { font-family: var(--font-sans); font-size: 17px; line-height: 26px; font-weight: 600; }
+.body { font-family: var(--font-sans); font-size: 17px; line-height: 28px; font-weight: 400; }
+.callout { font-family: var(--font-sans); font-size: 16px; line-height: 26px; font-weight: 400; }
+.subhead { font-family: var(--font-sans); font-size: 15px; line-height: 24px; font-weight: 400; }
+.footnote { font-family: var(--font-sans); font-size: 13px; line-height: 20px; font-weight: 400; }
+.caption { font-family: var(--font-sans); font-size: 12px; line-height: 18px; font-weight: 500; }
+.caption-2 { font-family: var(--font-sans); font-size: 11px; line-height: 16px; font-weight: 500; }
+.d-title-1 { font-family: var(--font-sans); font-size: 28px; line-height: 40px; font-weight: 700; }
+.d-title-2 { font-family: var(--font-sans); font-size: 22px; line-height: 32px; font-weight: 700; }
+.d-title-3 { font-family: var(--font-sans); font-size: 17px; line-height: 26px; font-weight: 600; }
+.d-body { font-family: var(--font-sans); font-size: 15px; line-height: 24px; font-weight: 400; }
+.d-body-strong { font-family: var(--font-sans); font-size: 15px; line-height: 24px; font-weight: 600; }
+.d-table { font-family: var(--font-sans); font-size: 14px; line-height: 22px; font-weight: 400; }
+.d-footnote { font-family: var(--font-sans); font-size: 13px; line-height: 20px; font-weight: 400; }
+.d-caption { font-family: var(--font-sans); font-size: 12px; line-height: 18px; font-weight: 500; }
+.num-hero { font-family: var(--font-sans); font-size: 48px; line-height: 56px; font-weight: 700; }
+.num-entry { font-family: var(--font-sans); font-size: 34px; line-height: 44px; font-weight: 700; }
+.num-metric { font-family: var(--font-sans); font-size: 28px; line-height: 36px; font-weight: 700; }
+.num-row { font-family: var(--font-sans); font-size: 17px; line-height: 26px; font-weight: 600; }
+
+
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0b1220;
+  --bg-tint: #0a2435;
+  --surface: #121a27;
+  --tile: #1a2333;
+  --surface-sunken: #0b1220;
+  --raised: #1a2333;
+  --fill-1: #1a2333;
+  --fill-2: #263142;
+  --fill-raised: #263142;
+  --thumb: #3a4452;
+  --glass: rgba(36,47,66,0.56);
+  --glass-thick: rgba(28,37,53,0.86);
+  --glass-tint: rgba(63,203,235,0.20);
+  --material-bar: rgba(11,18,32,0.78);
+  --scrim: rgba(0,0,0,0.60);
+  --border: #263142;
+  --border-control: #5c687b;
+  --text: #e8edf4;
+  --text-2: #a3aebd;
+  --text-3: #8a96a8;
+  --text-disabled: #56627a;
+  --primary-text: #3fcbeb;
+  --control: #252d39;
+  --control-line: #3a4452;
+  --control-pressed: #3a4452;
+  --fill-disabled: #252d39;
+  --danger: #d42a47;
+  --danger-pressed: #d42a47;
+  --accent-graphic: #09b7dc;
+  --accent-text: #3fcbeb;
+  --accent-soft: #0f2b3a;
+  --focus: #3fcbeb;
+  --focus-halo: #3fcbeb;
+  --ok: #3dd68c;
+  --ok-bg: #0f2a20;
+  --ok-dot: #5ee89a;
+  --warn: #f5b544;
+  --warn-bg: #2e2410;
+  --ok-solid: #3dd68c;
+  --on-ok-solid: #0b1220;
+  --info-solid: #3fcbeb;
+  --on-info-solid: #0b1220;
+  --crit: #ff6b7f;
+  --crit-bg: #34141c;
+  --crit-dot: #e5324f;
+  --crit-solid: #d42a47;
+  --metric-oxygen: #09b7dc;
+  --metric-temp: #f08a4b;
+  --metric-feed: #6e72f0;
+  --metric-growth: #a98bfa;
+  --metric-ph: #d9468f;
+  --metric-mortality: #a3aebd;
+  --chart-grid: #263142;
+  --chart-band: rgba(9,183,220,0.22);
+  --shadow-1: 0 0 0 1px rgba(255,255,255,0.06);
+  --shadow-2: 0 12px 32px rgba(0,0,0,0.50), 0 0 0 1px rgba(255,255,255,0.08);
+  --shadow-3: 0 20px 60px rgba(0,0,0,0.62), 0 0 0 1px rgba(255,255,255,0.08);
+  --shadow-glass: inset 0 1px 0 rgba(255,255,255,0.16), inset 0 0 0 1px rgba(255,255,255,0.08), 0 10px 30px rgba(0,0,0,0.50);
+  --shadow-thumb: 0 2px 8px rgba(0,0,0,0.45);
+ color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0b1220;
+  --bg-tint: #0a2435;
+  --surface: #121a27;
+  --tile: #1a2333;
+  --surface-sunken: #0b1220;
+  --raised: #1a2333;
+  --fill-1: #1a2333;
+  --fill-2: #263142;
+  --fill-raised: #263142;
+  --thumb: #3a4452;
+  --glass: rgba(36,47,66,0.56);
+  --glass-thick: rgba(28,37,53,0.86);
+  --glass-tint: rgba(63,203,235,0.20);
+  --material-bar: rgba(11,18,32,0.78);
+  --scrim: rgba(0,0,0,0.60);
+  --border: #263142;
+  --border-control: #5c687b;
+  --text: #e8edf4;
+  --text-2: #a3aebd;
+  --text-3: #8a96a8;
+  --text-disabled: #56627a;
+  --primary-text: #3fcbeb;
+  --control: #252d39;
+  --control-line: #3a4452;
+  --control-pressed: #3a4452;
+  --fill-disabled: #252d39;
+  --danger: #d42a47;
+  --danger-pressed: #d42a47;
+  --accent-graphic: #09b7dc;
+  --accent-text: #3fcbeb;
+  --accent-soft: #0f2b3a;
+  --focus: #3fcbeb;
+  --focus-halo: #3fcbeb;
+  --ok: #3dd68c;
+  --ok-bg: #0f2a20;
+  --ok-dot: #5ee89a;
+  --warn: #f5b544;
+  --warn-bg: #2e2410;
+  --ok-solid: #3dd68c;
+  --on-ok-solid: #0b1220;
+  --info-solid: #3fcbeb;
+  --on-info-solid: #0b1220;
+  --crit: #ff6b7f;
+  --crit-bg: #34141c;
+  --crit-dot: #e5324f;
+  --crit-solid: #d42a47;
+  --metric-oxygen: #09b7dc;
+  --metric-temp: #f08a4b;
+  --metric-feed: #6e72f0;
+  --metric-growth: #a98bfa;
+  --metric-ph: #d9468f;
+  --metric-mortality: #a3aebd;
+  --chart-grid: #263142;
+  --chart-band: rgba(9,183,220,0.22);
+  --shadow-1: 0 0 0 1px rgba(255,255,255,0.06);
+  --shadow-2: 0 12px 32px rgba(0,0,0,0.50), 0 0 0 1px rgba(255,255,255,0.08);
+  --shadow-3: 0 20px 60px rgba(0,0,0,0.62), 0 0 0 1px rgba(255,255,255,0.08);
+  --shadow-glass: inset 0 1px 0 rgba(255,255,255,0.16), inset 0 0 0 1px rgba(255,255,255,0.08), 0 10px 30px rgba(0,0,0,0.50);
+  --shadow-thumb: 0 2px 8px rgba(0,0,0,0.45);
+ color-scheme: dark; }
+.hp-page[data-theme="day"] { color-scheme: light; } .hp-page[data-theme="night"] { color-scheme: dark; }
+
+/* Abziyar components. Every value comes from tokens.css. RTL first: logical properties only. */
+.az, .az * { box-sizing: border-box; }
+.az { direction: rtl; font-family: var(--font-sans); color: var(--text); font-size: 17px; line-height: 28px; -webkit-font-smoothing: antialiased; }
+.az .num, .az .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.az bdi { unicode-bidi: isolate; }
+.az-icon { flex: none; display: inline-block; vertical-align: middle; }
+.az :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:where(.az) :where(h1, h2, h3) { text-wrap: balance; }
+:where(.az) :where(a) { text-decoration: none; color: inherit; }
+:where(.az) :where(button) { font: inherit; color: inherit; background: none; border: 0; margin: 0; padding: 0; cursor: pointer; }
+.az-mute { color: var(--text-3); }
+.az-2 { color: var(--text-2); }
+
+/* preview scaffolding */
+.az-stage { padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-6); background: var(--bg); min-height: 100%; }
+.az-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.az-row.top { align-items: flex-start; }
+.az-col { display: flex; flex-direction: column; gap: var(--space-3); }
+.az-spec { font-size: 12px; line-height: 18px; font-weight: 500; color: var(--text-3); }
+.az-grid { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; }
+.az-cell { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.az-phone { width: 360px; max-width: 100%; background: linear-gradient(180deg, var(--bg-tint) 0, var(--bg) 320px); border-radius: 40px; overflow: hidden; position: relative; box-shadow: 0 0 0 1px var(--border); }
+.az-desk { width: 100%; background: var(--bg); border-radius: var(--radius-lg); overflow: hidden; position: relative; box-shadow: 0 0 0 1px var(--border); }
+
+/* ---------- Button ---------- */
+.az-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: var(--size-button-md); padding-inline: var(--space-6); border-radius: var(--radius-pill); font-size: 16px; line-height: 24px; font-weight: 500; white-space: nowrap; transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
+.az-btn .az-icon { width: 20px; height: 20px; }
+.az-btn--lg { height: var(--size-button-lg); width: 100%; font-size: 17px; line-height: 26px; }
+.az-btn--sm { height: var(--size-button-sm); padding-inline: var(--space-4); font-size: 14px; line-height: 22px; }
+.az-btn--sm .az-icon { width: 18px; height: 18px; }
+.az-btn--desk { height: var(--size-d-button); padding-inline: var(--space-4); font-size: 14px; line-height: 22px; }
+.az-btn--desk-sm { height: var(--size-d-button-sm); padding-inline: var(--space-3); font-size: 13px; line-height: 20px; }
+.az-btn--primary { background: var(--primary); color: var(--on-primary); }
+.az-btn--primary:hover { background: var(--primary-hover); }
+.az-btn--primary:active, .az-btn--primary.is-pressed { background: var(--primary-pressed); transform: scale(0.97); }
+.az-btn--glass { background: var(--glass); -webkit-backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); box-shadow: var(--shadow-glass); color: var(--text); }
+.az-btn--tinted, .az-btn--gray { background: var(--control); box-shadow: inset 0 0 0 1px var(--control-line); color: var(--text); }
+.az-btn--tinted { color: var(--primary-text); }
+.az-btn--glass:active, .az-btn--glass.is-pressed, .az-btn--gray:active, .az-btn--tinted:active, .az-btn--gray.is-pressed, .az-btn--tinted.is-pressed { background: var(--control-pressed); transform: scale(0.97); }
+.az-btn--plain { color: var(--primary-text); padding-inline: var(--space-3); }
+.az-btn--plain:active, .az-btn--plain.is-pressed { opacity: 0.5; }
+.az-btn--danger { background: var(--danger); color: #FFFFFF; }
+.az-btn--danger:active, .az-btn--danger.is-pressed { background: var(--danger-pressed); filter: brightness(0.9); transform: scale(0.97); }
+.az-btn--danger-tinted { background: var(--control); box-shadow: inset 0 0 0 1px var(--control-line); color: var(--danger); }
+.az-btn--danger-tinted:active, .az-btn--danger-tinted.is-pressed { background: var(--control-pressed); transform: scale(0.97); }
+.az .az-btn:focus-visible, .az-btn:focus-visible, .az-btn.is-focus { outline: 2px solid var(--focus-halo); outline-offset: 2px; }
+.az-btn--primary:disabled, .az-btn--primary.is-disabled, .az-btn--danger:disabled, .az-btn--danger.is-disabled, .az-btn--lg:disabled { background: var(--fill-disabled); box-shadow: none; color: var(--text-disabled); cursor: default; transform: none; }
+.az-btn:disabled, .az-btn.is-disabled { color: var(--text-disabled); cursor: default; transform: none; }
+.az-btn--plain:disabled, .az-btn--plain.is-disabled { background: none; }
+.az-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-inline-start-color: transparent; animation: az-spin 0.8s linear infinite; flex: none; }
+@keyframes az-spin { to { transform: rotate(-360deg); } }
+@media (prefers-reduced-motion: reduce) { .az-spin { animation-duration: 2.4s; } .az * { transition: none !important; } }
+
+/* Icon button */
+.az-ibtn { position: relative; display: inline-grid; place-items: center; width: var(--size-button-md); height: var(--size-button-md); border-radius: var(--radius-pill); color: var(--text); }
+.az-ibtn .az-icon { width: 24px; height: 24px; }
+.az-ibtn--gray { background: var(--fill-1); }
+.az-ibtn--glass { width: var(--size-glass-button); height: var(--size-glass-button); background: var(--glass); -webkit-backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); box-shadow: var(--shadow-glass); }
+.az-ibtn--glass .az-icon { width: 22px; height: 22px; }
+.az-ibtn--accent { color: var(--accent-text); }
+.az-ibtn--desk { width: 32px; height: 32px; }
+.az-ibtn--desk .az-icon { width: 20px; height: 20px; }
+.az-ibtn--desk:hover, .az-ibtn.is-hover { background: var(--fill-1); }
+.az-ibtn:disabled { color: var(--text-disabled); }
+.az-count { position: absolute; inset-block-start: 4px; inset-inline-end: 2px; min-width: 18px; height: 18px; padding-inline: 5px; border-radius: var(--radius-pill); background: var(--crit-solid); color: var(--on-crit-solid); font-size: 11px; line-height: 18px; font-weight: 600; text-align: center; box-shadow: 0 0 0 2px var(--bg); font-variant-numeric: tabular-nums; }
+.az-count.inline { position: static; box-shadow: none; display: inline-block; }
+.az-count--neutral { background: var(--fill-2); color: var(--text); }
+
+/* ---------- Fields ---------- */
+.az-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.az-label { font-size: 15px; line-height: 24px; color: var(--text-2); font-weight: 500; display: flex; justify-content: flex-start; gap: var(--space-2); }
+.az-label .az-mute { font-weight: 400; }
+.az-box { display: flex; align-items: center; gap: var(--space-2); min-height: var(--size-field); padding-inline: var(--space-4); background: var(--surface); border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--border-control); color: var(--text); transition: box-shadow var(--duration-fast) var(--ease-standard); }
+.az-box input, .az-box textarea { all: unset; flex: 1; min-width: 0; font: inherit; color: var(--text); }
+.az-box ::placeholder { color: var(--text-3); }
+.az-box .az-unit { color: var(--text-3); font-size: 15px; line-height: 24px; white-space: nowrap; }
+.az-box .az-icon { width: 20px; height: 20px; color: var(--text-3); }
+.az-box.is-focus { box-shadow: inset 0 0 0 2px var(--focus); }
+.az-box.is-warn { box-shadow: inset 0 0 0 2px var(--warn-dot); }
+.az-box.is-error { box-shadow: inset 0 0 0 2px var(--crit); }
+.az-box.is-disabled { background: var(--fill-1); box-shadow: none; color: var(--text-disabled); }
+.az-box.is-disabled .az-unit { color: var(--text-disabled); }
+.az-box.is-readonly { background: var(--surface-sunken); box-shadow: none; }
+.az-box.is-readonly .az-unit { color: var(--text-2); }
+.az-box--area { align-items: flex-start; padding-block: var(--space-3); min-height: 112px; }
+.az-help { font-size: 13px; line-height: 20px; color: var(--text-3); display: flex; gap: var(--space-1); align-items: flex-start; }
+.az-help .az-icon { width: 16px; height: 16px; margin-block-start: 2px; }
+.az-help.is-error { color: var(--crit); }
+.az-help.is-warn { color: var(--warn); }
+.az-box--desk { min-height: var(--size-d-field); padding-inline: var(--space-3); border-radius: var(--radius-sm); font-size: 15px; line-height: 24px; }
+.az-label--desk { font-size: 13px; line-height: 20px; }
+/* Number entry (the round field) */
+.az-numfield { background: var(--surface); border-radius: var(--radius-xl); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); box-shadow: var(--shadow-1); }
+.az-numfield__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
+.az-numfield__name { font-size: 17px; line-height: 26px; font-weight: 600; }
+.az-numfield__meta { font-size: 13px; line-height: 20px; color: var(--text-3); }
+.az-numbox { display: flex; align-items: baseline; justify-content: flex-start; gap: var(--space-2); height: var(--size-field-number); padding-inline: var(--space-4); border-radius: var(--radius-md); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border-control); }
+.az-numbox .v { font-size: 34px; line-height: 44px; font-weight: 700; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; padding-block-start: 12px; }
+.az-numbox .v.ph { color: var(--text-3); font-weight: 400; }
+.az-numbox .u { font-size: 15px; line-height: 24px; color: var(--text-3); }
+.az-numbox .caret { width: 2px; height: 34px; background: var(--focus); align-self: center; margin-inline-start: -4px; animation: az-blink 1.1s steps(1) infinite; }
+@keyframes az-blink { 50% { opacity: 0; } }
+.az-numbox.is-focus { box-shadow: inset 0 0 0 2px var(--focus); }
+.az-numbox.is-empty { align-items: center; }
+.az-numbox.is-empty .caret { margin-inline-start: 0; }
+.az-numbox.is-warn { box-shadow: inset 0 0 0 2px var(--warn-dot); }
+.az-numbox.is-error { box-shadow: inset 0 0 0 2px var(--crit); }
+.az-numbox.is-readonly { background: var(--surface-sunken); box-shadow: none; }
+.az-numfield__ctx { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 13px; line-height: 20px; color: var(--text-2); }
+.az-ask { background: var(--surface); box-shadow: inset 0 0 0 2px var(--warn-solid); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+.az-ask p { margin: 0; font-size: 15px; line-height: 24px; font-weight: 500; color: var(--text); display: flex; gap: var(--space-2); }
+.az-ask p .az-icon { color: var(--warn); width: 20px; height: 20px; margin-block-start: 2px; }
+.az-ask .az-row { gap: var(--space-2); }
+.az-suggest { display: inline-flex; align-items: center; gap: var(--space-2); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--accent-graphic); color: var(--accent-text); border-radius: var(--radius-pill); height: 34px; padding-inline: var(--space-3) var(--space-4); font-size: 15px; line-height: 24px; font-weight: 600; }
+.az-suggest .az-icon { width: 18px; height: 18px; }
+/* Stepper */
+.az-stepper { display: inline-flex; align-items: center; background: var(--fill-1); border-radius: var(--radius-pill); height: var(--size-button-md); padding-inline: var(--space-1); }
+.az-stepper button { width: 48px; height: 100%; display: grid; place-items: center; color: var(--text); }
+.az-stepper button:disabled { color: var(--text-disabled); }
+.az-stepper .az-icon { width: 20px; height: 20px; }
+.az-stepper .sep { width: 1px; height: 20px; background: var(--border-control); opacity: 0.5; }
+.az-stepper .val { min-width: 56px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Search */
+.az-search { display: flex; align-items: center; gap: var(--space-2); height: 44px; padding-inline: var(--space-4); border-radius: var(--radius-pill); background: var(--fill-1); color: var(--text-2); font-size: 17px; }
+.az-search .az-icon { width: 20px; height: 20px; color: var(--text-2); }
+.az-search input { all: unset; flex: 1; min-width: 0; color: var(--text); }
+.az-search input::placeholder { color: var(--text-2); }
+.az-search .clear { width: 20px; height: 20px; border-radius: 50%; background: var(--text-3); color: var(--surface); display: grid; place-items: center; }
+.az-search .clear .az-icon { width: 12px; height: 12px; color: var(--surface); }
+.az-search--desk { height: var(--size-d-field); padding-inline: var(--space-3); font-size: 15px; }
+.az-search--glass { background: var(--glass); -webkit-backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); box-shadow: var(--shadow-glass); }
+
+/* Segmented */
+.az-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--fill-1); border-radius: var(--radius-pill); padding: 3px; height: var(--size-segmented); min-width: 0; }
+.az-seg button { border-radius: var(--radius-pill); font-size: 15px; line-height: 24px; font-weight: 500; color: var(--text); padding-inline: var(--space-4); white-space: nowrap; transition: background-color var(--duration-base) var(--ease-standard); }
+.az-seg button[aria-pressed="true"] { background: var(--thumb); font-weight: 600; box-shadow: var(--shadow-thumb); }
+.az-seg button:disabled { color: var(--text-disabled); }
+.az-seg--block { display: grid; width: 100%; }
+.az-seg--desk { height: 32px; padding: 2px; }
+.az-seg--glass { background: var(--glass); -webkit-backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); box-shadow: var(--shadow-glass); }
+.az-seg--glass button[aria-pressed="true"] { background: var(--glass-tint); color: var(--accent-text); box-shadow: none; }
+.az-seg--desk button { font-size: 14px; padding-inline: var(--space-3); }
+
+/* Switch */
+.az-switch { position: relative; width: 52px; height: 32px; border-radius: var(--radius-pill); background: var(--fill-2); box-shadow: inset 0 0 0 1px var(--border-control); flex: none; transition: background-color var(--duration-base) var(--ease-standard); }
+.az-switch::after { content: ""; position: absolute; inset-block-start: 2px; inset-inline-start: 2px; width: 28px; height: 28px; border-radius: 50%; background: var(--thumb); box-shadow: var(--shadow-thumb); transition: inset-inline-start var(--duration-base) var(--ease-standard); }
+.az-switch[aria-checked="true"] { background: var(--switch-on); box-shadow: none; }
+.az-switch[aria-checked="true"]::after { inset-inline-start: 22px; background: #FFFFFF; }
+.az-switch:disabled { opacity: 0.45; }
+
+/* Checkbox / Radio */
+.az-check, .az-radio { width: 22px; height: 22px; flex: none; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--border-control); background: var(--surface); }
+.az-check { border-radius: var(--radius-xs); }
+.az-radio { border-radius: 50%; }
+.az-check .az-icon { width: 16px; height: 16px; color: var(--on-primary); opacity: 0; }
+.az-check.is-on { background: var(--accent-graphic); box-shadow: none; }
+.az-check.is-on .az-icon { opacity: 1; color: #FFFFFF; }
+.az-radio.is-on { box-shadow: inset 0 0 0 7px var(--accent-graphic); }
+.az-check.is-disabled, .az-radio.is-disabled { background: var(--fill-1); box-shadow: inset 0 0 0 1.5px var(--text-disabled); }
+
+/* ---------- List ---------- */
+.az-group { display: flex; flex-direction: column; gap: var(--space-2); }
+.az-group__head { font-size: 13px; line-height: 20px; font-weight: 600; color: var(--text-2); padding-inline: var(--space-4); display: flex; justify-content: space-between; }
+.az-group__foot { font-size: 13px; line-height: 20px; color: var(--text-3); padding-inline: var(--space-4); margin: 0; }
+.az-list { background: var(--surface); border-radius: var(--radius-lg); overflow: hidden; }
+.az-li { position: relative; display: flex; align-items: center; gap: var(--space-3); min-height: var(--size-row); padding-inline: var(--space-4); padding-block: var(--space-2); width: 100%; text-align: start; color: var(--text); }
+.az-li + .az-li::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: var(--space-4); inset-inline-end: 0; height: 1px; background: var(--border); }
+.az-li.has-icon + .az-li.has-icon::before { inset-inline-start: 56px; }
+.az-li__lead { width: 30px; height: 30px; border-radius: var(--radius-sm); display: grid; place-items: center; flex: none; background: var(--fill-1); color: var(--text); }
+.az-li__lead .az-icon { width: 18px; height: 18px; }
+.az-li__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.az-li__title { font-size: 17px; line-height: 26px; }
+.az-li__title.strong { font-weight: 600; }
+.az-li__sub { font-size: 15px; line-height: 24px; color: var(--text-2); }
+.az-li__value { font-size: 17px; line-height: 26px; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.az-li__chev { width: 18px; height: 18px; color: var(--text-3); flex: none; }
+.az-li.is-two { min-height: var(--size-row-2); }
+.az-li.is-pressed { background: var(--fill-1); }
+.az-li.is-selected { background: var(--accent-soft); }
+.az-li.is-selected .az-li__title { color: var(--accent-text); font-weight: 600; }
+.az-li.is-danger .az-li__title { color: var(--crit); }
+.az-li.is-disabled .az-li__title, .az-li.is-disabled .az-li__value { color: var(--text-disabled); }
+.az-list--desk .az-li { min-height: var(--size-d-row); font-size: 15px; }
+.az-list--desk .az-li__title { font-size: 15px; line-height: 24px; }
+.az-list--desk .az-li__sub { font-size: 13px; line-height: 20px; }
+.az-list--desk .az-li:hover { background: var(--fill-1); }
+
+/* ---------- Status ---------- */
+.az-chip { display: inline-flex; align-items: center; gap: var(--space-1); height: 28px; padding-inline: 8px 12px; border-radius: var(--radius-pill); font-size: 13px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+.az-chip .az-icon { width: 16px; height: 16px; }
+.az-chip--ok { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border-control); color: var(--text); } .az-chip--ok .az-icon { color: var(--ok); }
+.az-chip--warn { background: var(--warn-solid); color: var(--on-warn-solid); }
+.az-chip--crit { background: var(--crit-solid); color: var(--on-crit-solid); }
+.az-chip--neutral { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border-control); color: var(--text-2); }
+.az-chip--accent { background: var(--surface); box-shadow: inset 0 0 0 1px var(--accent-graphic); color: var(--accent-text); }
+.az-chip--solid { background: var(--crit-solid); color: var(--on-crit-solid); }
+.az-chip--sm { height: 22px; font-size: 12px; line-height: 18px; padding-inline: 6px 8px; }
+.az-chip--sm .az-icon { width: 14px; height: 14px; }
+.az-rec { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--text-2); white-space: nowrap; }
+.az-rec .az-icon { width: 16px; height: 16px; }
+.az-rec--ok { color: var(--ok); } .az-rec--warn { color: var(--warn); } .az-rec--crit { color: var(--crit); } .az-rec--accent { color: var(--accent-text); }
+.az-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; display: inline-block; }
+.az-dot--ok { background: var(--ok-dot); } .az-dot--warn { background: var(--warn-dot); } .az-dot--crit { background: var(--crit-dot); } .az-dot--none { box-shadow: inset 0 0 0 1.5px var(--text-3); }
+
+/* Sync bar */
+.az-sync { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-4); border-radius: var(--radius-lg); font-size: 15px; line-height: 24px; font-weight: 500; color: var(--text); background: var(--surface); box-shadow: var(--shadow-1); }
+.az-sync .az-icon { width: 20px; height: 20px; color: var(--text-2); }
+.az-sync .grow { flex: 1; min-width: 0; }
+.az-sync--ok .az-icon { color: var(--ok); }
+.az-sync--fail { box-shadow: inset 0 0 0 2px var(--crit-solid), var(--shadow-1); } .az-sync--fail .az-icon { color: var(--crit); }
+.az-sync .az-btn { height: var(--size-button-sm); }
+
+/* Banner */
+.az-banner { display: flex; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-1); align-items: flex-start; }
+.az-banner > .az-icon { width: 40px; height: 40px; padding: 9px; border-radius: 50%; flex: none; background: var(--fill-2); color: var(--text); }
+.az-banner__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.az-banner__title { font-size: 17px; line-height: 26px; font-weight: 700; }
+.az-banner__text { font-size: 15px; line-height: 24px; color: var(--text); }
+.az-banner__actions { display: flex; gap: var(--space-2); margin-block-start: var(--space-3); flex-wrap: wrap; }
+.az-banner--info > .az-icon { background: var(--info-solid); color: var(--on-info-solid); }
+.az-banner--warn > .az-icon { background: var(--warn-solid); color: var(--on-warn-solid); }
+.az-banner--crit > .az-icon { background: var(--crit-solid); color: var(--on-crit-solid); }
+.az-banner--ok > .az-icon { background: var(--ok-solid); color: var(--on-ok-solid); }
+.az-banner--solid { box-shadow: inset 0 0 0 2px var(--crit-solid), var(--shadow-1); } .az-banner--solid > .az-icon { background: var(--crit-solid); color: var(--on-crit-solid); }
+.az-banner--solid .az-banner__title { color: var(--crit); }
+.az-banner--solid .az-btn--primary { background: var(--danger); color: #FFFFFF; }
+
+/* Toast */
+.az-toast { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); padding-inline-start: var(--space-4); min-height: 52px; border-radius: var(--radius-pill); background: var(--glass-thick); -webkit-backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); color: var(--text); box-shadow: var(--shadow-glass); font-size: 15px; line-height: 24px; max-width: 420px; }
+.az-toast .az-icon { width: 20px; height: 20px; }
+.az-toast .grow { flex: 1; min-width: 0; }
+.az-toast .act { color: var(--accent-text); font-weight: 600; height: 36px; padding-inline: var(--space-4); border-radius: var(--radius-pill); background: var(--glass-tint); }
+.az-toast .ok { color: var(--ok); }
+
+/* Progress */
+.az-progress { display: flex; flex-direction: column; gap: var(--space-2); }
+.az-progress__top { display: flex; justify-content: space-between; font-size: 13px; line-height: 20px; color: var(--text-2); }
+.az-progress__top b { color: var(--text); font-weight: 600; }
+.az-bar { height: 8px; border-radius: var(--radius-pill); background: var(--fill-2); overflow: hidden; display: flex; }
+.az-bar i { display: block; height: 100%; background: var(--accent-graphic); border-radius: var(--radius-pill); }
+.az-bar i.warn { background: var(--warn-dot); border-radius: 0; }
+.az-segs { display: flex; gap: 4px; }
+.az-segs i { flex: 1; height: 8px; border-radius: var(--radius-pill); background: var(--fill-2); }
+.az-segs i.done { background: var(--accent-graphic); }
+.az-segs i.skip { background: var(--warn-dot); }
+.az-segs i.now { background: var(--text); }
+.az-steps { display: flex; align-items: center; gap: var(--space-2); font-size: 13px; line-height: 20px; color: var(--text-2); }
+.az-steps i { width: 24px; height: 6px; border-radius: var(--radius-pill); background: var(--fill-2); }
+.az-steps i.on { background: var(--text); }
+
+/* Skeleton */
+.az-skel { background: var(--fill-1); border-radius: var(--radius-md); position: relative; overflow: hidden; }
+.az-skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.35) 50%, rgba(255,255,255,0) 100%); transform: translateX(100%); animation: az-shimmer 1.6s var(--ease-standard) infinite; }
+[data-theme="night"] .az-skel::after { background: linear-gradient(270deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0) 100%); }
+@keyframes az-shimmer { to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .az-skel::after { animation: none; } }
+
+/* ---------- Surfaces ---------- */
+.az-card { background: var(--surface); border-radius: var(--radius-xl); padding: var(--space-4); box-shadow: var(--shadow-1); display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.az-card--flat { box-shadow: none; }
+.az-card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.az-card__title { font-size: 19px; line-height: 28px; font-weight: 700; margin: 0; }
+.az-tile { background: var(--tile); border-radius: var(--radius-md); padding: var(--space-3); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.az-tile__label { font-size: 13px; line-height: 20px; color: var(--text-2); font-weight: 500; display: flex; align-items: center; gap: var(--space-1); }
+.az-tile__label .az-icon { width: 16px; height: 16px; }
+.az-hero { font-size: 48px; line-height: 56px; font-weight: 700; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: var(--space-2); }
+.az-hero small { font-size: 15px; line-height: 24px; font-weight: 500; letter-spacing: 0; color: var(--text-2); }
+.az-hero.crit { color: var(--crit); } .az-hero.warn { color: var(--warn); }
+.az-bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.az-bento .wide { grid-column: 1 / -1; }
+.az-card__sub { font-size: 15px; line-height: 24px; color: var(--text-2); margin: 0; }
+.az-divider { height: 1px; background: var(--border); border: 0; margin: 0; }
+
+/* Pond card */
+.az-pond { background: var(--surface); border-radius: var(--radius-xl); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); box-shadow: var(--shadow-1); min-width: 0; position: relative; }
+.az-pond__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
+.az-pond__name { font-size: 19px; line-height: 28px; font-weight: 700; margin: 0; }
+.az-pond__meta { font-size: 13px; line-height: 20px; color: var(--text-3); margin: 0; }
+.az-pond__metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.az-metric { display: flex; flex-direction: column; gap: 0; min-width: 0; background: var(--tile); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); }
+.az-metric__label { font-size: 12px; line-height: 18px; color: var(--text-3); font-weight: 500; display: flex; align-items: center; gap: 4px; }
+.az-metric__label .az-icon { width: 14px; height: 14px; }
+.az-metric__value { font-size: 17px; line-height: 26px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.az-metric__value small { font-size: 12px; font-weight: 400; color: var(--text-3); }
+.az-metric__value.crit { color: var(--crit); } .az-metric__value.warn { color: var(--warn); }
+.az-pond__foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); font-size: 13px; line-height: 20px; color: var(--text-2); }
+.az-pond.is-crit { box-shadow: inset 0 0 0 2px var(--crit-dot), var(--shadow-1); }
+.az-pond.is-empty .az-pond__name { color: var(--text-2); }
+
+/* KPI */
+.az-kpi { background: var(--surface); border-radius: var(--radius-xl); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; box-shadow: var(--shadow-1); }
+.az-kpi__label { font-size: 13px; line-height: 20px; color: var(--text-2); font-weight: 500; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.az-kpi__value { font-size: 28px; line-height: 36px; font-weight: 700; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 6px; }
+.az-kpi__value small { font-size: 15px; font-weight: 400; color: var(--text-3); }
+.az-kpi__delta { font-size: 13px; line-height: 20px; color: var(--text-2); display: flex; gap: 4px; align-items: center; font-variant-numeric: tabular-nums; }
+.az-kpi__delta .az-icon { width: 16px; height: 16px; }
+.az-kpi__delta.up { color: var(--ok); } .az-kpi__delta.down { color: var(--crit); }
+.az-kpi .na { font-size: 17px; line-height: 36px; font-weight: 500; color: var(--text-3); }
+
+/* Round card */
+.az-round { background: var(--surface); border-radius: var(--radius-xl); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); box-shadow: var(--shadow-1); }
+.az-round__head { display: flex; align-items: center; gap: var(--space-3); }
+.az-round__icon { width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--tile); display: grid; place-items: center; flex: none; }
+.az-round__icon .az-icon { width: 22px; height: 22px; }
+.az-round__title { font-size: 17px; line-height: 26px; font-weight: 600; margin: 0; }
+.az-round__sub { font-size: 13px; line-height: 20px; color: var(--text-2); margin: 0; font-variant-numeric: tabular-nums; }
+
+/* ---------- Navigation ---------- */
+.az-status { height: 44px; display: flex; align-items: center; justify-content: space-between; padding-inline: 28px; font-size: 15px; font-weight: 600; }
+.az-topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: var(--size-topbar); padding-inline: var(--space-4); }
+.az-topbar__title { font-size: 17px; line-height: 26px; font-weight: 600; text-align: center; white-space: nowrap; }
+.az-topbar__start { justify-self: start; display: flex; }
+.az-topbar__end { justify-self: end; display: flex; }
+.az-back { display: inline-flex; align-items: center; gap: 2px; color: var(--text); font-size: 17px; line-height: 26px; font-weight: 500; height: var(--size-glass-button); padding-inline: var(--space-2) var(--space-4); border-radius: var(--radius-pill); background: var(--glass); -webkit-backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); box-shadow: var(--shadow-glass); }
+.az-back .az-icon { width: 22px; height: 22px; }
+.az-largetitle { padding: var(--space-1) var(--space-4) var(--space-2); display: flex; flex-direction: column; gap: 2px; }
+.az-largetitle h1 { margin: 0; font-size: 32px; line-height: 44px; font-weight: 700; }
+.az-largetitle p { margin: 0; font-size: 15px; line-height: 24px; color: var(--text-2); }
+.az-farm { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--size-glass-button); padding-inline: var(--space-4) var(--space-3); border-radius: var(--radius-pill); background: var(--glass); -webkit-backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); box-shadow: var(--shadow-glass); font-size: 15px; font-weight: 600; color: var(--text); }
+.az-farm .az-icon { width: 16px; height: 16px; color: var(--text-2); }
+.az-dock { position: absolute; inset-inline: 0; inset-block-end: var(--space-4); display: flex; justify-content: center; align-items: center; gap: var(--space-2); padding-inline: var(--space-4); z-index: var(--z-bar); }
+.az-tabbar { flex: 0 1 auto; min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 80px); height: var(--size-tabbar); padding: var(--space-1); border-radius: var(--radius-pill); background: var(--glass); -webkit-backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); box-shadow: var(--shadow-glass); }
+.az-fab { flex: none; width: var(--size-tabbar); height: var(--size-tabbar); border-radius: 50%; display: grid; place-items: center; background: var(--glass); -webkit-backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); box-shadow: var(--shadow-glass); color: var(--accent-text); }
+.az-fab .az-icon { width: 26px; height: 26px; }
+.az-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; border-radius: var(--radius-pill); color: var(--text-2); font-size: 11px; line-height: 16px; font-weight: 600; }
+.az-tab .az-icon { width: 24px; height: 24px; }
+.az-tab[aria-current="page"] { color: var(--accent-text); background: var(--glass-tint); }
+.az-tab .az-count { inset-block-start: 2px; inset-inline-end: calc(50% - 24px); }
+.az-side { width: var(--size-sidebar); flex: none; margin: var(--space-3); margin-inline-end: 0; border-radius: var(--radius-lg); background: var(--glass-thick); -webkit-backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); box-shadow: var(--shadow-glass); padding: var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: 2px; }
+.az-side__brand { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-4); font-weight: 700; font-size: 17px; }
+.az-side__brand img { width: 28px; height: 28px; border-radius: 7px; }
+.az-side__sec { font-size: 12px; line-height: 18px; font-weight: 600; color: var(--text-3); padding: var(--space-4) var(--space-3) var(--space-1); }
+.az-side a, .az-side .item { display: flex; align-items: center; gap: var(--space-3); height: 40px; padding-inline: var(--space-3); border-radius: var(--radius-pill); color: var(--text); font-size: 15px; text-decoration: none; }
+.az-side .item .az-icon { width: 20px; height: 20px; color: var(--text-2); }
+.az-side .item:hover { background: var(--fill-1); }
+.az-side .item[aria-current="page"] { background: var(--glass-tint); color: var(--accent-text); font-weight: 600; }
+.az-side .item[aria-current="page"] .az-icon { color: var(--accent-text); }
+.az-side .item .az-count { position: static; margin-inline-start: auto; box-shadow: none; }
+.az-rail { width: var(--size-rail); margin: var(--space-3); margin-inline-end: 0; border-radius: var(--radius-pill); background: var(--glass-thick); -webkit-backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); box-shadow: var(--shadow-glass); display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding-block: var(--space-5); }
+.az-rail .item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; line-height: 18px; color: var(--text-2); font-weight: 500; }
+.az-rail .item span.pill { width: 56px; height: 32px; border-radius: var(--radius-pill); display: grid; place-items: center; }
+.az-rail .item .az-icon { width: 24px; height: 24px; }
+.az-rail .item[aria-current="page"] { color: var(--accent-text); font-weight: 600; }
+.az-rail .item[aria-current="page"] span.pill { background: var(--glass-tint); }
+.az-dhead { height: var(--size-d-header); display: flex; align-items: center; gap: var(--space-3); padding-inline: var(--space-8); }
+.az-crumbs { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; color: var(--text-2); }
+.az-crumbs .az-icon { width: 14px; height: 14px; color: var(--text-3); }
+.az-crumbs a { color: var(--accent-text); text-decoration: none; }
+.az-dhead h1 { margin: 0; font-size: 22px; line-height: 32px; font-weight: 700; }
+
+/* ---------- Overlays ---------- */
+.az-scrim { background: var(--scrim); }
+.az-sheet { background: var(--glass-thick); -webkit-backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); border-radius: var(--radius-2xl); margin: 0 var(--space-2) var(--space-2); box-shadow: var(--shadow-3); padding: 0 var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+.az-sheet__grab { width: 36px; height: 5px; border-radius: var(--radius-pill); background: var(--border-control); opacity: 0.6; margin: 8px auto 0; }
+.az-sheet__head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 48px; }
+.az-sheet__title { font-size: 17px; line-height: 26px; font-weight: 600; text-align: center; }
+.az-sheet__desc { font-size: 15px; line-height: 24px; color: var(--text-2); margin: 0; text-align: center; }
+.az-sheet .az-list { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+[data-theme="night"] .az-sheet .az-list { background: var(--fill-1); box-shadow: none; }
+.az-dialog { width: 300px; max-width: 100%; background: var(--raised); border-radius: var(--radius-xl); box-shadow: var(--shadow-3); padding: var(--space-6) var(--space-5) var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); text-align: center; }
+.az-dialog h3 { margin: 0; font-size: 17px; line-height: 26px; font-weight: 600; }
+.az-dialog p { margin: 0; font-size: 15px; line-height: 24px; color: var(--text-2); }
+.az-dialog .acts { display: flex; flex-direction: column; gap: var(--space-2); margin-block-start: var(--space-3); }
+.az-dialog--desk { width: 440px; text-align: start; padding: var(--space-6); }
+.az-dialog--desk h3 { font-size: 19px; line-height: 28px; }
+.az-dialog--desk .acts { flex-direction: row; justify-content: flex-end; flex-direction: row-reverse; justify-content: flex-start; }
+.az-sheet, .az-dialog, .az-menu, .az-pop { --fill-1: var(--fill-raised); }
+.az-menu { width: 248px; background: var(--glass-thick); -webkit-backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); padding: 6px; display: flex; flex-direction: column; }
+.az-menu .mi { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding-inline: var(--space-3); border-radius: var(--radius-md); font-size: 15px; line-height: 24px; color: var(--text); text-align: start; }
+.az-menu .mi .az-icon { width: 20px; height: 20px; color: var(--text-2); margin-inline-start: auto; }
+.az-menu .mi.is-hover { background: var(--fill-1); }
+.az-menu .mi.danger, .az-menu .mi.danger .az-icon { color: var(--crit); }
+.az-menu .mi.is-disabled { color: var(--text-disabled); } .az-menu .mi.is-disabled .az-icon { color: var(--text-disabled); }
+.az-menu .sep { height: 1px; background: var(--border); margin: 6px var(--space-2); }
+.az-menu .kbd { font-size: 12px; color: var(--text-3); margin-inline-start: auto; direction: ltr; }
+.az-pop { width: 300px; background: var(--glass-thick); -webkit-backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); backdrop-filter: blur(var(--size-glass-blur)) saturate(180%); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); font-size: 15px; line-height: 24px; }
+.az-tip { display: inline-block; background: var(--text); color: var(--bg); font-size: 13px; line-height: 20px; padding: 6px 12px; border-radius: var(--radius-pill); }
+
+/* Critical full-screen */
+.az-critical { background: var(--crit-solid); color: var(--on-crit-solid); display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6) var(--space-5); }
+.az-critical__icon { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,0.18); display: grid; place-items: center; }
+.az-critical__icon .az-icon { width: 32px; height: 32px; }
+.az-critical h2 { margin: 0; text-wrap: balance; font-size: 28px; line-height: 40px; font-weight: 700; }
+.az-critical p { margin: 0; font-size: 17px; line-height: 28px; }
+.az-critical .big { font-size: 56px; line-height: 64px; font-weight: 700; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: var(--space-2); }
+.az-critical .big small { font-size: 17px; font-weight: 500; }
+.az-critical .acts { display: flex; flex-direction: column; gap: var(--space-2); margin-block-start: auto; }
+.az-critical .az-btn--primary { background: #FFFFFF; color: #C21F3A; }
+.az-critical .az-btn--ghost { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.85); color: #FFFFFF; }
+
+/* Empty / error */
+.az-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); padding: var(--space-10) var(--space-6); max-width: 360px; margin-inline: auto; }
+.az-empty__icon { width: 64px; height: 64px; border-radius: 50%; background: var(--fill-1); color: var(--text-2); display: grid; place-items: center; margin-block-end: var(--space-2); }
+.az-empty__icon .az-icon { width: 28px; height: 28px; }
+.az-empty__icon.crit { background: var(--crit-solid); color: var(--on-crit-solid); }
+.az-empty__icon.accent { background: var(--info-solid); color: var(--on-info-solid); }
+.az-empty h3 { margin: 0; font-size: 19px; line-height: 28px; font-weight: 600; }
+.az-empty p { margin: 0; font-size: 15px; line-height: 24px; color: var(--text-2); }
+.az-empty .az-btn { margin-block-start: var(--space-3); }
+
+/* ---------- Table ---------- */
+.az-table-wrap { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); overflow: auto; }
+.az-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; line-height: 22px; font-variant-numeric: tabular-nums; }
+.az-table th { position: sticky; top: 0; background: var(--surface); text-align: start; font-weight: 600; font-size: 13px; line-height: 20px; color: var(--text-2); height: 40px; padding-inline: var(--space-3); border-block-end: 1px solid var(--border); white-space: nowrap; }
+.az-table th .az-icon { width: 14px; height: 14px; color: var(--text-3); }
+.az-table td { height: var(--size-d-row); padding-inline: var(--space-3); border-block-end: 1px solid var(--border); white-space: nowrap; }
+.az-table tr:last-child td { border-block-end: 0; }
+.az-table tr:hover td { background: var(--fill-1); }
+.az-table tr.is-selected td { background: var(--accent-soft); }
+.az-table td.num, .az-table th.num { text-align: end; }
+.az-table .cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; height: 32px; min-width: 72px; padding-inline: var(--space-2); border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--border); background: var(--surface); }
+.az-table .cell.is-focus { box-shadow: inset 0 0 0 2px var(--focus); }
+.az-table .cell.is-warn { box-shadow: inset 0 0 0 2px var(--warn-dot); background: var(--warn-bg); }
+.az-table .cell.is-error { box-shadow: inset 0 0 0 2px var(--crit); background: var(--crit-bg); }
+.az-table .cell.is-ro { box-shadow: none; background: var(--surface-sunken); color: var(--text-2); }
+.az-table .cell .az-icon { width: 14px; height: 14px; }
+.az-table .cell.ph { color: var(--text-3); }
+.az-table .msg { font-size: 12px; line-height: 18px; }
+
+/* ---------- Advisor ---------- */
+.az-adv { background: var(--surface); border-radius: var(--radius-xl); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); box-shadow: var(--shadow-1); min-width: 0; }
+.az-adv__tag { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; font-weight: 600; color: var(--accent-text); }
+.az-adv__tag .az-icon { width: 18px; height: 18px; }
+.az-adv__rec { background: var(--tile); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-3); align-items: baseline; }
+.az-adv__rec .k { font-size: 15px; line-height: 24px; font-weight: 600; color: var(--text); }
+.az-adv__rec .v { font-size: 28px; line-height: 36px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
+.az-adv__rec .v small { font-size: 13px; font-weight: 500; color: var(--text-2); }
+.az-adv__rec .r { grid-column: 1 / -1; font-size: 14px; line-height: 22px; color: var(--text-2); }
+.az-conf { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; color: var(--text-2); }
+.az-conf .bars { display: inline-flex; gap: 2px; align-items: flex-end; }
+.az-conf .bars i { width: 4px; border-radius: 1px; background: var(--fill-2); }
+.az-conf .bars i:nth-child(1) { height: 6px; } .az-conf .bars i:nth-child(2) { height: 10px; } .az-conf .bars i:nth-child(3) { height: 14px; }
+.az-conf .bars i.on { background: var(--text-2); }
+.az-why { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-1); font-size: 15px; line-height: 24px; color: var(--text); }
+.az-why li { display: flex; gap: var(--space-2); }
+.az-why li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--text-3); margin-block-start: 10px; flex: none; }
+.az-adv__decided { display: flex; align-items: center; gap: var(--space-2); font-size: 13px; line-height: 20px; color: var(--text-2); }
+.az-adv__decided .az-icon { width: 16px; height: 16px; }
+
+/* ---------- Charts ---------- */
+.az-chart { display: block; width: 100%; height: auto; overflow: visible; }
+.az-chart .grid { stroke: var(--chart-grid); stroke-width: 1; }
+.az-chart .axis { fill: var(--text-3); font-size: 11px; font-family: var(--font-sans); }
+.az-chart .lbl { fill: var(--text-2); font-size: 12px; font-weight: 600; font-family: var(--font-sans); }
+.az-chart .o2 { stroke: var(--metric-oxygen); fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.az-chart .o2-fill { fill: var(--metric-oxygen); opacity: 0.08; }
+.az-chart .o2-dot { fill: var(--metric-oxygen); stroke: var(--surface); stroke-width: 2; }
+.az-chart .temp { stroke: var(--metric-temp); fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.az-chart .thr-crit { stroke: var(--crit-dot); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.az-chart .thr-warn { stroke: var(--warn-dot); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.az-chart .thr-text { fill: var(--crit); font-size: 11px; font-weight: 600; font-family: var(--font-sans); }
+.az-chart .low { fill: var(--crit-dot); stroke: var(--surface); stroke-width: 2; }
+.az-chart .band { fill: var(--chart-band); }
+.az-chart .actual { stroke: var(--text); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.az-chart .fc { stroke: var(--accent-graphic); fill: none; stroke-width: 2.5; stroke-dasharray: 6 5; stroke-linecap: round; }
+.az-chart .alt { stroke: var(--ok); fill: none; stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; }
+.az-chart .today { stroke: var(--text-3); stroke-width: 1; }
+.az-chart .bar { fill: var(--metric-mortality); }
+.az-chart .bar.hi { fill: var(--crit-dot); }
+.az-chart .spark { stroke: var(--metric-oxygen); fill: none; stroke-width: 2; stroke-linejoin: round; }
+.az-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: 12px; line-height: 18px; color: var(--text-2); }
+.az-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.az-legend i { width: 16px; height: 0; border-block-start: 2.5px solid var(--text); display: inline-block; }
+.az-legend i.fc { border-block-start: 2.5px dashed var(--accent-graphic); }
+.az-legend i.band { height: 10px; border: 0; background: var(--chart-band); border-radius: 2px; }
+.az-legend i.thr { border-block-start: 1.5px dashed var(--crit-dot); }
+.az-legend i.alt { border-block-start: 2px dotted var(--ok); }
+
+/* ---------- Domain ---------- */
+.az-lock { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; color: var(--text-2); }
+.az-lock .az-icon { width: 16px; height: 16px; }
+.az-deadline { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding-inline: 8px 12px; border-radius: var(--radius-pill); background: var(--fill-1); color: var(--text); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.az-deadline .az-icon { width: 16px; height: 16px; color: var(--text-2); }
+.az-deadline.is-soon { background: var(--warn-solid); color: var(--on-warn-solid); } .az-deadline.is-soon .az-icon { color: var(--on-warn-solid); }
+.az-deadline.is-over { background: var(--fill-1); color: var(--text-3); } .az-deadline.is-over .az-icon { color: var(--text-3); }
+.az-version { border-inline-start: 2px solid var(--border-control); padding-inline-start: var(--space-3); display: flex; flex-direction: column; gap: 2px; }
+.az-version.old .val { text-decoration: line-through; color: var(--text-3); }
+.az-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--fill-2); color: var(--text); display: grid; place-items: center; font-size: 15px; font-weight: 600; flex: none; }
+.az-avatar--lg { width: 56px; height: 56px; font-size: 19px; }
+.az-avatar--sm { width: 28px; height: 28px; font-size: 12px; }
+.az-verified { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; line-height: 20px; color: var(--accent-text); font-weight: 600; }
+.az-verified .az-icon { width: 18px; height: 18px; }
+.az-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.az-facts div { background: var(--tile); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); display: flex; flex-direction: column; }
+.az-facts b { font-size: 15px; line-height: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.az-facts span { font-size: 12px; line-height: 18px; color: var(--text-2); }
+.az-photos { display: grid; grid-template-columns: repeat(4, 72px); gap: var(--space-2); }
+.az-photo { width: 72px; height: 72px; border-radius: var(--radius-md); position: relative; background: linear-gradient(160deg, #6F8FA3 0%, #3E5B6B 55%, #2B3F4A 100%); overflow: hidden; }
+.az-photo .x { position: absolute; inset-block-start: 4px; inset-inline-end: 4px; width: 24px; height: 24px; border-radius: 50%; background: rgba(11,18,32,0.6); color: #FFFFFF; display: grid; place-items: center; }
+.az-photo .x .az-icon { width: 14px; height: 14px; }
+.az-photo.add { background: var(--fill-1); color: var(--text-2); display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--border); }
+.az-photo.add .az-icon { width: 26px; height: 26px; }
+.az-photo.up::after { content: ""; position: absolute; inset: 0; background: rgba(11,18,32,0.45); }
+.az-photo.up .az-spin { position: absolute; inset: 0; margin: auto; color: #FFFFFF; z-index: 1; }
+.az-photo.fail { box-shadow: inset 0 0 0 2px var(--crit); }
+.az-photo.fail .x { background: var(--crit-solid); }
+
+/* Jalali calendar */
+.az-cal { background: var(--raised); border-radius: var(--radius-xl); padding: var(--space-4); width: 328px; max-width: 100%; display: flex; flex-direction: column; gap: var(--space-2); box-shadow: var(--shadow-2); }
+.az-cal__head { display: flex; justify-content: space-between; align-items: center; }
+.az-cal__head b { font-size: 17px; line-height: 26px; font-weight: 600; }
+.az-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-variant-numeric: tabular-nums; }
+.az-cal__grid .wd { font-size: 12px; line-height: 18px; color: var(--text-3); font-weight: 600; padding-block: 4px; }
+.az-cal__grid .d { height: 40px; display: grid; place-items: center; border-radius: 50%; font-size: 17px; color: var(--text); }
+.az-cal__grid .d.today { color: var(--accent-text); font-weight: 700; }
+.az-cal__grid .d.sel { background: var(--accent-graphic); color: #FFFFFF; font-weight: 700; }
+.az-cal__grid .d.fri { color: var(--crit); }
+.az-cal__grid .d.off { color: var(--text-disabled); }
+.az-card .az-list, .az-adv .az-list, .az-pond .az-list { border-radius: var(--radius-md); }
+
+
+
+.hp-phone .az-dock { position: absolute; }
+.hp-phone .hp-scroll::-webkit-scrollbar { display: none; }
+.az-pond.is-wait .az-pond__name { color: var(--text-2); }
+.az-pond .az-metric__value small { font-size: 12px; font-weight: 400; color: var(--text-3); }
+.az-side { position: sticky; top: 0; align-self: flex-start; height: calc(100vh - 24px); min-height: 876px; }
+.hp-desk .az-side { height: auto; align-self: stretch; }
+
+/* ---- section identity ---- */
+.hp-sections { display: flex; flex-direction: column; gap: 32px; }
+.hp-sections--desk { gap: 40px; }
+.hp-sections > section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.hp-sh { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.hp-sh__icon { width: 32px; height: 32px; border-radius: var(--radius-sm); display: grid; place-items: center; flex: none; }
+.hp-sh__icon .az-icon { width: 18px; height: 18px; }
+.hp-sh__icon--sum { background: var(--text); color: var(--surface); }
+.hp-sh__icon--adv { background: #09B7DC; color: #0B1220; }
+.hp-sh__icon--pond { background: var(--text-2); color: var(--surface); }
+.hp-sh__text { flex: 1; min-width: 0; }
+.hp-sh h2 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; }
+.hp-sh p { margin: 0; font-size: 13px; line-height: 20px; color: var(--text-2); }
+.hp-sh--small h2 { font-size: 15px; line-height: 24px; font-weight: 600; color: var(--text-2); }
+.hp-sh--small { padding-inline: 4px; }
+/* summary: one panel, cells split by hairlines */
+.hp-sum { background: var(--surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-1); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; }
+.hp-sum__cell { padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hp-sum__cell:nth-child(odd) { border-inline-end: 1px solid var(--border); }
+.hp-sum__cell:nth-child(-n+2) { border-block-end: 1px solid var(--border); }
+.hp-sum .az-kpi__value { font-size: 26px; line-height: 34px; }
+.hp-sections--desk .hp-sum { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.hp-sections--desk .hp-sum__cell { padding: 18px 24px; border-block-end: 0; border-inline-end: 0; }
+.hp-sections--desk .hp-sum__cell + .hp-sum__cell { border-inline-start: 1px solid var(--border); }
+.hp-sections--desk .hp-sum .az-kpi__value { font-size: 30px; line-height: 40px; }
+/* advisor hero: deep aqua (palette aqua 900 / 950), its own local tokens */
+.hp-adv { --text: #FFFFFF; --text-2: #CCF5FF; --text-3: #A0ECFF; --surface: #0A3A52; --tile: rgba(255,255,255,0.08); --border: rgba(255,255,255,0.14);
+  --accent-text: #5ADAFA; --accent-graphic: #5ADAFA; --chart-grid: rgba(255,255,255,0.12); --chart-band: rgba(9,183,220,0.30); --ok: #89DEA1; --fill-2: rgba(255,255,255,0.22);
+  --primary: #09B7DC; --primary-hover: #5ADAFA; --primary-pressed: #08A0C4; --on-primary: #0B1220; --primary-text: #5ADAFA;
+  background: #0A3A52; color: var(--text); border-radius: var(--radius-xl); padding: 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.hp-page[data-theme="night"] .hp-adv, [data-theme="night"] .hp-adv { --surface: #0A2435; background: #0A2435; box-shadow: inset 0 0 0 1px #0C5672; }
+.hp-adv .az-conf .bars i.on { background: #FFFFFF; }
+.hp-adv__title { margin: 0; font-size: 20px; line-height: 30px; font-weight: 700; }
+.hp-adv__h { font-size: 15px; line-height: 24px; font-weight: 600; }
+.hp-adv__recs { background: var(--tile); border-radius: var(--radius-lg); overflow: hidden; }
+.hp-adv__rec { display: flex; align-items: center; gap: 12px; padding: 12px 16px; position: relative; }
+.hp-adv__rec + .hp-adv__rec::before { content: ""; position: absolute; inset-block-start: 0; inset-inline: 60px 0; height: 1px; background: var(--border); }
+.hp-adv__rec .t { font-size: 16px; line-height: 24px; font-weight: 600; }
+.hp-adv__rec .s { font-size: 14px; line-height: 22px; color: var(--text-2); }
+.hp-adv__rec .az-li__chev { color: var(--text-3); }
+.hp-adv__disc { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.hp-adv__disc .az-icon { width: 18px; height: 18px; }
+.hp-adv__disc--crit { background: #F03E5A; color: #FFFFFF; }
+.hp-adv__disc--ok { background: #2BD47A; color: #0B1220; }
+.hp-adv__fc { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.hp-adv__note { font-size: 13px; line-height: 20px; color: var(--text-2); }
+.hp-adv .az-chart .o2-dot { stroke: var(--surface); }
+.hp-adv--desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; padding: 24px 28px; }
+.hp-adv__main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.hp-adv--desk .hp-adv__main .az-row:last-child { margin-top: auto; }
+.hp-adv--desk .hp-adv__fc { padding-inline-start: 32px; border-inline-start: 1px solid var(--border); }
+/* utility: plain list, no card head */
+.hp-plain { box-shadow: var(--shadow-1); border-radius: var(--radius-lg); }
+
+
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--text); }
+.hp-page { min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--font-sans); }
+.hp-head { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+  padding-block: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--material-bar); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 1px 0 var(--border); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.hp-head h1 { margin: 0; font-size: 19px; line-height: 28px; font-weight: 700; text-wrap: balance; }
+.hp-head p { margin: 0; font-size: 13px; line-height: 20px; color: var(--text-2); }
+.hp-head .grow { flex: 1 1 260px; min-width: 0; }
+.hp-stage { padding-block: 24px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; justify-content: center; }
+.hp-fit { position: relative; max-width: 100%; }
+.hp-fit > .hp-inner { transform-origin: top right; position: absolute; top: 0; right: 0; }
+.hp-desk-frame { border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 1px var(--border), 0 24px 60px rgba(11,18,32,.12); }
+.hp-phone { box-shadow: 0 0 0 1px var(--border), 0 24px 60px rgba(11,18,32,.14) !important; }
+</style>
+<div class="hp-page az" dir="rtl" lang="fa">
+<header class="hp-head"><div class="grow"><h1>صفحه اصلی صاحب مزرعه</h1><p>با سیستم دیزاین آبزیار ۲٫۴ | داده نمونه: سه‌شنبه ۶ آبان، ساعت ۸:۱۰</p></div>
+<div class="az-seg" role="group" aria-label="دستگاه"><button data-v="phone" aria-pressed="true">گوشی</button><button data-v="desktop" aria-pressed="false">دسکتاپ</button></div>
+<div class="az-seg" role="group" aria-label="حالت رنگ"><button data-t="day" aria-pressed="true">روز</button><button data-t="night" aria-pressed="false">شب</button></div></header>
+<div class="hp-stage" id="v-phone"><div class="hp-fit"><div class="hp-inner"><div class="az-phone hp-phone" style="width:393px;height:852px">
+<div class="hp-scroll" style="height:100%;overflow-y:auto;">
+<div class="az-status"><span class="tnum">۸:۱۰</span><span style="width:25px;height:12px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--text-3);display:inline-flex;padding:2px"><span style="flex:0 0 70%;background:var(--text);border-radius:2px"></span></span></div>
+<div class="az-largetitle"><div class="az-row" style="justify-content:space-between"><span class="az-farm">مزرعه نمونه<svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></span><button class="az-ibtn az-ibtn--glass" aria-label="اعلان‌ها، ۱ تازه"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"/></svg><span class="az-count">۱</span></button></div><h1>امروز</h1><p>سه‌شنبه ۶ آبان، ساعت ۸:۱۰ | داده تا ۶:۳۲ رسیده</p></div>
+<div class="hp-sections" style="padding:8px 16px 120px">
+<div class="az-banner az-banner--solid" role="alert"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M120,136V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0ZM232,91.55v72.9a15.86,15.86,0,0,1-4.69,11.31l-51.55,51.55A15.86,15.86,0,0,1,164.45,232H91.55a15.86,15.86,0,0,1-11.31-4.69L28.69,175.76A15.86,15.86,0,0,1,24,164.45V91.55a15.86,15.86,0,0,1,4.69-11.31L80.24,28.69A15.86,15.86,0,0,1,91.55,24h72.9a15.86,15.86,0,0,1,11.31,4.69l51.55,51.55A15.86,15.86,0,0,1,232,91.55Zm-16,0L164.45,40H91.55L40,91.55v72.9L91.55,216h72.9L216,164.45ZM128,160a12,12,0,1,0,12,12A12,12,0,0,0,128,160Z"/></svg><div class="az-banner__body"><span class="az-banner__title">استخر ۳: اکسیژن ۲٫۸ در ساعت ۶:۱۵</span><span class="az-banner__text">زیر آستانه ۴٫۰. علی رضایی هواده ۲ را ساعت ۶:۱۸ روشن کرد؛ اندازه‌گیری بعدی ۹:۰۰.</span><div class="az-banner__actions"><button class="az-btn az-btn--primary az-btn--sm">دیدن استخر ۳</button><button class="az-btn az-btn--gray az-btn--sm">تماس با علی رضایی</button></div></div></div>
+<section><div class="hp-sh"><span class="hp-sh__icon hp-sh__icon--sum"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM200,192H56a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v76.69l34.34-34.35a8,8,0,0,1,11.32,0L128,132.69,172.69,88H144a8,8,0,0,1,0-16h48a8,8,0,0,1,8,8v48a8,8,0,0,1-16,0V99.31l-50.34,50.35a8,8,0,0,1-11.32,0L104,131.31l-40,40V176H200a8,8,0,0,1,0,16Z"/></svg></span><div class="hp-sh__text"><h2>خلاصه مزرعه</h2><p>۷ استخر در دوره</p></div></div><div class="hp-sum"><div class="hp-sum__cell"><span class="az-kpi__label">زی‌توده کل<span class="az-chip az-chip--neutral az-chip--sm">تخمینی</span></span><span class="az-kpi__value">۱۰٫۶<small>تن</small></span><span class="az-kpi__delta up"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M240,56v64a8,8,0,0,1-16,0V75.31l-82.34,82.35a8,8,0,0,1-11.32,0L96,123.31,29.66,189.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0L136,140.69,212.69,64H168a8,8,0,0,1,0-16h64A8,8,0,0,1,240,56Z"/></svg>۰٫۹ تن در ۷ روز</span></div><div class="hp-sum__cell"><span class="az-kpi__label">غذای امروز تا الان</span><span class="az-kpi__value">۶۴<small>کیلوگرم</small></span><span class="az-kpi__delta ">برنامه روز ۲۸۱</span></div><div class="hp-sum__cell"><span class="az-kpi__label">داده امروز</span><span class="az-kpi__value">۶<small>از ۷ استخر</small></span><span class="az-kpi__delta ">استخر ۸ هنوز نرسیده</span></div><div class="hp-sum__cell"><span class="az-kpi__label">هشدار باز</span><span class="az-kpi__value">۱</span><span class="az-kpi__delta "><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M233,135a60,60,0,0,0-89.62-35.45l16.39-65.44a8,8,0,0,0-3.45-8.68A60,60,0,1,0,95.69,128.91L30.82,147.44a8,8,0,0,0-5.8,7.32,60,60,0,0,0,44.42,60.66,60.52,60.52,0,0,0,15.62,2.07,60.07,60.07,0,0,0,59.88-62l48.48,46.92a8,8,0,0,0,9.25,1.35A60,60,0,0,0,233,135Zm-121-7a16,16,0,1,1,16,16A16,16,0,0,1,112,128ZM80,76a44,44,0,0,1,62.75-39.82L127.77,96A32,32,0,0,0,99.85,112.8,43.85,43.85,0,0,1,80,76Zm27,119.57a44,44,0,0,1-65.86-34.43l59.31-16.94A32,32,0,0,0,128,160l.91,0A43.82,43.82,0,0,1,107,195.57Zm106.17-23a43.92,43.92,0,0,1-13,14.14l-44.32-42.89a31.91,31.91,0,0,0-.59-32.57,44,44,0,0,1,57.91,61.32Z"/></svg>اقدام شد ۶:۱۸</span></div></div></section>
+<section><div class="hp-sh"><span class="hp-sh__icon hp-sh__icon--adv"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm51.58,57.79-32,64a4.08,4.08,0,0,1-1.79,1.79l-64,32a4,4,0,0,1-5.37-5.37l32-64a4.08,4.08,0,0,1,1.79-1.79l64-32A4,4,0,0,1,179.58,81.79Z"/></svg></span><div class="hp-sh__text"><h2>مشاور هوشمند</h2><p>برنامه فردا و پیش‌بینی</p></div></div><section class="hp-adv" aria-label="مشاور هوشمند"><h3 class="hp-adv__title">فردا ۱ استخر اقدام لازم دارد و ۱ استخر فرصت دارد</h3><div class="hp-adv__recs">
+<div class="hp-adv__rec"><span class="hp-adv__disc hp-adv__disc--crit"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M233,135a60,60,0,0,0-89.62-35.45l16.39-65.44a8,8,0,0,0-3.45-8.68A60,60,0,1,0,95.69,128.91L30.82,147.44a8,8,0,0,0-5.8,7.32,60,60,0,0,0,44.42,60.66,60.52,60.52,0,0,0,15.62,2.07,60.07,60.07,0,0,0,59.88-62l48.48,46.92a8,8,0,0,0,9.25,1.35A60,60,0,0,0,233,135ZM130.44,147.85a20,20,0,1,1,17.41-22.29A20,20,0,0,1,130.44,147.85Z"/></svg></span><span class="az-li__body"><span class="t">استخر ۳: هواده ۲ امشب روشن</span><span class="s">بازماندگی ۵ روز ۷۳٪؛ با این کار ۷۵٪</span></span><svg class="az-li__chev az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg></div>
+<div class="hp-adv__rec"><span class="hp-adv__disc hp-adv__disc--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56a87.52,87.52,0,0,0-31.84,6c-14.32-29.7-43.25-44.46-44.57-45.13a8,8,0,0,0-7.16,0C123.1,17.51,94.17,32.27,79.85,62A87.52,87.52,0,0,0,48,56a8,8,0,0,0-8,8v80a88.12,88.12,0,0,0,75.48,87.1,4,4,0,0,0,4.52-4V176.27a8.18,8.18,0,0,1,7.47-8.25,8,8,0,0,1,8.53,8v51.14a4,4,0,0,0,4.52,4A88.12,88.12,0,0,0,216,144V64A8,8,0,0,0,208,56Zm-88,93.46a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144Zm8-42.1A88.61,88.61,0,0,0,94.16,69.11c9.21-19.21,26.4-31.33,33.84-35.9,7.45,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36Zm72,5a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></svg></span><span class="az-li__body"><span class="t">استخر ۱: غذای فردا ۵٪ بیشتر</span><span class="s">رشد ۸٪ بالاتر از برنامه</span></span><svg class="az-li__chev az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg></div>
+</div><div class="hp-adv__fc"><div class="az-row" style="justify-content:space-between"><b class="hp-adv__h">پیش‌بینی استخر ۳ تا برداشت</b><span class="az-conf"><span class="bars"><i class="on"></i><i class="on"></i><i></i></span>اطمینان متوسط</span></div>
+<div class="az-facts"><div><b>۷۳٪</b><span>بازماندگی ۵ روز</span></div><div><b>۲٫۸ تن</b><span>برداشت روز ۹۵</span></div><div><b>۳٫۰ تن</b><span>با راهکار</span></div></div>
+<svg class="az-chart" direction="ltr" viewBox="0 0 321 170" role="img" aria-label="پیش‌بینی زی‌توده استخر ۳ تا برداشت در روز ۹۵: ۲٫۸ تن، با راهکار ۳٫۰ تن"><line class="grid" x1="26" x2="281" y1="142.0" y2="142.0"/><text direction="rtl" class="axis" x="287" y="146.0" text-anchor="end">۱ تن</text><line class="grid" x1="26" x2="281" y1="92.4" y2="92.4"/><text direction="rtl" class="axis" x="287" y="96.4" text-anchor="end">۲ تن</text><line class="grid" x1="26" x2="281" y1="42.8" y2="42.8"/><text direction="rtl" class="axis" x="287" y="46.8" text-anchor="end">۳ تن</text><polygon class="band" points="222.2,95.9 202.5,87.9 182.9,80.0 143.7,66.1 84.8,51.2 26.0,37.8 26.0,67.6 84.8,71.6 143.7,81.5 182.9,89.4 202.5,92.9 222.2,95.9"/><line class="today" x1="222.2" x2="222.2" y1="18" y2="142"/><text direction="rtl" class="lbl" x="218.2" y="20" text-anchor="start">امروز</text><polyline class="actual" points="261.4,111.2 233.9,99.3 222.2,95.9"/><polyline class="fc" points="222.2,95.9 202.5,90.4 182.9,84.5 143.7,73.6 84.8,61.6 26.0,52.7"/><polyline class="alt" points="222.2,95.9 182.9,82.0 143.7,69.1 84.8,54.7 26.0,42.8"/><circle class="o2-dot" style="fill:var(--text)" cx="261.4" cy="111.2" r="3.5"/><circle class="o2-dot" style="fill:var(--text)" cx="233.9" cy="99.3" r="3.5"/><circle class="o2-dot" style="fill:var(--text)" cx="222.2" cy="95.9" r="3.5"/><text direction="rtl" class="lbl" x="30.0" y="70.7" text-anchor="end">۲٫۸ تن</text><text direction="rtl" class="lbl" x="30.0" y="34.8" text-anchor="end" style="fill:var(--ok)">با راهکار ۳٫۰</text><text direction="rtl" class="axis" x="281.0" y="160" text-anchor="middle">روز ۳۰</text><text direction="rtl" class="axis" x="222.2" y="160" text-anchor="middle">روز ۴۵</text><text direction="rtl" class="axis" x="143.7" y="160" text-anchor="middle">روز ۶۵</text><text direction="rtl" class="axis" x="84.8" y="160" text-anchor="middle">روز ۸۰</text><text direction="rtl" class="axis" x="26.0" y="160" text-anchor="middle">روز ۹۵</text></svg>
+<div class="az-legend"><span><i></i>ثبت‌شده</span><span><i class="fc"></i>پیش‌بینی</span><span><i class="band"></i>بازه محتمل</span><span><i class="alt"></i>با راهکار</span></div></div><span class="hp-adv__note">پیش‌بینی ۵ روزه در ۳۰ روز گذشته به‌طور میانگین ۲ درصد خطا داشته است.</span><div class="az-row" style="gap:8px"><button class="az-btn az-btn--primary az-btn--sm">برنامه فردا</button><button class="az-btn az-btn--plain az-btn--sm">همه پیش‌بینی‌ها</button></div></section></section>
+<section><div class="hp-sh"><span class="hp-sh__icon hp-sh__icon--pond"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM197.2,176.87c-13.07,11.18-24.9,15.1-35.64,15.1-14.26,0-26.62-6.92-37.47-13-18.41-10.31-32.95-18.45-54.89.31a8,8,0,1,1-10.4-12.16c30.42-26,54.09-12.76,73.11-2.11,18.41,10.31,33,18.45,54.89-.31a8,8,0,0,1,10.4,12.16Zm0-44c-13.07,11.18-24.9,15.1-35.64,15.1-14.26,0-26.62-6.92-37.47-13-18.41-10.31-32.95-18.45-54.89.31a8,8,0,0,1-10.4-12.16c30.42-26,54.09-12.76,73.11-2.11,18.41,10.31,33,18.45,54.89-.31a8,8,0,1,1,10.4,12.16Zm0-44c-13.07,11.18-24.9,15.1-35.64,15.1-14.26,0-26.62-6.92-37.47-13-18.41-10.31-32.95-18.45-54.89.31A8,8,0,0,1,58.8,79.13c30.42-26,54.09-12.76,73.11-2.11,18.41,10.31,33,18.45,54.89-.31a8,8,0,1,1,10.4,12.16Z"/></svg></span><div class="hp-sh__text"><h2>استخرها</h2><p>به ترتیب نیاز به توجه</p></div><button class="az-btn az-btn--plain az-btn--sm">همه</button></div><div class="az-col" style="gap:12px"><article class="az-pond is-crit"><div class="az-pond__head"><div><h3 class="az-pond__name">استخر ۳</h3><p class="az-pond__meta">روز ۴۵، ۲٬۵۰۰ متر مربع</p></div><span class="az-chip az-chip--crit"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M120,136V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0ZM232,91.55v72.9a15.86,15.86,0,0,1-4.69,11.31l-51.55,51.55A15.86,15.86,0,0,1,164.45,232H91.55a15.86,15.86,0,0,1-11.31-4.69L28.69,175.76A15.86,15.86,0,0,1,24,164.45V91.55a15.86,15.86,0,0,1,4.69-11.31L80.24,28.69A15.86,15.86,0,0,1,91.55,24h72.9a15.86,15.86,0,0,1,11.31,4.69l51.55,51.55A15.86,15.86,0,0,1,232,91.55Zm-16,0L164.45,40H91.55L40,91.55v72.9L91.55,216h72.9L216,164.45ZM128,160a12,12,0,1,0,12,12A12,12,0,0,0,128,160Z"/></svg>بحرانی</span></div>
+<div class="az-pond__metrics"><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg>اکسیژن</span><span class="az-metric__value crit">۲٫۸</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M136,153V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,128,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,104,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,128,232Z"/></svg>دما</span><span class="az-metric__value ">۲۸٫۶°</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56a87.53,87.53,0,0,0-31.85,6c-14.32-29.7-43.25-44.46-44.57-45.12a8,8,0,0,0-7.16,0c-1.33.66-30.25,15.42-44.57,45.12A87.53,87.53,0,0,0,48,56a8,8,0,0,0-8,8v80a88,88,0,0,0,176,0V64A8,8,0,0,0,208,56ZM120,215.56A72.1,72.1,0,0,1,56,144V128.44A72.1,72.1,0,0,1,120,200Zm0-66.1a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144ZM94.15,69.11c9.22-19.21,26.41-31.33,33.85-35.9,7.44,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36,88.57,88.57,0,0,0,94.15,69.11ZM200,144a72.1,72.1,0,0,1-64,71.56V200a72.1,72.1,0,0,1,64-71.56Zm0-31.63a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></svg>غذا تا الان</span><span class="az-metric__value">۱۰٫۵<small> کیلو</small></span></div></div>
+<div class="az-pond__foot"><span class="az-rec az-rec--crit"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M120,136V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0ZM232,91.55v72.9a15.86,15.86,0,0,1-4.69,11.31l-51.55,51.55A15.86,15.86,0,0,1,164.45,232H91.55a15.86,15.86,0,0,1-11.31-4.69L28.69,175.76A15.86,15.86,0,0,1,24,164.45V91.55a15.86,15.86,0,0,1,4.69-11.31L80.24,28.69A15.86,15.86,0,0,1,91.55,24h72.9a15.86,15.86,0,0,1,11.31,4.69l51.55,51.55A15.86,15.86,0,0,1,232,91.55Zm-16,0L164.45,40H91.55L40,91.55v72.9L91.55,216h72.9L216,164.45ZM128,160a12,12,0,1,0,12,12A12,12,0,0,0,128,160Z"/></svg>زیر آستانه ۴٫۰، ساعت ۶:۱۵</span><span class="az-rec"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M233,135a60,60,0,0,0-89.62-35.45l16.39-65.44a8,8,0,0,0-3.45-8.68A60,60,0,1,0,95.69,128.91L30.82,147.44a8,8,0,0,0-5.8,7.32,60,60,0,0,0,44.42,60.66,60.52,60.52,0,0,0,15.62,2.07,60.07,60.07,0,0,0,59.88-62l48.48,46.92a8,8,0,0,0,9.25,1.35A60,60,0,0,0,233,135Zm-121-7a16,16,0,1,1,16,16A16,16,0,0,1,112,128ZM80,76a44,44,0,0,1,62.75-39.82L127.77,96A32,32,0,0,0,99.85,112.8,43.85,43.85,0,0,1,80,76Zm27,119.57a44,44,0,0,1-65.86-34.43l59.31-16.94A32,32,0,0,0,128,160l.91,0A43.82,43.82,0,0,1,107,195.57Zm106.17-23a43.92,43.92,0,0,1-13,14.14l-44.32-42.89a31.91,31.91,0,0,0-.59-32.57,44,44,0,0,1,57.91,61.32Z"/></svg>هواده ۶:۱۸</span></div></article><article class="az-pond "><div class="az-pond__head"><div><h3 class="az-pond__name">استخر ۶</h3><p class="az-pond__meta">روز ۳۸، ۳٬۰۰۰ متر مربع</p></div><span class="az-chip az-chip--warn"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/></svg>بررسی</span></div>
+<div class="az-pond__metrics"><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg>اکسیژن</span><span class="az-metric__value warn">۴٫۷</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M136,153V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,128,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,104,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,128,232Z"/></svg>دما</span><span class="az-metric__value ">۲۸٫۹°</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56a87.53,87.53,0,0,0-31.85,6c-14.32-29.7-43.25-44.46-44.57-45.12a8,8,0,0,0-7.16,0c-1.33.66-30.25,15.42-44.57,45.12A87.53,87.53,0,0,0,48,56a8,8,0,0,0-8,8v80a88,88,0,0,0,176,0V64A8,8,0,0,0,208,56ZM120,215.56A72.1,72.1,0,0,1,56,144V128.44A72.1,72.1,0,0,1,120,200Zm0-66.1a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144ZM94.15,69.11c9.22-19.21,26.41-31.33,33.85-35.9,7.44,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36,88.57,88.57,0,0,0,94.15,69.11ZM200,144a72.1,72.1,0,0,1-64,71.56V200a72.1,72.1,0,0,1,64-71.56Zm0-31.63a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></svg>غذا تا الان</span><span class="az-metric__value">۱۳٫۵<small> کیلو</small></span></div></div>
+<div class="az-pond__foot"><span>آستانه این استخر ۴٫۵</span><span class="az-rec az-rec--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>رسید ۶:۲۲</span></div></article><article class="az-pond "><div class="az-pond__head"><div><h3 class="az-pond__name">استخر ۴</h3><p class="az-pond__meta">روز ۳۸، ۳٬۰۰۰ متر مربع</p></div><span class="az-chip az-chip--warn"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/></svg>بررسی</span></div>
+<div class="az-pond__metrics"><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg>اکسیژن</span><span class="az-metric__value" style="color:var(--text-3)">—</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M136,153V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,128,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,104,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,128,232Z"/></svg>دما</span><span class="az-metric__value ">۲۸٫۴°</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56a87.53,87.53,0,0,0-31.85,6c-14.32-29.7-43.25-44.46-44.57-45.12a8,8,0,0,0-7.16,0c-1.33.66-30.25,15.42-44.57,45.12A87.53,87.53,0,0,0,48,56a8,8,0,0,0-8,8v80a88,88,0,0,0,176,0V64A8,8,0,0,0,208,56ZM120,215.56A72.1,72.1,0,0,1,56,144V128.44A72.1,72.1,0,0,1,120,200Zm0-66.1a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144ZM94.15,69.11c9.22-19.21,26.41-31.33,33.85-35.9,7.44,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36,88.57,88.57,0,0,0,94.15,69.11ZM200,144a72.1,72.1,0,0,1-64,71.56V200a72.1,72.1,0,0,1,64-71.56Zm0-31.63a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></svg>غذا تا الان</span><span class="az-metric__value">۹٫۰<small> کیلو</small></span></div></div>
+<div class="az-pond__foot"><span>اکسیژن صبح اندازه‌گیری نشد</span><span class="az-rec az-rec--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>رسید ۶:۲۵</span></div></article><article class="az-pond is-wait"><div class="az-pond__head"><div><h3 class="az-pond__name">استخر ۸</h3><p class="az-pond__meta">روز ۳۰، ۲٬۰۰۰ متر مربع</p></div><span class="az-chip az-chip--neutral"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176,128a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,128Zm56,0A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>نرسیده</span></div>
+<div class="az-pond__metrics"><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg>اکسیژن</span><span class="az-metric__value" style="color:var(--text-3)">—</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M136,153V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,128,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,104,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,128,232Z"/></svg>دما</span><span class="az-metric__value" style="color:var(--text-3)">—</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56a87.53,87.53,0,0,0-31.85,6c-14.32-29.7-43.25-44.46-44.57-45.12a8,8,0,0,0-7.16,0c-1.33.66-30.25,15.42-44.57,45.12A87.53,87.53,0,0,0,48,56a8,8,0,0,0-8,8v80a88,88,0,0,0,176,0V64A8,8,0,0,0,208,56ZM120,215.56A72.1,72.1,0,0,1,56,144V128.44A72.1,72.1,0,0,1,120,200Zm0-66.1a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144ZM94.15,69.11c9.22-19.21,26.41-31.33,33.85-35.9,7.44,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36,88.57,88.57,0,0,0,94.15,69.11ZM200,144a72.1,72.1,0,0,1-64,71.56V200a72.1,72.1,0,0,1,64-71.56Zm0-31.63a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></svg>غذا تا الان</span><span class="az-metric__value" style="color:var(--text-3)">—</span></div></div>
+<div class="az-pond__foot"><span>آخرین ثبت دیروز ۲۱:۴۰</span><span class="az-rec"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M53.92,34.62A8,8,0,1,0,42.08,45.38L81.32,88.55l-.06.12A65,65,0,0,0,72,88a64,64,0,0,0,0,128h88a87.34,87.34,0,0,0,31.8-5.93l10.28,11.31a8,8,0,1,0,11.84-10.76ZM160,200H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.3.12A88.4,88.4,0,0,0,72,128a8,8,0,0,0,16,0,72.25,72.25,0,0,1,5.06-26.54l87,95.7A71.66,71.66,0,0,1,160,200Zm88-72a87.89,87.89,0,0,1-22.35,58.61A8,8,0,0,1,213.71,176,72,72,0,0,0,117.37,70a8,8,0,0,1-9.48-12.89A88,88,0,0,1,248,128Z"/></svg>از گوشی نرسیده</span></div></article><article class="az-pond "><div class="az-pond__head"><div><h3 class="az-pond__name">استخر ۱</h3><p class="az-pond__meta">روز ۴۵، ۲٬۵۰۰ متر مربع</p></div><span class="az-chip az-chip--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>عادی</span></div>
+<div class="az-pond__metrics"><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg>اکسیژن</span><span class="az-metric__value ">۵٫۶</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M136,153V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,128,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,104,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,128,232Z"/></svg>دما</span><span class="az-metric__value ">۲۸٫۵°</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56a87.53,87.53,0,0,0-31.85,6c-14.32-29.7-43.25-44.46-44.57-45.12a8,8,0,0,0-7.16,0c-1.33.66-30.25,15.42-44.57,45.12A87.53,87.53,0,0,0,48,56a8,8,0,0,0-8,8v80a88,88,0,0,0,176,0V64A8,8,0,0,0,208,56ZM120,215.56A72.1,72.1,0,0,1,56,144V128.44A72.1,72.1,0,0,1,120,200Zm0-66.1a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144ZM94.15,69.11c9.22-19.21,26.41-31.33,33.85-35.9,7.44,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36,88.57,88.57,0,0,0,94.15,69.11ZM200,144a72.1,72.1,0,0,1-64,71.56V200a72.1,72.1,0,0,1,64-71.56Zm0-31.63a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></svg>غذا تا الان</span><span class="az-metric__value">۱۱٫۵<small> کیلو</small></span></div></div>
+<div class="az-pond__foot"><span>دیروز ۵٫۲</span><span class="az-rec az-rec--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>رسید ۶:۱۰</span></div></article><article class="az-pond "><div class="az-pond__head"><div><h3 class="az-pond__name">استخر ۲</h3><p class="az-pond__meta">روز ۴۵، ۲٬۵۰۰ متر مربع</p></div><span class="az-chip az-chip--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>عادی</span></div>
+<div class="az-pond__metrics"><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg>اکسیژن</span><span class="az-metric__value ">۵٫۴</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M136,153V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,128,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,104,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,128,232Z"/></svg>دما</span><span class="az-metric__value ">۲۸٫۷°</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56a87.53,87.53,0,0,0-31.85,6c-14.32-29.7-43.25-44.46-44.57-45.12a8,8,0,0,0-7.16,0c-1.33.66-30.25,15.42-44.57,45.12A87.53,87.53,0,0,0,48,56a8,8,0,0,0-8,8v80a88,88,0,0,0,176,0V64A8,8,0,0,0,208,56ZM120,215.56A72.1,72.1,0,0,1,56,144V128.44A72.1,72.1,0,0,1,120,200Zm0-66.1a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144ZM94.15,69.11c9.22-19.21,26.41-31.33,33.85-35.9,7.44,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36,88.57,88.57,0,0,0,94.15,69.11ZM200,144a72.1,72.1,0,0,1-64,71.56V200a72.1,72.1,0,0,1,64-71.56Zm0-31.63a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></svg>غذا تا الان</span><span class="az-metric__value">۱۱٫۰<small> کیلو</small></span></div></div>
+<div class="az-pond__foot"><span>دیروز ۵٫۳</span><span class="az-rec az-rec--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>رسید ۶:۱۲</span></div></article><article class="az-pond "><div class="az-pond__head"><div><h3 class="az-pond__name">استخر ۵</h3><p class="az-pond__meta">روز ۳۸، ۳٬۰۰۰ متر مربع</p></div><span class="az-chip az-chip--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>عادی</span></div>
+<div class="az-pond__metrics"><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg>اکسیژن</span><span class="az-metric__value ">۵٫۰</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M136,153V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,128,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,104,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,128,232Z"/></svg>دما</span><span class="az-metric__value ">۲۹٫۰°</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56a87.53,87.53,0,0,0-31.85,6c-14.32-29.7-43.25-44.46-44.57-45.12a8,8,0,0,0-7.16,0c-1.33.66-30.25,15.42-44.57,45.12A87.53,87.53,0,0,0,48,56a8,8,0,0,0-8,8v80a88,88,0,0,0,176,0V64A8,8,0,0,0,208,56ZM120,215.56A72.1,72.1,0,0,1,56,144V128.44A72.1,72.1,0,0,1,120,200Zm0-66.1a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144ZM94.15,69.11c9.22-19.21,26.41-31.33,33.85-35.9,7.44,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36,88.57,88.57,0,0,0,94.15,69.11ZM200,144a72.1,72.1,0,0,1-64,71.56V200a72.1,72.1,0,0,1,64-71.56Zm0-31.63a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></svg>غذا تا الان</span><span class="az-metric__value">۸٫۵<small> کیلو</small></span></div></div>
+<div class="az-pond__foot"><span>دیروز ۴٫۹</span><span class="az-rec az-rec--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>رسید ۶:۲۸</span></div></article><article class="az-pond is-empty"><div class="az-pond__head"><div><h3 class="az-pond__name">استخر ۷</h3><p class="az-pond__meta">بدون دوره، آخرین برداشت ۲۸ مرداد</p></div><span class="az-chip az-chip--neutral"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176,128a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,128Zm56,0A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>بدون دوره</span></div>
+<div class="az-pond__foot"><span>دوره تازه ۷ آبان، ۱۸۰٬۰۰۰ پست‌لارو</span><button class="az-btn az-btn--gray az-btn--sm">برنامه دوره</button></div></article></div></section>
+<section><div class="hp-sh hp-sh--small"><div class="hp-sh__text"><h2>گوشی‌های مزرعه</h2></div><button class="az-btn az-btn--plain az-btn--sm">مدیریت</button></div><div class="az-list hp-plain">
+<div class="az-li is-two has-icon"><span class="az-li__lead"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z"/></svg></span><span class="az-li__body"><span class="az-li__title">علی رضایی، کارشناس</span><span class="az-li__sub">iPhone 13، آخرین ارسال ۶:۳۲</span></span><span class="az-rec az-rec--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>همه رسید</span></div>
+<div class="az-li is-two has-icon"><span class="az-li__lead"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z"/></svg></span><span class="az-li__body"><span class="az-li__title">مریم احمدی، انباردار</span><span class="az-li__sub">Galaxy A54، دیروز ۱۸:۰۵</span></span><span class="az-rec"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180ZM128,72c-22.06,0-40,16.15-40,36v4a8,8,0,0,0,16,0v-4c0-11,10.77-20,24-20s24,9,24,20-10.77,20-24,20a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-.72c18.24-3.35,32-17.9,32-35.28C168,88.15,150.06,72,128,72Zm104,56A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>نامعلوم</span></div>
+</div></section>
+</div></div>
+<div class="az-dock"><nav class="az-tabbar" aria-label="زبانه‌ها"><a class="az-tab" href="#" aria-current="page"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></svg><span>امروز</span></a><a class="az-tab" href="#" ><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216ZM172.42,72.84l-64,32a8.05,8.05,0,0,0-3.58,3.58l-32,64A8,8,0,0,0,80,184a8.1,8.1,0,0,0,3.58-.84l64-32a8.05,8.05,0,0,0,3.58-3.58l32-64a8,8,0,0,0-10.74-10.74ZM138,138,97.89,158.11,118,118l40.15-20.07Z"/></svg><span>مشاور</span></a><a class="az-tab" href="#" ><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M222.16,177.25a8,8,0,0,1-1,11.25c-17.36,14.39-32.86,19.5-47,19.5-18.58,0-34.82-8.82-49.93-17-25.35-13.76-47.24-25.64-79.07.74a8,8,0,1,1-10.22-12.31c40.17-33.28,70.32-16.92,96.93-2.48,25.35,13.75,47.24,25.63,79.07-.74A8,8,0,0,1,222.16,177.25Zm-11.27-57c-31.83,26.38-53.72,14.5-79.07.74-26.61-14.43-56.76-30.79-96.93,2.49a8,8,0,0,0,10.22,12.31c31.83-26.38,53.72-14.5,79.07-.74,15.11,8.19,31.35,17,49.93,17,14.14,0,29.64-5.11,47-19.5a8,8,0,1,0-10.22-12.31ZM45.11,79.8c31.83-26.37,53.72-14.49,79.07-.74,15.11,8.2,31.35,17,49.93,17,14.14,0,29.64-5.12,47-19.5a8,8,0,1,0-10.22-12.31c-31.83,26.38-53.72,14.5-79.07.74C105.21,50.58,75.06,34.22,34.89,67.5A8,8,0,1,0,45.11,79.8Z"/></svg><span class="az-count">۱</span><span>استخرها</span></a><a class="az-tab" href="#" ><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M80,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H88A8,8,0,0,1,80,64Zm136,56H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,64H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM44,52A12,12,0,1,0,56,64,12,12,0,0,0,44,52Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,116Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,180Z"/></svg><span>بیشتر</span></a></nav></div>
+</div></div></div></div>
+<div class="hp-stage" id="v-desktop" hidden><div class="hp-fit"><div class="hp-inner hp-desk-frame"><div class="az-desk hp-desk" style="display:flex;width:1440px;min-height:900px;border-radius:0;box-shadow:none">
+<aside class="az-side"><div class="az-side__brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDI0IDEwMjQiIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiPjx0aXRsZT5BYnppeWFyIFk3IMKrSUNPTsK7IMK3IEVZRSBCQUNLIEFORCBVUCBQcmltYXJ5IGljb248L3RpdGxlPjxwYXRoIGQ9Ik0yNDEuNzM0LDAuMDAwIEw3ODIuMjY2LDAuMDAwIEEyNDEuNzM0LDI0MS43MzQgMCAwIDEgMTAyNC4wMDAsMjQxLjczNCBMMTAyNC4wMDAsNzgyLjI2NiBBMjQxLjczNCwyNDEuNzM0IDAgMCAxIDc4Mi4yNjYsMTAyNC4wMDAgTDI0MS43MzQsMTAyNC4wMDAgQTI0MS43MzQsMjQxLjczNCAwIDAgMSAwLjAwMCw3ODIuMjY2IEwwLjAwMCwyNDEuNzM0IEEyNDEuNzM0LDI0MS43MzQgMCAwIDEgMjQxLjczNCwwLjAwMFoiIGZpbGw9IiMwOUI3REMiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjQuMjYxLC0zMS4yNjkpIHNjYWxlKDEuMDMzMjQ0KSI+PHBhdGggZD0iTTQxNC4yNTA1LDI3MS4yNzcwIEE0LjAwMzgsNC4wMDM4IDAgMCAxIDQxNi45NTE0LDI2Ni45MTc2IEEyNjkuODQ1NCwyNjkuODQ1NCAwIDAgMSA2MzYuNjc1NSwyODkuMDcxNSBBMTg0OS41NDc1LDE4NDkuNTQ3NSAwIDAgMSA3MTkuMTU4OSwzMzkuNDM2OSBBMTMxLjEwOTMsMTMxLjEwOTMgMCAwIDAgNzg4LjY2MjgsMzYwLjQ2MDIgQTQ0LjQwMjksNDQuNDAyOSAwIDAgMCA4MjYuODA1OCwzMzkuNzQ0MiBBNDQuNDAyOSw0NC40MDI5IDAgMCAwIDgyOS4wNTc1LDI5Ni4zOTcxIEE3MS44NDU0LDcxLjg0NTQgMCAwIDAgNzc5Ljk3MjQsMjU4LjAyMzYgQTQuNTE1Niw0LjUxNTYgMCAwIDEgNzc2LjU0NjcsMjU0LjY3MjggQTQuNTE1Niw0LjUxNTYgMCAwIDEgNzc4LjA2MzksMjUwLjEyNzQgQTQuNTE1Niw0LjUxNTYgMCAwIDEgNzgyLjgxNTQsMjQ5LjUwNjAgQTIzOS4yNTg5LDIzOS4yNTg5IDAgMCAxIDgyNS42Mzk1LDI3NC43OTIyIEE1Ni40ODE0LDU2LjQ4MTQgMCAwIDEgODQ2LjQ5MzIsMzM1LjExNjQgQTU2LjQ4MTQsNTYuNDgxNCAwIDAgMSA3OTcuNzg2NywzNzYuMzY2NCBBMTQ3Ljg3MDEsMTQ3Ljg3MDEgMCAwIDEgNjk4LjQyNDIsMzUwLjc3NDkgQTc5Ni43Nzc2LDc5Ni43Nzc2IDAgMCAwIDU4Ny41MTE1LDI4Ni40MDkwIEEyMzkuMjU4OSwyMzkuMjU4OSAwIDAgMCA0MTYuNzI2NiwyNzIuODY4MyBBMS45NDUzLDEuOTQ1MyAwIDAgMSA0MTUuMTIzNCwyNzIuNjM4NSBBMS45NDUzLDEuOTQ1MyAwIDAgMSA0MTQuMjQ5NywyNzEuMjc0N1oiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCBkPSJNNjg0LjU2NzgsMjA1LjI2NTYgQTIuNzkwOCwyLjc5MDggMCAwIDEgNjg2LjQ4NDYsMjAyLjU2NTQgQTE2Ni43NzM2LDE2Ni43NzM2IDAgMCAxIDg4MC4xMzc3LDI3Mi42MTE1IEE5MS4zODg4LDkxLjM4ODggMCAwIDEgODkwLjQwOTIsMzQ2LjQzODkgQTkxLjM4ODgsOTEuMzg4OCAwIDAgMSA4NDIuMjgzOCw0MDMuMzU5MyBBMTQ3Ljg3MDEsMTQ3Ljg3MDEgMCAwIDEgNzM2LjU2NTUsNDEyLjA1MDMgQTguMjQwNSw4LjI0MDUgMCAwIDAgNzI3LjM2NTYsNDE1LjQyOTkgQTEwMy4wNzE4LDEwMy4wNzE4IDAgMCAxIDY4OC40NDkwLDQ1MC40MTUxIEEzNDMuMjQ4NiwzNDMuMjQ4NiAwIDAgMSA1MTQuOTkwNyw0ODguMTIwNCBBNzEuODQ1NCw3MS44NDU0IDAgMCAxIDQ2NC44MDk2LDQ2NC4yMDU5IEEyMTIuMTM5MywyMTIuMTM5MyAwIDAgMSA0MTQuMTQ3NiwzNTkuODE4MyBBNTAuMDc5Myw1MC4wNzkzIDAgMCAxIDQyMy45NjI3LDMyMC4zMjM5IEE1MC4wNzkzLDUwLjA3OTMgMCAwIDEgNDU5Ljg2MjUsMzAxLjE1NzggQTI2OS44NDU0LDI2OS44NDU0IDAgMCAxIDU5My44MzM4LDMyNS45ODgwIEExNjEyNS4zNzcyLDE2MTI1LjM3NzIgMCAwIDEgNjI4LjY4MTksMzQyLjM4MDIgQTUuMDkyOSw1LjA5MjkgMCAwIDEgNjMxLjMzMTEsMzQ1LjM0ODcgQTUuMDkyOSw1LjA5MjkgMCAwIDEgNjMxLjAzNzEsMzQ5LjMxNjQgQTMyLjU3MjUsMzIuNTcyNSAwIDAgMCA2MzIuOTk0NCwzODIuNDMxNiBBMzIuNTcyNSwzMi41NzI1IDAgMCAwIDY2Mi45NjIxLDM5Ni42NTc1IEEzMi41NzI1LDMyLjU3MjUgMCAwIDAgNjg5Ljg1NzUsMzc3LjIzOTAgQTUuMDkyOSw1LjA5MjkgMCAwIDEgNjkyLjc0NjAsMzc0LjUwMjggQTUuMDkyOSw1LjA5MjkgMCAwIDEgNjk2LjcyMDcsMzc0LjY3ODkgQTE2MTI1LjM3NzIsMTYxMjUuMzc3MiAwIDAgMSA3MDguODY3NywzODAuNDg2MiBBMTg4LjA5MzcsMTg4LjA5MzcgMCAwIDAgNzkyLjE0NzIsMzk4LjkwNTAgQTgxLjAzMDAsODEuMDMwMCAwIDAgMCA4NjQuMDI2OCwzNTMuNTEyMCBBODEuMDMwMCw4MS4wMzAwIDAgMCAwIDg1NS44MDEyLDI2OC44OTgwIEExNjYuNzczNiwxNjYuNzczNiAwIDAgMCA2ODYuNjY5MSwyMDYuOTMxMSBBMS43MjQ4LDEuNzI0OCAwIDAgMSA2ODUuMjI3MCwyMDYuNjAyOSBBMS43MjQ4LDEuNzI0OCAwIDAgMSA2ODQuNTY5MywyMDUuMjc4M1oiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCBkPSJNMzk5LjkxMjQsMzI1LjU0NDIgQTQuMDAzOCw0LjAwMzggMCAwIDEgNDAwLjM2NzEsMzI5LjU4OTUgQTU2LjQ4MTQsNTYuNDgxNCAwIDAgMCAzOTYuMTM0MSwzNjEuNjAyOSBBMjEyLjEzOTMsMjEyLjEzOTMgMCAwIDAgNDU2LjAyMjIsNDc4LjU0NjMgQTguMjQwNSw4LjI0MDUgMCAwIDEgNDU3LjE1NzksNDg4LjgyMjAgQTU2LjQ4MTQsNTYuNDgxNCAwIDAgMSAzOTMuMDAxMCw1MTIuNDQyNyBBMTg4LjA5MzcsMTg4LjA5MzcgMCAwIDEgMjg3LjIwNzEsNDMwLjAzNjkgQTQ0LjQwMjksNDQuNDAyOSAwIDAgMSAyOTQuMTM3NiwzNzUuMjkzNiBBMTg4LjA5MzcsMTg4LjA5MzcgMCAwIDEgMzk2LjA4NDUsMzIzLjk5OTAgQTQuMDAzOCw0LjAwMzggMCAwIDEgMzk5LjkxMzIsMzI1LjU0NTJaIiBmaWxsPSIjRkZGRkZGIi8+PHBhdGggZD0iTTI2MS43MzE4LDQxOS4yODcwIEE3LjMwNjUsNy4zMDY1IDAgMCAxIDI2NC45Mzc0LDQyMi42ODI3IEExODguMDkzNywxODguMDkzNyAwIDAgMCAzOTMuNTQ1MCw1MjcuMzI4MyBBMTAuNDgyMSwxMC40ODIxIDAgMCAxIDQwMC4xOTQyLDUzMi4xNzYwIEExMC40ODIxLDEwLjQ4MjEgMCAwIDEgNDAxLjI5NDQsNTQwLjMzMDkgQTU2LjQ4MTQsNTYuNDgxNCAwIDAgMSAzNzEuODgxOCw1NzUuOTM2NCBBMTY2Ljc3MzYsMTY2Ljc3MzYgMCAwIDEgMjM0LjExMjYsNTgwLjUwNDQgQTUwLjA3OTMsNTAuMDc5MyAwIDAgMSAyMDMuNTM3NSw1MjguNDk2OCBBMTg4LjA5MzcsMTg4LjA5MzcgMCAwIDEgMjUzLjk5ODAsNDIwLjU0NzIgQTYuNDc4Myw2LjQ3ODMgMCAwIDEgMjYxLjczODIsNDE5LjI4OTBaIiBmaWxsPSIjRkZGRkZGIi8+PHBhdGggZD0iTTIxNC42MTMxLDU4OC45MDM4IEE1Ljc0NDAsNS43NDQwIDAgMCAxIDIxOC44NDU4LDU4OS40MDAwIEExNjYuNzczNiwxNjYuNzczNiAwIDAgMCAzODQuMzkyNyw1ODUuNjMzMCBBOC4yNDA1LDguMjQwNSAwIDAgMSAzOTAuNjczMyw1ODQuNzA0MyBBOC4yNDA1LDguMjQwNSAwIDAgMSAzOTUuNzUwMSw1ODguNTE2NSBBNTYuNDgxNCw1Ni40ODE0IDAgMCAxIDM5MS43OTgzLDY1MS41OTk2IEExNjYuNzczNiwxNjYuNzczNiAwIDAgMSAyOTkuMjkxNiw3MTEuODI1MyBBNDQuNDAyOSw0NC40MDI5IDAgMCAxIDI1NC44MTE0LDY5Ny4zMzA4IEExODguMDkzNywxODguMDkzNyAwIDAgMSAyMTEuMjk1MCw1OTMuNjg3MSBBNC41MTU2LDQuNTE1NiAwIDAgMSAyMTQuNjE1Miw1ODguOTAzMFoiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCBkPSJNMjk1LjM3MTksNzI4LjYwNzYgQTIuNDc0NSwyLjQ3NDUgMCAwIDEgMjk3LjI1ODEsNzI3LjA0NDcgQTE2Ni43NzM2LDE2Ni43NzM2IDAgMCAwIDQxMy4zNTYyLDY0NS4xOTE3IEExLjk0NTMsMS45NDUzIDAgMCAxIDQxNC41Mzg3LDY0NC4yNzUyIEExLjk0NTMsMS45NDUzIDAgMCAxIDQxNi4wMjIxLDY0NC40NjkyIEE3MS44NDU0LDcxLjg0NTQgMCAwIDEgNDUwLjA3MzcsNzIyLjYyNzkgQTEzMS4xMDkzLDEzMS4xMDkzIDAgMCAxIDQxOC44MTk5LDc4Mi4xNDMzIEEzMC45NTA3LDMwLjk1MDcgMCAwIDEgMzkwLjY4NzcsNzkxLjY5NzAgQTE0Ny44NzAxLDE0Ny44NzAxIDAgMCAxIDI5NS44MDMwLDczMS45MjQxIEEzLjU1MDAsMy41NTAwIDAgMCAxIDI5NS4zNzE3LDcyOC42MDgxWiIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIGQ9Ik00MzAuMjQ2MSw3OTMuODExNSBBNS43NDQwLDUuNzQ0MCAwIDAgMSA0MzEuNjE4Miw3ODcuODU0NSBBMTE2LjI0ODMsMTE2LjI0ODMgMCAwIDAgNDY1LjYzNjMsNjk4LjYyNTkgQTcuMzA2NSw3LjMwNjUgMCAwIDEgNDY4LjEwNDMsNjkyLjcwOTAgQTcuMzA2NSw3LjMwNjUgMCAwIDEgNDc0LjI4NzYsNjkxLjAxNTcgQTEwMy4wNzE4LDEwMy4wNzE4IDAgMCAxIDUyOC43NDM1LDcyMC4xNDEzIEE0NC40MDI5LDQ0LjQwMjkgMCAwIDEgNTM5Ljk3NDEsNzYyLjUyNjggQTQ0LjQwMjksNDQuNDAyOSAwIDAgMSA1MDkuMzMwOSw3OTMuODkwMCBBMTY2Ljc3MzYsMTY2Ljc3MzYgMCAwIDEgNDM1LjI4MjEsNzk4LjA2OTAgQTYuNDc4Myw2LjQ3ODMgMCAwIDEgNDMwLjI0NTcsNzkzLjgxMDBaIiBmaWxsPSIjRkZGRkZGIi8+PHBhdGggZD0iTTU1MC4wNzEwLDcyNC40MTY1IEE1Ljc0NDAsNS43NDQwIDAgMCAxIDU0NS42NzE5LDcyMC42ODc1IEE1Ljc0NDAsNS43NDQwIDAgMCAxIDU0Ni43MjgwLDcxNS4wMTgwIEEzODcuMTI5MCwzODcuMTI5MCAwIDAgMSA2MjkuODIyMSw2NDIuNDY4MiBBMTMxLjEwOTMsMTMxLjEwOTMgMCAwIDEgNjk0LjY3NTMsNjIxLjU1NjggQTE5LjEyODYsMTkuMTI4NiAwIDAgMSA3MDkuOTI2OSw2MjcuOTczNCBBMTkuMTI4NiwxOS4xMjg2IDAgMCAxIDcxNC40NjgyLDY0My44ODQ0IEE4MS4wMzAwLDgxLjAzMDAgMCAwIDEgNjkxLjE3MTEsNjg4LjI0NTQgQTI3LjQ0MjUsMjcuNDQyNSAwIDAgMSA2NzIuMzU4Niw2OTYuMDM5NiBBMjY5Ljg0NTQsMjY5Ljg0NTQgMCAwIDAgNTU3LjM0MDUsNzIzLjM5OTMgQTExLjgyMjEsMTEuODIyMSAwIDAgMSA1NTAuMDY3Myw3MjQuNDEzN1oiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCBkPSJNNTUzLjgxNTksNzM3LjEzNzcgQTMuNTUwMCwzLjU1MDAgMCAwIDEgNTU1LjkwODEsNzMzLjE0MzcgQTMwNC4zNDIwLDMwNC4zNDIwIDAgMCAxIDY1MS40MTEwLDcwOS45NzA5IEExMTYuMjQ4MywxMTYuMjQ4MyAwIDAgMSA3MTcuMTQ1Niw3MjQuNTI2NiBBMjEuNTc0MCwyMS41NzQwIDAgMCAxIDcyNy43OTQ5LDczOS40MDg4IEEyMS41NzQwLDIxLjU3NDAgMCAwIDEgNzIzLjE4MDksNzU3LjExNzYgQTgxLjAzMDAsODEuMDMwMCAwIDAgMSA2ODEuNzI3Niw3ODMuNjQ5OCBBMjQuMzMxOSwyNC4zMzE5IDAgMCAxIDY2MS4yMDQ3LDc3OS44NjM1IEEyMTIuMTM5MywyMTIuMTM5MyAwIDAgMCA1NTcuNzkyMSw3NDAuNzA0OCBBNC41MTU2LDQuNTE1NiAwIDAgMSA1NTMuODE0Nyw3MzcuMTMyNVoiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCBkPSJNNTU1LjQyNzYsNzUyLjY0NTEgQTUuNzQ0MCw1Ljc0NDAgMCAwIDEgNTYwLjcxMzksNzUwLjkwNTggQTI2OS44NDU0LDI2OS44NDU0IDAgMCAxIDYxMy44MDE0LDc2Ni43ODg2IEExMTYuMjQ4MywxMTYuMjQ4MyAwIDAgMSA2NjguMzE4OCw4MTMuMzc0NSBBNTYuNDgxNCw1Ni40ODE0IDAgMCAxIDY3Ni4yNDEwLDgzNi4wOTgwIEExMy4zMzM0LDEzLjMzMzQgMCAwIDEgNjY1LjY3MzgsODUwLjc2ODEgQTM5LjM2OTksMzkuMzY5OSAwIDAgMSA2NTAuMzEyNSw4NTAuODQ3OCBBMTAzLjA3MTgsMTAzLjA3MTggMCAwIDEgNjA5LjY0MjUsODMzLjI3OTYgQTIxMi4xMzkzLDIxMi4xMzkzIDAgMCAxIDU1My40NjQ5LDc3My4xMjIwIEExNi45NjA0LDE2Ljk2MDQgMCAwIDEgNTU1LjQyOTEsNzUyLjY0NDZaIiBmaWxsPSIjRkZGRkZGIi8+PHBhdGggZD0iTTQ4My4xNjg5LDQ5NS42OTQxIEE1LjA5MjksNS4wOTI5IDAgMCAxIDQ4OS43NDU3LDQ5NC4yOTg2IEEyNC4zMzE5LDI0LjMzMTkgMCAwIDAgNTAwLjYxMTcsNDk3LjM5MzkgQTE5LjEyODYsMTkuMTI4NiAwIDAgMSA1MTEuMzkxNCw1MDEuMjk5MiBBMjEyLjEzOTMsMjEyLjEzOTMgMCAwIDEgNTM1Ljg4MjksNTIzLjE5MjYgQTYzLjcwMTgsNjMuNzAxOCAwIDAgMSA1NDkuNDk0NCw1ODkuNzAyNyBBMTkuMTI4NiwxOS4xMjg2IDAgMCAxIDU0Ny4wNDEyLDU5NC4yNDI3IEE1LjA5MjksNS4wOTI5IDAgMCAxIDU0MC45NzA4LDU5NS45NDEwIEE1LjA5MjksNS4wOTI5IDAgMCAxIDUzNy44OTg4LDU5MC40MzY4IEE1Ni40ODE0LDU2LjQ4MTQgMCAwIDEgNTM3Ljg5ODgsNTkwLjQzNjcgQTYzLjcwMTgsNjMuNzAxOCAwIDAgMCA1MTcuOTU5MCw1MzMuMzY5MiBBMjEyLjEzOTMsMjEyLjEzOTMgMCAwIDAgNTAxLjczOTMsNTE5Ljk2NDQgQTE0Ny44NzAxLDE0Ny44NzAxIDAgMCAxIDQ4My42OTkxLDUwNC4wNjM2IEE2LjQ3ODMsNi40NzgzIDAgMCAxIDQ4My4xNzA2LDQ5NS42OTUwWiIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIGQ9Ik02MDIuMTY1NSw1ODMuNTczOSBBNC4wMDM4LDQuMDAzOCAwIDAgMSA1OTguODk4NSw1ODIuODU1NSBBNC4wMDM4LDQuMDAzOCAwIDAgMSA1OTcuMzE3MCw1NzkuOTA4MCBBODEuMDMwMCw4MS4wMzAwIDAgMCAwIDU1NS4wOTM5LDUxMy42NzMyIEE3MDYuNDY0Myw3MDYuNDY0MyAwIDAgMSA1NDMuMzYxNyw1MDcuMTYwNCBBNS4wOTI5LDUuMDkyOSAwIDAgMSA1NDAuODM1MSw1MDIuMDAzMiBBNS4wOTI5LDUuMDkyOSAwIDAgMSA1NDQuNzE3Nyw0OTcuNzcxNyBBMzkuMzY5OSwzOS4zNjk5IDAgMCAxIDU3NS40NjkyLDUwMy4zMjcwIEE4MS4wMzAwLDgxLjAzMDAgMCAwIDEgNjA1LjYwMTQsNTQwLjEyNzcgQTU2LjQ4MTQsNTYuNDgxNCAwIDAgMSA2MDYuOTM0OSw1NzkuMjgyNCBBNi40NzgzLDYuNDc4MyAwIDAgMSA2MDIuMTY0Nyw1ODMuNTczNloiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCBkPSJNNjYyLjIxMDAsNTY0LjMxMjggQTQuMDAzOCw0LjAwMzggMCAwIDEgNjU5LjA2NjMsNTYzLjgyODYgQTQuMDAzOCw0LjAwMzggMCAwIDEgNjU3LjI2NzYsNTYxLjIwNTIgQTgxLjAzMDAsODEuMDMwMCAwIDAgMCA2MDEuNjE2NSw0OTkuMjc5NiBBNS4wOTI5LDUuMDkyOSAwIDAgMSA1OTguMDI1Niw0OTQuNTE0NSBBNS4wOTI5LDUuMDkyOSAwIDAgMSA2MDEuNDIzNSw0ODkuNjA5OSBBMzQuOTA3NCwzNC45MDc0IDAgMCAxIDYyMy40NjUxLDQ4OS4yMTczIEE2My43MDE4LDYzLjcwMTggMCAwIDEgNjY3LjYwNTMsNTU4LjE4MTcgQTcuMzA2NSw3LjMwNjUgMCAwIDEgNjYyLjIwNzAsNTY0LjMxMzNaIiBmaWxsPSIjRkZGRkZGIi8+PHBhdGggZD0iTTY4NC4zMzE5LDM2NC4yMjAwIEEyNC4zMzE5LDI0LjMzMTkgMCAwIDEgNjYwLjAwMDAsMzg4LjU1MTkgQTI0LjMzMTksMjQuMzMxOSAwIDAgMSA2MzUuNjY4MSwzNjQuMjIwMCBBMjQuMzMxOSwyNC4zMzE5IDAgMCAxIDY2MC4wMDAwLDMzOS44ODgxIEEyNC4zMzE5LDI0LjMzMTkgMCAwIDEgNjg0LjMzMTksMzY0LjIyMDBaIiBmaWxsPSIjMEIxMjIwIi8+PC9nPjwvc3ZnPg==" alt="">آبزیار</div>
+<span class="az-farm" style="margin-inline:4px;margin-block-end:8px;align-self:flex-start;height:36px">مزرعه نمونه<svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></span>
+<a class="item" href="#" aria-current="page"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></svg><span>امروز</span></a><a class="item" href="#" ><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216ZM172.42,72.84l-64,32a8.05,8.05,0,0,0-3.58,3.58l-32,64A8,8,0,0,0,80,184a8.1,8.1,0,0,0,3.58-.84l64-32a8.05,8.05,0,0,0,3.58-3.58l32-64a8,8,0,0,0-10.74-10.74ZM138,138,97.89,158.11,118,118l40.15-20.07Z"/></svg><span>مشاور هوشمند</span></a><a class="item" href="#" ><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M222.16,177.25a8,8,0,0,1-1,11.25c-17.36,14.39-32.86,19.5-47,19.5-18.58,0-34.82-8.82-49.93-17-25.35-13.76-47.24-25.64-79.07.74a8,8,0,1,1-10.22-12.31c40.17-33.28,70.32-16.92,96.93-2.48,25.35,13.75,47.24,25.63,79.07-.74A8,8,0,0,1,222.16,177.25Zm-11.27-57c-31.83,26.38-53.72,14.5-79.07.74-26.61-14.43-56.76-30.79-96.93,2.49a8,8,0,0,0,10.22,12.31c31.83-26.38,53.72-14.5,79.07-.74,15.11,8.19,31.35,17,49.93,17,14.14,0,29.64-5.11,47-19.5a8,8,0,1,0-10.22-12.31ZM45.11,79.8c31.83-26.37,53.72-14.49,79.07-.74,15.11,8.2,31.35,17,49.93,17,14.14,0,29.64-5.12,47-19.5a8,8,0,1,0-10.22-12.31c-31.83,26.38-53.72,14.5-79.07.74C105.21,50.58,75.06,34.22,34.89,67.5A8,8,0,1,0,45.11,79.8Z"/></svg><span>استخرها</span></a><a class="item" href="#" ><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44-29.77,16.3-80.35-44ZM128,120,47.66,76l33.9-18.56,80.34,44ZM40,90l80,43.78v85.79L40,175.82Zm176,85.78h0l-80,43.79V133.82l32-17.51V152a8,8,0,0,0,16,0V107.55L216,90v85.77Z"/></svg><span>انبار</span></a><a class="item" href="#" ><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"/></svg><span>هشدارها</span><span class="az-count">۱</span></a><div class="az-side__sec">مزرعه</div><a class="item" href="#"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"/></svg><span>کارکنان و گوشی‌ها</span></a><a class="item" href="#"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg><span>مشاورها</span></a><a class="item" href="#"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168,152a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,152Zm-8-40H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm56-64V216a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V48A16,16,0,0,1,56,32H92.26a47.92,47.92,0,0,1,71.48,0H200A16,16,0,0,1,216,48ZM96,64h64a32,32,0,0,0-64,0ZM200,48H173.25A47.93,47.93,0,0,1,176,64v8a8,8,0,0,1-8,8H88a8,8,0,0,1-8-8V64a47.93,47.93,0,0,1,2.75-16H56V216H200Z"/></svg><span>در انتظار بررسی</span><span class="az-count az-count--neutral">۲</span></a><a class="item" href="#"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"/></svg><span>مزرعه و استخرها</span></a><a class="item" href="#"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M72,104a8,8,0,0,1,8-8h96a8,8,0,0,1,0,16H80A8,8,0,0,1,72,104Zm8,40h96a8,8,0,0,0,0-16H80a8,8,0,0,0,0,16ZM232,56V208a8,8,0,0,1-11.58,7.15L192,200.94l-28.42,14.21a8,8,0,0,1-7.16,0L128,200.94,99.58,215.15a8,8,0,0,1-7.16,0L64,200.94,35.58,215.15A8,8,0,0,1,24,208V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56Zm-16,0H40V195.06l20.42-10.22a8,8,0,0,1,7.16,0L96,199.06l28.42-14.22a8,8,0,0,1,7.16,0L160,199.06l28.42-14.22a8,8,0,0,1,7.16,0L216,195.06Z"/></svg><span>اشتراک آبزیار</span></a>
+<div style="flex:1"></div>
+<div class="az-row" style="gap:10px;padding:8px;flex-wrap:nowrap"><span class="az-avatar az-avatar--sm">ح</span><span class="az-col" style="gap:0;min-width:0"><b style="font-size:14px;line-height:20px">حسین کریمی</b><span class="az-mute" style="font-size:12px;line-height:18px">صاحب مزرعه</span></span></div>
+</aside>
+<main style="flex:1;display:flex;flex-direction:column;min-width:0">
+<div class="az-dhead" style="height:88px"><div class="az-col" style="gap:0;flex:1"><h1 style="font-size:28px;line-height:40px">امروز</h1><span style="font-size:14px;line-height:22px;color:var(--text-2)">سه‌شنبه ۶ آبان ۱۴۰۵، ساعت ۸:۱۰</span></div>
+<span class="az-rec"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z"/></svg>داده تا ۶:۳۲ رسیده است</span>
+<button class="az-btn az-btn--gray az-btn--desk"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg>گزارش روز</button></div>
+<div class="hp-sections hp-sections--desk" style="padding:0 32px 40px">
+<div class="az-banner az-banner--solid" role="alert" style="align-items:center"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M120,136V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0ZM232,91.55v72.9a15.86,15.86,0,0,1-4.69,11.31l-51.55,51.55A15.86,15.86,0,0,1,164.45,232H91.55a15.86,15.86,0,0,1-11.31-4.69L28.69,175.76A15.86,15.86,0,0,1,24,164.45V91.55a15.86,15.86,0,0,1,4.69-11.31L80.24,28.69A15.86,15.86,0,0,1,91.55,24h72.9a15.86,15.86,0,0,1,11.31,4.69l51.55,51.55A15.86,15.86,0,0,1,232,91.55Zm-16,0L164.45,40H91.55L40,91.55v72.9L91.55,216h72.9L216,164.45ZM128,160a12,12,0,1,0,12,12A12,12,0,0,0,128,160Z"/></svg><div class="az-banner__body"><span class="az-banner__title">استخر ۳: اکسیژن ۲٫۸ در ساعت ۶:۱۵</span><span class="az-banner__text">زیر آستانه ۴٫۰. علی رضایی هواده ۲ را ساعت ۶:۱۸ روشن کرد؛ اندازه‌گیری بعدی ۹:۰۰.</span></div><div class="az-banner__actions" style="margin:0;flex:none"><button class="az-btn az-btn--primary az-btn--desk">دیدن استخر ۳</button><button class="az-btn az-btn--gray az-btn--desk">تماس با علی رضایی</button></div></div>
+<section><div class="hp-sh"><span class="hp-sh__icon hp-sh__icon--sum"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM200,192H56a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v76.69l34.34-34.35a8,8,0,0,1,11.32,0L128,132.69,172.69,88H144a8,8,0,0,1,0-16h48a8,8,0,0,1,8,8v48a8,8,0,0,1-16,0V99.31l-50.34,50.35a8,8,0,0,1-11.32,0L104,131.31l-40,40V176H200a8,8,0,0,1,0,16Z"/></svg></span><div class="hp-sh__text"><h2>خلاصه مزرعه</h2><p>۷ استخر در دوره، ۱ استخر بدون دوره</p></div></div><div class="hp-sum"><div class="hp-sum__cell"><span class="az-kpi__label">زی‌توده کل<span class="az-chip az-chip--neutral az-chip--sm">تخمینی</span></span><div class="az-row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><span class="az-kpi__value">۱۰٫۶<small>تن</small></span><svg class="az-chart" style="width:96px;flex:none" viewBox="0 0 96 28" aria-hidden="true"><polyline class="spark" points="94.0,25.0 78.7,21.3 63.3,17.7 48.0,15.2 32.7,11.6 17.3,6.7 2.0,3.0"/><circle class="o2-dot" cx="2.0" cy="3.0" r="3"/></svg></div><span class="az-kpi__delta up"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M240,56v64a8,8,0,0,1-16,0V75.31l-82.34,82.35a8,8,0,0,1-11.32,0L96,123.31,29.66,189.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0L136,140.69,212.69,64H168a8,8,0,0,1,0-16h64A8,8,0,0,1,240,56Z"/></svg>۰٫۹ تن بیشتر از هفته پیش</span></div><div class="hp-sum__cell"><span class="az-kpi__label">غذای امروز تا الان</span><span class="az-kpi__value">۶۴<small>کیلوگرم</small></span><span class="az-kpi__delta ">وعده ۱ از ۴، برنامه روز ۲۸۱</span></div><div class="hp-sum__cell"><span class="az-kpi__label">داده امروز</span><span class="az-kpi__value">۶<small>از ۷ استخر</small></span><span class="az-kpi__delta ">استخر ۸ هنوز نرسیده</span></div><div class="hp-sum__cell"><span class="az-kpi__label">هشدار باز</span><span class="az-kpi__value">۱</span><span class="az-kpi__delta "><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M233,135a60,60,0,0,0-89.62-35.45l16.39-65.44a8,8,0,0,0-3.45-8.68A60,60,0,1,0,95.69,128.91L30.82,147.44a8,8,0,0,0-5.8,7.32,60,60,0,0,0,44.42,60.66,60.52,60.52,0,0,0,15.62,2.07,60.07,60.07,0,0,0,59.88-62l48.48,46.92a8,8,0,0,0,9.25,1.35A60,60,0,0,0,233,135Zm-121-7a16,16,0,1,1,16,16A16,16,0,0,1,112,128ZM80,76a44,44,0,0,1,62.75-39.82L127.77,96A32,32,0,0,0,99.85,112.8,43.85,43.85,0,0,1,80,76Zm27,119.57a44,44,0,0,1-65.86-34.43l59.31-16.94A32,32,0,0,0,128,160l.91,0A43.82,43.82,0,0,1,107,195.57Zm106.17-23a43.92,43.92,0,0,1-13,14.14l-44.32-42.89a31.91,31.91,0,0,0-.59-32.57,44,44,0,0,1,57.91,61.32Z"/></svg>استخر ۳، اقدام شد ۶:۱۸</span></div></div></section>
+<section><div class="hp-sh"><span class="hp-sh__icon hp-sh__icon--adv"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm51.58,57.79-32,64a4.08,4.08,0,0,1-1.79,1.79l-64,32a4,4,0,0,1-5.37-5.37l32-64a4.08,4.08,0,0,1,1.79-1.79l64-32A4,4,0,0,1,179.58,81.79Z"/></svg></span><div class="hp-sh__text"><h2>مشاور هوشمند</h2><p>برنامه فردا و پیش‌بینی استخرها</p></div><button class="az-btn az-btn--plain az-btn--sm">صفحه مشاور</button></div><section class="hp-adv hp-adv--desk" aria-label="مشاور هوشمند"><div class="hp-adv__main"><h3 class="hp-adv__title">فردا ۱ استخر اقدام لازم دارد و ۱ استخر فرصت دارد</h3><div class="hp-adv__recs">
+<div class="hp-adv__rec"><span class="hp-adv__disc hp-adv__disc--crit"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M233,135a60,60,0,0,0-89.62-35.45l16.39-65.44a8,8,0,0,0-3.45-8.68A60,60,0,1,0,95.69,128.91L30.82,147.44a8,8,0,0,0-5.8,7.32,60,60,0,0,0,44.42,60.66,60.52,60.52,0,0,0,15.62,2.07,60.07,60.07,0,0,0,59.88-62l48.48,46.92a8,8,0,0,0,9.25,1.35A60,60,0,0,0,233,135ZM130.44,147.85a20,20,0,1,1,17.41-22.29A20,20,0,0,1,130.44,147.85Z"/></svg></span><span class="az-li__body"><span class="t">استخر ۳: هواده ۲ را امشب روشن نگه دارید</span><span class="s">بازماندگی ۵ روز آینده ۷۳٪؛ با این کار ۷۵٪</span></span><svg class="az-li__chev az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg></div>
+<div class="hp-adv__rec"><span class="hp-adv__disc hp-adv__disc--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56a87.52,87.52,0,0,0-31.84,6c-14.32-29.7-43.25-44.46-44.57-45.13a8,8,0,0,0-7.16,0C123.1,17.51,94.17,32.27,79.85,62A87.52,87.52,0,0,0,48,56a8,8,0,0,0-8,8v80a88.12,88.12,0,0,0,75.48,87.1,4,4,0,0,0,4.52-4V176.27a8.18,8.18,0,0,1,7.47-8.25,8,8,0,0,1,8.53,8v51.14a4,4,0,0,0,4.52,4A88.12,88.12,0,0,0,216,144V64A8,8,0,0,0,208,56Zm-88,93.46a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144Zm8-42.1A88.61,88.61,0,0,0,94.16,69.11c9.21-19.21,26.4-31.33,33.84-35.9,7.45,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36Zm72,5a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></svg></span><span class="az-li__body"><span class="t">استخر ۱: غذای فردا ۵٪ بیشتر</span><span class="s">رشد ۸٪ بالاتر از برنامه؛ ۴۸ کیلوگرم در ۴ وعده</span></span><svg class="az-li__chev az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg></div>
+</div><span class="hp-adv__note">پیش‌بینی ۵ روزه در ۳۰ روز گذشته به‌طور میانگین ۲ درصد خطا داشته است.</span><div class="az-row" style="gap:8px"><button class="az-btn az-btn--primary az-btn--sm">برنامه فردا</button><button class="az-btn az-btn--plain az-btn--sm">همه پیش‌بینی‌ها</button></div></div><div class="hp-adv__fc"><div class="az-row" style="justify-content:space-between"><b class="hp-adv__h">پیش‌بینی استخر ۳ تا برداشت</b><span class="az-conf"><span class="bars"><i class="on"></i><i class="on"></i><i></i></span>اطمینان متوسط</span></div>
+<div class="az-facts"><div><b>۷۳٪</b><span>بازماندگی ۵ روز</span></div><div><b>۲٫۸ تن</b><span>برداشت روز ۹۵</span></div><div><b>۳٫۰ تن</b><span>با راهکار</span></div></div>
+<svg class="az-chart" direction="ltr" viewBox="0 0 452 170" role="img" aria-label="پیش‌بینی زی‌توده استخر ۳ تا برداشت در روز ۹۵: ۲٫۸ تن، با راهکار ۳٫۰ تن"><line class="grid" x1="26" x2="412" y1="142.0" y2="142.0"/><text direction="rtl" class="axis" x="418" y="146.0" text-anchor="end">۱ تن</text><line class="grid" x1="26" x2="412" y1="92.4" y2="92.4"/><text direction="rtl" class="axis" x="418" y="96.4" text-anchor="end">۲ تن</text><line class="grid" x1="26" x2="412" y1="42.8" y2="42.8"/><text direction="rtl" class="axis" x="418" y="46.8" text-anchor="end">۳ تن</text><polygon class="band" points="322.9,95.9 293.2,87.9 263.5,80.0 204.2,66.1 115.1,51.2 26.0,37.8 26.0,67.6 115.1,71.6 204.2,81.5 263.5,89.4 293.2,92.9 322.9,95.9"/><line class="today" x1="322.9" x2="322.9" y1="18" y2="142"/><text direction="rtl" class="lbl" x="318.9" y="20" text-anchor="start">امروز</text><polyline class="actual" points="382.3,111.2 340.7,99.3 322.9,95.9"/><polyline class="fc" points="322.9,95.9 293.2,90.4 263.5,84.5 204.2,73.6 115.1,61.6 26.0,52.7"/><polyline class="alt" points="322.9,95.9 263.5,82.0 204.2,69.1 115.1,54.7 26.0,42.8"/><circle class="o2-dot" style="fill:var(--text)" cx="382.3" cy="111.2" r="3.5"/><circle class="o2-dot" style="fill:var(--text)" cx="340.7" cy="99.3" r="3.5"/><circle class="o2-dot" style="fill:var(--text)" cx="322.9" cy="95.9" r="3.5"/><text direction="rtl" class="lbl" x="30.0" y="70.7" text-anchor="end">۲٫۸ تن</text><text direction="rtl" class="lbl" x="30.0" y="34.8" text-anchor="end" style="fill:var(--ok)">با راهکار ۳٫۰</text><text direction="rtl" class="axis" x="412.0" y="160" text-anchor="middle">روز ۳۰</text><text direction="rtl" class="axis" x="322.9" y="160" text-anchor="middle">روز ۴۵</text><text direction="rtl" class="axis" x="204.2" y="160" text-anchor="middle">روز ۶۵</text><text direction="rtl" class="axis" x="115.1" y="160" text-anchor="middle">روز ۸۰</text><text direction="rtl" class="axis" x="26.0" y="160" text-anchor="middle">روز ۹۵</text></svg>
+<div class="az-legend"><span><i></i>ثبت‌شده</span><span><i class="fc"></i>پیش‌بینی</span><span><i class="band"></i>بازه محتمل</span><span><i class="alt"></i>با راهکار</span></div></div></section></section>
+<section><div class="hp-sh"><span class="hp-sh__icon hp-sh__icon--pond"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM197.2,176.87c-13.07,11.18-24.9,15.1-35.64,15.1-14.26,0-26.62-6.92-37.47-13-18.41-10.31-32.95-18.45-54.89.31a8,8,0,1,1-10.4-12.16c30.42-26,54.09-12.76,73.11-2.11,18.41,10.31,33,18.45,54.89-.31a8,8,0,0,1,10.4,12.16Zm0-44c-13.07,11.18-24.9,15.1-35.64,15.1-14.26,0-26.62-6.92-37.47-13-18.41-10.31-32.95-18.45-54.89.31a8,8,0,0,1-10.4-12.16c30.42-26,54.09-12.76,73.11-2.11,18.41,10.31,33,18.45,54.89-.31a8,8,0,1,1,10.4,12.16Zm0-44c-13.07,11.18-24.9,15.1-35.64,15.1-14.26,0-26.62-6.92-37.47-13-18.41-10.31-32.95-18.45-54.89.31A8,8,0,0,1,58.8,79.13c30.42-26,54.09-12.76,73.11-2.11,18.41,10.31,33,18.45,54.89-.31a8,8,0,1,1,10.4,12.16Z"/></svg></span><div class="hp-sh__text"><h2>استخرها</h2><p>۸ استخر، به ترتیب نیاز به توجه</p></div><button class="az-btn az-btn--plain az-btn--sm">همه استخرها</button></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px"><article class="az-pond is-crit"><div class="az-pond__head"><div><h3 class="az-pond__name">استخر ۳</h3><p class="az-pond__meta">روز ۴۵، ۲٬۵۰۰ متر مربع</p></div><span class="az-chip az-chip--crit"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M120,136V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0ZM232,91.55v72.9a15.86,15.86,0,0,1-4.69,11.31l-51.55,51.55A15.86,15.86,0,0,1,164.45,232H91.55a15.86,15.86,0,0,1-11.31-4.69L28.69,175.76A15.86,15.86,0,0,1,24,164.45V91.55a15.86,15.86,0,0,1,4.69-11.31L80.24,28.69A15.86,15.86,0,0,1,91.55,24h72.9a15.86,15.86,0,0,1,11.31,4.69l51.55,51.55A15.86,15.86,0,0,1,232,91.55Zm-16,0L164.45,40H91.55L40,91.55v72.9L91.55,216h72.9L216,164.45ZM128,160a12,12,0,1,0,12,12A12,12,0,0,0,128,160Z"/></svg>بحرانی</span></div>
+<div class="az-pond__metrics"><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg>اکسیژن</span><span class="az-metric__value crit">۲٫۸</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M136,153V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,128,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,104,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,128,232Z"/></svg>دما</span><span class="az-metric__value ">۲۸٫۶°</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56a87.53,87.53,0,0,0-31.85,6c-14.32-29.7-43.25-44.46-44.57-45.12a8,8,0,0,0-7.16,0c-1.33.66-30.25,15.42-44.57,45.12A87.53,87.53,0,0,0,48,56a8,8,0,0,0-8,8v80a88,88,0,0,0,176,0V64A8,8,0,0,0,208,56ZM120,215.56A72.1,72.1,0,0,1,56,144V128.44A72.1,72.1,0,0,1,120,200Zm0-66.1a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144ZM94.15,69.11c9.22-19.21,26.41-31.33,33.85-35.9,7.44,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36,88.57,88.57,0,0,0,94.15,69.11ZM200,144a72.1,72.1,0,0,1-64,71.56V200a72.1,72.1,0,0,1,64-71.56Zm0-31.63a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></svg>غذا تا الان</span><span class="az-metric__value">۱۰٫۵<small> کیلو</small></span></div></div>
+<div class="az-pond__foot"><span class="az-rec az-rec--crit"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M120,136V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0ZM232,91.55v72.9a15.86,15.86,0,0,1-4.69,11.31l-51.55,51.55A15.86,15.86,0,0,1,164.45,232H91.55a15.86,15.86,0,0,1-11.31-4.69L28.69,175.76A15.86,15.86,0,0,1,24,164.45V91.55a15.86,15.86,0,0,1,4.69-11.31L80.24,28.69A15.86,15.86,0,0,1,91.55,24h72.9a15.86,15.86,0,0,1,11.31,4.69l51.55,51.55A15.86,15.86,0,0,1,232,91.55Zm-16,0L164.45,40H91.55L40,91.55v72.9L91.55,216h72.9L216,164.45ZM128,160a12,12,0,1,0,12,12A12,12,0,0,0,128,160Z"/></svg>زیر آستانه ۴٫۰، ساعت ۶:۱۵</span><span class="az-rec"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M233,135a60,60,0,0,0-89.62-35.45l16.39-65.44a8,8,0,0,0-3.45-8.68A60,60,0,1,0,95.69,128.91L30.82,147.44a8,8,0,0,0-5.8,7.32,60,60,0,0,0,44.42,60.66,60.52,60.52,0,0,0,15.62,2.07,60.07,60.07,0,0,0,59.88-62l48.48,46.92a8,8,0,0,0,9.25,1.35A60,60,0,0,0,233,135Zm-121-7a16,16,0,1,1,16,16A16,16,0,0,1,112,128ZM80,76a44,44,0,0,1,62.75-39.82L127.77,96A32,32,0,0,0,99.85,112.8,43.85,43.85,0,0,1,80,76Zm27,119.57a44,44,0,0,1-65.86-34.43l59.31-16.94A32,32,0,0,0,128,160l.91,0A43.82,43.82,0,0,1,107,195.57Zm106.17-23a43.92,43.92,0,0,1-13,14.14l-44.32-42.89a31.91,31.91,0,0,0-.59-32.57,44,44,0,0,1,57.91,61.32Z"/></svg>هواده ۶:۱۸</span></div></article><article class="az-pond "><div class="az-pond__head"><div><h3 class="az-pond__name">استخر ۶</h3><p class="az-pond__meta">روز ۳۸، ۳٬۰۰۰ متر مربع</p></div><span class="az-chip az-chip--warn"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/></svg>بررسی</span></div>
+<div class="az-pond__metrics"><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg>اکسیژن</span><span class="az-metric__value warn">۴٫۷</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M136,153V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,128,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,104,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,128,232Z"/></svg>دما</span><span class="az-metric__value ">۲۸٫۹°</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56a87.53,87.53,0,0,0-31.85,6c-14.32-29.7-43.25-44.46-44.57-45.12a8,8,0,0,0-7.16,0c-1.33.66-30.25,15.42-44.57,45.12A87.53,87.53,0,0,0,48,56a8,8,0,0,0-8,8v80a88,88,0,0,0,176,0V64A8,8,0,0,0,208,56ZM120,215.56A72.1,72.1,0,0,1,56,144V128.44A72.1,72.1,0,0,1,120,200Zm0-66.1a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144ZM94.15,69.11c9.22-19.21,26.41-31.33,33.85-35.9,7.44,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36,88.57,88.57,0,0,0,94.15,69.11ZM200,144a72.1,72.1,0,0,1-64,71.56V200a72.1,72.1,0,0,1,64-71.56Zm0-31.63a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></svg>غذا تا الان</span><span class="az-metric__value">۱۳٫۵<small> کیلو</small></span></div></div>
+<div class="az-pond__foot"><span>آستانه این استخر ۴٫۵</span><span class="az-rec az-rec--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>رسید ۶:۲۲</span></div></article><article class="az-pond "><div class="az-pond__head"><div><h3 class="az-pond__name">استخر ۴</h3><p class="az-pond__meta">روز ۳۸، ۳٬۰۰۰ متر مربع</p></div><span class="az-chip az-chip--warn"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/></svg>بررسی</span></div>
+<div class="az-pond__metrics"><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg>اکسیژن</span><span class="az-metric__value" style="color:var(--text-3)">—</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M136,153V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,128,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,104,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,128,232Z"/></svg>دما</span><span class="az-metric__value ">۲۸٫۴°</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56a87.53,87.53,0,0,0-31.85,6c-14.32-29.7-43.25-44.46-44.57-45.12a8,8,0,0,0-7.16,0c-1.33.66-30.25,15.42-44.57,45.12A87.53,87.53,0,0,0,48,56a8,8,0,0,0-8,8v80a88,88,0,0,0,176,0V64A8,8,0,0,0,208,56ZM120,215.56A72.1,72.1,0,0,1,56,144V128.44A72.1,72.1,0,0,1,120,200Zm0-66.1a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144ZM94.15,69.11c9.22-19.21,26.41-31.33,33.85-35.9,7.44,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36,88.57,88.57,0,0,0,94.15,69.11ZM200,144a72.1,72.1,0,0,1-64,71.56V200a72.1,72.1,0,0,1,64-71.56Zm0-31.63a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></svg>غذا تا الان</span><span class="az-metric__value">۹٫۰<small> کیلو</small></span></div></div>
+<div class="az-pond__foot"><span>اکسیژن صبح اندازه‌گیری نشد</span><span class="az-rec az-rec--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>رسید ۶:۲۵</span></div></article><article class="az-pond is-wait"><div class="az-pond__head"><div><h3 class="az-pond__name">استخر ۸</h3><p class="az-pond__meta">روز ۳۰، ۲٬۰۰۰ متر مربع</p></div><span class="az-chip az-chip--neutral"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176,128a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,128Zm56,0A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>نرسیده</span></div>
+<div class="az-pond__metrics"><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg>اکسیژن</span><span class="az-metric__value" style="color:var(--text-3)">—</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M136,153V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,128,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,104,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,128,232Z"/></svg>دما</span><span class="az-metric__value" style="color:var(--text-3)">—</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56a87.53,87.53,0,0,0-31.85,6c-14.32-29.7-43.25-44.46-44.57-45.12a8,8,0,0,0-7.16,0c-1.33.66-30.25,15.42-44.57,45.12A87.53,87.53,0,0,0,48,56a8,8,0,0,0-8,8v80a88,88,0,0,0,176,0V64A8,8,0,0,0,208,56ZM120,215.56A72.1,72.1,0,0,1,56,144V128.44A72.1,72.1,0,0,1,120,200Zm0-66.1a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144ZM94.15,69.11c9.22-19.21,26.41-31.33,33.85-35.9,7.44,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36,88.57,88.57,0,0,0,94.15,69.11ZM200,144a72.1,72.1,0,0,1-64,71.56V200a72.1,72.1,0,0,1,64-71.56Zm0-31.63a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></svg>غذا تا الان</span><span class="az-metric__value" style="color:var(--text-3)">—</span></div></div>
+<div class="az-pond__foot"><span>آخرین ثبت دیروز ۲۱:۴۰</span><span class="az-rec"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M53.92,34.62A8,8,0,1,0,42.08,45.38L81.32,88.55l-.06.12A65,65,0,0,0,72,88a64,64,0,0,0,0,128h88a87.34,87.34,0,0,0,31.8-5.93l10.28,11.31a8,8,0,1,0,11.84-10.76ZM160,200H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.3.12A88.4,88.4,0,0,0,72,128a8,8,0,0,0,16,0,72.25,72.25,0,0,1,5.06-26.54l87,95.7A71.66,71.66,0,0,1,160,200Zm88-72a87.89,87.89,0,0,1-22.35,58.61A8,8,0,0,1,213.71,176,72,72,0,0,0,117.37,70a8,8,0,0,1-9.48-12.89A88,88,0,0,1,248,128Z"/></svg>از گوشی نرسیده</span></div></article><article class="az-pond "><div class="az-pond__head"><div><h3 class="az-pond__name">استخر ۱</h3><p class="az-pond__meta">روز ۴۵، ۲٬۵۰۰ متر مربع</p></div><span class="az-chip az-chip--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>عادی</span></div>
+<div class="az-pond__metrics"><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg>اکسیژن</span><span class="az-metric__value ">۵٫۶</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M136,153V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,128,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,104,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,128,232Z"/></svg>دما</span><span class="az-metric__value ">۲۸٫۵°</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56a87.53,87.53,0,0,0-31.85,6c-14.32-29.7-43.25-44.46-44.57-45.12a8,8,0,0,0-7.16,0c-1.33.66-30.25,15.42-44.57,45.12A87.53,87.53,0,0,0,48,56a8,8,0,0,0-8,8v80a88,88,0,0,0,176,0V64A8,8,0,0,0,208,56ZM120,215.56A72.1,72.1,0,0,1,56,144V128.44A72.1,72.1,0,0,1,120,200Zm0-66.1a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144ZM94.15,69.11c9.22-19.21,26.41-31.33,33.85-35.9,7.44,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36,88.57,88.57,0,0,0,94.15,69.11ZM200,144a72.1,72.1,0,0,1-64,71.56V200a72.1,72.1,0,0,1,64-71.56Zm0-31.63a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></svg>غذا تا الان</span><span class="az-metric__value">۱۱٫۵<small> کیلو</small></span></div></div>
+<div class="az-pond__foot"><span>دیروز ۵٫۲</span><span class="az-rec az-rec--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>رسید ۶:۱۰</span></div></article><article class="az-pond "><div class="az-pond__head"><div><h3 class="az-pond__name">استخر ۲</h3><p class="az-pond__meta">روز ۴۵، ۲٬۵۰۰ متر مربع</p></div><span class="az-chip az-chip--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>عادی</span></div>
+<div class="az-pond__metrics"><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg>اکسیژن</span><span class="az-metric__value ">۵٫۴</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M136,153V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,128,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,104,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,128,232Z"/></svg>دما</span><span class="az-metric__value ">۲۸٫۷°</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56a87.53,87.53,0,0,0-31.85,6c-14.32-29.7-43.25-44.46-44.57-45.12a8,8,0,0,0-7.16,0c-1.33.66-30.25,15.42-44.57,45.12A87.53,87.53,0,0,0,48,56a8,8,0,0,0-8,8v80a88,88,0,0,0,176,0V64A8,8,0,0,0,208,56ZM120,215.56A72.1,72.1,0,0,1,56,144V128.44A72.1,72.1,0,0,1,120,200Zm0-66.1a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144ZM94.15,69.11c9.22-19.21,26.41-31.33,33.85-35.9,7.44,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36,88.57,88.57,0,0,0,94.15,69.11ZM200,144a72.1,72.1,0,0,1-64,71.56V200a72.1,72.1,0,0,1,64-71.56Zm0-31.63a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></svg>غذا تا الان</span><span class="az-metric__value">۱۱٫۰<small> کیلو</small></span></div></div>
+<div class="az-pond__foot"><span>دیروز ۵٫۳</span><span class="az-rec az-rec--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>رسید ۶:۱۲</span></div></article><article class="az-pond "><div class="az-pond__head"><div><h3 class="az-pond__name">استخر ۵</h3><p class="az-pond__meta">روز ۳۸، ۳٬۰۰۰ متر مربع</p></div><span class="az-chip az-chip--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>عادی</span></div>
+<div class="az-pond__metrics"><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg>اکسیژن</span><span class="az-metric__value ">۵٫۰</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M136,153V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,128,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,104,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,128,232Z"/></svg>دما</span><span class="az-metric__value ">۲۹٫۰°</span></div><div class="az-metric"><span class="az-metric__label"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56a87.53,87.53,0,0,0-31.85,6c-14.32-29.7-43.25-44.46-44.57-45.12a8,8,0,0,0-7.16,0c-1.33.66-30.25,15.42-44.57,45.12A87.53,87.53,0,0,0,48,56a8,8,0,0,0-8,8v80a88,88,0,0,0,176,0V64A8,8,0,0,0,208,56ZM120,215.56A72.1,72.1,0,0,1,56,144V128.44A72.1,72.1,0,0,1,120,200Zm0-66.1a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144ZM94.15,69.11c9.22-19.21,26.41-31.33,33.85-35.9,7.44,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36,88.57,88.57,0,0,0,94.15,69.11ZM200,144a72.1,72.1,0,0,1-64,71.56V200a72.1,72.1,0,0,1,64-71.56Zm0-31.63a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></svg>غذا تا الان</span><span class="az-metric__value">۸٫۵<small> کیلو</small></span></div></div>
+<div class="az-pond__foot"><span>دیروز ۴٫۹</span><span class="az-rec az-rec--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>رسید ۶:۲۸</span></div></article><article class="az-pond is-empty"><div class="az-pond__head"><div><h3 class="az-pond__name">استخر ۷</h3><p class="az-pond__meta">بدون دوره، آخرین برداشت ۲۸ مرداد</p></div><span class="az-chip az-chip--neutral"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176,128a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,128Zm56,0A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>بدون دوره</span></div>
+<div class="az-pond__foot"><span>دوره تازه ۷ آبان، ۱۸۰٬۰۰۰ پست‌لارو</span><button class="az-btn az-btn--gray az-btn--sm">برنامه دوره</button></div></article></div></section>
+<section style="max-width:560px"><div class="hp-sh hp-sh--small"><div class="hp-sh__text"><h2>گوشی‌های مزرعه</h2></div><button class="az-btn az-btn--plain az-btn--sm">مدیریت</button></div><div class="az-list az-list--desk hp-plain">
+<div class="az-li is-two has-icon"><span class="az-li__lead"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z"/></svg></span><span class="az-li__body"><span class="az-li__title">علی رضایی، کارشناس</span><span class="az-li__sub">iPhone 13، آخرین ارسال ۶:۳۲</span></span><span class="az-rec az-rec--ok"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>همه رسید</span></div>
+<div class="az-li is-two has-icon"><span class="az-li__lead"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z"/></svg></span><span class="az-li__body"><span class="az-li__title">مریم احمدی، انباردار</span><span class="az-li__sub">Galaxy A54، دیروز ۱۸:۰۵</span></span><span class="az-rec"><svg class="az-icon" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180ZM128,72c-22.06,0-40,16.15-40,36v4a8,8,0,0,0,16,0v-4c0-11,10.77-20,24-20s24,9,24,20-10.77,20-24,20a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-.72c18.24-3.35,32-17.9,32-35.28C168,88.15,150.06,72,128,72Zm104,56A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>نامعلوم</span></div>
+</div></section>
+</div></main></div></div></div></div>
+</div>
+<script>
+(function(){
+  var pg = document.querySelector('.hp-page');
+  function sysNight(){ var r = document.documentElement.getAttribute('data-theme'); if (r === 'dark') return true; if (r === 'light') return false; return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches; }
+  var theme = null; try { theme = localStorage.getItem('hp-theme'); } catch(e) {}
+  function setTheme(t){ pg.setAttribute('data-theme', t); document.querySelectorAll('[data-t]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.t === t); }); }
+  setTheme(theme || (sysNight() ? 'night' : 'day'));
+  document.querySelectorAll('[data-t]').forEach(function(b){ b.onclick = function(){ setTheme(b.dataset.t); try { localStorage.setItem('hp-theme', b.dataset.t); } catch(e) {} }; });
+  function view(v){ document.querySelectorAll('[data-v]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.v === v); });
+    document.getElementById('v-phone').hidden = v !== 'phone'; document.getElementById('v-desktop').hidden = v !== 'desktop'; fit(); }
+  function fit(){ document.querySelectorAll('.hp-fit').forEach(function(f){ if (f.offsetParent === null && f.closest('[hidden]')) return;
+      var inner = f.firstElementChild; var w = inner.offsetWidth, h = inner.offsetHeight; var avail = f.parentElement.clientWidth - 32;
+      var s = Math.min(1, avail / w); inner.style.transform = 'scale(' + s + ')'; f.style.width = (w * s) + 'px'; f.style.height = (h * s) + 'px'; }); }
+  document.querySelectorAll('[data-v]').forEach(function(b){ b.onclick = function(){ view(b.dataset.v); location.hash = b.dataset.v; }; });
+  view(location.hash === '#desktop' ? 'desktop' : 'phone');
+  window.addEventListener('resize', fit); window.addEventListener('hashchange', function(){ view(location.hash === '#desktop' ? 'desktop' : 'phone'); });
+  if (document.fonts) document.fonts.ready.then(fit);
+})();
+</script>

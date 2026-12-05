@@ -1,0 +1,8 @@
+thread_id: 01a1fdd1-0730-7892-8751-b7e77624e741
+updated_at: 2026-11-21T11:18:57+00:00
+rollout_path: /Users/danial/.codex/sessions/2026/11/21/rollout-2026-11-21T14-44-56-01a1fdd1-0730-7892-8751-b7e77624e741.jsonl
+cwd: /Users/danial/Documents/Project/Shrimp
+
+In `/Users/danial/Documents/Project/Shrimp`, the assistant handled a Graphify update for the design system v3.1. It reported 46 changed files (40 documentation, 6 code); semantic extraction covered the docs and AST extraction the code. The graph build produced 4,195 nodes, 8,891 edges, 242 named communities, and 69 hyperedges, versus 4,249 nodes, 8,943 edges, 246 communities, and 68 hyperedges in the prior graph. The normal save was refused by Graphify’s shrink guard because 196 old semantic node IDs were missing. The assistant verified all 196 belonged to re-extracted files, but did not force-save; `graph.json` therefore remained at the prior version, and the manifest was already stamped so a plain update would not reprocess those files.
+
+The assistant created `graphify-out/.graphify_force_save.py` and appended a 2026-11-16 entry to `graphify-out/UPDATE-LOG.md`. It told the user how to run the script to save the new graph and rebuild reports. No user confirmation or execution of that command appears in the rollout; final save status remains pending. The log and final message also flag uncorrected guide/token discrepancies: typography values in `guide/02-typography.md`, glass blur/saturation in `guide/04-shape.md` and `guide/01-color.md`, and hero-number size in `guide/04-shape.md`. The assistant said it did not edit project guides.

@@ -1,0 +1,43 @@
+{
+  "menuCloses": true,
+  "shortcutBlockedInAlert": true,
+  "tabs": [
+    [
+      "اکسیژن محلول، میلی‌گرم در لیتر",
+      "INPUT",
+      0
+    ],
+    [
+      "دمای آب، درجه سانتی‌گراد",
+      "INPUT",
+      1
+    ],
+    [
+      "ساعت اندازه‌گیری",
+      "INPUT",
+      2
+    ],
+    [
+      "بیشتر، استخر ۱",
+      "BUTTON",
+      -1
+    ],
+    [
+      "اکسیژن محلول، میلی‌گرم در لیتر",
+      "INPUT",
+      3
+    ]
+  ],
+  "skippedByAlt": false,
+  "nextPondFocus": true,
+  "skipAvailable": true,
+  "stickyHeader": true,
+  "stickyPosition": {
+    "top": 0,
+    "first": 0,
+    "second": 0,
+    "firstScroll": 400,
+    "secondScroll": 432
+  },
+  "rows": 7
+}

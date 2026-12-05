@@ -1,0 +1,25 @@
+{
+  "pages": 48,
+  "identities": 45,
+  "photos": 45,
+  "app_icons": 45,
+  "offline_html_verified": true,
+  "index_jump_verified": true,
+  "files": [
+    {
+      "path": "C:\\Users\\Danial\\Desktop\\Shrimp\\output\\pdf\\shrimp-brand-catalog-visual.pdf",
+      "bytes": 18596861,
+      "sha256": "4fc9292b0fbcd5f3a61b55ff740b46bfa18d78c9825156945fa235cd2c87171f"
+    },
+    {
+      "path": "C:\\Users\\Danial\\Desktop\\Shrimp\\output\\catalog\\claude-design-catalog-final.html",
+      "bytes": 23309936,
+      "sha256": "f229be36aff5a9cedcd1bc7f62f09682b2030dc6c51021df1af947afaa44a235"
+    },
+    {
+      "path": "C:\\Users\\Danial\\Desktop\\Shrimp\\output\\catalog\\brand-identity-assets.zip",
+      "bytes": 19482072,
+      "sha256": "608f9d961a141593d8d83e03f22676891fb8e45b24a978807339102b116ec200"
+    }
+  ]
+}

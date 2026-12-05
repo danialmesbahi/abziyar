@@ -1,0 +1,91 @@
+{
+  "date": "2026-10-17",
+  "scope": "Local comparison preview only; not real-device, field, or audience validation",
+  "states": [
+    {
+      "route": "water-field",
+      "name": "آبزیدار",
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "name": "آبزیبان",
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "name": "میگوبان",
+      "passed": true
+    },
+    {
+      "route": "water-field",
+      "name": "میگوستان",
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "name": "آبزیدار",
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "name": "آبزیبان",
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "name": "میگوبان",
+      "passed": true
+    },
+    {
+      "route": "control-data",
+      "name": "میگوستان",
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "name": "آبزیدار",
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "name": "آبزیبان",
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "name": "میگوبان",
+      "passed": true
+    },
+    {
+      "route": "care-cultivation",
+      "name": "میگوستان",
+      "passed": true
+    }
+  ],
+  "layouts": [
+    {
+      "viewportWidth": 800,
+      "rootWidth": 768,
+      "overflow": [],
+      "documentWidth": 768,
+      "scrollWidth": 768
+    },
+    {
+      "viewportWidth": 360,
+      "rootWidth": 328,
+      "overflow": [],
+      "documentWidth": 328,
+      "scrollWidth": 328
+    },
+    {
+      "viewportWidth": 320,
+      "rootWidth": 288,
+      "overflow": [],
+      "documentWidth": 288,
+      "scrollWidth": 288
+    }
+  ],
+  "keyboardSelection": "control-data",
+  "runtimeErrors": []
+}

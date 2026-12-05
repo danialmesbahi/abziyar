@@ -1,0 +1,2 @@
+Read BRIEF.md first, then the sections of boards-text.md for flows: base, k1, k2 (headings «## <flow>»).
+The attached screenshots (13 images, day theme) show those flows. Review them exactly as BRIEF.md says and output only the verdict, the findings table and the cross-cutting notes for these flows.

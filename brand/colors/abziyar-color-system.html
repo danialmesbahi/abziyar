@@ -1,0 +1,291 @@
+<title>سیستم رنگ آبزیار</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap">
+<style>
+/* Layout: reference page for the final colour system. Hero shows the three core colours, then the system in use (day/night), then ramps, roles, metric colours, rules and the audit. */
+:root{
+  --pg:#F5F7FA; --pg-panel:#FFFFFF; --pg-fg:#0B1220; --pg-muted:#525D6C; --pg-line:#E2E7ED; --pg-chip:#EEF1F5; --pg-focus:#027493;
+  --font:"Vazirmatn",Tahoma,"Segoe UI",sans-serif; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --pg:#070C14; --pg-panel:#0E1520; --pg-fg:#E8EDF4; --pg-muted:#9AA6B6; --pg-line:#222D3D; --pg-chip:#151E2C; --pg-focus:#3FCBEB; color-scheme:dark}}
+:root[data-theme="dark"]{--pg:#070C14; --pg-panel:#0E1520; --pg-fg:#E8EDF4; --pg-muted:#9AA6B6; --pg-line:#222D3D; --pg-chip:#151E2C; --pg-focus:#3FCBEB; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--pg);color:var(--pg-fg);font-family:var(--font);font-size:15.5px;line-height:1.85;direction:rtl}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+main.wrap{display:flex;flex-direction:column;gap:60px;padding-block:36px 72px}
+h1,h2,h3{margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:clamp(30px,5.4vw,48px);font-weight:900;letter-spacing:-.015em}
+h2{font-size:24px;font-weight:800}
+h3{font-size:16px;font-weight:700}
+p{margin:0;max-width:72ch}
+section{display:flex;flex-direction:column;gap:18px}
+.muted{color:var(--pg-muted)}
+code{font-family:var(--mono);font-size:12.5px;direction:ltr;unicode-bidi:isolate}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--pg-focus);outline-offset:2px}
+.lead{font-size:17.5px;max-width:66ch}
+.eb{font-size:13.5px;color:var(--pg-muted)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.box{background:var(--pg-panel);border:1px solid var(--pg-line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+ul,ol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px}
+ol{list-style:persian}
+
+/* hero */
+.hero{border-radius:22px;background:linear-gradient(150deg,#0B1220 0%,#0B1220 45%,#0A3A52 100%);color:#fff;padding:clamp(18px,3vw,34px);display:flex;flex-direction:column;gap:22px;overflow:hidden;position:relative}
+.hero::after{content:"";position:absolute;inset:auto auto -140px -120px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(9,183,220,.35),rgba(9,183,220,0) 65%);pointer-events:none}
+.core{display:grid;grid-template-columns:2fr 1fr 1.4fr;gap:12px;position:relative;z-index:1}
+@media (max-width:700px){.core{grid-template-columns:1fr}}
+.cs{border-radius:16px;padding:16px 18px;min-height:170px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;border:1px solid rgba(255,255,255,.12)}
+.cs b{font-size:19px;font-weight:800}
+.cs span{font-size:13.5px;opacity:.85}
+.cs code{font-size:13px;opacity:.9}
+.mix{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px}
+.mixbar{display:flex;height:14px;border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,.18)}
+.mixlg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#C9D2DE}
+.mixlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:middle;border:1px solid rgba(255,255,255,.3)}
+
+/* specimens */
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.spw{display:flex;flex-direction:column;gap:8px;min-width:0}
+.spec{background:var(--bg);color:var(--text);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;font-size:13.5px;line-height:1.6;border:1px solid var(--border);min-width:0}
+.spec.night{border-color:#263142}
+.sp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.sp-t{font-size:18px;font-weight:800}
+.sp-s{font-size:12.5px;color:var(--text-3)}
+.btns{display:flex;gap:8px}
+.spec button{font:inherit;font-weight:700;border-radius:10px;padding:7px 14px;cursor:default}
+.b1{background:var(--primary);color:var(--on-primary);border:1px solid var(--primary)}
+.b2{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.tabs{display:flex;gap:4px;background:var(--surface-sunken);border-radius:10px;padding:3px;width:max-content;max-width:100%}
+.tabs span{padding:3px 12px;border-radius:8px;color:var(--text-2)}
+.tabs .on{background:var(--surface);color:var(--accent-text);font-weight:800;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.banner{background:var(--crit-solid);color:var(--on-crit-solid);border-radius:12px;padding:9px 14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:460px){.row2{grid-template-columns:1fr}}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--text-2);min-width:0}
+.inp{background:var(--surface);border:1px solid var(--border-control);border-radius:10px;padding:6px 12px;color:var(--text);font-size:15px;font-weight:700}
+.inp.focus{border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 28%,transparent)}
+.prog{height:10px;border-radius:99px;background:var(--surface-sunken);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.ps{color:var(--text-3)}
+.list{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--border)}
+.li:first-child{border-top:0}
+.li.sel{background:var(--accent-soft);box-shadow:inset -3px 0 0 var(--accent)}
+.li b{display:block;font-weight:800}
+.li small{color:var(--text-3)}
+.d{width:9px;height:9px;border-radius:50%}
+.chip{font-size:12px;font-weight:800;border-radius:99px;padding:1px 10px;white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}.chip.warn{background:var(--warn-bg);color:var(--warn)}.chip.crit{background:var(--crit-bg);color:var(--crit)}
+.lnk{color:var(--accent-text);font-weight:700;text-decoration:underline;width:max-content}
+.cap{font-size:13px;color:var(--pg-muted)}
+
+/* ramps */
+.ramps{display:flex;flex-direction:column;gap:12px}
+.ramp{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
+@media (max-width:640px){.ramp{grid-template-columns:1fr}}
+.rn b{display:block;font-weight:800;line-height:1.4}.rn small{color:var(--pg-muted);font-size:12.5px}
+.cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));border-radius:12px;overflow:hidden;border:1px solid var(--pg-line)}
+.st{min-height:64px;padding:6px 4px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:10.5px;line-height:1.3;min-width:0}
+.st b{font-size:11.5px}
+.st span{font-family:var(--mono);direction:ltr;font-size:9.5px;opacity:.9}
+@media (max-width:640px){.st span{display:none}}
+.st.core{box-shadow:inset 0 0 0 3px currentColor}
+
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--pg-line);border-radius:14px;background:var(--pg-panel)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 14px;text-align:start;border-top:1px solid var(--pg-line);vertical-align:middle}
+thead th{border-top:0;background:var(--pg-chip);font-weight:700;white-space:nowrap}
+td code{white-space:nowrap}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:20px;height:20px;border-radius:6px;vertical-align:middle;margin-inline-end:8px;border:1px solid rgba(128,128,128,.35)}
+.pair{display:inline-block;padding:2px 12px;border-radius:8px;font-weight:700;white-space:nowrap;border:1px solid rgba(128,128,128,.25)}
+
+/* metrics */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:14px;border-radius:18px}
+.mgrid.day{background:#F5F7FA;color:#0B1220;border:1px solid var(--pg-line)}
+.mgrid.night{background:#0B1220;color:#E8EDF4}
+.mc{border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.day .mc{background:#fff;border:1px solid #E2E7ED}
+.night .mc{background:#121A27;border:1px solid #263142}
+.mh{font-size:12.5px;display:flex;align-items:center;gap:6px}
+.mh i{width:10px;height:10px;border-radius:3px}
+.mv{font-size:20px;font-weight:800;line-height:1.3}.mv small{font-size:12px;font-weight:500;opacity:.75}
+.sp{width:100%;height:40px;display:block}
+.mx{font-size:11px;opacity:.7;align-self:flex-end}
+.dd{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.do h3{color:#0F7A43}.dont h3{color:#C21F3A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .do h3{color:#3DD68C}:root:not([data-theme="light"]) .dont h3{color:#FF6B7F}}
+:root[data-theme="dark"] .do h3{color:#3DD68C}:root[data-theme="dark"] .dont h3{color:#FF6B7F}
+.next{background:var(--pg-panel);border:1px solid var(--pg-line);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+footer{font-size:13px;color:var(--pg-muted)}
+</style>
+
+<main class="wrap pad">
+  <header style="display:flex;flex-direction:column;gap:12px">
+    <div class="eb">آبزیار · هویت برند و محصول · نسخهٔ ۲ (قطعی) · ۳۰ مهر ۱۴۰۵</div>
+    <h1>سیستم رنگ آبزیار</h1>
+    <p class="lead">پایهٔ برند سرمه‌ایِ تقریباً سیاه است، کار روزمره روی سفید و خاکستری‌های تمیز انجام می‌شود، و <b>آکوای عمیق</b> تنها رنگ زنده است که فقط جایی می‌آید که معنی دارد: انتخاب، پیشرفت، نمودار اکسیژن. سبز، کهربایی و قرمز فقط برای وضعیت استخرند.</p>
+  </header>
+
+  <section aria-labelledby="h-core">
+    <h2 id="h-core" class="sr">سه رنگ اصلی</h2>
+    <div class="hero">
+      <div class="core">
+        <div class="cs" style="background:#0B1220"><b>سرمه‌ای‌ـ‌سیاه</b><span>پایهٔ برند، دکمهٔ اصلی در روز، زمینهٔ حالت شب</span><code>#0B1220</code></div>
+        <div class="cs" style="background:#09B7DC;color:#0B1220;border-color:transparent"><b>آکوای عمیق</b><span>تأکید برند؛ کم و دقیق</span><code>#09B7DC</code></div>
+        <div class="cs" style="background:#F5F7FA;color:#0B1220;border-color:transparent"><b>سفید و مه</b><span>سطح کار، داده و متن</span><code>#FFFFFF · #F5F7FA</code></div>
+      </div>
+      <div class="mix">
+        <div class="mixbar" role="img" aria-label="سهم تقریبی رنگ‌ها در یک صفحهٔ اپ: سفید و خاکستری ۷۰ درصد، سرمه‌ای‌ـ‌سیاه ۲۰ درصد، آکوا ۸ درصد، وضعیت‌ها ۲ درصد"><i style="flex:70;background:#F5F7FA"></i><i style="flex:20;background:#0B1220"></i><i style="flex:8;background:#09B7DC"></i><i style="flex:2;background:#F5A524"></i></div>
+        <div class="mixlg"><span><i style="background:#F5F7FA"></i>سفید و خاکستری‌ها، حدود ۷۰٪</span><span><i style="background:#0B1220"></i>سرمه‌ای‌ـ‌سیاه، حدود ۲۰٪</span><span><i style="background:#09B7DC"></i>آکوا، حداکثر ۱۰٪</span><span><i style="background:#F5A524"></i>وضعیت‌ها، فقط وقتی خبری هست</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-why">
+    <h2 id="h-why">چرا همین سه رنگ</h2>
+    <div class="cols">
+      <div class="box"><h3>سرمه‌ای‌ـ‌سیاه: جدی و دقیق</h3><p>رنگ نرم‌افزارهای حرفه‌ای امروز و رنگ آب استخر در شب است. حس «ابزار کار جدی» می‌دهد، نه اپ سرگرمی. زیر آفتاب هم بیشترین کنتراست را با سفید دارد، برای همین دکمهٔ اصلی روز همین رنگ است.</p></div>
+      <div class="box"><h3>آکوا: آب سالم و زنده</h3><p>یادآور آب شفاف و پراکسیژن است، یعنی همان چیزی که مزرعه‌دار هر روز دنبالش است. چون کم استفاده می‌شود، هر جا ظاهر شود چشم را می‌کشد: برگهٔ انتخاب‌شده، نوار پیشرفت ثبت، خط اکسیژن.</p></div>
+      <div class="box"><h3>خاکستری‌های سرد: داده بدون شلوغی</h3><p>عددها و جدول‌ها روی سفید و خاکستری‌های کمی آبی خوانا و آرام می‌مانند. وضعیت‌ها همان چراغ راهنمایی آشنا هستند (سبز، کهربایی، قرمز) و همیشه با علامت و کلمه می‌آیند، نه فقط با رنگ.</p></div>
+    </div>
+    <p class="cap">این‌ها برداشت‌های رایج طراحی محصول و تجربهٔ اپ‌های مدیریتی امروزند، نه قانون علمی. آزمون واقعی، نشان دادن اپ به چند مزرعه‌دار در مصاحبه‌هاست.</p>
+  </section>
+
+  <section aria-labelledby="h-use">
+    <h2 id="h-use">در عمل: روز و شب</h2>
+    <p>همان اجزا با دو حالت. در <b>روز</b> دکمهٔ اصلی سرمه‌ای‌ـ‌سیاه است چون زیر آفتاب بهتر دیده می‌شود. در <b>شب</b> (سرکشی ساعت ۲ تا ۵ صبح) صفحه تیره می‌شود تا چشم را نزند و دکمهٔ اصلی آکوا می‌شود.</p>
+    <div class="specs">
+      <div class="spw"><div class="spec day" style="--bg:#F5F7FA;--surface:#FFFFFF;--surface-sunken:#EEF1F5;--raised:#FFFFFF;--border:#E2E7ED;--border-control:#808C9C;--text:#0B1220;--text-2:#525D6C;--text-3:#667283;--text-disabled:#9AA5B4;--primary:#0B1220;--primary-hover:#252D39;--on-primary:#FFFFFF;--accent:#09B7DC;--accent-text:#027493;--accent-soft:#E9FBFE;--accent-deep:#0A3A52;--focus:#0589AA;--ok:#0F7A43;--ok-bg:#E6F6EC;--ok-dot:#2BD47A;--warn:#8A5300;--warn-bg:#FFF4D9;--warn-dot:#F5A524;--crit:#C21F3A;--crit-bg:#FDEBEE;--crit-dot:#C21F3A;--crit-solid:#C21F3A;--on-crit-solid:#FFFFFF">
+  <div class="sp-top"><div><div class="sp-t">وضعیت امروز</div><div class="sp-s">پنجشنبه ۱ آبان · مزرعهٔ نمونه</div></div><div class="btns"><button class="b2" type="button">خروجی</button><button class="b1" type="button">ثبت جدید</button></div></div>
+  <div class="tabs" role="presentation"><span class="on">امروز</span><span>۷ روز</span><span>دوره</span></div>
+  <div class="banner"><b>استخر ۳:</b> اکسیژن ۲٫۶، زیر آستانهٔ کارشناس. هواده‌ها را روشن کنید.</div>
+  <div class="row2">
+    <label class="fld"><span>اکسیژن استخر ۵ (mg/L)</span><span class="inp focus">۴٫۸</span></label>
+    <div class="fld"><span>ثبت امشب</span><div class="prog"><i style="width:66%"></i></div><span class="ps">۴ از ۶ استخر</span></div>
+  </div>
+  <div class="list">
+    <div class="li sel"><span class="d" style="background:var(--crit-dot)"></span><div><b>استخر ۳</b><small>اکسیژن ۲٫۶ · ساعت ۰۳:۳۰</small></div><span class="chip crit">× بحرانی</span></div>
+    <div class="li"><span class="d" style="background:var(--warn-dot)"></span><div><b>استخر ۴</b><small>اکسیژن ۳٫۸ · نزدیک آستانه</small></div><span class="chip warn">! بررسی</span></div>
+    <div class="li"><span class="d" style="background:var(--ok-dot)"></span><div><b>استخر ۱</b><small>اکسیژن ۴٫۹</small></div><span class="chip ok">✓ کامل</span></div>
+  </div>
+  <a class="lnk" href="#" onclick="return false">دیدن همهٔ استخرها</a>
+</div><div class="cap">روز، پیش‌فرض</div></div>
+      <div class="spw"><div class="spec night" style="--bg:#0B1220;--surface:#121A27;--surface-sunken:#0E1520;--raised:#1A2333;--border:#263142;--border-control:#5C687B;--text:#E8EDF4;--text-2:#A3AEBD;--text-3:#8A96A8;--text-disabled:#56627A;--primary:#09B7DC;--primary-hover:#5ADAFA;--on-primary:#0B1220;--accent:#09B7DC;--accent-text:#3FCBEB;--accent-soft:#0F2B3A;--accent-deep:#0A3A52;--focus:#3FCBEB;--ok:#3DD68C;--ok-bg:#0F2A20;--ok-dot:#5EE89A;--warn:#F5B544;--warn-bg:#2E2410;--warn-dot:#F5A524;--crit:#FF6B7F;--crit-bg:#34141C;--crit-dot:#E5324F;--crit-solid:#D42A47;--on-crit-solid:#FFFFFF">
+  <div class="sp-top"><div><div class="sp-t">سرکشی شبانه</div><div class="sp-s">ساعت ۰۳:۴۰ · مزرعهٔ نمونه</div></div><div class="btns"><button class="b2" type="button">خروجی</button><button class="b1" type="button">ثبت اکسیژن</button></div></div>
+  <div class="tabs" role="presentation"><span class="on">امروز</span><span>۷ روز</span><span>دوره</span></div>
+  <div class="banner"><b>استخر ۳:</b> اکسیژن ۲٫۶، زیر آستانهٔ کارشناس. هواده‌ها را روشن کنید.</div>
+  <div class="row2">
+    <label class="fld"><span>اکسیژن استخر ۵ (mg/L)</span><span class="inp focus">۴٫۸</span></label>
+    <div class="fld"><span>ثبت امشب</span><div class="prog"><i style="width:66%"></i></div><span class="ps">۴ از ۶ استخر</span></div>
+  </div>
+  <div class="list">
+    <div class="li sel"><span class="d" style="background:var(--crit-dot)"></span><div><b>استخر ۳</b><small>اکسیژن ۲٫۶ · ساعت ۰۳:۳۰</small></div><span class="chip crit">× بحرانی</span></div>
+    <div class="li"><span class="d" style="background:var(--warn-dot)"></span><div><b>استخر ۴</b><small>اکسیژن ۳٫۸ · نزدیک آستانه</small></div><span class="chip warn">! بررسی</span></div>
+    <div class="li"><span class="d" style="background:var(--ok-dot)"></span><div><b>استخر ۱</b><small>اکسیژن ۴٫۹</small></div><span class="chip ok">✓ کامل</span></div>
+  </div>
+  <a class="lnk" href="#" onclick="return false">دیدن همهٔ استخرها</a>
+</div><div class="cap">شب</div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-ramps">
+    <h2 id="h-ramps">پله‌های رنگ</h2>
+    <p>هر خانواده ۱۱ پله دارد (وضعیت‌ها ۶ پله). پلهٔ قاب‌دار، رنگ اصلی همان خانواده است. طراح و برنامه‌نویس فقط از همین پله‌ها استفاده می‌کنند، نه رنگ دلخواه.</p>
+    <div class="ramps"><div class="ramp"><div class="rn"><b>آکوا</b><small>رنگ تأکید برند</small></div><div class="cells" style="--n:11"><div class="st" style="background:#E9FBFE;color:#0B1220"><b>۵۰</b><span>E9FBFE</span></div><div class="st" style="background:#CCF5FF;color:#0B1220"><b>۱۰۰</b><span>CCF5FF</span></div><div class="st" style="background:#A0ECFF;color:#0B1220"><b>۲۰۰</b><span>A0ECFF</span></div><div class="st" style="background:#5ADAFA;color:#0B1220"><b>۳۰۰</b><span>5ADAFA</span></div><div class="st core" style="background:#09B7DC;color:#0B1220"><b>۴۰۰</b><span>09B7DC</span></div><div class="st" style="background:#08A0C4;color:#0B1220"><b>۵۰۰</b><span>08A0C4</span></div><div class="st" style="background:#0589AA;color:#0B1220"><b>۶۰۰</b><span>0589AA</span></div><div class="st" style="background:#027493;color:#FFFFFF"><b>۷۰۰</b><span>027493</span></div><div class="st" style="background:#0C5672;color:#FFFFFF"><b>۸۰۰</b><span>0C5672</span></div><div class="st" style="background:#0A3A52;color:#FFFFFF"><b>۹۰۰</b><span>0A3A52</span></div><div class="st" style="background:#0A2435;color:#FFFFFF"><b>۹۵۰</b><span>0A2435</span></div></div></div><div class="ramp"><div class="rn"><b>سرمه‌ای‌ـ‌سیاه و خاکستری‌ها</b><small>پایه و متن</small></div><div class="cells" style="--n:12"><div class="st" style="background:#FFFFFF;color:#0B1220"><b>۰</b><span>FFFFFF</span></div><div class="st" style="background:#F5F7FA;color:#0B1220"><b>۵۰</b><span>F5F7FA</span></div><div class="st" style="background:#EEF1F5;color:#0B1220"><b>۱۰۰</b><span>EEF1F5</span></div><div class="st" style="background:#E2E7ED;color:#0B1220"><b>۲۰۰</b><span>E2E7ED</span></div><div class="st" style="background:#CBD3DC;color:#0B1220"><b>۳۰۰</b><span>CBD3DC</span></div><div class="st" style="background:#9AA5B4;color:#0B1220"><b>۴۰۰</b><span>9AA5B4</span></div><div class="st" style="background:#667283;color:#FFFFFF"><b>۵۰۰</b><span>667283</span></div><div class="st" style="background:#525D6C;color:#FFFFFF"><b>۶۰۰</b><span>525D6C</span></div><div class="st" style="background:#3A4452;color:#FFFFFF"><b>۷۰۰</b><span>3A4452</span></div><div class="st" style="background:#252D39;color:#FFFFFF"><b>۸۰۰</b><span>252D39</span></div><div class="st" style="background:#151B25;color:#FFFFFF"><b>۹۰۰</b><span>151B25</span></div><div class="st core" style="background:#0B1220;color:#FFFFFF"><b>۹۵۰</b><span>0B1220</span></div></div></div><div class="ramp"><div class="rn"><b>سبز</b><small>وضعیت «کامل»</small></div><div class="cells" style="--n:6"><div class="st" style="background:#E6F6EC;color:#0B1220"><b>۵۰</b><span>E6F6EC</span></div><div class="st" style="background:#CAF2D3;color:#0B1220"><b>۱۰۰</b><span>CAF2D3</span></div><div class="st" style="background:#89DEA1;color:#0B1220"><b>۳۰۰</b><span>89DEA1</span></div><div class="st" style="background:#2BD47A;color:#0B1220"><b>۵۰۰</b><span>2BD47A</span></div><div class="st core" style="background:#0F7A43;color:#FFFFFF"><b>۷۰۰</b><span>0F7A43</span></div><div class="st" style="background:#12361E;color:#FFFFFF"><b>۹۰۰</b><span>12361E</span></div></div></div><div class="ramp"><div class="rn"><b>کهربایی</b><small>وضعیت «بررسی»</small></div><div class="cells" style="--n:6"><div class="st" style="background:#FFF4D9;color:#0B1220"><b>۵۰</b><span>FFF4D9</span></div><div class="st" style="background:#FEE1BA;color:#0B1220"><b>۱۰۰</b><span>FEE1BA</span></div><div class="st" style="background:#FCB953;color:#0B1220"><b>۳۰۰</b><span>FCB953</span></div><div class="st" style="background:#F5A524;color:#0B1220"><b>۵۰۰</b><span>F5A524</span></div><div class="st core" style="background:#8A5300;color:#FFFFFF"><b>۷۰۰</b><span>8A5300</span></div><div class="st" style="background:#3F2903;color:#FFFFFF"><b>۹۰۰</b><span>3F2903</span></div></div></div><div class="ramp"><div class="rn"><b>قرمز</b><small>وضعیت «بحرانی»</small></div><div class="cells" style="--n:6"><div class="st" style="background:#FDEBEE;color:#0B1220"><b>۵۰</b><span>FDEBEE</span></div><div class="st" style="background:#FFDDDD;color:#0B1220"><b>۱۰۰</b><span>FFDDDD</span></div><div class="st" style="background:#FFAFB0;color:#0B1220"><b>۳۰۰</b><span>FFAFB0</span></div><div class="st" style="background:#F03E5A;color:#0B1220"><b>۵۰۰</b><span>F03E5A</span></div><div class="st core" style="background:#C21F3A;color:#FFFFFF"><b>۷۰۰</b><span>C21F3A</span></div><div class="st" style="background:#4E191E;color:#FFFFFF"><b>۹۰۰</b><span>4E191E</span></div></div></div></div>
+  </section>
+
+  <section aria-labelledby="h-roles">
+    <h2 id="h-roles">نقش رنگ‌ها در اپ</h2>
+    <p>در کد، به‌جای رنگ مستقیم از نام نقش استفاده می‌شود. با عوض کردن حالت، هر نقش خودش رنگ شب را می‌گیرد.</p>
+    <div class="tw"><table>
+      <thead><tr><th>کاربرد</th><th>نام در کد</th><th>روز</th><th>شب</th></tr></thead>
+      <tbody><tr><td>زمینهٔ صفحه</td><td><code>--bg</code></td><td><span class="sw" style="background:#F5F7FA"></span><code>#F5F7FA</code></td><td><span class="sw" style="background:#0B1220"></span><code>#0B1220</code></td></tr><tr><td>کارت و سطح</td><td><code>--surface</code></td><td><span class="sw" style="background:#FFFFFF"></span><code>#FFFFFF</code></td><td><span class="sw" style="background:#121A27"></span><code>#121A27</code></td></tr><tr><td>پنجره و منوی شناور</td><td><code>--raised</code></td><td><span class="sw" style="background:#FFFFFF"></span><code>#FFFFFF</code></td><td><span class="sw" style="background:#1A2333"></span><code>#1A2333</code></td></tr><tr><td>خط جداکننده</td><td><code>--border</code></td><td><span class="sw" style="background:#E2E7ED"></span><code>#E2E7ED</code></td><td><span class="sw" style="background:#263142"></span><code>#263142</code></td></tr><tr><td>لبهٔ ورودی و چک‌باکس</td><td><code>--border-control</code></td><td><span class="sw" style="background:#808C9C"></span><code>#808C9C</code></td><td><span class="sw" style="background:#5C687B"></span><code>#5C687B</code></td></tr><tr><td>متن اصلی</td><td><code>--text</code></td><td><span class="sw" style="background:#0B1220"></span><code>#0B1220</code></td><td><span class="sw" style="background:#E8EDF4"></span><code>#E8EDF4</code></td></tr><tr><td>متن دوم</td><td><code>--text-2</code></td><td><span class="sw" style="background:#525D6C"></span><code>#525D6C</code></td><td><span class="sw" style="background:#A3AEBD"></span><code>#A3AEBD</code></td></tr><tr><td>متن راهنما</td><td><code>--text-3</code></td><td><span class="sw" style="background:#667283"></span><code>#667283</code></td><td><span class="sw" style="background:#8A96A8"></span><code>#8A96A8</code></td></tr><tr><td>دکمهٔ اصلی</td><td><code>--primary</code></td><td><span class="sw" style="background:#0B1220"></span><code>#0B1220</code></td><td><span class="sw" style="background:#09B7DC"></span><code>#09B7DC</code></td></tr><tr><td>متن دکمهٔ اصلی</td><td><code>--on-primary</code></td><td><span class="sw" style="background:#FFFFFF"></span><code>#FFFFFF</code></td><td><span class="sw" style="background:#0B1220"></span><code>#0B1220</code></td></tr><tr><td>آکوا: انتخاب، پیشرفت، نمودار</td><td><code>--accent</code></td><td><span class="sw" style="background:#09B7DC"></span><code>#09B7DC</code></td><td><span class="sw" style="background:#09B7DC"></span><code>#09B7DC</code></td></tr><tr><td>لینک و برگهٔ انتخاب‌شده</td><td><code>--accent-text</code></td><td><span class="sw" style="background:#027493"></span><code>#027493</code></td><td><span class="sw" style="background:#3FCBEB"></span><code>#3FCBEB</code></td></tr><tr><td>زمینهٔ ردیف انتخاب‌شده</td><td><code>--accent-soft</code></td><td><span class="sw" style="background:#E9FBFE"></span><code>#E9FBFE</code></td><td><span class="sw" style="background:#0F2B3A"></span><code>#0F2B3A</code></td></tr><tr><td>حلقهٔ فوکوس</td><td><code>--focus</code></td><td><span class="sw" style="background:#0589AA"></span><code>#0589AA</code></td><td><span class="sw" style="background:#3FCBEB"></span><code>#3FCBEB</code></td></tr><tr><td>وضعیت کامل</td><td><code>--ok</code></td><td><span class="sw" style="background:#0F7A43"></span><code>#0F7A43</code></td><td><span class="sw" style="background:#3DD68C"></span><code>#3DD68C</code></td></tr><tr><td>وضعیت بررسی</td><td><code>--warn</code></td><td><span class="sw" style="background:#8A5300"></span><code>#8A5300</code></td><td><span class="sw" style="background:#F5B544"></span><code>#F5B544</code></td></tr><tr><td>وضعیت بحرانی</td><td><code>--crit</code></td><td><span class="sw" style="background:#C21F3A"></span><code>#C21F3A</code></td><td><span class="sw" style="background:#FF6B7F"></span><code>#FF6B7F</code></td></tr><tr><td>بنر هشدار پررنگ</td><td><code>--crit-solid</code></td><td><span class="sw" style="background:#C21F3A"></span><code>#C21F3A</code></td><td><span class="sw" style="background:#D42A47"></span><code>#D42A47</code></td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="h-metrics">
+    <h2 id="h-metrics">رنگ هر شاخص</h2>
+    <p>هر شاخص در همهٔ نمودارها و گزارش‌ها یک رنگ ثابت دارد تا مزرعه‌دار بعد از چند روز بدون خواندن هم بشناسد. اکسیژن، مهم‌ترین عدد مزرعه، رنگ برند را گرفته است.</p>
+    <div class="mgrid day"><div class="mc"><div class="mh"><i style="background:#0589AA"></i>اکسیژن محلول</div><div class="mv">۴٫۶ <small><bdi>mg/L</bdi></small></div><svg viewBox="0 0 160 40" class="sp" aria-hidden="true"><polyline points="0.0,23.8 16.0,29.4 32.0,35.0 48.0,32.2 64.0,22.4 80.0,12.6 96.0,7.0 112.0,9.8 128.0,18.2 144.0,25.2 160.0,29.4" fill="none" stroke="#0589AA" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><code class="mx">#0589AA</code></div><div class="mc"><div class="mh"><i style="background:#C8571B"></i>دمای آب</div><div class="mv">۲۹٫۴ <small><bdi>°C</bdi></small></div><svg viewBox="0 0 160 40" class="sp" aria-hidden="true"><polyline points="0.0,35.0 16.0,31.5 32.0,24.5 48.0,16.3 64.0,9.3 80.0,7.0 96.0,10.5 112.0,15.2 128.0,18.7 144.0,21.0 160.0,18.7" fill="none" stroke="#C8571B" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><code class="mx">#C8571B</code></div><div class="mc"><div class="mh"><i style="background:#4338CA"></i>خوراک</div><div class="mv">۴۸۰ <small><bdi>کیلو</bdi></small></div><svg viewBox="0 0 160 40" class="sp" aria-hidden="true"><polyline points="0.0,35.0 16.0,31.5 32.0,28.0 48.0,24.5 64.0,21.0 80.0,19.2 96.0,15.8 112.0,14.0 128.0,10.5 144.0,8.8 160.0,7.0" fill="none" stroke="#4338CA" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><code class="mx">#4338CA</code></div><div class="mc"><div class="mh"><i style="background:#A06CF0"></i>میانگین وزن</div><div class="mv">۱۲٫۸ <small><bdi>گرم</bdi></small></div><svg viewBox="0 0 160 40" class="sp" aria-hidden="true"><polyline points="0.0,35.0 16.0,32.1 32.0,29.2 48.0,25.7 64.0,22.8 80.0,19.3 96.0,16.3 112.0,13.4 128.0,11.1 144.0,8.8 160.0,7.0" fill="none" stroke="#A06CF0" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><code class="mx">#A06CF0</code></div><div class="mc"><div class="mh"><i style="background:#B0307A"></i>pH</div><div class="mv">۷٫۹ <small><bdi></bdi></small></div><svg viewBox="0 0 160 40" class="sp" aria-hidden="true"><polyline points="0.0,35.0 16.0,28.0 32.0,14.0 48.0,7.0 64.0,21.0 80.0,28.0 96.0,35.0 112.0,28.0 128.0,21.0 144.0,28.0 160.0,28.0" fill="none" stroke="#B0307A" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><code class="mx">#B0307A</code></div><div class="mc"><div class="mh"><i style="background:#3A4452"></i>تلفات</div><div class="mv">۰٫۴ <small><bdi>٪ در روز</bdi></small></div><svg viewBox="0 0 160 40" class="sp" aria-hidden="true"><rect x="2.9" y="24.0" width="8.7" height="12.0" rx="1.5" fill="#3A4452"/><rect x="17.5" y="18.0" width="8.7" height="18.0" rx="1.5" fill="#3A4452"/><rect x="32.0" y="24.0" width="8.7" height="12.0" rx="1.5" fill="#3A4452"/><rect x="46.5" y="12.0" width="8.7" height="24.0" rx="1.5" fill="#3A4452"/><rect x="61.1" y="18.0" width="8.7" height="18.0" rx="1.5" fill="#3A4452"/><rect x="75.6" y="6.0" width="8.7" height="30.0" rx="1.5" fill="#3A4452"/><rect x="90.2" y="12.0" width="8.7" height="24.0" rx="1.5" fill="#3A4452"/><rect x="104.7" y="18.0" width="8.7" height="18.0" rx="1.5" fill="#3A4452"/><rect x="119.3" y="12.0" width="8.7" height="24.0" rx="1.5" fill="#3A4452"/><rect x="133.8" y="18.0" width="8.7" height="18.0" rx="1.5" fill="#3A4452"/><rect x="148.4" y="12.0" width="8.7" height="24.0" rx="1.5" fill="#3A4452"/></svg><code class="mx">#3A4452</code></div></div>
+    <div class="mgrid night"><div class="mc"><div class="mh"><i style="background:#09B7DC"></i>اکسیژن محلول</div><div class="mv">۴٫۶ <small><bdi>mg/L</bdi></small></div><svg viewBox="0 0 160 40" class="sp" aria-hidden="true"><polyline points="0.0,23.8 16.0,29.4 32.0,35.0 48.0,32.2 64.0,22.4 80.0,12.6 96.0,7.0 112.0,9.8 128.0,18.2 144.0,25.2 160.0,29.4" fill="none" stroke="#09B7DC" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><code class="mx">#09B7DC</code></div><div class="mc"><div class="mh"><i style="background:#F08A4B"></i>دمای آب</div><div class="mv">۲۹٫۴ <small><bdi>°C</bdi></small></div><svg viewBox="0 0 160 40" class="sp" aria-hidden="true"><polyline points="0.0,35.0 16.0,31.5 32.0,24.5 48.0,16.3 64.0,9.3 80.0,7.0 96.0,10.5 112.0,15.2 128.0,18.7 144.0,21.0 160.0,18.7" fill="none" stroke="#F08A4B" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><code class="mx">#F08A4B</code></div><div class="mc"><div class="mh"><i style="background:#6E72F0"></i>خوراک</div><div class="mv">۴۸۰ <small><bdi>کیلو</bdi></small></div><svg viewBox="0 0 160 40" class="sp" aria-hidden="true"><polyline points="0.0,35.0 16.0,31.5 32.0,28.0 48.0,24.5 64.0,21.0 80.0,19.2 96.0,15.8 112.0,14.0 128.0,10.5 144.0,8.8 160.0,7.0" fill="none" stroke="#6E72F0" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><code class="mx">#6E72F0</code></div><div class="mc"><div class="mh"><i style="background:#A98BFA"></i>میانگین وزن</div><div class="mv">۱۲٫۸ <small><bdi>گرم</bdi></small></div><svg viewBox="0 0 160 40" class="sp" aria-hidden="true"><polyline points="0.0,35.0 16.0,32.1 32.0,29.2 48.0,25.7 64.0,22.8 80.0,19.3 96.0,16.3 112.0,13.4 128.0,11.1 144.0,8.8 160.0,7.0" fill="none" stroke="#A98BFA" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><code class="mx">#A98BFA</code></div><div class="mc"><div class="mh"><i style="background:#D9468F"></i>pH</div><div class="mv">۷٫۹ <small><bdi></bdi></small></div><svg viewBox="0 0 160 40" class="sp" aria-hidden="true"><polyline points="0.0,35.0 16.0,28.0 32.0,14.0 48.0,7.0 64.0,21.0 80.0,28.0 96.0,35.0 112.0,28.0 128.0,21.0 144.0,28.0 160.0,28.0" fill="none" stroke="#D9468F" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><code class="mx">#D9468F</code></div><div class="mc"><div class="mh"><i style="background:#A3AEBD"></i>تلفات</div><div class="mv">۰٫۴ <small><bdi>٪ در روز</bdi></small></div><svg viewBox="0 0 160 40" class="sp" aria-hidden="true"><rect x="2.9" y="24.0" width="8.7" height="12.0" rx="1.5" fill="#A3AEBD"/><rect x="17.5" y="18.0" width="8.7" height="18.0" rx="1.5" fill="#A3AEBD"/><rect x="32.0" y="24.0" width="8.7" height="12.0" rx="1.5" fill="#A3AEBD"/><rect x="46.5" y="12.0" width="8.7" height="24.0" rx="1.5" fill="#A3AEBD"/><rect x="61.1" y="18.0" width="8.7" height="18.0" rx="1.5" fill="#A3AEBD"/><rect x="75.6" y="6.0" width="8.7" height="30.0" rx="1.5" fill="#A3AEBD"/><rect x="90.2" y="12.0" width="8.7" height="24.0" rx="1.5" fill="#A3AEBD"/><rect x="104.7" y="18.0" width="8.7" height="18.0" rx="1.5" fill="#A3AEBD"/><rect x="119.3" y="12.0" width="8.7" height="24.0" rx="1.5" fill="#A3AEBD"/><rect x="133.8" y="18.0" width="8.7" height="18.0" rx="1.5" fill="#A3AEBD"/><rect x="148.4" y="12.0" width="8.7" height="24.0" rx="1.5" fill="#A3AEBD"/></svg><code class="mx">#A3AEBD</code></div></div>
+    <ul>
+      <li>در هر نمودار حداکثر سه شاخص. با شش رنگ، تفکیک برای همهٔ انواع کوررنگی کامل نیست (کمترین فاصله در روز ۱۶ و در شب ۱۳)، پس هر خط برچسب مستقیم کنار خودش دارد.</li>
+      <li>تلفات همیشه ستونی و خاکستری است، نه خط رنگی، تا با نوع نمودار هم از بقیه جدا شود.</li>
+      <li>خط آستانهٔ کارشناس، خط‌چین کهربایی یا قرمز با برچسب است؛ هیچ شاخصی رنگ وضعیت نمی‌گیرد.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="h-rules">
+    <h2 id="h-rules">قاعده‌ها</h2>
+    <div class="dd">
+      <div class="box do"><h3>✓ این کار را بکنید</h3><ul>
+        <li>آکوا فقط برای انتخاب، پیشرفت، نمودار و لینک.</li>
+        <li>متن و لینک روی سفید با آکوای تیره <code>#027493</code>، نه آکوای روشن.</li>
+        <li>وضعیت همیشه با علامت و کلمه: ✓ کامل، ! بررسی، × بحرانی.</li>
+        <li>بنر قرمز پررنگ فقط برای هشداری که همین الان کار لازم دارد.</li>
+        <li>حالت شب خودکار از ساعت ۸ شب تا ۶ صبح، با امکان عوض کردن دستی.</li>
+      </ul></div>
+      <div class="box dont"><h3>× این کار را نکنید</h3><ul>
+        <li>نوار بالای اپ یا منوی تمام‌رنگی آکوا؛ همان حس اپ‌های قدیمی برمی‌گردد.</li>
+        <li>متن آکوای روشن روی سفید (کنتراست ۲٫۴، خوانا نیست).</li>
+        <li>گرادیان رنگی روی کارت‌های داده؛ گرادیان فقط در صفحهٔ ورود و بازاریابی.</li>
+        <li>رنگ تازه بیرون از این پله‌ها، حتی «فقط برای یک دکمه».</li>
+        <li>سبز برای تزئین؛ سبز یعنی «همه‌چیز درست است».</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-audit">
+    <h2 id="h-audit">آزمون خوانایی</h2>
+    <p>کنتراست طبق استاندارد WCAG حساب شده: متن معمولی دست‌کم ۴٫۵، متن اصلی ۷، و لبه‌ها و گرافیک ۳. ستون «زیر آفتاب» همان جفت را با یک مدل ساده از تابش نور روی صفحه حساب می‌کند. عددش کم‌تر است چون تابش رنگ‌ها را می‌شوید، و فقط برای مقایسه است. ۳۰ جفت آزمون شد و همه قبول شدند.</p>
+    <h3>روز</h3>
+    <div class="tw"><table>
+      <thead><tr><th>نمونه</th><th>کاربرد</th><th>کنتراست</th><th>زیر آفتاب</th><th>حداقل</th></tr></thead>
+      <tbody><tr><td><span class="pair" style="background:#FFFFFF;color:#0B1220">آبزیار ۴٫۶</span></td><td>متن اصلی روی کارت</td><td class="n">۱۸٫۷</td><td class="n">۴٫۲</td><td class="n">۷</td></tr><tr><td><span class="pair" style="background:#F5F7FA;color:#0B1220">آبزیار ۴٫۶</span></td><td>متن اصلی روی زمینه</td><td class="n">۱۷٫۴</td><td class="n">۴٫۰</td><td class="n">۷</td></tr><tr><td><span class="pair" style="background:#FFFFFF;color:#525D6C">آبزیار ۴٫۶</span></td><td>متن دوم</td><td class="n">۶٫۷</td><td class="n">۳٫۲</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#FFFFFF;color:#667283">آبزیار ۴٫۶</span></td><td>متن کمکی و راهنما</td><td class="n">۴٫۹</td><td class="n">۲٫۸</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#F5F7FA;color:#667283">آبزیار ۴٫۶</span></td><td>متن کمکی روی زمینه</td><td class="n">۴٫۵</td><td class="n">۲٫۶</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#0B1220;color:#FFFFFF">آبزیار ۴٫۶</span></td><td>دکمهٔ اصلی</td><td class="n">۱۸٫۷</td><td class="n">۴٫۲</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#FFFFFF;color:#027493">آبزیار ۴٫۶</span></td><td>لینک و برگهٔ انتخاب‌شده</td><td class="n">۵٫۳</td><td class="n">۲٫۹</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#E9FBFE;color:#027493">آبزیار ۴٫۶</span></td><td>متن روی ردیف انتخاب‌شده</td><td class="n">۵٫۰</td><td class="n">۲٫۸</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#FFFFFF;color:#808C9C">آبزیار ۴٫۶</span></td><td>لبهٔ ورودی و چک‌باکس</td><td class="n">۳٫۴</td><td class="n">۲٫۳</td><td class="n">۳</td></tr><tr><td><span class="pair" style="background:#FFFFFF;color:#0589AA">آبزیار ۴٫۶</span></td><td>حلقهٔ فوکوس</td><td class="n">۴٫۱</td><td class="n">۲٫۶</td><td class="n">۳</td></tr><tr><td><span class="pair" style="background:#0B1220;color:#09B7DC">آبزیار ۴٫۶</span></td><td>آکوا روی سرمه‌ای‌ـ‌سیاه (برند)</td><td class="n">۷٫۹</td><td class="n">۲٫۳</td><td class="n">۳</td></tr><tr><td><span class="pair" style="background:#E6F6EC;color:#0F7A43">آبزیار ۴٫۶</span></td><td>برچسب «کامل»</td><td class="n">۴٫۸</td><td class="n">۲٫۷</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#FFF4D9;color:#8A5300">آبزیار ۴٫۶</span></td><td>برچسب «بررسی»</td><td class="n">۵٫۸</td><td class="n">۲٫۹</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#FDEBEE;color:#C21F3A">آبزیار ۴٫۶</span></td><td>برچسب «بحرانی»</td><td class="n">۵٫۲</td><td class="n">۲٫۷</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#C21F3A;color:#FFFFFF">آبزیار ۴٫۶</span></td><td>بنر هشدار پررنگ</td><td class="n">۵٫۹</td><td class="n">۳٫۰</td><td class="n">۴٫۵</td></tr></tbody>
+    </table></div>
+    <h3>شب</h3>
+    <div class="tw"><table>
+      <thead><tr><th>نمونه</th><th>کاربرد</th><th>کنتراست</th><th>حداقل</th></tr></thead>
+      <tbody><tr><td><span class="pair" style="background:#121A27;color:#E8EDF4">آبزیار ۴٫۶</span></td><td>متن اصلی روی کارت</td><td class="n">۱۴٫۸</td><td class="n">۷</td></tr><tr><td><span class="pair" style="background:#0B1220;color:#E8EDF4">آبزیار ۴٫۶</span></td><td>متن اصلی روی زمینه</td><td class="n">۱۵٫۹</td><td class="n">۷</td></tr><tr><td><span class="pair" style="background:#121A27;color:#A3AEBD">آبزیار ۴٫۶</span></td><td>متن دوم</td><td class="n">۷٫۸</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#121A27;color:#8A96A8">آبزیار ۴٫۶</span></td><td>متن کمکی و راهنما</td><td class="n">۵٫۸</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#0B1220;color:#8A96A8">آبزیار ۴٫۶</span></td><td>متن کمکی روی زمینه</td><td class="n">۶٫۲</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#09B7DC;color:#0B1220">آبزیار ۴٫۶</span></td><td>دکمهٔ اصلی</td><td class="n">۷٫۹</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#121A27;color:#3FCBEB">آبزیار ۴٫۶</span></td><td>لینک و برگهٔ انتخاب‌شده</td><td class="n">۹٫۱</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#0F2B3A;color:#3FCBEB">آبزیار ۴٫۶</span></td><td>متن روی ردیف انتخاب‌شده</td><td class="n">۷٫۷</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#121A27;color:#5C687B">آبزیار ۴٫۶</span></td><td>لبهٔ ورودی و چک‌باکس</td><td class="n">۳٫۱</td><td class="n">۳</td></tr><tr><td><span class="pair" style="background:#121A27;color:#3FCBEB">آبزیار ۴٫۶</span></td><td>حلقهٔ فوکوس</td><td class="n">۹٫۱</td><td class="n">۳</td></tr><tr><td><span class="pair" style="background:#121A27;color:#09B7DC">آبزیار ۴٫۶</span></td><td>نمودار، نوار پیشرفت (گرافیک)</td><td class="n">۷٫۳</td><td class="n">۳</td></tr><tr><td><span class="pair" style="background:#0F2A20;color:#3DD68C">آبزیار ۴٫۶</span></td><td>برچسب «کامل»</td><td class="n">۸٫۲</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#2E2410;color:#F5B544">آبزیار ۴٫۶</span></td><td>برچسب «بررسی»</td><td class="n">۸٫۴</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#34141C;color:#FF6B7F">آبزیار ۴٫۶</span></td><td>برچسب «بحرانی»</td><td class="n">۶٫۱</td><td class="n">۴٫۵</td></tr><tr><td><span class="pair" style="background:#D42A47;color:#FFFFFF">آبزیار ۴٫۶</span></td><td>بنر هشدار پررنگ</td><td class="n">۵٫۰</td><td class="n">۴٫۵</td></tr></tbody>
+    </table></div>
+    <h3>کوررنگی</h3>
+    <p>با شبیه‌سازی سه نوع کوررنگی (قرمز، سبز، آبی‌ـ‌زرد) فاصلهٔ رنگ‌ها اندازه گرفته شد؛ عدد بالای ۲۰ یعنی به‌راحتی جدا می‌شوند.</p>
+    <div class="tw"><table>
+      <thead><tr><th>جفت</th><th>کمترین فاصله</th></tr></thead>
+      <tbody>
+        <tr><td>نقطهٔ بحرانی و نقطهٔ کامل (روز)</td><td class="n">۲۷</td></tr>
+        <tr><td>نقطهٔ بحرانی و نقطهٔ کامل (شب)</td><td class="n">۲۷</td></tr>
+        <tr><td>بحرانی و بررسی</td><td class="n">۴۵</td></tr>
+        <tr><td>کامل و بررسی</td><td class="n">۳۲</td></tr>
+        <tr><td>آکوا و بحرانی</td><td class="n">۵۴</td></tr>
+        <tr><td>آکوا و کامل</td><td class="n">۱۲</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">سبز و قرمز برای کوررنگ‌ها ذاتاً نزدیک‌اند. برای همین سبزِ «کامل» روشن و قرمزِ «بحرانی» تیره انتخاب شد تا با روشنایی هم جدا شوند، و علامت ✓ و × همیشه کنارشان است. آکوا و سبز (۱۲) هم نزدیک‌اند؛ برای همین آکوا هیچ‌وقت نقطهٔ وضعیت نمی‌شود.</p>
+  </section>
+
+  <section aria-labelledby="h-files">
+    <h2 id="h-files">فایل‌ها</h2>
+    <ul>
+      <li><code>brand/colors/abziyar-color-system.fa.md</code>: مرجع نوشتاری همین سیستم</li>
+      <li><code>brand/colors/abziyar-color-vars.css</code> و <code>abziyar-color-vars.json</code>: همهٔ رنگ‌ها و نقش‌ها برای برنامه‌نویسی (حالت شب با <code>data-mode="night"</code>)</li>
+      <li><code>brand/colors/archive/v1/</code>: نسخهٔ ۱ (سرمه‌ای <code>#17385C</code>)، بایگانی</li>
+    </ul>
+  </section>
+
+  <section class="next">
+    <h2>قدم بعدی: لوگو</h2>
+    <p>لوگو با همین سه رنگ طراحی می‌شود و باید در سه حالت کار کند: روی سرمه‌ای‌ـ‌سیاه، روی سفید، و تک‌رنگ برای مهر و چاپ ارزان.</p>
+  </section>
+
+  <footer>آبزیار · سیستم رنگ نسخهٔ ۲ · ۳۰ مهر ۱۴۰۵ · sRGB</footer>
+</main>

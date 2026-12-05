@@ -1,0 +1,236 @@
+/* سیستم دیزاین آبزیار v3.1 — generated from tokens.json by src/tokens_css.py */
+:root, [data-theme="day"] {
+  --bg: #f5f7fa;
+  --bg-tint: #e9fbfe;
+  --surface: #ffffff;
+  --tile: #f5f7fa;
+  --surface-sunken: #eef1f5;
+  --raised: #ffffff;
+  --fill-1: #eef1f5;
+  --fill-2: #e2e7ed;
+  --fill-raised: #eef1f5;
+  --thumb: #ffffff;
+  --seg-track: #e2e7ed;
+  --seg-thumb: #ffffff;
+  --switch-on: #2bd47a;
+  --glass: rgba(255,255,255,0.62);
+  --glass-thick: rgba(250,252,253,0.84);
+  --glass-tint: rgba(9,183,220,0.16);
+  --glass-rim-1: rgba(255,255,255,1);
+  --glass-rim-2: rgba(255,255,255,0.70);
+  --glass-edge: rgba(15,23,42,0.06);
+  --glass-sel: rgba(15,23,42,0.07);
+  --material-bar: rgba(243,246,249,0.80);
+  --scrim: rgba(11,18,32,0.40);
+  --border: #e2e7ed;
+  --border-control: #808c9c;
+  --text: #0b1220;
+  --text-2: #525d6c;
+  --text-3: #667283;
+  --text-disabled: #9aa5b4;
+  --primary: #027493;
+  --primary-hover: #0589aa;
+  --primary-pressed: #0c5672;
+  --on-primary: #ffffff;
+  --primary-text: #027493;
+  --control: #ffffff;
+  --control-line: #cbd3dc;
+  --control-pressed: #eef1f5;
+  --fill-disabled: #eef1f5;
+  --danger: #c21f3a;
+  --danger-pressed: #c21f3a;
+  --accent: #09b7dc;
+  --accent-graphic: #0589aa;
+  --accent-text: #027493;
+  --accent-soft: #e9fbfe;
+  --accent-deep: #0a3a52;
+  --focus: #0589aa;
+  --focus-halo: #0589aa;
+  --ok: #0f7a43;
+  --ok-bg: #e6f6ec;
+  --ok-dot: #2bd47a;
+  --warn: #8a5300;
+  --warn-bg: #fff4d9;
+  --warn-dot: #f5a524;
+  --ok-solid: #0f7a43;
+  --on-ok-solid: #ffffff;
+  --warn-solid: #f5a524;
+  --on-warn-solid: #3f2903;
+  --info-solid: #027493;
+  --on-info-solid: #ffffff;
+  --crit: #c21f3a;
+  --crit-bg: #fdebee;
+  --crit-dot: #c21f3a;
+  --crit-solid: #c21f3a;
+  --on-crit-solid: #ffffff;
+  --metric-oxygen: #0589aa;
+  --metric-temp: #c8571b;
+  --metric-feed: #4338ca;
+  --metric-growth: #a06cf0;
+  --metric-ph: #b0307a;
+  --metric-mortality: #3a4452;
+  --chart-grid: #e2e7ed;
+  --chart-band: rgba(9,183,220,0.16);
+  --shadow-1: 0 1px 2px rgba(11,18,32,0.05), 0 8px 24px rgba(11,40,60,0.06);
+  --shadow-2: 0 12px 32px rgba(11,40,60,0.14), 0 0 0 0.5px rgba(11,18,32,0.06);
+  --shadow-3: 0 20px 60px rgba(11,40,60,0.22);
+  --shadow-glass: inset 0 0 0 0.5px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.05), 0 8px 22px rgba(15,23,42,0.10);
+  --shadow-thumb: 0 2px 8px rgba(11,18,32,0.14), 0 0 0 0.5px rgba(11,18,32,0.04);
+  --shadow-seg: 0 1px 2px rgba(11,18,32,0.10), 0 3px 8px rgba(11,18,32,0.08);
+}
+[data-theme="night"] {
+  --bg: #0b1220;
+  --bg-tint: #0a2435;
+  --surface: #121a27;
+  --tile: #1a2333;
+  --surface-sunken: #0b1220;
+  --raised: #1a2333;
+  --fill-1: #1a2333;
+  --fill-2: #263142;
+  --fill-raised: #263142;
+  --thumb: #3a4452;
+  --seg-track: #1a2333;
+  --seg-thumb: #263142;
+  --glass: rgba(150,162,180,0.16);
+  --glass-thick: rgba(28,37,53,0.86);
+  --glass-tint: rgba(63,203,235,0.20);
+  --glass-rim-1: rgba(255,255,255,0.40);
+  --glass-rim-2: rgba(255,255,255,0.16);
+  --glass-edge: rgba(255,255,255,0.03);
+  --glass-sel: rgba(255,255,255,0.12);
+  --material-bar: rgba(11,18,32,0.78);
+  --scrim: rgba(0,0,0,0.60);
+  --border: #263142;
+  --border-control: #5c687b;
+  --text: #e8edf4;
+  --text-2: #a3aebd;
+  --text-3: #8a96a8;
+  --text-disabled: #56627a;
+  --primary-text: #3fcbeb;
+  --control: #252d39;
+  --control-line: #6b788c;
+  --control-pressed: #3a4452;
+  --fill-disabled: #252d39;
+  --danger: #d42a47;
+  --danger-pressed: #d42a47;
+  --accent-graphic: #09b7dc;
+  --accent-text: #3fcbeb;
+  --accent-soft: #0f2b3a;
+  --focus: #3fcbeb;
+  --focus-halo: #3fcbeb;
+  --ok: #3dd68c;
+  --ok-bg: #0f2a20;
+  --ok-dot: #5ee89a;
+  --warn: #f5b544;
+  --warn-bg: #2e2410;
+  --ok-solid: #3dd68c;
+  --on-ok-solid: #0b1220;
+  --info-solid: #3fcbeb;
+  --on-info-solid: #0b1220;
+  --crit: #ff6b7f;
+  --crit-bg: #34141c;
+  --crit-dot: #e5324f;
+  --crit-solid: #d42a47;
+  --metric-oxygen: #09b7dc;
+  --metric-temp: #f08a4b;
+  --metric-feed: #6e72f0;
+  --metric-growth: #a98bfa;
+  --metric-ph: #d9468f;
+  --metric-mortality: #a3aebd;
+  --chart-grid: #263142;
+  --chart-band: rgba(9,183,220,0.22);
+  --shadow-1: 0 0 0 1px rgba(255,255,255,0.06);
+  --shadow-2: 0 12px 32px rgba(0,0,0,0.50), 0 0 0 1px rgba(255,255,255,0.08);
+  --shadow-3: 0 20px 60px rgba(0,0,0,0.62), 0 0 0 1px rgba(255,255,255,0.08);
+  --shadow-glass: inset 0 0 0 0.5px rgba(255,255,255,0.03), 0 8px 22px rgba(0,0,0,0.32);
+  --shadow-thumb: 0 2px 8px rgba(0,0,0,0.45);
+  --shadow-seg: inset 0 1px 0 rgba(255,255,255,0.08), 0 1px 3px rgba(0,0,0,0.35);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-d-field: 12px;
+  --radius-md: 14px;
+  --radius-tile: 16px;
+  --radius-stat: 18px;
+  --radius-lg: 20px;
+  --radius-card: 22px;
+  --radius-xl: 28px;
+  --radius-2xl: 40px;
+  --radius-pill: 999px;
+  --size-touch-target: 48px;
+  --size-button-lg: 50px;
+  --size-button-md: 44px;
+  --size-button-sm: 34px;
+  --size-glass-button: 44px;
+  --size-fab: 56px;
+  --size-segmented: 40px;
+  --size-search: 40px;
+  --size-switch: 51px;
+  --size-chip: 36px;
+  --size-status: 22px;
+  --size-action-tile: 72px;
+  --size-field: 48px;
+  --size-field-number: 56px;
+  --size-row: 46px;
+  --size-row-2: 65px;
+  --size-tabbar: 62px;
+  --size-topbar: 52px;
+  --size-d-button: 36px;
+  --size-d-button-sm: 28px;
+  --size-d-field: 36px;
+  --size-d-segmented: 36px;
+  --size-d-row: 50px;
+  --size-d-header: 64px;
+  --size-sidebar: 256px;
+  --size-rail: 80px;
+  --size-glass-blur: 14px;
+  --size-form-max: 560px;
+  --size-content-max: 1120px;
+  --duration-fast: 120ms;
+  --duration-base: 220ms;
+  --duration-slow: 340ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --z-bar: 10;
+  --z-sheet: 30;
+  --z-dialog: 40;
+  --z-toast: 50;
+  --z-critical: 60;
+  --font-sans: "Vazirmatn", "Vazir", -apple-system, "Segoe UI", Tahoma, sans-serif;
+}
+.large-title { font-family: var(--font-sans); font-size: 34px; line-height: 41px; font-weight: 700; }
+.title-2 { font-family: var(--font-sans); font-size: 22px; line-height: 30px; font-weight: 700; }
+.title-3 { font-family: var(--font-sans); font-size: 19px; line-height: 28px; font-weight: 600; }
+.headline { font-family: var(--font-sans); font-size: 17px; line-height: 26px; font-weight: 600; }
+.body { font-family: var(--font-sans); font-size: 17px; line-height: 26px; font-weight: 400; }
+.row { font-family: var(--font-sans); font-size: 17px; line-height: 24px; font-weight: 400; }
+.callout { font-family: var(--font-sans); font-size: 16px; line-height: 26px; font-weight: 400; }
+.subhead { font-family: var(--font-sans); font-size: 15px; line-height: 22px; font-weight: 400; }
+.footnote { font-family: var(--font-sans); font-size: 13px; line-height: 20px; font-weight: 400; }
+.caption { font-family: var(--font-sans); font-size: 12px; line-height: 18px; font-weight: 500; }
+.caption-2 { font-family: var(--font-sans); font-size: 11px; line-height: 16px; font-weight: 500; }
+.d-title-1 { font-family: var(--font-sans); font-size: 28px; line-height: 36px; font-weight: 700; }
+.d-title-2 { font-family: var(--font-sans); font-size: 22px; line-height: 32px; font-weight: 700; }
+.d-title-3 { font-family: var(--font-sans); font-size: 17px; line-height: 26px; font-weight: 600; }
+.d-body { font-family: var(--font-sans); font-size: 15px; line-height: 24px; font-weight: 400; }
+.d-body-strong { font-family: var(--font-sans); font-size: 15px; line-height: 24px; font-weight: 600; }
+.d-table { font-family: var(--font-sans); font-size: 14px; line-height: 22px; font-weight: 400; }
+.d-footnote { font-family: var(--font-sans); font-size: 13px; line-height: 20px; font-weight: 400; }
+.d-caption { font-family: var(--font-sans); font-size: 12px; line-height: 18px; font-weight: 500; }
+.num-hero { font-family: var(--font-sans); font-size: 34px; line-height: 42px; font-weight: 700; }
+.num-entry { font-family: var(--font-sans); font-size: 24px; line-height: 32px; font-weight: 700; }
+.num-metric { font-family: var(--font-sans); font-size: 28px; line-height: 36px; font-weight: 700; }
+.num-stat { font-family: var(--font-sans); font-size: 22px; line-height: 30px; font-weight: 700; }
+.num-row { font-family: var(--font-sans); font-size: 17px; line-height: 26px; font-weight: 600; }
+@font-face { font-family: "Vazirmatn"; src: url("fonts/Vazirmatn-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }

@@ -1,0 +1,2 @@
+Read BRIEF.md first, then the sections of boards-text.md for flows: m11, m12, a1, a2, a3 (headings «## <flow>»).
+The attached screenshots (16 images, day theme) show those flows. Review them exactly as BRIEF.md says and output only the verdict, the findings table and the cross-cutting notes for these flows.

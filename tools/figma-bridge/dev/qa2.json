@@ -1,0 +1,457 @@
+{
+ "frames": 35,
+ "out": {
+  "A1": {
+   "size": "360×800",
+   "label": false,
+   "notes": 5,
+   "markers": 5,
+   "small": [
+    "Time 23×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A5": {
+   "size": "360×800",
+   "label": false,
+   "notes": 5,
+   "markers": 5,
+   "small": [
+    "Time 21×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A6": {
+   "size": "360×800",
+   "label": false,
+   "notes": 3,
+   "markers": 3,
+   "small": [
+    "Time 22×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A7": {
+   "size": "360×800",
+   "label": false,
+   "notes": 8,
+   "markers": 8,
+   "small": [
+    "Time 24×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A8": {
+   "size": "360×800",
+   "label": false,
+   "notes": 4,
+   "markers": 4,
+   "small": [
+    "Time 23×18",
+    "Action 80×20"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A1a": {
+   "size": "360×800",
+   "label": false,
+   "notes": 2,
+   "markers": 2,
+   "small": [
+    "Time 23×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A7b": {
+   "size": "360×800",
+   "label": false,
+   "notes": 1,
+   "markers": 1,
+   "small": [
+    "Time 20×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A8a": {
+   "size": "360×400",
+   "label": false,
+   "notes": 2,
+   "markers": 2,
+   "small": [],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A7a": {
+   "size": "360×800",
+   "label": false,
+   "notes": 1,
+   "markers": 1,
+   "small": [
+    "Time 24×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A8b": {
+   "size": "360×800",
+   "label": false,
+   "notes": 2,
+   "markers": 2,
+   "small": [
+    "Time 23×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "I1": {
+   "size": "393×852",
+   "label": false,
+   "notes": 2,
+   "markers": 2,
+   "small": [
+    "Time 25×20"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "I5": {
+   "size": "393×852",
+   "label": false,
+   "notes": 1,
+   "markers": 1,
+   "small": [
+    "Time 23×20"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "I6": {
+   "size": "393×852",
+   "label": false,
+   "notes": 1,
+   "markers": 1,
+   "small": [
+    "Time 24×20"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "I8": {
+   "size": "393×852",
+   "label": false,
+   "notes": 1,
+   "markers": 1,
+   "small": [
+    "Time 25×20",
+    "Action 80×20"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "E1": {
+   "size": "1440×900",
+   "label": false,
+   "notes": 10,
+   "markers": 10,
+   "small": [],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "E2": {
+   "size": "1440×900",
+   "label": false,
+   "notes": 2,
+   "markers": 2,
+   "small": [],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "E3": {
+   "size": "1440×900",
+   "label": false,
+   "notes": 3,
+   "markers": 3,
+   "small": [],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A6a": {
+   "size": "360×800",
+   "label": false,
+   "notes": 2,
+   "markers": 2,
+   "small": [
+    "Time 22×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A8c": {
+   "size": "360×800",
+   "label": false,
+   "notes": 1,
+   "markers": 1,
+   "small": [
+    "Time 24×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "E4": {
+   "size": "1440×900",
+   "label": false,
+   "notes": 4,
+   "markers": 4,
+   "small": [],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A2": {
+   "size": "360×800",
+   "label": false,
+   "notes": 11,
+   "markers": 11,
+   "small": [
+    "Time 19×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A3": {
+   "size": "360×800",
+   "label": false,
+   "notes": 4,
+   "markers": 4,
+   "small": [
+    "Time 20×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A4": {
+   "size": "360×800",
+   "label": false,
+   "notes": 3,
+   "markers": 3,
+   "small": [
+    "Time 21×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "I2": {
+   "size": "393×852",
+   "label": false,
+   "notes": 4,
+   "markers": 4,
+   "small": [
+    "Time 21×20"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "I2se": {
+   "size": "375×667",
+   "label": false,
+   "notes": 2,
+   "markers": 2,
+   "small": [
+    "Time 21×20"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A2d": {
+   "size": "360×800",
+   "label": false,
+   "notes": 2,
+   "markers": 2,
+   "small": [
+    "Time 19×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A7c": {
+   "size": "360×800",
+   "label": false,
+   "notes": 3,
+   "markers": 3,
+   "small": [
+    "Time 26×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A2b": {
+   "size": "800×360",
+   "label": false,
+   "notes": 3,
+   "markers": 3,
+   "small": [
+    "Time 19×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "MP1": {
+   "size": "768×1024",
+   "label": false,
+   "notes": 4,
+   "markers": 4,
+   "small": [
+    "Time 21×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "MP2": {
+   "size": "768×1024",
+   "label": false,
+   "notes": 1,
+   "markers": 1,
+   "small": [
+    "Time 21×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "TL1": {
+   "size": "1024×768",
+   "label": false,
+   "notes": 5,
+   "markers": 5,
+   "small": [
+    "Time 21×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A2a": {
+   "size": "360×800",
+   "label": false,
+   "notes": 2,
+   "markers": 2,
+   "small": [
+    "Time 19×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A2e": {
+   "size": "360×800",
+   "label": false,
+   "notes": 1,
+   "markers": 1,
+   "small": [
+    "Time 19×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A2c": {
+   "size": "360×800",
+   "label": false,
+   "notes": 2,
+   "markers": 2,
+   "small": [
+    "Time 19×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  },
+  "A2f": {
+   "size": "360×800",
+   "label": false,
+   "notes": 3,
+   "markers": 3,
+   "small": [
+    "Time 20×18"
+   ],
+   "clipped": [],
+   "dot": 0,
+   "keypad": 0,
+   "nextBtn": 0
+  }
+ },
+ "overlaps": [
+  "Notes · A2 · استخر ۱ × Frame label",
+  "Notes · A2 · استخر ۱ × Notes · A2a · فونت ۲"
+ ],
+ "outside": []
+}

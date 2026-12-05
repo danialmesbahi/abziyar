@@ -1,0 +1,100 @@
+<title>اتودهای دور ۷ لوگوی آبزیار</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
+<style>
+  /* Layout: single light sheet; before/after pair, then mark, icons and size test sections, RTL */
+  :root {
+    --mist: #F5F7FA;
+    --ink: #0B1220;
+    --ink-soft: #4A5568;
+    --card: #FFFFFF;
+    --line: #E1E6EE;
+    --aqua: #09B7DC;
+    --aqua-text: #027493;
+    --font: "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
+    color-scheme: light;
+  }
+  html { background: var(--mist); }
+  body {
+    background: var(--mist); color: var(--ink); font-family: var(--font);
+    direction: rtl; line-height: 1.7;
+    padding-block: 32px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; display: grid; gap: 40px; }
+  header { display: grid; gap: 4px; }
+  h1 { margin: 0; font-size: 1.75rem; font-weight: 800; text-wrap: balance; }
+  header p, .note { margin: 0; color: var(--ink-soft); font-size: 0.95rem; max-width: 68ch; }
+  section { display: grid; gap: 16px; }
+  h2 { margin: 0; font-size: 1.2rem; font-weight: 800; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  h2 small { font-weight: 400; font-size: 0.9rem; color: var(--ink-soft); }
+  .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+  .pair { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  figure {
+    margin: 0; background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; overflow: hidden; display: grid; grid-template-rows: auto 1fr;
+  }
+  figure img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; max-width: 100%; }
+  figure.wide img { aspect-ratio: auto; background: var(--mist); }
+  figcaption { display: flex; gap: 10px; align-items: baseline; padding: 12px 14px 14px; border-top: 1px solid var(--line); min-width: 0; }
+  .num { flex: none; font-weight: 800; color: var(--aqua-text); direction: ltr; min-width: 1.8em; }
+  .cap { font-size: 0.92rem; min-width: 0; }
+  .ladder { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: grid; gap: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--card); font-size: 0.85rem; min-width: 0;
+  }
+  .chip b { direction: ltr; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .chip span { color: var(--ink-soft); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>اتودهای دور ۷ لوگوی آبزیار</h1>
+    <p>نشان A2 از نو و به‌صورت وکتور دقیق ساخته شد. همهٔ منحنی‌ها کمان دایره‌هایی‌اند که شعاعشان روی یک نردبان طلایی است، و همهٔ فاصله‌های سفید یک اندازه‌اند.</p>
+  </header>
+
+  <section>
+    <h2>قبل و بعد</h2>
+    <div class="pair">
+      <figure><img src="A2-before.png" alt="A2 تصویر هوش مصنوعی"><figcaption><span class="num">قبل</span><span class="cap">A2 دور ۶، تصویر تولیدشده با هوش مصنوعی.</span></figcaption></figure>
+      <figure><img src="mark.svg" alt="A2 وکتور"><figcaption><span class="num">بعد</span><span class="cap">نسخهٔ وکتور: بدن یک هلال طلایی، سر یک عدسی، دم دو برگ قرینه.</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>الف <small>نشان</small></h2>
+    <div class="grid">
+      <figure><img src="construction.png" alt="برگهٔ ساخت"><figcaption><span class="num">A1</span><span class="cap">برگهٔ ساخت: همهٔ دایره‌هایی که نشان روی آن‌ها نشسته.</span></figcaption></figure>
+      <figure><img src="mark-reversed.png" alt="معکوس"><figcaption><span class="num">A2</span><span class="cap">معکوس روی سرمه‌ای.</span></figcaption></figure>
+      <figure><img src="mark-black.png" alt="تک‌رنگ"><figcaption><span class="num">A3</span><span class="cap">تک‌رنگ مشکی؛ چشم به‌صورت سوراخ سفید. برای مهر، حکاکی و چاپ ارزان.</span></figcaption></figure>
+      <figure><img src="mark-small-cut.png" alt="برش کوچک"><figcaption><span class="num">A4</span><span class="cap">برش اندازهٔ کوچک: فاصله‌ها بازتر و شاخک ضخیم‌تر، برای ۱۶ تا ۳۲ پیکسل.</span></figcaption></figure>
+    </div>
+    <div class="ladder" aria-label="نردبان شعاع‌ها">
+      <div class="chip"><b>R0 = 100</b><span>حفرهٔ بدن، برگ دم</span></div>
+      <div class="chip"><b>R1 = 161.8</b><span>بدن، دایرهٔ برش بند، برگ دم</span></div>
+      <div class="chip"><b>R2 = 261.8</b><span>شکم سر</span></div>
+      <div class="chip"><b>R3 = 423.6</b><span>پشت سر، شاخک</span></div>
+      <div class="chip"><b>R−3 = 23.6</b><span>چشم</span></div>
+      <div class="chip"><b>R−4 = 14.6</b><span>همهٔ فاصله‌ها</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>ب <small>آیکن اپ، با کاشی‌های دور ۶</small></h2>
+    <div class="grid">
+      <figure><img src="icon-navy.png" alt="آیکن سرمه‌ای"><figcaption><span class="num">B1</span><span class="cap">سرمه‌ای، نشان سفید، چشم آبی.</span></figcaption></figure>
+      <figure><img src="icon-navy-tail.png" alt="آیکن دم آبی"><figcaption><span class="num">B2</span><span class="cap">سرمه‌ای، لهجهٔ آبی روی دم.</span></figcaption></figure>
+      <figure><img src="icon-white.png" alt="آیکن سفید"><figcaption><span class="num">B3</span><span class="cap">کاشی سفید با لبهٔ روشن.</span></figcaption></figure>
+      <figure><img src="icon-aqua.png" alt="آیکن آبی"><figcaption><span class="num">B4</span><span class="cap">کاشی آبی، نشان سرمه‌ای، چشم سفید.</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>ج <small>آزمون اندازه با پیکسل واقعی</small></h2>
+    <figure class="wide"><img src="size-test.png" alt="آزمون اندازه"><figcaption><span class="num">C1</span><span class="cap">ردیف بالا نشان اصلی، ردیف پایین برش کوچک؛ از ۱۸۰ تا ۱۶ پیکسل.</span></figcaption></figure>
+  </section>
+
+  <p class="note">لوگوتایپ فارسی جدا ساخته می‌شود. چون هیچ‌کدام از نسخه‌های هوش مصنوعی خوب نبود، آن را هم مثل نشان دستی و وکتور می‌سازیم، با ضخامت و فاصله‌های همین نشان.</p>
+</div>

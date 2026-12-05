@@ -1,0 +1,141 @@
+{
+  "name": "Abziyar colour system",
+  "version": "2.0",
+  "date": "2026-10-22",
+  "accent": "deep aqua #09B7DC",
+  "ramps": {
+    "aqua": {
+      "50": "#E9FBFE",
+      "100": "#CCF5FF",
+      "200": "#A0ECFF",
+      "300": "#5ADAFA",
+      "400": "#09B7DC",
+      "500": "#08A0C4",
+      "600": "#0589AA",
+      "700": "#027493",
+      "800": "#0C5672",
+      "900": "#0A3A52",
+      "950": "#0A2435"
+    },
+    "slate": {
+      "0": "#FFFFFF",
+      "50": "#F5F7FA",
+      "100": "#EEF1F5",
+      "200": "#E2E7ED",
+      "300": "#CBD3DC",
+      "400": "#9AA5B4",
+      "500": "#667283",
+      "600": "#525D6C",
+      "700": "#3A4452",
+      "800": "#252D39",
+      "900": "#151B25",
+      "950": "#0B1220"
+    },
+    "success": {
+      "50": "#E6F6EC",
+      "100": "#CAF2D3",
+      "300": "#89DEA1",
+      "500": "#2BD47A",
+      "700": "#0F7A43",
+      "900": "#12361E"
+    },
+    "warning": {
+      "50": "#FFF4D9",
+      "100": "#FEE1BA",
+      "300": "#FCB953",
+      "500": "#F5A524",
+      "700": "#8A5300",
+      "900": "#3F2903"
+    },
+    "critical": {
+      "50": "#FDEBEE",
+      "100": "#FFDDDD",
+      "300": "#FFAFB0",
+      "500": "#F03E5A",
+      "700": "#C21F3A",
+      "900": "#4E191E"
+    }
+  },
+  "roles": {
+    "day": {
+      "bg": "#F5F7FA",
+      "surface": "#FFFFFF",
+      "surface-sunken": "#EEF1F5",
+      "raised": "#FFFFFF",
+      "border": "#E2E7ED",
+      "border-control": "#808C9C",
+      "text": "#0B1220",
+      "text-2": "#525D6C",
+      "text-3": "#667283",
+      "text-disabled": "#9AA5B4",
+      "primary": "#0B1220",
+      "primary-hover": "#252D39",
+      "on-primary": "#FFFFFF",
+      "accent": "#09B7DC",
+      "accent-text": "#027493",
+      "accent-soft": "#E9FBFE",
+      "accent-deep": "#0A3A52",
+      "focus": "#0589AA",
+      "ok": "#0F7A43",
+      "ok-bg": "#E6F6EC",
+      "ok-dot": "#2BD47A",
+      "warn": "#8A5300",
+      "warn-bg": "#FFF4D9",
+      "warn-dot": "#F5A524",
+      "crit": "#C21F3A",
+      "crit-bg": "#FDEBEE",
+      "crit-dot": "#C21F3A",
+      "crit-solid": "#C21F3A",
+      "on-crit-solid": "#FFFFFF"
+    },
+    "night": {
+      "bg": "#0B1220",
+      "surface": "#121A27",
+      "surface-sunken": "#0E1520",
+      "raised": "#1A2333",
+      "border": "#263142",
+      "border-control": "#5C687B",
+      "text": "#E8EDF4",
+      "text-2": "#A3AEBD",
+      "text-3": "#8A96A8",
+      "text-disabled": "#56627A",
+      "primary": "#09B7DC",
+      "primary-hover": "#5ADAFA",
+      "on-primary": "#0B1220",
+      "accent": "#09B7DC",
+      "accent-text": "#3FCBEB",
+      "accent-soft": "#0F2B3A",
+      "accent-deep": "#0A3A52",
+      "focus": "#3FCBEB",
+      "ok": "#3DD68C",
+      "ok-bg": "#0F2A20",
+      "ok-dot": "#5EE89A",
+      "warn": "#F5B544",
+      "warn-bg": "#2E2410",
+      "warn-dot": "#F5A524",
+      "crit": "#FF6B7F",
+      "crit-bg": "#34141C",
+      "crit-dot": "#E5324F",
+      "crit-solid": "#D42A47",
+      "on-crit-solid": "#FFFFFF"
+    }
+  },
+  "metrics": {
+    "day": {
+      "oxygen": "#0589AA",
+      "temp": "#C8571B",
+      "feed": "#4338CA",
+      "growth": "#A06CF0",
+      "ph": "#B0307A",
+      "mortality": "#3A4452"
+    },
+    "night": {
+      "oxygen": "#09B7DC",
+      "temp": "#F08A4B",
+      "feed": "#6E72F0",
+      "growth": "#A98BFA",
+      "ph": "#D9468F",
+      "mortality": "#A3AEBD"
+    }
+  }
+}

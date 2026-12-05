@@ -1,0 +1,4 @@
+- [Graphify workflow](graphify-workflow.md) — mandatory graph query before work and graph update after every change in Shrimp
+- [Codex image generation](codex-image-generation.md) — how to make images via codex exec; sandbox exclusion needed
+- [Figma: Starter, one page](figma-starter-one-page.md) — stay on Starter; boards on one page; prefer local Figma app over remote MCP
+- [Logo self-review gate](logo-self-review-gate.md) — review every logo concept myself; never show Dani unvetted ones

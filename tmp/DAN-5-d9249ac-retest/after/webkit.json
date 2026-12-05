@@ -1,0 +1,108 @@
+{
+  "baseline": false,
+  "version": "26.0",
+  "card": {
+    "desktop": {
+      "width": 63.578125,
+      "height": 36,
+      "font": 22
+    },
+    "phone": {
+      "width": 329,
+      "height": 44,
+      "font": 19
+    }
+  },
+  "oxygen": {
+    "prompts": [
+      "اکسیژن با اندازهٔ قبلی (۵٫۴) بیش از ۳ فرق دارد. درست است؟"
+    ],
+    "first": {
+      "oxygen": {
+        "value": "۹٫۴",
+        "previous": {
+          "value": 5.2,
+          "day": "2026-12-04",
+          "slot": "morning"
+        },
+        "confirmedAt": "2026-12-04T23:38:17.420Z"
+      },
+      "temperature": {
+        "value": "۳۲٫۱",
+        "previous": {
+          "value": 28,
+          "day": "2026-12-04",
+          "slot": "evening"
+        },
+        "confirmedAt": "2026-12-04T23:38:17.453Z"
+      }
+    },
+    "second": {
+      "temperature": {
+        "value": "۳۲٫۱",
+        "previous": {
+          "value": 28,
+          "day": "2026-12-04",
+          "slot": "evening"
+        },
+        "confirmedAt": "2026-12-04T23:38:17.453Z"
+      },
+      "oxygen": {
+        "value": "۹٫۴",
+        "previous": {
+          "value": 5.4,
+          "day": "2026-12-04",
+          "slot": "morning"
+        },
+        "confirmedAt": "2026-12-04T23:38:18.962Z"
+      }
+    },
+    "normalEditPrompts": 0
+  },
+  "temperature": {
+    "prompts": [
+      "دما با اندازهٔ قبلی (۲۸٫۴) بیش از ۳ فرق دارد. درست است؟"
+    ],
+    "first": {
+      "oxygen": {
+        "value": "۹٫۴",
+        "previous": {
+          "value": 5.2,
+          "day": "2026-12-04",
+          "slot": "morning"
+        },
+        "confirmedAt": "2026-12-04T23:38:25.904Z"
+      },
+      "temperature": {
+        "value": "۳۲٫۱",
+        "previous": {
+          "value": 28,
+          "day": "2026-12-04",
+          "slot": "evening"
+        },
+        "confirmedAt": "2026-12-04T23:38:25.936Z"
+      }
+    },
+    "second": {
+      "oxygen": {
+        "value": "۹٫۴",
+        "previous": {
+          "value": 5.2,
+          "day": "2026-12-04",
+          "slot": "morning"
+        },
+        "confirmedAt": "2026-12-04T23:38:25.904Z"
+      },
+      "temperature": {
+        "value": "۳۲٫۱",
+        "previous": {
+          "value": 28.4,
+          "day": "2026-12-04",
+          "slot": "evening"
+        },
+        "confirmedAt": "2026-12-04T23:38:27.454Z"
+      }
+    },
+    "normalEditPrompts": 0
+  }
+}

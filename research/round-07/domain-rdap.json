@@ -1,0 +1,22 @@
+[
+  {
+    "Domain": "ABZIN.COM",
+    "HttpStatus": 200,
+    "CheckedAtUtc": "2026-10-16T14:06:17.3935397Z"
+  },
+  {
+    "Domain": "ABZIGAR.COM",
+    "HttpStatus": 404,
+    "CheckedAtUtc": "2026-10-16T14:06:20.3277716Z"
+  },
+  {
+    "Domain": "ABZIK.COM",
+    "HttpStatus": 404,
+    "CheckedAtUtc": "2026-10-16T14:06:23.1958953Z"
+  },
+  {
+    "Domain": "MIGBAN.COM",
+    "HttpStatus": 404,
+    "CheckedAtUtc": "2026-10-16T14:06:26.1210812Z"
+  }
+]

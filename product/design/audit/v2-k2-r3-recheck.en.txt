@@ -1,0 +1,45 @@
+Flow K2, round 3: recheck summary (29 Oct 2026)
+
+Round-3 review (Codex, before fixes): 6 HIGH, 4 MEDIUM, 22 MINOR. See v2-k2-r3-codex.en.txt; merged with my own review in v2-k2-r3-self.fa.md.
+
+Recheck 1 (Codex, after the first fixes; full text: v2-k2-r3-recheck-1.en.txt)
+  0 BLOCKER, 7 MAJOR (M1 to M7), 18 MINOR.
+  Fixed after this recheck:
+    M1: A2f «دیدن خلاصهٔ دور»
+    M2: A8b resume contract
+    M3: open critical action on Today (A8c) and in A3 sequencing
+    M4: A2a/A2e skip fixed, active field first
+    M5: E4 correction, resubmit, result
+    M6: E2 reading and action status
+    M7: caller-aware return from edit
+  Cheap minors fixed: m8 labels, m11, m14 to m16. The rest were moved into the contract.
+
+Recheck 2 (Codex; full text: v2-k2-r3-recheck-2.en.txt)
+  0 BLOCKER, 1 MAJOR, 11 MINOR.
+  The remaining MAJOR was M6 on E2. Codex reviewed an intermediate E2 in which the status text sat under the modal.
+  Fixed after this recheck:
+    M6: E2 modal now holds the reading status («وارد شد») and a real failed-delivery strip with «ارسال دوباره». A note gives the pending and accepted states and the no-double-recording rule.
+    R1: A8/I8 card line shortened to «۷ از ۸ | ۱ بحرانی، اقدام شد».
+    R2: E4 result derived from accepted records.
+    R3: A8c queue 13 before the action is recorded, 14 after.
+    m1: iOS previous-field arrow disabled on the first field.
+    m3: A3 shows the actual difference 3.8.
+    m15: MP1 progress fill relative to its own track.
+  Note on m15 for A4: «۲ از ۸» with a 25% fill is already correct (2/8).
+
+Recheck 3 (Codex): NOT RUN.
+  Codex hit its plan usage limit (resets 18:05 local, 29 Oct). I verified the fixes above against the 2x exports in v2-k2-r3-after/.
+  QA on all 35 frames is clean: labels, notes = markers, no overlaps, no clipped text, no «·», no old keypad, no bare «بعدی».
+  The Codex confirmation of these last fixes is pending.
+
+Remaining MINOR, accepted with reasons (see v2-k2-r3-self.fa.md):
+  m2: phone shows «دیروز صبح». The daily round is at a fixed time; the contract covers stale age and missing previous values.
+  m5: TL1 active-cell context stays one line.
+  m6: A1a exclusion block appears only when a pond is excluded.
+  m9: A2d storage error stays fully visible because it is rare and blocking.
+  m11: E3 reconnection announcement is specified in the contract.
+
+Proposed and pending Dani's approval (not counted as defects):
+  A2f pond chooser.
+  Desktop «وارد شد» before submit.
+  Visiting order set in farm/pond settings.

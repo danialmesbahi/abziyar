@@ -1,0 +1,174 @@
+[
+  {
+    "width": 320,
+    "tabCount": 4,
+    "sidebar": 0,
+    "tabBounds": {
+      "x": 29,
+      "y": 719,
+      "width": 262,
+      "height": 54
+    },
+    "overflow": 0
+  },
+  {
+    "width": 393,
+    "tabCount": 4,
+    "sidebar": 0,
+    "tabBounds": {
+      "x": 36.5,
+      "y": 719,
+      "width": 320,
+      "height": 54
+    },
+    "overflow": 0
+  },
+  {
+    "width": 599,
+    "tabCount": 4,
+    "sidebar": 0,
+    "tabBounds": {
+      "x": 139.5,
+      "y": 719,
+      "width": 320,
+      "height": 54
+    },
+    "overflow": 0
+  },
+  {
+    "width": 600,
+    "tabCount": 4,
+    "sidebar": 0,
+    "tabBounds": {
+      "x": 508,
+      "y": 12,
+      "width": 80,
+      "height": 292
+    },
+    "overflow": 0
+  },
+  {
+    "width": 768,
+    "tabCount": 4,
+    "sidebar": 0,
+    "tabBounds": {
+      "x": 676,
+      "y": 12,
+      "width": 80,
+      "height": 292
+    },
+    "overflow": 0
+  },
+  {
+    "width": 839,
+    "tabCount": 4,
+    "sidebar": 0,
+    "tabBounds": {
+      "x": 747,
+      "y": 12,
+      "width": 80,
+      "height": 292
+    },
+    "overflow": 0
+  },
+  {
+    "width": 840,
+    "tabCount": 0,
+    "sidebar": 1,
+    "tabBounds": null,
+    "overflow": 0
+  },
+  {
+    "width": 1024,
+    "tabCount": 0,
+    "sidebar": 1,
+    "tabBounds": null,
+    "overflow": 0
+  },
+  {
+    "width": 1440,
+    "tabCount": 0,
+    "sidebar": 1,
+    "tabBounds": null,
+    "overflow": 0
+  },
+  {
+    "width": 1728,
+    "tabCount": 0,
+    "sidebar": 1,
+    "tabBounds": null,
+    "overflow": 0
+  },
+  {
+    "chooser": [
+      [
+        162,
+        377,
+        551,
+        "visible"
+      ],
+      [
+        162,
+        377,
+        628,
+        "auto"
+      ],
+      [
+        90,
+        377,
+        700,
+        "hidden"
+      ],
+      [
+        90,
+        377,
+        700,
+        "visible"
+      ],
+      [
+        90,
+        377,
+        700,
+        "visible"
+      ],
+      [
+        90,
+        393,
+        708,
+        "visible"
+      ],
+      [
+        0,
+        393,
+        798,
+        "visible"
+      ],
+      [
+        0,
+        393,
+        798,
+        "visible"
+      ],
+      [
+        0,
+        393,
+        798,
+        "visible"
+      ],
+      [
+        0,
+        393,
+        798,
+        "visible"
+      ]
+    ]
+  },
+  {
+    "pickerClosesOnEsc": true,
+    "urlAtEntry": "http://127.0.0.1:54300/"
+  },
+  {
+    "browserBackUrl": "http://127.0.0.1:54300/",
+    "returnedToToday": true
+  }
+]

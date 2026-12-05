@@ -1,0 +1,56 @@
+{
+ "round_note": "Round 08 = logotype (Persian + Latin) for the locked Abziyar mark. Style exploration only; the final will be rebuilt in vector by hand.",
+ "common_suffix": "Flat vector logotype, solid fills only, no gradients, no shadows, no 3D, no texture, no mockup, no extra text or labels. Navy #0B1220 letters on pure white, a single small aqua #09B7DC accent. Every curve is a smooth circle arc from a golden-ratio radius family (1 : 1.618 : 2.618), consistent optical weight, precise spacing, optical overshoot. Craft level of Pentagram, Chermayeff & Geismar & Haviv, Paul Rand: unique, ownable, timeless, must stay legible at 24 px. Brand: Abziyar, aquaculture farm management software. Square 1024x1024, generous whitespace.",
+ "items": [
+  {
+   "id": "L1",
+   "prompt": "Custom Persian wordmark «آبزیار» for the attached symbol. Build the letters from the same visual DNA as the attached symbol: solid filled shapes whose every edge is a circle arc, crescent-shaped bowls, lune strokes that taper to a sharp point like the symbol's antenna, and thin equal white gap-cuts that split forms the way the symbol's body is split into segments. Bold weight that matches the symbol's mass; the bowls of ب and ی are crescents like the symbol's body; one or two white gap-cuts at the joins, exactly as thin as the gaps in the symbol. The madda of آ is a small tapering lune exactly like the symbol's antenna. The dot above ز is the aqua circle (same as the symbol's eye); all other dots navy. The Persian word must read exactly آبزیار, written right-to-left with correct joining: آ (alef with madda, standalone) | بز (be joined to ze) | یا (ye joined to alef) | ر (re, standalone). Dots: one dot under be, one dot above ze, two dots under ye. Word only, centered, no symbol.",
+   "ref": "../master/production/abziyar-mark.png"
+  },
+  {
+   "id": "L2",
+   "prompt": "Custom Persian wordmark «آبزیار», high-contrast and elegant: every stroke is a lune (two circle arcs) that swells in the middle and tapers to needle-sharp ends, like the antenna of the attached symbol. Strong horizontal baseline rhythm, refined Persian calligraphic proportions (Naskh-inspired) but drawn purely geometrically. Aqua circle only for the ز dot. The Persian word must read exactly آبزیار, written right-to-left with correct joining: آ (alef with madda, standalone) | بز (be joined to ze) | یا (ye joined to alef) | ر (re, standalone). Dots: one dot under be, one dot above ze, two dots under ye. Word only, centered.",
+   "ref": "../master/production/abziyar-mark.png"
+  },
+  {
+   "id": "L3",
+   "prompt": "Custom Persian wordmark «آبزیار», medium-weight monoline geometric construction with perfectly round terminals, low contrast, very wide and calm, Swiss-modern Persian; the only expressive gesture is the madda of آ drawn as a long tapering antenna arc that rises over the first letters, echoing the attached symbol. Dots are perfect circles; the ز dot aqua. The Persian word must read exactly آبزیار, written right-to-left with correct joining: آ (alef with madda, standalone) | بز (be joined to ze) | یا (ye joined to alef) | ر (re, standalone). Dots: one dot under be, one dot above ze, two dots under ye. Word only, centered.",
+   "ref": "../master/production/abziyar-mark.png"
+  },
+  {
+   "id": "L4",
+   "prompt": "Custom Persian wordmark «آبزیار» in a modern geometric Kufic-meets-circle style: vertical strokes straight, every curve a quarter or half circle from one radius family, solid navy, stencil-like thin white cuts where strokes join, like the gap-cuts between the segments of the attached symbol. Heavy and iconic, works at small size. Aqua ز dot. The Persian word must read exactly آبزیار, written right-to-left with correct joining: آ (alef with madda, standalone) | بز (be joined to ze) | یا (ye joined to alef) | ر (re, standalone). Dots: one dot under be, one dot above ze, two dots under ye. Word only, centered.",
+   "ref": "../master/production/abziyar-mark.png"
+  },
+  {
+   "id": "L5",
+   "prompt": "Custom Persian wordmark «آبزیار» with fluid aquatic rhythm: the letters sit on one long continuous baseline stroke that flows like a calm water current and ends in a fish-tail-like split terminal echoing the tail of the attached symbol. Geometric arcs only, solid navy, aqua ز dot. Sophisticated, not cartoonish. The Persian word must read exactly آبزیار, written right-to-left with correct joining: آ (alef with madda, standalone) | بز (be joined to ze) | یا (ye joined to alef) | ر (re, standalone). Dots: one dot under be, one dot above ze, two dots under ye. Word only, centered.",
+   "ref": "../master/production/abziyar-mark.png"
+  },
+  {
+   "id": "L6",
+   "prompt": "Latin wordmark «abziyar» (all lowercase) custom-drawn to pair with the attached symbol. Build the letters from the same visual DNA as the attached symbol: solid filled shapes whose every edge is a circle arc, crescent-shaped bowls, lune strokes that taper to a sharp point like the symbol's antenna, and thin equal white gap-cuts that split forms the way the symbol's body is split into segments. Geometric sans with bowls of a, b, y built as crescents; one thin white gap-cut inside the a and the b, matching the symbol's gaps; the dot of the i is the aqua circle (same as the symbol's eye). Medium-bold weight, generous tracking. Spell exactly abziyar. Word only, centered.",
+   "ref": "../master/production/abziyar-mark.png"
+  },
+  {
+   "id": "L7",
+   "prompt": "Latin wordmark «ABZIYAR» in custom geometric capitals to pair with the attached symbol: the A has no crossbar and a sharp apex like the symbol's antenna tip, the B and R bowls are perfect half circles, the Z diagonal is a gentle arc, thin white gap-cuts where strokes meet like the symbol's segment gaps. Wide letterspacing, timeless and premium. Spell exactly ABZIYAR. Word only, centered, navy, one aqua accent.",
+   "ref": "../master/production/abziyar-mark.png"
+  },
+  {
+   "id": "L8",
+   "prompt": "Horizontal bilingual logo lockup. On the right, the attached symbol exactly as it is. To its left, a custom Persian wordmark «آبزیار» built from the symbol's DNA (crescent bowls, lune terminals like the antenna, equal thin white gap-cuts), and directly under the Persian word a small Latin «abziyar» in a matching geometric lowercase. Persian x-height relates to the symbol height by the golden ratio. The Persian word must read exactly آبزیار, written right-to-left with correct joining: آ (alef with madda, standalone) | بز (be joined to ze) | یا (ye joined to alef) | ر (re, standalone). Dots: one dot under be, one dot above ze, two dots under ye. Navy, aqua only for the eye and the ز dot.",
+   "ref": "../master/production/abziyar-mark.png"
+  },
+  {
+   "id": "L9",
+   "prompt": "Stacked logo lockup: the attached symbol centered on top exactly as it is; below it a custom Persian wordmark «آبزیار» built from the symbol's DNA (crescent bowls, antenna-like lune madda, thin white gap-cuts) and under that a small Latin «ABZIYAR» in wide-spaced geometric capitals. Word width = symbol width × 1.618. The Persian word must read exactly آبزیار, written right-to-left with correct joining: آ (alef with madda, standalone) | بز (be joined to ze) | یا (ye joined to alef) | ر (re, standalone). Dots: one dot under be, one dot above ze, two dots under ye.",
+   "ref": "../master/production/abziyar-mark.png"
+  },
+  {
+   "id": "L10",
+   "prompt": "Persian wordmark «آبزیار» where the word itself becomes an image: the bowl of ی and the final ر together form the curled body and fish-tail of the attached symbol's creature, the madda of آ is its antenna, and the ز dot is the aqua eye, yet the word stays perfectly readable as Persian text. Ingenious, subtle, Pentagram-level hidden meaning. Geometric arcs only. The Persian word must read exactly آبزیار, written right-to-left with correct joining: آ (alef with madda, standalone) | بز (be joined to ze) | یا (ye joined to alef) | ر (re, standalone). Dots: one dot under be, one dot above ze, two dots under ye. Word only, centered.",
+   "ref": "../master/production/abziyar-mark.png"
+  }
+ ]
+}

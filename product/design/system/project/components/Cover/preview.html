@@ -1,0 +1,29 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><title>Cover</title>
+<style>
+html,body{margin:0;background:var(--bg);}
+.cover{position:relative;width:960px;height:288px;overflow:hidden;background:var(--bg);font-family:var(--font-sans);}
+.cover svg{position:absolute;inset:0;}
+.accent{fill:var(--accent);} .ink{fill:var(--text);} .graphic{fill:var(--accent-graphic);} .tint{fill:var(--fill-2);} .signal{fill:var(--warn-dot);}
+.name{position:absolute;left:48px;bottom:48px;max-width:440px;direction:rtl;text-align:right;}
+.name h1{margin:0;font-size:64px;line-height:0.95;font-weight:700;color:var(--text);letter-spacing:0;}
+.name p{margin:16px 0 0;font-size:14px;line-height:20px;color:var(--text-2);}
+</style></head>
+<body><div class="cover">
+<svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
+<!-- blocks: text ink slab 224×224 (radius-xl 28), accent capsules 256×64 and 192×64, accent-graphic capsule 160×64, fill-2 capsule 192×64, warn-dot disc r 12 (signal stays small)
+     arrangement: one tall ink slab bleeding off the top-right corner with a staggered stack of capsules beside and under it, all right of x=480
+     pattern row: soft, large radii → capsules and pills; chosen because v2 makes every button, tab bar and chip a capsule floating over solid content, and the slab is the 28px bento card they float on
+     steps and radii: capsule height 64 = space-16, rx 32 = half the short side, row gap 16 = space-4, slab 224 = 14 × space-4 with rx radius-xl, disc r 12 = space-3, text insets space-12 (48) -->
+<rect class="ink" x="768" y="-32" width="224" height="224" rx="28"/>
+<rect class="accent" x="496" y="16" width="256" height="64" rx="32"/>
+<rect class="tint" x="560" y="96" width="192" height="64" rx="32"/>
+<circle class="signal" cx="520" cy="128" r="12"/>
+<rect class="graphic" x="592" y="176" width="160" height="64" rx="32"/>
+<rect class="accent" x="784" y="208" width="192" height="64" rx="32"/>
+</svg>
+<div class="name"><h1>سیستم دیزاین<br>آبزیار</h1><p>یک زبان بصری برای کنار استخر و پشت میز، روی همه دستگاه‌ها.</p></div>
+</div></body>
+</html>

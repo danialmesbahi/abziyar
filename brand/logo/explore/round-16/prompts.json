@@ -1,0 +1,14 @@
+{
+ "round_note": "Round 16 = refinement after Dani's pick (2026-10-25): liked round-14 E8 and E11; F2 (round 15) interesting but too busy and tiring. Merge E8 + E11 and keep the segment-gap idea calm.",
+ "common_suffix": "Custom-drawn lowercase LOGOTYPE (lettering made for this brand, not a typed font), spelling exactly: abziyar (7 lowercase letters a-b-z-i-y-a-r). Soft, rounded, friendly letterforms in the spirit of the two attached reference wordmarks: merge their qualities, do not copy either one. Heavy-medium weight. At most two or three thin, smoothly curved white segment gaps in the whole word, all equal in width. Calm, clean and not busy; highly legible y and z that read instantly. Navy #0B1220 letters on pure white; the i dot is a perfect aqua #09B7DC circle, the only colour accent. Flat vector, solid fills, no gradients, no shadows, no 3D, no texture, no symbol or icon, no mockup, no extra text. Craft level of a world-class branding studio. Word centred, generous whitespace, square 1024x1024.",
+ "items": [
+  {"id":"G1","ref":["round-14/E8.png","round-14/E11.png"],"prompt":"Merge the letter shapes of the second reference (large x-height, wide round bowls) with the thin curved gaps of the first reference, placing gaps only in the two a bowls and the b bowl."},
+  {"id":"G2","ref":["round-14/E8.png","round-14/E11.png"],"prompt":"Letter shapes of the second reference with exactly one thin curved gap in the whole word, in the b only."},
+  {"id":"G3","ref":["round-14/E8.png","round-14/E11.png"],"prompt":"A refined version of the first reference: thinner gaps, better and more even kerning, and a clearer, more legible y and z."},
+  {"id":"G4","ref":["round-14/E8.png","round-14/E11.png"],"prompt":"Thin curved gaps placed only where each bowl meets its stem in the letters a, b and a; every other letter whole."},
+  {"id":"G5","ref":["round-14/E8.png","round-14/E11.png"],"prompt":"A merge of both references with a single thin curved gap that separates the tail of the y like a shrimp tail segment, and nothing else."},
+  {"id":"G6","ref":["round-14/E8.png","round-14/E11.png"],"prompt":"A lighter, more refined weight than the references, with thin curved gaps in the two a letters only."},
+  {"id":"G7","ref":["round-14/E8.png","round-14/E11.png"],"prompt":"A bolder, compact version with tight letter spacing, with thin curved gaps in the a and b only."},
+  {"id":"G8","ref":["round-14/E8.png","round-14/E11.png"],"prompt":"A merge of both references that keeps the small round droplet terminal on the r from the second reference and the thin curved gaps of the first reference."}
+ ]
+}

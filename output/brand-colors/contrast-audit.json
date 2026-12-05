@@ -1,0 +1,428 @@
+{
+  "scope": "Explicit intended sRGB pairs only; not a whole-product accessibility certification",
+  "formula": "WCAG relative luminance, sRGB linearization breakpoint 0.04045; unrounded threshold comparison",
+  "results": [
+    {
+      "label": "text on canvas",
+      "foreground": "#172D32",
+      "background": "#F7F6F2",
+      "ratio": 13.320560699481744,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "label": "text-secondary on canvas",
+      "foreground": "#3C5056",
+      "background": "#F7F6F2",
+      "ratio": 7.849438012418095,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "label": "text on surface",
+      "foreground": "#172D32",
+      "background": "#FFFFFF",
+      "ratio": 14.404833637877616,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "label": "text-secondary on surface",
+      "foreground": "#3C5056",
+      "background": "#FFFFFF",
+      "ratio": 8.488370067193534,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "label": "text on surface-subtle",
+      "foreground": "#172D32",
+      "background": "#EEF1ED",
+      "ratio": 12.649112343818912,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "label": "text-secondary on surface-subtle",
+      "foreground": "#3C5056",
+      "background": "#EEF1ED",
+      "ratio": 7.453772066725546,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "label": "text on brand-soft",
+      "foreground": "#172D32",
+      "background": "#E5F1EE",
+      "ratio": 12.44874693820817,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "label": "text-secondary on brand-soft",
+      "foreground": "#3C5056",
+      "background": "#E5F1EE",
+      "ratio": 7.3357022747207905,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "label": "white on brand-primary",
+      "foreground": "#FFFFFF",
+      "background": "#124C50",
+      "ratio": 9.653691689695998,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "white on brand-primary-hover",
+      "foreground": "#FFFFFF",
+      "background": "#0F3D40",
+      "ratio": 11.919342835130701,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "white on brand-primary-pressed",
+      "foreground": "#FFFFFF",
+      "background": "#0B2F32",
+      "ratio": 14.315968593220397,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "white on brand-secondary",
+      "foreground": "#FFFFFF",
+      "background": "#A6573E",
+      "ratio": 5.17976712640963,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "white on brand-secondary-hover",
+      "foreground": "#FFFFFF",
+      "background": "#894631",
+      "ratio": 7.037328808925009,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "white on brand-secondary-pressed",
+      "foreground": "#FFFFFF",
+      "background": "#6D382A",
+      "ratio": 9.336051956612621,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "dark text on warm accent",
+      "foreground": "#172D32",
+      "background": "#F2B896",
+      "ratio": 8.280753526798383,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "label": "selected label on soft brand",
+      "foreground": "#124C50",
+      "background": "#E5F1EE",
+      "ratio": 8.342780478110075,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "label": "link on white",
+      "foreground": "#124C50",
+      "background": "#FFFFFF",
+      "ratio": 9.653691689695998,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "link on canvas",
+      "foreground": "#124C50",
+      "background": "#F7F6F2",
+      "ratio": 8.927044168600661,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "disabled label (voluntary legibility target)",
+      "foreground": "#3C5056",
+      "background": "#EEF1ED",
+      "ratio": 7.453772066725546,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "success label on soft background",
+      "foreground": "#21633B",
+      "background": "#EAF4ED",
+      "ratio": 6.407307877561823,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "white on solid success",
+      "foreground": "#FFFFFF",
+      "background": "#21633B",
+      "ratio": 7.210161637682184,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "success icon on white",
+      "foreground": "#21633B",
+      "background": "#FFFFFF",
+      "ratio": 7.210161637682184,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "label": "warning label on soft background",
+      "foreground": "#805500",
+      "background": "#FFF4D6",
+      "ratio": 5.956437567687388,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "white on solid warning",
+      "foreground": "#FFFFFF",
+      "background": "#805500",
+      "ratio": 6.527336659639642,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "warning icon on white",
+      "foreground": "#805500",
+      "background": "#FFFFFF",
+      "ratio": 6.527336659639642,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "label": "danger label on soft background",
+      "foreground": "#A52D36",
+      "background": "#FCEDEF",
+      "ratio": 6.108379772394754,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "white on solid danger",
+      "foreground": "#FFFFFF",
+      "background": "#A52D36",
+      "ratio": 6.934150186410186,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "danger icon on white",
+      "foreground": "#A52D36",
+      "background": "#FFFFFF",
+      "ratio": 6.934150186410186,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "label": "info label on soft background",
+      "foreground": "#245EA6",
+      "background": "#EAF1FB",
+      "ratio": 5.725180565712402,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "white on solid info",
+      "foreground": "#FFFFFF",
+      "background": "#245EA6",
+      "ratio": 6.508137126322188,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "info icon on white",
+      "foreground": "#245EA6",
+      "background": "#FFFFFF",
+      "ratio": 6.508137126322188,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "label": "control border against surface",
+      "foreground": "#74858A",
+      "background": "#FFFFFF",
+      "ratio": 3.842910660561519,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "label": "focus outer edge against surface",
+      "foreground": "#124C50",
+      "background": "#FFFFFF",
+      "ratio": 9.653691689695998,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "label": "control border against canvas",
+      "foreground": "#74858A",
+      "background": "#F7F6F2",
+      "ratio": 3.5536491433050252,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "label": "focus outer edge against canvas",
+      "foreground": "#124C50",
+      "background": "#F7F6F2",
+      "ratio": 8.927044168600661,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "label": "focus inner edge against white gap",
+      "foreground": "#124C50",
+      "background": "#FFFFFF",
+      "ratio": 9.653691689695998,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "label": "chart teal mark against white",
+      "foreground": "#176E73",
+      "background": "#FFFFFF",
+      "ratio": 5.9754753576391195,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "label": "chart blue mark against white",
+      "foreground": "#3464A8",
+      "background": "#FFFFFF",
+      "ratio": 5.941750309943269,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "label": "chart purple mark against white",
+      "foreground": "#75589C",
+      "background": "#FFFFFF",
+      "ratio": 5.781411477737,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "label": "chart copper mark against white",
+      "foreground": "#A6573E",
+      "background": "#FFFFFF",
+      "ratio": 5.17976712640963,
+      "minimum": 3,
+      "passed": true
+    },
+    {
+      "label": "water-field: white on primary",
+      "foreground": "#FFFFFF",
+      "background": "#124C50",
+      "ratio": 9.653691689695998,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "water-field: white on secondary",
+      "foreground": "#FFFFFF",
+      "background": "#A6573E",
+      "ratio": 5.17976712640963,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "water-field: ink on accent",
+      "foreground": "#172D32",
+      "background": "#F2B896",
+      "ratio": 8.280753526798383,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "label": "water-field: primary on soft",
+      "foreground": "#124C50",
+      "background": "#E5F1EE",
+      "ratio": 8.342780478110075,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "label": "control-data: white on primary",
+      "foreground": "#FFFFFF",
+      "background": "#193B5B",
+      "ratio": 11.551239763829182,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "control-data: white on secondary",
+      "foreground": "#FFFFFF",
+      "background": "#25798A",
+      "ratio": 5.023193483483286,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "control-data: ink on accent",
+      "foreground": "#182F43",
+      "background": "#C3E1E8",
+      "ratio": 9.993978799319454,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "label": "control-data: primary on soft",
+      "foreground": "#193B5B",
+      "background": "#EAF1F7",
+      "ratio": 10.134113797218626,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "label": "care-cultivation: white on primary",
+      "foreground": "#FFFFFF",
+      "background": "#2B503C",
+      "ratio": 9.069584017186925,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "care-cultivation: white on secondary",
+      "foreground": "#FFFFFF",
+      "background": "#876020",
+      "ratio": 5.638818113350688,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "label": "care-cultivation: ink on accent",
+      "foreground": "#26372B",
+      "background": "#E8D6AC",
+      "ratio": 8.802584030042123,
+      "minimum": 7,
+      "passed": true
+    },
+    {
+      "label": "care-cultivation: primary on soft",
+      "foreground": "#2B503C",
+      "background": "#EAF0E8",
+      "ratio": 7.829106503143064,
+      "minimum": 7,
+      "passed": true
+    }
+  ],
+  "disallowedExample": {
+    "foreground": "#FFFFFF",
+    "background": "#F2B896",
+    "ratio": 1.739555898054486,
+    "normalTextPass": false
+  }
+}

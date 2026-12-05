@@ -1,0 +1,12 @@
+{
+  "sandbox": {
+    "excludedCommands": [
+      "codex *"
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(codex *)"
+    ]
+  }
+}

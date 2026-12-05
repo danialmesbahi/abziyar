@@ -1,0 +1,601 @@
+domain	status	method	checked_at
+avata.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:09:54Z
+avata.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:00Z
+avata.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:10:01Z
+awata.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:09:53Z
+awata.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:00Z
+awata.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:00Z
+abziyar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:01Z
+abziyar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:01Z
+abziyar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:02Z
+abzyar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:03Z
+abzyar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:03Z
+abzyar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:04Z
+kani.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:02Z
+kani.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:02Z
+kani.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:10:03Z
+kaniaw.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:10:02Z
+kaniaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:10:02Z
+kaniaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:03Z
+zelal.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:03Z
+zelal.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:03Z
+zelal.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:10:04Z
+varan.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:03Z
+varan.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:03Z
+varan.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:10:04Z
+waran.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:04Z
+waran.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:04Z
+waran.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:12Z
+shilan.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:05Z
+shilan.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:05Z
+shilan.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:13Z
+awadan.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:05Z
+awadan.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:10:05Z
+awadan.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:13Z
+avadan.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:09Z
+avadan.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:09Z
+avadan.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:10Z
+hevi.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:11Z
+hevi.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:11Z
+hevi.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:10:12Z
+hiva.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:13Z
+hiva.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:13Z
+hiva.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:10:15Z
+avand.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:13Z
+avand.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:13Z
+avand.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:10:14Z
+nava.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:14Z
+nava.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:14Z
+nava.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:10:15Z
+parva.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:14Z
+parva.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:14Z
+parva.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:10:15Z
+rudaba.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:15Z
+rudaba.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:15Z
+rudaba.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:15Z
+roudaba.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:10:16Z
+roudaba.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:10:16Z
+roudaba.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:21Z
+tishtar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:16Z
+tishtar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:16Z
+tishtar.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:10:24Z
+mahiyar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:16Z
+mahiyar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:16Z
+mahiyar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:24Z
+barvar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:16Z
+barvar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:16Z
+barvar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:20Z
+awena.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:21Z
+awena.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:10:21Z
+awena.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:21Z
+avena.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:22Z
+avena.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:22Z
+avena.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:10:23Z
+rubar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:22Z
+rubar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:22Z
+rubar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:23Z
+helin.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:24Z
+helin.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:24Z
+helin.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:10:24Z
+lana.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:24Z
+lana.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:24Z
+lana.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:10:25Z
+ronak.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:25Z
+ronak.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:25Z
+ronak.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:10:26Z
+bendav.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:25Z
+bendav.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:10:25Z
+bendav.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:34Z
+golava.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:25Z
+golava.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:25Z
+golava.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:10:36Z
+kanav.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:26Z
+kanav.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:10:26Z
+kanav.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:10:34Z
+kaniyar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:26Z
+kaniyar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:26Z
+kaniyar.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:10:30Z
+zelala.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:31Z
+zelala.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:10:31Z
+zelala.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:32Z
+avanda.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:33Z
+avanda.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:33Z
+avanda.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:34Z
+varana.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:35Z
+varana.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:10:35Z
+varana.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:36Z
+shilana.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:10:35Z
+shilana.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:10:35Z
+shilana.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:10:36Z
+abgir.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:10Z
+abgir.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:10Z
+abgir.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:11Z
+abgira.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:10Z
+abgira.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:11:10Z
+abgira.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:11Z
+abyar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:10Z
+abyar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:10Z
+abyar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:11Z
+mirab.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:10Z
+mirab.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:10Z
+mirab.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:11Z
+payab.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:11Z
+payab.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:11Z
+payab.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:12Z
+nilab.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:11Z
+nilab.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:11Z
+nilab.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:11:12Z
+zarivar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:11Z
+zarivar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:11Z
+zarivar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:12Z
+zrebar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:12Z
+zrebar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:12Z
+zrebar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:13Z
+kaniya.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:13Z
+kaniya.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:13Z
+kaniya.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:22Z
+kaniav.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:13Z
+kaniav.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:13Z
+kaniav.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:14Z
+kaniyav.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:11:13Z
+kaniyav.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:13Z
+kaniyav.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:14Z
+kanyaw.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:14Z
+kanyaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:11:14Z
+kanyaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:22Z
+kaniawa.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:11:14Z
+kaniawa.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:11:14Z
+kaniawa.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:23Z
+tavga.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:15Z
+tavga.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:11:15Z
+tavga.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:23Z
+tavge.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:11:23Z
+tavge.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:11:23Z
+tavge.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:23Z
+shadab.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:23Z
+shadab.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:23Z
+shadab.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:24Z
+sirab.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:24Z
+sirab.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:24Z
+sirab.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:11:25Z
+roudab.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:11:24Z
+roudab.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:24Z
+roudab.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:25Z
+runaw.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:24Z
+runaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:11:24Z
+runaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:25Z
+abnama.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:25Z
+abnama.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:25Z
+abnama.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:26Z
+abravan.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:11:26Z
+abravan.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:26Z
+abravan.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:34Z
+sirwan.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:26Z
+sirwan.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:26Z
+sirwan.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:11:34Z
+kaniab.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:26Z
+kaniab.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:26Z
+kaniab.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:36Z
+mahiab.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:11:26Z
+mahiab.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:11:26Z
+mahiab.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:31Z
+roudabeh.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:11:32Z
+roudabeh.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:32Z
+roudabeh.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:33Z
+kaniyaw.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:11:34Z
+kaniyaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:11:34Z
+kaniyaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:35Z
+abiyar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:35Z
+abiyar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:35Z
+abiyar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:36Z
+mirabe.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:35Z
+mirabe.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:35Z
+mirabe.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:36Z
+abgineh.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:11:35Z
+abgineh.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:11:35Z
+abgineh.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:11:36Z
+hawin.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:06Z
+hawin.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:06Z
+hawin.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:07Z
+nubar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:06Z
+nubar.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:12:06Z
+nubar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:07Z
+nobar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:06Z
+nobar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:06Z
+nobar.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:12:07Z
+kherman.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:07Z
+kherman.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:07Z
+kherman.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:08Z
+berhem.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:08Z
+berhem.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:12:08Z
+berhem.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:09Z
+wirya.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:08Z
+wirya.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:12:08Z
+wirya.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:09Z
+virya.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:08Z
+virya.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:08Z
+virya.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:12:09Z
+delnia.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:09Z
+delnia.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:09Z
+delnia.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:10Z
+dilnia.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:10Z
+dilnia.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:12:10Z
+dilnia.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:10Z
+dilnya.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:12:10Z
+dilnya.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:12:10Z
+dilnya.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:11Z
+delniya.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:10Z
+delniya.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:10Z
+delniya.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:11Z
+hemin.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:11Z
+hemin.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:12:11Z
+hemin.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:12Z
+asoo.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:11Z
+asoo.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:11Z
+asoo.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:12Z
+aso.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:11Z
+aso.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:11Z
+aso.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:12:12Z
+berbang.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:12Z
+berbang.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:12:12Z
+berbang.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:13Z
+gasha.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:12Z
+gasha.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:12Z
+gasha.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:12:13Z
+gesha.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:13Z
+gesha.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:14Z
+gesha.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:12:22Z
+masiaw.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:12:13Z
+masiaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:12:13Z
+masiaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:14Z
+nema.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:14Z
+nema.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:14Z
+nema.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:12:25Z
+awdar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:16Z
+awdar.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:12:16Z
+awdar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:25Z
+asova.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:15Z
+asova.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:12:15Z
+asova.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:23Z
+nubara.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:23Z
+nubara.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:23Z
+nubara.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:12:24Z
+wiryaw.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:12:24Z
+wiryaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:12:24Z
+wiryaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:25Z
+gashaw.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:25Z
+gashaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:12:25Z
+gashaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:26Z
+zelalaw.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:12:52Z
+zelalaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:12:52Z
+zelalaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:53Z
+awroon.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:12:52Z
+awroon.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:12:52Z
+awroon.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:53Z
+abgoon.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:12:52Z
+abgoon.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:52Z
+abgoon.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:53Z
+abgun.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:52Z
+abgun.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:52Z
+abgun.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:53Z
+nilgoon.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:54Z
+nilgoon.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:54Z
+nilgoon.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:55Z
+taravat.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:54Z
+taravat.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:54Z
+taravat.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:55Z
+rooyesh.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:54Z
+rooyesh.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:54Z
+rooyesh.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:55Z
+aborang.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:54Z
+aborang.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:54Z
+aborang.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:54Z
+kaniwar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:55Z
+kaniwar.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:12:55Z
+kaniwar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:56Z
+hividar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:55Z
+hividar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:55Z
+hividar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:12:56Z
+awatdar.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:12:55Z
+awatdar.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:12:55Z
+awatdar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:13:04Z
+abroon.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:12:56Z
+abroon.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:12:56Z
+abroon.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:13:00Z
+shadaba.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:12:57Z
+shadaba.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:12:57Z
+shadaba.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:13:02Z
+tavgeh.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:12:57Z
+tavgeh.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:12:57Z
+tavgeh.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:13:01Z
+dilnyaw.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:13:01Z
+dilnyaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:13:01Z
+dilnyaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:13:01Z
+nilgoun.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:13:03Z
+nilgoun.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:13:03Z
+nilgoun.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:13:04Z
+abgoona.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:13:02Z
+abgoona.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:13:02Z
+abgoona.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:13:03Z
+roudabe.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:13:03Z
+roudabe.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:13:03Z
+roudabe.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:13:04Z
+kania.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:22:31Z
+kania.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:22:31Z
+kania.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:22:32Z
+hemina.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:22:31Z
+hemina.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:22:31Z
+hemina.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:22:32Z
+bawar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:22:31Z
+bawar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:22:31Z
+bawar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:22:32Z
+bawara.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:22:31Z
+bawara.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:22:31Z
+bawara.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:22:32Z
+bawer.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:22:33Z
+bawer.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:22:33Z
+bawer.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:22:33Z
+peshbin.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:22:33Z
+peshbin.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:22:33Z
+peshbin.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:22:33Z
+pishbin.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:22:33Z
+pishbin.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:22:33Z
+pishbin.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:22:34Z
+peshbina.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:22:33Z
+peshbina.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:22:33Z
+peshbina.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:22:34Z
+hawre.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:22:34Z
+hawre.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:22:34Z
+hawre.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:22:35Z
+yavar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:22:34Z
+yavar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:22:34Z
+yavar.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:22:35Z
+yawar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:22:34Z
+yawar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:22:34Z
+yawar.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:22:43Z
+yavara.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:22:35Z
+yavara.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:22:35Z
+yavara.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:22:43Z
+awina.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:22:36Z
+awina.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:22:36Z
+awina.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:22:44Z
+berhema.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:22:36Z
+berhema.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:22:36Z
+berhema.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:22:44Z
+chawdar.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:22:44Z
+chawdar.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:22:44Z
+chawdar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:22:45Z
+dilnyar.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:22:44Z
+dilnyar.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:22:44Z
+dilnyar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:22:46Z
+kaniyab.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:22:45Z
+kaniyab.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:22:45Z
+kaniyab.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:22:46Z
+roodaba.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:22:45Z
+roodaba.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:22:45Z
+roodaba.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:22:46Z
+rodaba.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:22:45Z
+rodaba.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:22:46Z
+rodaba.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:22:46Z
+ardvi.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:27:49Z
+ardvi.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:27:49Z
+ardvi.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:27:50Z
+aredvi.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:27:49Z
+aredvi.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:27:49Z
+aredvi.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:27:50Z
+ardavi.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:27:49Z
+ardavi.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:27:49Z
+ardavi.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:27:50Z
+tirgan.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:27:49Z
+tirgan.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:27:49Z
+tirgan.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:27:50Z
+awatin.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:27:51Z
+awatin.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:27:51Z
+awatin.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:27:52Z
+avatdar.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:27:51Z
+avatdar.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:27:51Z
+avatdar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:27:52Z
+awatyar.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:27:51Z
+awatyar.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:27:51Z
+awatyar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:27:52Z
+awatbar.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:27:51Z
+awatbar.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:27:51Z
+awatbar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:27:52Z
+hiwa.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:27:53Z
+hiwa.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:27:53Z
+hiwa.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:27:53Z
+hiwadar.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:27:53Z
+hiwadar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:27:53Z
+hiwadar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:27:54Z
+kaniyar.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:27:53Z
+kaniyar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:27:53Z
+kaniyar.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:27:54Z
+roudana.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:27:53Z
+roudana.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:27:53Z
+roudana.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:27:54Z
+abtana.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:27:54Z
+abtana.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:27:54Z
+abtana.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:27:55Z
+avatyar.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:35:25Z
+avatyar.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:35:25Z
+avatyar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:35:26Z
+awatyar.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:35:25Z
+awatyar.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:35:25Z
+awatyar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:35:26Z
+kaniaw.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:35:25Z
+kaniaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:35:25Z
+kaniaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:35:26Z
+kaniyaw.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:35:25Z
+kaniyaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:35:25Z
+kaniyaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:35:26Z
+tavge.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:35:26Z
+tavge.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:35:26Z
+tavge.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:35:27Z
+tavgeh.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:35:26Z
+tavgeh.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:35:26Z
+tavgeh.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:35:27Z
+dilnya.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:35:26Z
+dilnya.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:35:26Z
+dilnya.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:35:27Z
+awatdar.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:35:27Z
+awatdar.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:35:27Z
+awatdar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:35:27Z
+roudaba.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:35:28Z
+roudaba.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:35:28Z
+roudaba.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:35:29Z
+zelalaw.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:35:28Z
+zelalaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:35:28Z
+zelalaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:35:41Z
+peshbina.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:35:28Z
+peshbina.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:35:28Z
+peshbina.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:35:29Z
+hatav.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:42:42Z
+hatav.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:42:42Z
+hatav.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:42:43Z
+avadan.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:42:45Z
+avadan.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:42:45Z
+avadan.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:42:46Z
+aviga.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:42:47Z
+aviga.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:42:48Z
+aviga.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:42:49Z
+parav.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:42:50Z
+parav.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:42:51Z
+parav.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:42:52Z
+gasha.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:42:53Z
+gasha.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:42:54Z
+gasha.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:42:55Z
+avaniya.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:42:56Z
+avaniya.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:42:57Z
+avaniya.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:42:58Z
+zarya.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:42:59Z
+zarya.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:43:00Z
+zarya.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:43:01Z
+urvara.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:43:02Z
+urvara.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:43:02Z
+urvara.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:43:04Z
+farna.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:43:05Z
+farna.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:43:05Z
+farna.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:43:07Z
+varan.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:43:08Z
+varan.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:43:08Z
+varan.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:43:09Z
+parendi.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:43:11Z
+parendi.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:43:11Z
+parendi.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:43:12Z
+draya.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:43:14Z
+draya.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:43:14Z
+draya.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:43:15Z
+vahara.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:43:16Z
+vahara.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:43:17Z
+vahara.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:43:18Z
+abya.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:43:19Z
+abya.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:43:20Z
+abya.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:43:21Z
+zaya.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:43:22Z
+zaya.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:43:23Z
+zaya.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:43:24Z
+navaza.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:43:25Z
+navaza.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:43:25Z
+navaza.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:43:27Z
+zaraya.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:43:28Z
+zaraya.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:43:28Z
+zaraya.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:43:29Z
+tarava.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:43:31Z
+tarava.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:43:31Z
+tarava.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:43:32Z
+asra.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:43:34Z
+asra.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:43:34Z
+asra.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:43:35Z
+kaniaw.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:43:36Z
+kaniaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:43:37Z
+kaniaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:43:38Z
+zelalaw.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:43:39Z
+zelalaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:43:40Z
+zelalaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:43:41Z
+awatdar.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:43:42Z
+awatdar.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:43:43Z
+awatdar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:43:44Z
+dilnya.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:43:45Z
+dilnya.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:43:46Z
+dilnya.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:43:47Z
+tavge.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:44:04Z
+tavge.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:44:05Z
+tavge.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:44:06Z
+havara.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:44:07Z
+havara.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:44:07Z
+havara.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:44:09Z
+navaaza.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:44:10Z
+navaaza.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:44:10Z
+navaaza.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:44:11Z
+avanya.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:44:13Z
+avanya.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:44:13Z
+avanya.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:44:14Z
+kaniyaw.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:44:15Z
+kaniyaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:44:16Z
+kaniyaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:44:17Z
+awatan.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:45:19Z
+awatan.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:45:19Z
+awatan.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:45:20Z
+avatan.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:45:22Z
+avatan.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:45:22Z
+avatan.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:45:23Z
+awatyar.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:45:24Z
+awatyar.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:45:25Z
+awatyar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:45:26Z
+awatin.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:45:27Z
+awatin.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:45:28Z
+awatin.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:45:29Z
+runaw.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:45:30Z
+runaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:45:31Z
+runaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:45:32Z
+roonaw.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:45:33Z
+roonaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:45:34Z
+roonaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:45:35Z
+shinaw.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:45:36Z
+shinaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:45:36Z
+shinaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:45:40Z
+zeraw.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:45:42Z
+zeraw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:45:42Z
+zeraw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:45:43Z
+kaniawa.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:45:45Z
+kaniawa.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:45:45Z
+kaniawa.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:45:46Z
+zelalawa.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:45:48Z
+zelalawa.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:45:48Z
+zelalawa.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:45:49Z
+daryava.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:46:04Z
+daryava.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:46:05Z
+daryava.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:46:10Z
+daryaw.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:46:15Z
+daryaw.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:46:15Z
+daryaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:46:18Z
+nilaw.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:46:20Z
+nilaw.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:46:20Z
+nilaw.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:46:21Z
+nilava.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:46:22Z
+nilava.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:46:23Z
+nilava.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:46:24Z
+samana.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:46:25Z
+samana.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:46:26Z
+samana.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:46:28Z
+pavana.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:46:38Z
+pavana.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:46:39Z
+pavana.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:46:46Z
+abana.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:47:04Z
+abana.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:47:04Z
+abana.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:47:06Z
+avana.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:47:07Z
+avana.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:47:07Z
+avana.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:47:08Z
+kanava.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:47:33Z
+kanava.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T21:47:34Z
+kanava.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:47:35Z
+parava.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:47:39Z
+parava.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:47:40Z
+parava.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:47:41Z
+dariava.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T21:47:43Z
+dariava.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:47:44Z
+dariava.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T21:47:45Z
+awana.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T21:47:46Z
+awana.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T21:47:46Z
+awana.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-20T21:47:48Z

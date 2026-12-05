@@ -1,0 +1,134 @@
+{
+  "version": 4,
+  "pages": 7,
+  "checks": [
+    {
+      "page": 1,
+      "footerGap": 25.9375,
+      "overflows": [],
+      "apps": [],
+      "letterGap": null
+    },
+    {
+      "page": 2,
+      "footerGap": 17.953125,
+      "overflows": [],
+      "apps": [
+        {
+          "route": "water-field",
+          "appearance": "light",
+          "bottomGap": 12.609375,
+          "contentFits": true
+        }
+      ],
+      "letterGap": 11.140625
+    },
+    {
+      "page": 3,
+      "footerGap": 24.0625,
+      "overflows": [],
+      "apps": [
+        {
+          "route": "water-field",
+          "appearance": "dark",
+          "bottomGap": 12.609375,
+          "contentFits": true
+        },
+        {
+          "route": "water-field",
+          "appearance": "light",
+          "bottomGap": 12.609375,
+          "contentFits": true
+        }
+      ],
+      "letterGap": null
+    },
+    {
+      "page": 4,
+      "footerGap": 17.953125,
+      "overflows": [],
+      "apps": [
+        {
+          "route": "control-data",
+          "appearance": "light",
+          "bottomGap": 12.609375,
+          "contentFits": true
+        }
+      ],
+      "letterGap": 11.140625
+    },
+    {
+      "page": 5,
+      "footerGap": 24.0625,
+      "overflows": [],
+      "apps": [
+        {
+          "route": "control-data",
+          "appearance": "dark",
+          "bottomGap": 12.609375,
+          "contentFits": true
+        },
+        {
+          "route": "control-data",
+          "appearance": "light",
+          "bottomGap": 12.609375,
+          "contentFits": true
+        }
+      ],
+      "letterGap": null
+    },
+    {
+      "page": 6,
+      "footerGap": 17.953125,
+      "overflows": [],
+      "apps": [
+        {
+          "route": "care-cultivation",
+          "appearance": "light",
+          "bottomGap": 12.609375,
+          "contentFits": true
+        }
+      ],
+      "letterGap": 11.140625
+    },
+    {
+      "page": 7,
+      "footerGap": 24.0625,
+      "overflows": [],
+      "apps": [
+        {
+          "route": "care-cultivation",
+          "appearance": "dark",
+          "bottomGap": 12.609375,
+          "contentFits": true
+        },
+        {
+          "route": "care-cultivation",
+          "appearance": "light",
+          "bottomGap": 12.609375,
+          "contentFits": true
+        }
+      ],
+      "letterGap": null
+    }
+  ],
+  "contrastPairs": 84,
+  "runtimeErrors": [],
+  "scope": "Report mockups only; fictional operational data",
+  "pdfPageCount": 7,
+  "pdfBytes": 1173661,
+  "visualReview": {
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "result": "All final Poppler renders reviewed; no clipping or overlap observed"
+  },
+  "visiblePaletteRoles": "Six roles confirmed by rendered pixel counts inside each of nine UI mockups, excluding palette swatches",
+  "limitations": "Static concept report; fictional data; not a full product accessibility certification"
+}

@@ -1,0 +1,61 @@
+{
+  "checked_on": "2026-10-15",
+  "method": "Public web search; concise discovery log. Raw full pages not retained; irrelevant personal-profile results omitted.",
+  "queries": [
+    "نرم افزار مدیریت مزرعه میگو هوشمند",
+    "سامانه مدیریت پرورش میگو نرم افزار",
+    "\"میگو\" \"نرم افزار\"",
+    "\"میگو\" \"سامانه\" \"هوشمند\"",
+    "\"آبزی\" \"مدیریت\" \"نرم افزار\"",
+    "\"پرورش میگو\" \"اپلیکیشن\"",
+    "\"نرم افزار\" \"پرورش ماهی\" مدیریت",
+    "\"هوشمند\" \"پرورش میگو\" ایران شرکت",
+    "\"آبزی‌پروری\" \"پلتفرم\" ایران",
+    "Iran shrimp farm software management aquaculture platform",
+    "\"پرورش\" \"میگو\" \"هوشمندسازی\" شرکت",
+    "\"آبزی‌یار\"",
+    "\"آبزی یار\"",
+    "\"حسگرینو\"",
+    "\"رهبان\" \"کشاورزی\"",
+    "میگو زیست سنجی سینی غذادهی site:ifsri.ir",
+    "پرورش میگو زیست سنجی اکسیژن محلول site:btagro.com"
+  ],
+  "results": [
+    {
+      "name": "BTA",
+      "url": "https://btagro.com/اپلیکیشن-بتا/",
+      "access": "Search-index text; direct open challenge",
+      "snippet": "اپلیکیشن بتا"
+    },
+    {
+      "name": "Rahbaan",
+      "url": "https://rahbaan.ir/",
+      "access": "Direct page read",
+      "snippet": "سامانه کشاورزی هوشمند رهبان"
+    },
+    {
+      "name": "Brnit",
+      "url": "https://www.brnit.com/products/AF/",
+      "access": "Direct page read",
+      "snippet": "اتوماسیون جامع آبزیان"
+    },
+    {
+      "name": "Hesgarino / PartoTap Rayan",
+      "url": "https://www.linkedin.com/company/partotaprayan",
+      "access": "Company public page indexed; company homepage timed out",
+      "snippet": "Smart Aquaculture Systems"
+    },
+    {
+      "name": "Baadban",
+      "url": "https://t.me/s/BaadbanCo?q=%23فناوری",
+      "access": "Public branded channel indexed",
+      "snippet": "بادبان( شتابدهنده تخصصی دریایی)"
+    },
+    {
+      "name": "Abziyaran",
+      "url": "https://t.me/s/Abziyaran?after=3893",
+      "access": "Public branded channel indexed",
+      "snippet": "خدمات آبزی پروری آبزی یاران میانکاله"
+    }
+  ]
+}

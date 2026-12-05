@@ -1,0 +1,2 @@
+Read BRIEF.md first, then the sections of boards-text.md for flows: base, k2, m2, h2 (headings «## <flow>»).
+The attached screenshots (15 images, dark theme) show those flows. Review them exactly as BRIEF.md says and output only the verdict, the findings table and the cross-cutting notes for these flows. For this night batch focus on dark-theme contrast, legibility and colour meaning; do not repeat day-theme logic issues.

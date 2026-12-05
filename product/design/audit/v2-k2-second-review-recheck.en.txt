@@ -1,0 +1,17 @@
+**Yes — I would now mark flow ک۲ «بازبینی‌شده».** All nine findings are resolved in the revised frames, annotations, or explicit contract rules.
+
+| # | Verdict | Evidence |
+|---|---|---|
+| 1 | **FIXED** | A2a + A2e demonstrate both ends of the complete 200% scrollable form, including time, «اندازه‌گیری نشد», both inputs and comparison context; the primary stays pinned. |
+| 2 | **FIXED** | A2b explicitly pins the left action column independently; the new contract section authorizes this phone-landscape exception. |
+| 3 | **FIXED** | A3’s annotation now advances through pending confirmations and commits only after the final answer, then opens any critical alert before advancement. |
+| 4 | **FIXED** | A7, A7b, MP2 and E1 retain explicit «بحرانی» text, a critical symbol and critical tone associated with the reading; the aerator action is stated separately. |
+| 5 | **FIXED** | E3/E4 keep completion in the status column and put critical severity in the associated oxygen warning line. |
+| 6 | **FIXED** | MP2 now shows local-save status and ۱۶ pending registrations above the table; the contract and phone-equivalence annotation cover per-pond queue indicators. |
+| 7 | **FIXED** | TL1 keeps active-cell comparison details above the keyboard; its annotation and updated contract require previous value/time, threshold and applicable ranges. |
+| 8 | **FIXED** | A8, A8c and I8 promote the next scheduled card with a dark primary «شروع» action after completion. |
+| 9 | **FIXED** | E4 attaches rejection to pond ۶ and its explanatory row with «اصلاح»; valid oxygen ۶٫۲ retains normal numeric styling. |
+
+**New problems:** None substantiated in these changed frames and annotations. I accept the supplied measurements for clipping, overlap, labels and markers.
+
+With the earlier 17 fixed findings retained and the two partial findings now resolved, **Yes: «بازبینی‌شده»**. The explicitly deferred items and open decisions do not prevent that status.

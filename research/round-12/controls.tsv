@@ -1,0 +1,7 @@
+domain	status	method	checked_at
+google.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-21T06:23:13Z
+qzxv7kplmw93shrimp.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-21T06:23:15Z
+google.app	registered	RDAP pubapi.registry.google (HTTP 200)	2026-10-21T06:34:27Z
+digikala.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-21T06:34:28Z
+qzxv7kplmw93shrimp.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-21T06:34:29Z
+qzxv7kplmw93shrimp.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-21T06:34:30Z

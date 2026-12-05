@@ -1,0 +1,93 @@
+# Graphify scope for the Shrimp project.
+# Keeps the knowledge graph on the source material (briefs, research, decisions,
+# scripts, data) and leaves out heavy rendered outputs that would cost a lot of
+# tokens without adding knowledge.
+
+# Scratch / intermediate renders
+tmp/
+
+# Images (logos, mockups, renders) - too costly for vision extraction one by one
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.svg
+*.avif
+
+# PDFs are renders of the HTML catalogs
+*.pdf
+
+# Huge standalone HTML exports with embedded base64 assets (tens of MB each)
+output/catalog/brand-catalog-visual.html
+output/catalog/claude-design-export-original.html
+output/catalog/claude-layout-standalone.html
+output/catalog/claude-design-catalog-final.html
+output/catalog/brand-catalog.html
+output/catalog/native-final-v2.dc.html
+output/catalog/native-complete-static.dc.html
+output/brand-colors/brand-review-short.html
+
+# Font licences and empty logs
+output/catalog/fonts/
+*stderr*.txt
+
+# Figma bridge: exported screenshots and the local auth token
+tools/figma-bridge/shots/
+tools/figma-bridge/.bridge-token
+
+# Font binaries (product/design/fonts)
+product/design/fonts/**/*.ttf
+product/design/fonts/**/*.woff2
+product/design/fonts/*/*.ttf
+product/design/fonts/*/*/*.ttf
+product/design/fonts/*/*/*.woff2
+
+# Figma bridge dev scripts (builder helpers, not product knowledge)
+tools/figma-bridge/dev/
+
+# Rendered wireframe page (930 KB); README and src carry the knowledge
+product/design/wireframes/abziyar-wireframes.html
+
+# Raw image-generation logs (no product knowledge)
+brand/logo/logotype/round-26/.logs/
+
+# Rendered final-UI reference page and its logo data URI; README and src carry the knowledge
+product/design/final-ui/final-ui-reference.html
+product/design/final-ui/ds/logo.txt
+
+# Logo reference gallery with embedded base64 images (1 MB)
+brand/logo/explore/references-logotype/pick.html
+
+# --- 2026-11-13 graph refresh ---
+# Stray nested graph output (graph data, not knowledge)
+brand/logo/reference/round-07/graphify-out/
+**/graphify-out/
+
+# Rendered final-UI pages (multi-MB); src/ carries the knowledge
+product/design/final-ui/all-flows/final-ui-all*.html
+product/design/final-ui/review/final-ui-all.html
+product/design/final-ui/review/img/
+
+# Presentation renders and archives
+*.pptx
+*.zip
+*.tgz
+
+# Claude Code local settings (tool config, not project knowledge)
+.claude/
+
+# Generated and third-party files in the application checkout.
+abziyar/**/node_modules/
+abziyar/**/.turbo/
+abziyar/**/.expo/
+abziyar/**/dist/
+abziyar/**/coverage/
+abziyar/**/test-results/
+abziyar/**/playwright-report/
+
+# Transcripts and immutable pixel captures are indexed in the handoff manifest.
+handoff/history/
+handoff/verification/
+handoff/original-settings/
+handoff/manifest.sha256

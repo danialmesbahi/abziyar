@@ -1,0 +1,151 @@
+{
+ "round_note": "Round 06 = refinement of Dani's picks from round 05, in order: 03-two-strokes (primary mark), 09-app-icon, 08-wordmark. One system: the app icon and the wordmark are built from the 03 mark.",
+ "common_suffix": "Flat vector logo, solid fills only, no gradients, no shadows, no 3D, no texture, no mockup, no extra text or labels unless asked. Colors: deep navy #0B1220, one small accent in aqua #09B7DC, white. Geometry built strictly on golden-ratio circles (radii in 1 : 1.618 : 2.618 proportion), every curve a smooth tangent arc, consistent stroke-to-gap rhythm, optical overshoot and optical balance like a hand-finished master mark. Quality bar: Pentagram, Chermayeff & Geismar & Haviv, Paul Rand level timeless identity design; must stay legible at 16 px and in single-color black. Brand: Abziyar, aquaculture farm management software (shrimp first, later fish). Avoid water drops, map pins, generic waves, cartoon look, seafood restaurant look.",
+ "items": [
+  {
+   "id": "A1",
+   "ref": [
+    "round-05/03-two-strokes.png"
+   ],
+   "suffix": "common_suffix_v2",
+   "prompt": "Refine the attached mark. Keep its idea exactly: one aquatic creature that reads as both a shrimp and a fish (fish-like head with an aqua eye, curled segmented body, fish tail, one antenna arc). Redraw it with pure geometry: three body segments shrinking by the golden ratio, equal white gaps, the antenna a single clean arc with even taper concentric with the body curl, the tail two mirrored leaf shapes cut from the same circle. Simpler, calmer, more iconic."
+  },
+  {
+   "id": "A2",
+   "ref": [
+    "round-05/03-two-strokes.png"
+   ],
+   "suffix": "common_suffix_v2",
+   "prompt": "Reduce the attached mark to its absolute minimum: head, two body segments, tail, one antenna arc and the aqua eye. Heavier, bolder, compact silhouette that sits inside an implied circle. Remove anything that does not carry meaning."
+  },
+  {
+   "id": "A3",
+   "ref": [
+    "round-05/03-two-strokes.png"
+   ],
+   "suffix": "common_suffix_v2",
+   "prompt": "Rebuild the attached creature so the whole body curls along one golden spiral and the antenna arc closes the form into an implied perfect circle. Segments follow the spiral, aqua eye as the focal point at the spiral's origin."
+  },
+  {
+   "id": "A4",
+   "ref": [
+    "round-05/03-two-strokes.png"
+   ],
+   "suffix": "common_suffix_v2",
+   "prompt": "Monoline version of the attached creature: drawn as one continuous navy stroke of constant width with rounded terminals, same shrimp-fish reading, aqua dot eye. Elegant, technical, like a modern instrument logo."
+  },
+  {
+   "id": "A5",
+   "ref": "round-05/03-two-strokes.png",
+   "prompt": "Refine the attached logomark into a finished master mark. Keep its idea exactly: one sweeping form that reads as both a shrimp (long antenna arc, curled segmented body) and a fish (tail fin, head with a single aqua dot eye). Make it more mature and precise: fewer, more confident shapes, cleaner tangent joins, perfectly even gaps, balanced weight, the antenna a single elegant golden-ratio arc. Centered on pure white, generous margin.",
+   "suffix": "common_suffix"
+  },
+  {
+   "id": "A6",
+   "ref": "round-05/03-two-strokes.png",
+   "prompt": "Reduce the attached logomark to its essence: the same shrimp-and-fish idea drawn with only three solid shapes (antenna arc, body, tail) plus one aqua dot eye. Bolder, simpler, iconic like the Apple or WWF marks, readable at 16 px. Centered on pure white, generous margin.",
+   "suffix": "common_suffix"
+  },
+  {
+   "id": "A7",
+   "ref": "round-05/03-two-strokes.png",
+   "prompt": "Professional logo construction sheet for the attached logomark, refined: show the finished mark in solid navy with the aqua eye, overlaid with its thin aqua construction geometry: golden-ratio circles (sizes 1, 1.618, 2.618, 4.236) that every curve of the mark sits on, plus a fine square grid and center axes, like a brand-guidelines page from a top design studio. Pure white background, hairline construction lines, no text.",
+   "suffix": "common_suffix"
+  },
+  {
+   "id": "A8",
+   "ref": "round-05/03-two-strokes.png",
+   "prompt": "The refined version of the attached shrimp-and-fish logomark shown reversed: white mark with aqua dot eye on a solid deep navy #0B1220 square background, centered, generous margin, crisp and premium.",
+   "suffix": "common_suffix"
+  },
+  {
+   "id": "B1",
+   "ref": [
+    "round-05/09-app-icon.png",
+    "round-05/03-two-strokes.png"
+   ],
+   "suffix": "common_suffix_v2",
+   "prompt": "App icon. iOS superellipse rounded-square tile in navy #0B1220. Inside it the shrimp-fish creature from the second attached image, simplified and redrawn in white, only the eye in aqua. No legs, one antenna. The mark fills about 62% of the tile and is optically centered."
+  },
+  {
+   "id": "B2",
+   "ref": [
+    "round-05/09-app-icon.png",
+    "round-05/03-two-strokes.png"
+   ],
+   "suffix": "common_suffix_v2",
+   "prompt": "Same app icon tile, navy, white creature, but the aqua accent is the tail instead of the eye. Bolder shapes so it reads at 29 px."
+  },
+  {
+   "id": "B3",
+   "ref": [
+    "round-05/03-two-strokes.png"
+   ],
+   "suffix": "common_suffix_v2",
+   "prompt": "App icon on a white superellipse tile with a thin light-grey edge, navy creature, aqua eye. Same proportions as an iOS icon."
+  },
+  {
+   "id": "B4",
+   "ref": "round-05/03-two-strokes.png",
+   "prompt": "Premium app icon built from the attached logomark (not a different shrimp): refined white shrimp-and-fish mark with aqua dot eye, centered on a deep navy #0B1220 rounded square with true continuous-curvature (squircle) corners as in iOS icons, mark sized on the Apple icon grid with correct optical padding. Show the icon alone, centered on a plain light grey #F5F7FA background.",
+   "suffix": "common_suffix"
+  },
+  {
+   "id": "B5",
+   "ref": "round-05/03-two-strokes.png",
+   "prompt": "Alternative app icon built from the attached logomark: refined navy #0B1220 shrimp-and-fish mark with a white dot eye on a solid aqua #09B7DC squircle rounded-square background, mark sized on the Apple icon grid with correct optical padding. Show the icon alone, centered on plain light grey #F5F7FA.",
+   "suffix": "common_suffix"
+  },
+  {
+   "id": "B6",
+   "ref": "round-05/03-two-strokes.png",
+   "prompt": "Icon scale test sheet: the same navy squircle app icon with the refined white shrimp-and-fish mark from the attached logo and an aqua dot eye, shown in a single row at five decreasing sizes (1024, 180, 64, 32, 16 pixel scale) on plain light grey #F5F7FA, aligned on a common baseline, to prove the mark stays clear at small sizes. No text.",
+   "suffix": "common_suffix"
+  },
+  {
+   "id": "C1",
+   "ref": [
+    "round-05/08-wordmark.png",
+    "round-05/03-two-strokes.png"
+   ],
+   "suffix": "common_suffix_v2",
+   "prompt": "Persian logotype for the word «آبزیار». Correct letters and joining: آ (standalone with madda) | بز (ب joined to ز) | یا (ی joined to ا) | ر. Dots: one under ب, one above ز, two under ی. Custom geometric lettering, monolinear, the stroke weight matching the attached symbol, flat terminals, low contrast, modern Persian sans spirit, generous spacing. Navy letters; the dots are perfect circles in aqua. Spelling must be exactly آبزیار."
+  },
+  {
+   "id": "C2",
+   "ref": [
+    "round-05/08-wordmark.png",
+    "round-05/03-two-strokes.png"
+   ],
+   "suffix": "common_suffix_v2",
+   "prompt": "Horizontal lockup: the refined shrimp-fish symbol on the right, the Persian logotype «آبزیار» to its left (correct spelling آبزیار), and under the Persian word a small Latin «Abziyar» in a matching geometric sans. Symbol height relates to the text height by the golden ratio. Navy with aqua dots and eye."
+  },
+  {
+   "id": "C3",
+   "ref": [
+    "round-05/08-wordmark.png"
+   ],
+   "suffix": "common_suffix_v2",
+   "prompt": "Latin logotype «abziyar», lowercase, custom geometric sans that matches the Persian logotype's weight, the tittle of the i an aqua circle. Clean, wide spacing."
+  },
+  {
+   "id": "C4",
+   "ref": "round-05/08-wordmark.png",
+   "prompt": "Refine the attached Persian logotype into a finished custom wordmark that reads exactly آبزیار (alef-madda, be, ze, ye, alef, re). Spelling must be exactly correct. Custom-drawn, not a font: geometric, modern, confident, even stroke weight, terminals cut at the same angle, curves drawn from the same golden-ratio arcs as a sleek shrimp-and-fish symbol, the madda drawn as a small curved stroke echoing a shrimp antenna. Letter dots in aqua #09B7DC, letters in navy #0B1220. Centered on pure white. (Text is allowed for this one.)",
+   "suffix": "common_suffix"
+  },
+  {
+   "id": "C5",
+   "ref": "round-05/03-two-strokes.png",
+   "prompt": "Horizontal logo lockup for a right-to-left Persian brand: on the right, the refined shrimp-and-fish logomark from the attached image (navy with aqua dot eye); on its left, a custom geometric Persian wordmark that reads exactly آبزیار, spelling exactly correct, cap height and stroke weight matched to the mark, dots in aqua, letters in navy, spacing between mark and word equal to the mark's eye-to-head distance times 1.618. Pure white background. (Text is allowed for this one.)",
+   "suffix": "common_suffix"
+  },
+  {
+   "id": "C6",
+   "ref": "round-05/03-two-strokes.png",
+   "prompt": "Stacked logo lockup: the refined shrimp-and-fish logomark from the attached image centered on top (navy with aqua dot eye), and below it a custom geometric Persian wordmark that reads exactly آبزیار, spelling exactly correct, word width equal to the mark width times 1.618, stroke weight matched to the mark, dots in aqua, letters in navy. Pure white background. (Text is allowed for this one.)",
+   "suffix": "common_suffix"
+  }
+ ],
+ "common_suffix_v2": "Professional brand mark, flat vector look, solid fills only, no gradients, no shadows, no texture, no mockup, no extra text. Navy #0B1220 with a single small aqua #09B7DC accent, on pure white. Strict geometric construction: every curve is an arc of a circle whose radii follow the golden ratio (1 : 1.618 : 2.618), equal white gaps between shapes, consistent optical weight, calm and perfectly balanced, generous whitespace, centered. Craft level of Pentagram, Chermayeff & Geismar & Haviv, Paul Rand. Must stay legible at 16 px. Square 1024x1024."
+}

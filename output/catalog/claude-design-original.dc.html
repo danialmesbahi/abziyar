@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800;900&family=Noto+Kufi+Arabic:wght@400;600;800&family=Noto+Naskh+Arabic:wght@400;700&family=Markazi+Text:wght@400;600;700&family=Lalezar&family=Amiri:wght@400;700&family=Reem+Kufi:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=Lateef:wght@400;700&family=Harmattan:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Readex+Pro:wght@300;500;700&family=Baloo+Bhaijaan+2:wght@500;700;800&family=Scheherazade+New:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=DM+Serif+Display&family=Syne:wght@600;800&family=Bricolage+Grotesque:wght@500;800&family=Instrument+Serif&family=IBM+Plex+Mono:wght@400;500&family=Libre+Caslon+Text:wght@400;700&family=Manrope:wght@500;800&family=Unbounded:wght@500;800&family=Josefin+Sans:wght@400;700&family=Bodoni+Moda:wght@500;800&family=Chivo:wght@400;800&family=Red+Hat+Display:wght@500;900&family=Gloock&family=Big+Shoulders+Display:wght@600;900&family=Epilogue:wght@500;800&family=Spectral:wght@400;700&family=Lexend:wght@400;700&family=Young+Serif&family=Sora:wght@400;700&display=swap">
+<style>
+html,body{margin:0;padding:0;background:#1d1b18;}
+a{color:#7A1F2B;text-decoration:none;}
+a:hover{color:#1F1C18;text-decoration:underline;}
+input::placeholder{color:#8a8278;}
+</style>
+</helmet>
+<x-import component-from-global-scope="deck-stage" from="./deck-stage.js" width="1920" height="1080" hint-size="100%,100%">
+
+<sc-for list="{{pages}}" as="b" hint-placeholder-count="1">
+<sc-if value="{{b.isCover}}" hint-placeholder-val="{{true}}">
+<section data-label="جلد" dir="rtl" style="background:#EFE9DD; color:#1F1C18; font-family:'Vazirmatn',sans-serif; padding:84px 110px 64px; box-sizing:border-box; display:flex; flex-direction:column;">
+  <div style="display:flex; justify-content:space-between; align-items:baseline; border-bottom:2px solid #1F1C18; padding-bottom:20px;">
+    <span style="font-size:26px; font-weight:700;">کاتالوگ کاوش نام و هویت بصری</span>
+    <span style="font-size:22px; font-family:'IBM Plex Mono',monospace; direction:ltr;">Brand Name Exploration · 2026</span>
+  </div>
+  <div style="flex:1; display:grid; grid-template-columns:minmax(0,1fr) 908px; gap:90px; align-items:center;">
+    <div style="display:flex; flex-direction:column; gap:30px;">
+      <span style="font-size:30px; font-weight:500; color:#7A1F2B;">نرم‌افزار مدیریت مزرعهٔ میگو · ایران</span>
+      <h1 style="margin:0; font-size:132px; font-weight:900; line-height:1.15; letter-spacing:-1px;">کاوش نام برند</h1>
+      <p style="margin:0; font-size:30px; line-height:1.75; max-width:640px; text-wrap:pretty;">چهل‌وپنج نام، هر کدام در یک صفحهٔ کامل: نشانه، رنگ، حروف، الگو و کاربردهای میدانی. نسخهٔ مفهومی برای جلسهٔ تصمیم‌گیری تیم؛ هیچ نامی هنوز انتخاب نشده است.</p>
+      <div style="display:flex; gap:44px; margin-top:16px; font-size:26px;">
+        <div style="display:flex; flex-direction:column; gap:4px;"><span style="font-weight:800; font-size:44px;">۴۵</span><span>نام</span></div>
+        <div style="display:flex; flex-direction:column; gap:4px;"><span style="font-weight:800; font-size:44px;">۴۸</span><span>صفحه</span></div>
+        <div style="display:flex; flex-direction:column; gap:4px;"><span style="font-weight:800; font-size:44px;">مهر ۱۴۰۵</span><span>نسخهٔ مفهومی</span></div>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(9,92px); gap:10px; direction:rtl;">
+      <sc-for list="{{brands}}" as="b" hint-placeholder-count="45">
+        <div style="width:92px; height:92px; background:{{b.c1}}; display:flex; align-items:center; justify-content:center;">
+          <img src="{{b.mIcon}}" alt="" style="width:58px; height:58px;">
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="display:flex; justify-content:space-between; font-size:20px; color:#5c564d; border-top:1px solid rgba(31,28,24,.25); padding-top:16px;">
+    <span>طرح مفهومی برای انتخاب نام؛ ثبت، دامنه و تمایز لوگو تأیید نشده</span>
+    <span>صفحهٔ ۱ از ۴۸</span>
+  </div>
+</section>
+</sc-if>
+<sc-if value="{{b.isGuide}}" hint-placeholder-val="{{false}}">
+<section data-label="راهنما و فهرست" dir="rtl" style="background:#F4F0E8; color:#1F1C18; font-family:'Vazirmatn',sans-serif; padding:64px 90px 48px; box-sizing:border-box; display:flex; flex-direction:column; gap:28px;">
+  <div style="display:flex; justify-content:space-between; align-items:baseline; border-bottom:2px solid #1F1C18; padding-bottom:16px;">
+    <span style="font-size:52px; font-weight:800;">راهنمای خواندن و فهرست نام‌ها</span>
+    <span style="font-size:22px; color:#5c564d;">کاوش نام برند · مدیریت مزرعهٔ میگو</span>
+  </div>
+  <div style="flex:1; min-height:0; display:grid; grid-template-columns:640px minmax(0,1fr); gap:70px;">
+    <div style="display:flex; flex-direction:column; gap:22px;">
+      <p style="margin:0; font-size:25px; line-height:1.75; text-wrap:pretty;">هر نام یک صفحهٔ کامل با چیدمانی یکسان دارد تا مقایسه منصفانه باشد. هر صفحه یک پیشنهاد مفهومی است، نه هویت نهایی. این پنج معیار را جدا از هم بسنجید:</p>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div style="display:grid; grid-template-columns:52px 1fr; gap:14px; align-items:start;"><span style="font-size:34px; font-weight:800; color:#7A1F2B;">۱</span><div style="display:flex; flex-direction:column; gap:2px;"><span style="font-size:25px; font-weight:800;">جذابیت نام</span><span style="font-size:22px; line-height:1.6; color:#4a443c;">آیا نام به‌خودی‌خود به یاد می‌ماند و خوشایند است؟</span></div></div>
+        <div style="display:grid; grid-template-columns:52px 1fr; gap:14px; align-items:start;"><span style="font-size:34px; font-weight:800; color:#7A1F2B;">۲</span><div style="display:flex; flex-direction:column; gap:2px;"><span style="font-size:25px; font-weight:800;">تلفظ فارسی</span><span style="font-size:22px; line-height:1.6; color:#4a443c;">آیا مزرعه‌دار با یک بار شنیدن، آن را درست تکرار می‌کند؟</span></div></div>
+        <div style="display:grid; grid-template-columns:52px 1fr; gap:14px; align-items:start;"><span style="font-size:34px; font-weight:800; color:#7A1F2B;">۳</span><div style="display:flex; flex-direction:column; gap:2px;"><span style="font-size:25px; font-weight:800;">املای لاتین</span><span style="font-size:22px; line-height:1.6; color:#4a443c;">آیا شکل لاتین کوتاه و بی‌ابهام نوشته و جستجو می‌شود؟</span></div></div>
+        <div style="display:grid; grid-template-columns:52px 1fr; gap:14px; align-items:start;"><span style="font-size:34px; font-weight:800; color:#7A1F2B;">۴</span><div style="display:flex; flex-direction:column; gap:2px;"><span style="font-size:25px; font-weight:800;">حس اعتماد</span><span style="font-size:22px; line-height:1.6; color:#4a443c;">آیا برای صاحبان باتجربهٔ مزرعه جدی و قابل اعتماد است؟</span></div></div>
+        <div style="display:grid; grid-template-columns:52px 1fr; gap:14px; align-items:start;"><span style="font-size:34px; font-weight:800; color:#7A1F2B;">۵</span><div style="display:flex; flex-direction:column; gap:2px;"><span style="font-size:25px; font-weight:800;">تناسب با محصول</span><span style="font-size:22px; line-height:1.6; color:#4a443c;">آیا کنار توصیف «مدیریت مزرعهٔ میگو» معنای روشنی می‌سازد؟</span></div></div>
+      </div>
+      <div style="background:#1F1C18; color:#F4F0E8; padding:22px 26px; font-size:22px; line-height:1.7;">کیفیت طراحی صفحه نشانهٔ قابلیت ثبت نیست. ثبت علامت، دامنه و تمایز لوگو برای هیچ نامی بررسی نشده است. نام‌های ترجیحی دور پیشین بازخورد کاربرند، نه تصمیم.</div>
+      <div style="display:flex; gap:28px; font-size:20px; color:#4a443c;">
+        <span>۰۱–۱۰ جهت‌های تازه</span>
+        <span>۱۱–۴۵ نام‌های پیشین</span>
+        <span>برچسب «بایگانی» = فقط مقایسهٔ بصری</span>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:16px; min-height:0;">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <input value="{{q}}" onChange="{{onQ}}" placeholder="جستجوی نام، شماره یا املای لاتین…" style="flex:1; font-family:'Vazirmatn',sans-serif; font-size:22px; padding:10px 18px; border:1.5px solid #1F1C18; background:#FFFFFF; color:#1F1C18; outline:none; direction:rtl;">
+        <span style="font-size:20px; color:#5c564d;">برای رفتن به صفحه، روی نام کلیک کنید</span>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-flow:column; grid-template-rows:repeat(15,auto); column-gap:28px; row-gap:4px;">
+        <sc-for list="{{index}}" as="it" hint-placeholder-count="45">
+          <div onClick="{{it.go}}" style="display:flex; align-items:center; gap:12px; padding:3px 4px; cursor:pointer; border-bottom:1px solid rgba(31,28,24,.12);" style-hover="background:#E8E1D4;">
+            <span style="font-family:'IBM Plex Mono',monospace; font-size:18px; color:#5c564d; width:26px;">{{it.nfa}}</span>
+            <div style="width:30px; height:30px; background:{{it.c1}}; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><img src="{{it.mIcon}}" alt="" style="width:20px; height:20px;"></div>
+            <span style="font-size:21px; font-weight:700;">{{it.fa}}</span>
+            <span style="font-size:16px; color:#5c564d; font-family:'IBM Plex Mono',monospace; direction:ltr; margin-right:auto;">{{it.la}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{noResults}}" hint-placeholder-val="{{false}}"><span style="font-size:22px; color:#5c564d;">نامی با این عبارت پیدا نشد.</span></sc-if>
+    </div>
+  </div>
+  <div style="display:flex; justify-content:space-between; font-size:18px; color:#5c564d; border-top:1px solid rgba(31,28,24,.2); padding-top:12px;">
+    <span>طرح مفهومی برای انتخاب نام؛ ثبت، دامنه و تمایز لوگو تأیید نشده</span>
+    <span>صفحهٔ ۲ از ۴۸</span>
+  </div>
+</section>
+</sc-if>
+<sc-if value="{{b.isBoard}}" hint-placeholder-val="{{false}}">
+<section data-label="{{b.label}}" dir="rtl" style="background:{{b.c4}}; color:#1F1C18; font-family:'Vazirmatn',sans-serif; padding:40px 64px 30px; box-sizing:border-box; display:flex; flex-direction:column; gap:20px;">
+  <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid {{b.tx}}; padding-bottom:12px;">
+    <div style="display:flex; align-items:center; gap:20px;">
+      <span style="font-size:46px; font-weight:800; color:{{b.tx}}; line-height:1;">{{b.nfa}}</span>
+      <span style="font-size:28px; font-weight:800;">{{b.fa}}</span>
+      <span style="font-size:22px; font-family:'IBM Plex Mono',monospace; color:#5c564d; direction:ltr;">{{b.la}}</span>
+      <span style="font-size:19px; padding:3px 14px; border:1.5px solid {{b.tx}}; color:{{b.tx}}; border-radius:40px;">{{b.tag}}</span>
+    </div>
+    <span style="font-size:21px; color:#5c564d;">کاوش نام برند · مدیریت مزرعهٔ میگو</span>
+  </div>
+
+  <div style="flex:1; min-height:0; display:grid; grid-template-columns:680px minmax(0,1fr); gap:40px;">
+    <div style="display:flex; flex-direction:column; gap:18px; min-height:0;">
+      <div style="height:478px; background:{{b.heroBg}}; color:{{b.heroFg}}; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; flex-shrink:0;">
+        <span style="position:absolute; top:18px; right:22px; font-size:17px; letter-spacing:.5px;">نسخهٔ تمام‌رنگ</span>
+        <img src="{{b.mHero}}" alt="" style="width:178px; height:178px; margin-bottom:14px;">
+        <div style="font-family:{{b.faF}}; font-weight:{{b.faW}}; font-size:96px; line-height:1.3;">{{b.fa}}</div>
+        <div style="font-family:{{b.laF}}; font-weight:{{b.laW}}; font-size:36px; letter-spacing:{{b.laTr}}; direction:ltr; line-height:1.2;">{{b.laText}}</div>
+        <div style="font-size:23px; font-weight:500; margin-top:14px; padding-top:10px; border-top:1.5px solid {{b.heroFg}};">مدیریت مزرعهٔ میگو</div>
+      </div>
+      <p style="margin:0; font-size:23px; line-height:1.7; text-wrap:pretty;">{{b.idea}}</p>
+      <div style="display:flex; gap:20px; align-items:stretch; margin-top:auto;">
+        <div style="flex:1; display:flex; flex-direction:column; gap:10px;">
+          <div style="display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px;">
+            <div style="display:flex; flex-direction:column; gap:5px;"><div style="height:58px; background:{{b.c1}};"></div><span style="font-family:'IBM Plex Mono',monospace; font-size:17px; direction:ltr; text-align:right;">{{b.c1}}</span></div>
+            <div style="display:flex; flex-direction:column; gap:5px;"><div style="height:58px; background:{{b.c2}};"></div><span style="font-family:'IBM Plex Mono',monospace; font-size:17px; direction:ltr; text-align:right;">{{b.c2}}</span></div>
+            <div style="display:flex; flex-direction:column; gap:5px;"><div style="height:58px; background:{{b.c3}};"></div><span style="font-family:'IBM Plex Mono',monospace; font-size:17px; direction:ltr; text-align:right;">{{b.c3}}</span></div>
+            <div style="display:flex; flex-direction:column; gap:5px;"><div style="height:58px; background:{{b.c4}}; box-shadow:inset 0 0 0 1.5px rgba(31,28,24,.35);"></div><span style="font-family:'IBM Plex Mono',monospace; font-size:17px; direction:ltr; text-align:right;">{{b.c4}}</span></div>
+          </div>
+          <div style="font-size:19px; line-height:1.55; color:#3d3730;">{{b.typeDir}}</div>
+        </div>
+        <div style="width:176px; background:#FFFFFF; box-shadow:inset 0 0 0 1.5px #1F1C18; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:10px; box-sizing:border-box;">
+          <img src="{{b.mMono}}" alt="" style="width:62px; height:62px;">
+          <span style="font-family:{{b.faF}}; font-weight:{{b.faW}}; font-size:28px; line-height:1.35; color:#1F1C18;">{{b.fa}}</span>
+          <span style="font-size:15px; color:#5c564d;">نسخهٔ تک‌رنگ</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:20px; min-height:0;">
+      <div style="flex:1; display:grid; grid-template-columns:540px 220px minmax(0,1fr); gap:20px; min-height:0;">
+        <div style="background:rgba(40,30,20,.06); position:relative; display:flex; align-items:center; justify-content:center; padding-bottom:28px;">
+          <div style="width:500px; height:330px; background:#1E1D1B; border-radius:22px; padding:11px; box-sizing:border-box; box-shadow:0 18px 30px rgba(0,0,0,.18);">
+            <div style="width:100%; height:100%; background:#FBFAF7; border-radius:11px; overflow:hidden; display:flex; font-family:{{b.uiF}};">
+              <div style="width:138px; background:{{b.c1}}; color:{{b.on}}; padding:12px 10px; box-sizing:border-box; display:flex; flex-direction:column; gap:5px; flex-shrink:0;">
+                <div style="display:flex; align-items:center; gap:7px; margin-bottom:6px;"><img src="{{b.mIcon}}" alt="" style="width:26px; height:26px;"><span style="font-family:{{b.faF}}; font-weight:{{b.faW}}; font-size:18px; line-height:1.3;">{{b.fa}}</span></div>
+                <div style="font-size:14px; font-weight:800; padding-right:7px; border-right:4px solid {{b.c3}};">داشبورد</div>
+                <div style="font-size:14px; padding-right:11px;">استخرها</div>
+                <div style="font-size:14px; padding-right:11px;">اکسیژن و آب</div>
+                <div style="font-size:14px; padding-right:11px;">زیست‌سنجی</div>
+                <div style="font-size:14px; padding-right:11px;">انبار خوراک</div>
+                <div style="font-size:14px; padding-right:11px;">گزارش‌ها</div>
+                <div style="font-size:14px; padding-right:11px;">برنامهٔ فردا</div>
+                <div style="font-size:14px; padding-right:11px;">کارشناسان</div>
+              </div>
+              <div style="flex:1; padding:12px; display:flex; flex-direction:column; gap:8px; color:#1F1C18; min-width:0;">
+                <div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-size:16px; font-weight:800;">استخر ۳ · روز ۴۲ دوره</span><span style="font-size:12px; padding:1px 8px; border:1px solid {{b.tx}}; color:{{b.tx}}; border-radius:20px;">نمونه</span></div>
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+                  <div style="background:#FFFFFF; border:1px solid #E6E0D6; padding:6px 7px;"><div style="font-size:12px; color:#6b645a;">اکسیژن محلول</div><div style="font-size:20px; font-weight:800; color:{{b.tx}};">۵٫۸</div></div>
+                  <div style="background:#FFFFFF; border:1px solid #E6E0D6; padding:6px 7px;"><div style="font-size:12px; color:#6b645a;">دمای آب</div><div style="font-size:20px; font-weight:800; color:{{b.tx}};">۲۹°</div></div>
+                  <div style="background:#FFFFFF; border:1px solid #E6E0D6; padding:6px 7px;"><div style="font-size:12px; color:#6b645a;">میانگین وزن</div><div style="font-size:20px; font-weight:800; color:{{b.tx}};">۱۲٫۴ گ</div></div>
+                </div>
+                <div style="background:#FFFFFF; border:1px solid #E6E0D6; padding:7px; flex:1; display:flex; flex-direction:column; gap:6px;">
+                  <span style="font-size:12px; color:#6b645a;">اکسیژن ۲۴ ساعت گذشته</span>
+                  <div style="flex:1; display:flex; align-items:flex-end; gap:5px; direction:ltr;">
+                    <div style="flex:1; height:62%; background:{{b.c2}};"></div><div style="flex:1; height:55%; background:{{b.c2}};"></div><div style="flex:1; height:41%; background:{{b.c2}};"></div><div style="flex:1; height:34%; background:{{b.c3}};"></div><div style="flex:1; height:48%; background:{{b.c2}};"></div><div style="flex:1; height:66%; background:{{b.c2}};"></div><div style="flex:1; height:78%; background:{{b.c2}};"></div><div style="flex:1; height:84%; background:{{b.c2}};"></div><div style="flex:1; height:80%; background:{{b.c2}};"></div><div style="flex:1; height:71%; background:{{b.c1}};"></div>
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; font-size:13px;"><span style="width:8px; height:8px; background:{{b.c3}}; flex-shrink:0;"></span><span>برنامهٔ فردا: هوادهی بیشتر ساعت ۴ صبح</span></div>
+              </div>
+            </div>
+          </div>
+          <span style="position:absolute; bottom:8px; right:12px; font-size:17px; color:#4a443c;">داشبورد تبلت</span>
+        </div>
+
+        <div style="background:rgba(40,30,20,.06); position:relative; display:flex; align-items:center; justify-content:center; padding-bottom:28px;">
+          <div style="width:180px; height:350px; background:#1E1D1B; border-radius:28px; padding:7px; box-sizing:border-box; box-shadow:0 18px 30px rgba(0,0,0,.18);">
+            <div style="width:100%; height:100%; background:#FBFAF7; border-radius:22px; overflow:hidden; display:flex; flex-direction:column; font-family:{{b.uiF}}; color:#1F1C18;">
+              <div style="background:{{b.c1}}; color:{{b.on}}; padding:16px 12px 12px; display:flex; flex-direction:column; gap:6px;">
+                <div style="display:flex; align-items:center; gap:6px;"><img src="{{b.mIcon}}" alt="" style="width:22px; height:22px;"><span style="font-family:{{b.faF}}; font-weight:{{b.faW}}; font-size:16px; line-height:1.3;">{{b.fa}}</span></div>
+                <span style="font-size:17px; font-weight:800;">برنامهٔ فردا</span>
+              </div>
+              <div style="flex:1; padding:9px; display:flex; flex-direction:column; gap:6px;">
+                <div style="background:#FFFFFF; border:1px solid #E6E0D6; padding:6px 8px; display:flex; align-items:center; gap:6px;"><span style="width:10px; height:10px; background:{{b.c3}}; flex-shrink:0;"></span><span style="font-size:12px;">۰۴:۳۰ هوادهی استخر ۲</span></div>
+                <div style="background:#FFFFFF; border:1px solid #E6E0D6; padding:6px 8px; display:flex; align-items:center; gap:6px;"><span style="width:10px; height:10px; box-shadow:inset 0 0 0 1.5px {{b.tx}}; flex-shrink:0;"></span><span style="font-size:12px;">۰۷:۰۰ خوراک نوبت اول</span></div>
+                <div style="background:#FFFFFF; border:1px solid #E6E0D6; padding:6px 8px; display:flex; align-items:center; gap:6px;"><span style="width:10px; height:10px; box-shadow:inset 0 0 0 1.5px {{b.tx}}; flex-shrink:0;"></span><span style="font-size:12px;">۱۰:۰۰ نمونه‌برداری آب</span></div>
+                <div style="background:#FFFFFF; border:1px solid #E6E0D6; padding:6px 8px; display:flex; align-items:center; gap:6px;"><span style="width:10px; height:10px; box-shadow:inset 0 0 0 1.5px {{b.tx}}; flex-shrink:0;"></span><span style="font-size:12px;">۱۶:۰۰ زیست‌سنجی</span></div>
+                <span style="font-size:11px; color:#6b645a; margin-top:auto;">داده‌ها نمونه است</span>
+              </div>
+              <div style="display:flex; justify-content:space-around; padding:8px 4px 12px; border-top:1px solid #E6E0D6; font-size:11px;">
+                <span style="font-weight:800; color:{{b.tx}};">خانه</span><span>استخرها</span><span>خوراک</span><span>گزارش</span>
+              </div>
+            </div>
+          </div>
+          <span style="position:absolute; bottom:8px; right:12px; font-size:17px; color:#4a443c;">اپ موبایل</span>
+        </div>
+
+        <div style="position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding-bottom:28px;">
+          <div style="{{b.patA}}"></div>
+          <div style="position:relative; width:140px; height:140px; border-radius:32px; background:{{b.c1}}; display:flex; align-items:center; justify-content:center; box-shadow:0 14px 26px rgba(0,0,0,.22), 0 0 0 8px {{b.c4}};">
+            <img src="{{b.mIcon}}" alt="" style="width:92px; height:92px;">
+          </div>
+          <span style="position:relative; font-family:{{b.laF}}; font-weight:{{b.laW}}; font-size:20px; background:{{b.c4}}; padding:3px 12px; direction:ltr;">{{b.laText}}</span>
+          <span style="position:absolute; bottom:8px; right:12px; font-size:17px; color:#1F1C18; background:{{b.c4}}; padding:1px 8px;">آیکون و الگو</span>
+        </div>
+      </div>
+
+      <div style="flex:1; display:grid; grid-template-columns:360px 410px minmax(0,1fr); gap:20px; min-height:0;">
+        <div style="background:rgba(40,30,20,.06); position:relative; overflow:hidden;">
+          <div style="position:absolute; top:20px; right:34px; width:216px; height:300px; background:#FFFFFF; box-shadow:0 10px 24px rgba(0,0,0,.14); transform:rotate(2deg); padding:14px; box-sizing:border-box; display:flex; flex-direction:column; gap:7px; font-family:{{b.uiF}};">
+            <div style="display:flex; align-items:center; gap:8px;"><img src="{{b.mWhite}}" alt="" style="width:30px; height:30px;"><div style="display:flex; flex-direction:column;"><span style="font-family:{{b.faF}}; font-weight:{{b.faW}}; font-size:17px; color:{{b.tx}}; line-height:1.3;">{{b.fa}}</span><span style="font-size:10px; color:#6b645a;">مدیریت مزرعهٔ میگو</span></div></div>
+            <div style="height:2px; background:{{b.c1}};"></div>
+            <span style="font-size:14px; font-weight:800;">گزارش روزانهٔ استخر</span>
+            <span style="font-size:11px; color:#6b645a;">استخر ۳ · ۱۴۰۵/۰۷/۲۴ · نمونه</span>
+            <div style="display:flex; justify-content:space-between; font-size:11px; border-bottom:1px solid #EEE9E0; padding-bottom:3px;"><span>اکسیژن محلول</span><span>۵٫۸</span></div>
+            <div style="display:flex; justify-content:space-between; font-size:11px; border-bottom:1px solid #EEE9E0; padding-bottom:3px;"><span>دمای آب</span><span>۲۹°</span></div>
+            <div style="display:flex; justify-content:space-between; font-size:11px; border-bottom:1px solid #EEE9E0; padding-bottom:3px;"><span>خوراک مصرفی</span><span>۴۲ کیلو</span></div>
+            <div style="height:5px; width:80%; background:#ECE7DE;"></div>
+            <div style="height:5px; width:64%; background:#ECE7DE;"></div>
+            <div style="position:relative; height:14px; margin:auto -14px -14px; overflow:hidden;"><div style="{{b.patB}}"></div></div>
+          </div>
+          <div style="position:absolute; bottom:48px; left:22px; width:222px; height:126px; background:{{b.c1}}; color:{{b.on}}; transform:rotate(-5deg); box-shadow:0 12px 22px rgba(0,0,0,.2); padding:14px 16px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:10px;"><img src="{{b.mIcon}}" alt="" style="width:40px; height:40px;"><div style="display:flex; flex-direction:column;"><span style="font-family:{{b.faF}}; font-weight:{{b.faW}}; font-size:22px; line-height:1.25;">{{b.fa}}</span><span style="font-family:{{b.laF}}; font-weight:{{b.laW}}; font-size:12px; direction:ltr; text-align:right;">{{b.laText}}</span></div></div>
+            <div style="display:flex; justify-content:space-between; align-items:end; font-size:12px;"><span>نام کارشناس · سمت</span><span style="width:26px; height:4px; background:{{b.c3}};"></span></div>
+          </div>
+          <span style="position:absolute; bottom:8px; right:12px; font-size:17px; color:#4a443c;">گزارش و کارت ویزیت</span>
+        </div>
+
+        <div style="background:rgba(40,30,20,.06); position:relative; overflow:hidden;">
+          <div style="position:absolute; left:176px; top:68px; width:200px; height:166px; background:{{b.c1}}; overflow:hidden; box-shadow:0 14px 24px rgba(0,0,0,.18);">
+            <div style="position:relative; height:34px; overflow:hidden;"><div style="{{b.patA}}"></div></div>
+            <div style="margin:12px; background:#FFFFFF; padding:9px 10px; display:flex; flex-direction:column; gap:3px; font-family:{{b.uiF}}; color:#1F1C18;">
+              <div style="display:flex; align-items:center; gap:6px;"><img src="{{b.mWhite}}" alt="" style="width:24px; height:24px;"><span style="font-family:{{b.faF}}; font-weight:{{b.faW}}; font-size:16px; color:{{b.tx}}; line-height:1.3;">{{b.fa}}</span></div>
+              <span style="font-size:14px; font-weight:800;">کیت نمونه‌برداری کارشناس</span>
+              <span style="font-size:11px; color:#4a443c;">آب · رسوب بستر · زیست‌سنجی</span>
+            </div>
+          </div>
+          <div style="position:absolute; left:128px; top:68px; width:48px; height:166px; background:{{b.c1}}; transform-origin:right top; transform:skewY(30deg); box-shadow:inset 0 0 0 999px rgba(0,0,0,.28);"></div>
+          <div style="position:absolute; left:176px; top:40.3px; width:200px; height:27.7px; background:{{b.c2}}; transform-origin:bottom; transform:skewX(60deg);"></div>
+          <div style="position:absolute; left:26px; top:116px; width:124px; height:196px; background:#FFFFFF; border-radius:10px 10px 18px 18px; box-shadow:0 12px 22px rgba(0,0,0,.16); overflow:hidden; display:flex; flex-direction:column; font-family:{{b.uiF}}; color:#1F1C18;">
+            <div style="height:6px; background:{{b.c3}}; margin-top:16px;"></div>
+            <div style="padding:9px; display:flex; flex-direction:column; gap:4px; flex:1;">
+              <div style="display:flex; align-items:center; gap:5px;"><img src="{{b.mWhite}}" alt="" style="width:20px; height:20px;"><span style="font-family:{{b.faF}}; font-weight:{{b.faW}}; font-size:13px; color:{{b.tx}}; line-height:1.3;">{{b.fa}}</span></div>
+              <span style="font-size:13px; font-weight:800;">کیسهٔ نمونه</span>
+              <span style="font-size:11px; border-bottom:1px dashed #B8B0A3; padding-bottom:2px;">استخر:</span>
+              <span style="font-size:11px; border-bottom:1px dashed #B8B0A3; padding-bottom:2px;">تاریخ:</span>
+              <span style="font-size:11px; border-bottom:1px dashed #B8B0A3; padding-bottom:2px;">کارشناس:</span>
+            </div>
+            <div style="height:18px; background:{{b.c1}};"></div>
+          </div>
+          <span style="position:absolute; bottom:8px; right:12px; font-size:17px; color:#4a443c;">کارتن کیت و کیسهٔ نمونه</span>
+        </div>
+
+        <div style="background:rgba(40,30,20,.06); position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center;">
+          <div style="position:relative; width:28px; height:70px; overflow:hidden; flex-shrink:0;"><div style="{{b.patB}}"></div></div>
+          <div style="width:44px; height:12px; background:#8E877C; border-radius:3px; margin-top:-2px;"></div>
+          <div style="width:176px; height:236px; background:#FFFFFF; border-radius:12px; overflow:hidden; box-shadow:0 12px 22px rgba(0,0,0,.18); display:flex; flex-direction:column; margin-top:4px; font-family:{{b.uiF}}; color:#1F1C18;">
+            <div style="background:{{b.c1}}; color:{{b.on}}; padding:10px 12px; display:flex; align-items:center; gap:8px;"><img src="{{b.mIcon}}" alt="" style="width:32px; height:32px;"><span style="font-family:{{b.faF}}; font-weight:{{b.faW}}; font-size:19px; line-height:1.3;">{{b.fa}}</span></div>
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px;">
+              <div style="width:68px; height:80px; background:repeating-linear-gradient(135deg,#ECE7DE 0 6px,#F6F3EE 6px 12px); display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono',monospace; font-size:11px; color:#8a8278;">عکس</div>
+              <span style="font-size:15px; font-weight:800;">کارشناس میدانی</span>
+              <span style="font-size:11px; color:#6b645a; border-bottom:1px solid #DDD6CA; width:100%; text-align:center; padding-bottom:3px;">نام و نام خانوادگی</span>
+            </div>
+            <div style="height:10px; background:{{b.c3}};"></div>
+          </div>
+          <span style="position:absolute; bottom:8px; right:12px; font-size:17px; color:#4a443c;">کارت شناسایی کارکنان</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:30px; font-size:17px; color:#5c564d; border-top:1px solid rgba(31,28,24,.18); padding-top:9px;">
+    <span>طرح مفهومی برای انتخاب نام؛ ثبت، دامنه و تمایز لوگو تأیید نشده</span>
+    <span style="color:{{b.tx}}; font-weight:700;">{{b.note}}</span>
+    <span>صفحهٔ {{b.pg}} از ۴۸</span>
+  </div>
+</section>
+</sc-if>
+<sc-if value="{{b.isScore}}" hint-placeholder-val="{{false}}">
+<section data-label="برگهٔ امتیاز" dir="rtl" style="background:#FFFFFF; color:#1F1C18; font-family:'Vazirmatn',sans-serif; padding:64px 90px 48px; box-sizing:border-box; display:flex; flex-direction:column; gap:26px;">
+  <div style="display:flex; justify-content:space-between; align-items:baseline; border-bottom:2px solid #1F1C18; padding-bottom:16px;">
+    <span style="font-size:52px; font-weight:800;">برگهٔ ارزیابی تیم</span>
+    <span style="font-size:22px; color:#5c564d;">کاوش نام برند · مدیریت مزرعهٔ میگو</span>
+  </div>
+  <p style="margin:0; font-size:25px; line-height:1.6;">پنج نام نهایی را بنویسید و هر معیار را جداگانه یادداشت کنید. این برگه عمداً خالی است و امتیازی از پیش ندارد.</p>
+  <div style="display:grid; grid-template-columns:70px 300px repeat(5,minmax(0,1fr)) 360px; border-top:2px solid #1F1C18; border-right:1.5px solid #1F1C18;">
+    <div style="font-size:22px; font-weight:800; padding:12px 10px; border-left:1.5px solid #1F1C18; border-bottom:2px solid #1F1C18;">#</div>
+    <div style="font-size:22px; font-weight:800; padding:12px 14px; border-left:1.5px solid #1F1C18; border-bottom:2px solid #1F1C18;">نام نهایی (فارسی / لاتین)</div>
+    <div style="font-size:22px; font-weight:800; padding:12px 14px; border-left:1.5px solid #1F1C18; border-bottom:2px solid #1F1C18;">جذابیت نام</div>
+    <div style="font-size:22px; font-weight:800; padding:12px 14px; border-left:1.5px solid #1F1C18; border-bottom:2px solid #1F1C18;">تلفظ فارسی</div>
+    <div style="font-size:22px; font-weight:800; padding:12px 14px; border-left:1.5px solid #1F1C18; border-bottom:2px solid #1F1C18;">املای لاتین</div>
+    <div style="font-size:22px; font-weight:800; padding:12px 14px; border-left:1.5px solid #1F1C18; border-bottom:2px solid #1F1C18;">حس اعتماد</div>
+    <div style="font-size:22px; font-weight:800; padding:12px 14px; border-left:1.5px solid #1F1C18; border-bottom:2px solid #1F1C18;">تناسب با محصول</div>
+    <div style="font-size:22px; font-weight:800; padding:12px 14px; border-left:1.5px solid #1F1C18; border-bottom:2px solid #1F1C18;">یادداشت تیم</div>
+    <sc-for list="{{scoreRows}}" as="r" hint-placeholder-count="5">
+      <div style="height:86px; font-size:28px; font-weight:800; padding:10px; border-left:1.5px solid #1F1C18; border-bottom:1.5px solid #1F1C18; box-sizing:border-box;">{{r.n}}</div>
+      <div style="height:86px; border-left:1.5px solid #1F1C18; border-bottom:1.5px solid #1F1C18;"></div>
+      <div style="height:86px; border-left:1.5px solid #1F1C18; border-bottom:1.5px solid #1F1C18;"></div>
+      <div style="height:86px; border-left:1.5px solid #1F1C18; border-bottom:1.5px solid #1F1C18;"></div>
+      <div style="height:86px; border-left:1.5px solid #1F1C18; border-bottom:1.5px solid #1F1C18;"></div>
+      <div style="height:86px; border-left:1.5px solid #1F1C18; border-bottom:1.5px solid #1F1C18;"></div>
+      <div style="height:86px; border-left:1.5px solid #1F1C18; border-bottom:1.5px solid #1F1C18;"></div>
+      <div style="height:86px; border-left:1.5px solid #1F1C18; border-bottom:1.5px solid #1F1C18;"></div>
+    </sc-for>
+  </div>
+  <div style="flex:1; display:grid; grid-template-columns:minmax(0,1fr) 520px; gap:40px;">
+    <div style="border:1.5px solid #1F1C18; padding:14px 20px; display:flex; flex-direction:column; background:repeating-linear-gradient(to bottom, transparent 0 47px, #CFC8BC 47px 48px); background-position:0 62px;">
+      <span style="font-size:24px; font-weight:800;">جمع‌بندی و نظرات تیم</span>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:22px; font-size:24px;">
+      <div style="border-bottom:1.5px solid #1F1C18; padding-bottom:10px;">تاریخ جلسه:</div>
+      <div style="border-bottom:1.5px solid #1F1C18; padding-bottom:10px;">شرکت‌کنندگان:</div>
+      <div style="border-bottom:1.5px solid #1F1C18; padding-bottom:10px;">گام بعدی (بررسی ثبت و دامنه):</div>
+    </div>
+  </div>
+  <div style="display:flex; justify-content:space-between; font-size:18px; color:#5c564d; border-top:1px solid rgba(31,28,24,.2); padding-top:12px;">
+    <span>طرح مفهومی برای انتخاب نام؛ ثبت، دامنه و تمایز لوگو تأیید نشده</span>
+    <span>صفحهٔ ۴۸ از ۴۸</span>
+  </div>
+</section>
+</sc-if>
+</sc-for>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { q: '' };
+
+  build() {
+    const fa = s => String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    const C = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+    const CS = (x, y, r, s, w, da, rot) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${s}" stroke-width="${w}"${da ? ` stroke-dasharray="${da}"` : ''}${rot != null ? ` transform="rotate(${rot} ${x} ${y})"` : ''}/>`;
+    const R = (x, y, w, h, f, rx = 0, t = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"${t ? ` transform="${t}"` : ''}/>`;
+    const P = (d, f, o) => `<path d="${d}" fill="${f}"${o ? ` opacity="${o}"` : ''}/>`;
+    const L = (d, s, w, cap = 'round', join = 'round') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="${cap}" stroke-linejoin="${join}"/>`;
+    const grid9 = (f) => [22, 50, 78].map(y => [22, 50, 78].map(x => C(x, y, 5.5, f)).join('')).join('');
+    const M = [
+      (a, b) => L('M68 26 A18 18 0 1 0 50 50 A18 18 0 1 1 32 74', a, 11) + [18, 34, 50, 66, 82].map((y, i) => L(`M${i == 2 ? 80 : 85} ${y} H92`, b, 4, 'butt')).join(''),
+      (a, b) => L('M14 32V14H32', a, 7, 'butt', 'miter') + L('M68 14H86V32', a, 7, 'butt', 'miter') + L('M86 68V86H68', a, 7, 'butt', 'miter') + L('M32 86H14V68', a, 7, 'butt', 'miter') + L('M50 28V72M28 50H72', a, 4) + [[50, 28], [72, 50], [50, 72], [28, 50]].map(p => C(p[0], p[1], 5, a)).join('') + C(50, 50, 10, b),
+      (a, b, c) => CS(50, 50, 34, a, 12, '20.7 6', -90) + C(74, 26, 11, c) + C(74, 26, 7.5, b) + C(50, 50, 6, a),
+      (a, b) => [[17, 30, a], [31, 56, a], [45, 78, b], [59, 44, a], [73, 64, a]].map(([x, h, f]) => R(x, 50 - h / 2, 10, h, f, 5)).join(''),
+      (a, b) => L('M16 22 H72 A10 10 0 0 1 72 42 H28 A10 10 0 0 0 28 62 H72 A10 10 0 0 1 72 82', a, 8) + L('M72 82 H16', b, 8),
+      (a, b, c) => L('M26 16 A28 28 0 0 0 26 44', a, 5) + L('M74 16 A28 28 0 0 1 74 44', a, 5) + P('M50 12 L64 38 H36Z', b) + R(41, 40, 18, 44, a) + R(41, 54, 18, 8, c) + R(32, 84, 36, 6, a),
+      (a, b) => P('M14 86 H76 L14 24Z', a) + P('M24 14 H86 V76Z', b),
+      (a, b) => [[80, a, 1], [58, a, .6], [36, b, 1]].map(([y, f, o]) => `<path d="M20 ${y} L50 ${y - 26} L80 ${y}" fill="none" stroke="${f}" stroke-width="10" stroke-linejoin="miter" opacity="${o}"/>`).join(''),
+      (a, b) => L('M22 78 V22 H78 V50 H22 L78 78', a, 6) + grid9(a) + C(50, 50, 9, b),
+      (a, b) => CS(50, 50, 34, a, 10) + L('M50 21 V29', a, 6, 'butt') + L('M50 50 L66 26', b, 9) + C(50, 50, 8, b),
+      (a, b, c) => P('M18 88 V46 A32 32 0 0 1 82 46 V88Z', a) + P('M32 88 V48 A18 18 0 0 1 68 48 V88Z', c) + R(32, 66, 36, 7, b) + C(50, 48, 5, b),
+      (a, b) => L('M50 12 L83 31 V69 L50 88 L17 69 V31Z', a, 8) + P('M50 30 C50 30 66 48 66 58 A16 16 0 0 1 34 58 C34 48 50 30 50 30Z', b),
+      (a, b) => `<rect x="12" y="12" width="76" height="76" rx="12" fill="none" stroke="${a}" stroke-width="7"/>` + CS(50, 52, 22, b, 12, '30 5 30 5 30 100', 160) + C(29, 60, 6, a),
+      (a, b) => P('M14 58 A36 36 0 0 0 86 58Z', a) + CS(50, 58, 26, b, 9, '24 4.8 24 4.8 24 200', 180),
+      (a, b) => CS(38, 50, 22, a, 9) + CS(62, 50, 22, b, 9) + L('M41 71.8 A22 22 0 0 0 50 68.4', a, 9, 'butt'),
+      (a, b, c) => R(16, 16, 68, 68, a, 18) + C(60, 40, 13, c) + C(36, 64, 6, b),
+      (a, b, c) => P('M50 12 L76 40 A28 28 0 1 1 24 40 Z', a) + R(30, 56, 40, 5, c) + R(38, 68, 24, 5, b),
+      (a, b, c) => P('M14 20 L50 50 L14 80Z', a) + P('M86 20 L50 50 L86 80Z', b) + P('M50 40 L58 50 L50 60 L42 50Z', c),
+      (a, b, c) => Array.from({ length: 8 }, (_, i) => R(44, 8, 12, 18, a, 2, `rotate(${i * 45} 50 50)`)).join('') + C(50, 50, 28, a) + C(50, 50, 12, c) + C(50, 50, 5, b),
+      (a, b) => L('M16 20 V82 H84 V20', a, 8, 'square', 'miter') + R(28, 42, 10, 32, a) + R(45, 24, 10, 50, b) + R(62, 42, 10, 32, a),
+      (a, b) => P('M14 48 V14 A34 34 0 0 1 48 48Z', a) + P('M52 14 H86 A34 34 0 0 1 52 48Z', a) + P('M86 52 V86 A34 34 0 0 1 52 52Z', a) + P('M48 86 H14 A34 34 0 0 1 48 52Z', b),
+      (a, b, c) => C(50, 50, 36, a) + P('M14 50 A36 36 0 0 0 86 50Z', b) + C(50, 34, 9, c),
+      (a, b) => L('M50 50 H62 V62 H38 V38 H74 V74 H26 V26 H86', a, 8, 'butt', 'miter') + R(45, 45, 10, 10, b),
+      (a, b, c) => P('M8 50 Q50 6 92 50 Q50 94 8 50Z', a) + C(50, 50, 15, c) + C(50, 50, 8, b),
+      (a, b) => P('M22 68 H84 L76 84 H14Z', a) + P('M22 46 H84 L76 62 H14Z', b) + P('M22 24 H84 L76 40 H14Z', a),
+      (a, b, c) => P('M50 12 L88 84 H12Z', a) + R(0, 42, 100, 5, c) + R(0, 61, 100, 5, c) + P('M50 12 L60.5 32 H39.5Z', b),
+      (a, b) => P('M50 14 A36 36 0 1 0 86 50 H66 A16 16 0 1 1 50 34 Z', a) + P('M58 14 H86 V42Z', b),
+      (a, b, c) => C(50, 50, 38, a) + R(31, 31, 17, 17, c, 2) + R(52, 31, 17, 17, b, 2) + R(31, 52, 17, 17, c, 2) + R(52, 52, 17, 17, c, 2),
+      (a, b) => CS(50, 50, 36, a, 6) + CS(50, 62, 24, a, 6) + C(50, 74, 12, b),
+      (a, b) => L('M40 88 V34 A16 16 0 1 1 72 34 V42', a, 9) + L('M10 76 Q20 68 30 76 T50 76 T70 76 T90 76', b, 5),
+      (a, b) => C(50, 36, 18, b) + R(12, 60, 76, 8, a, 4) + R(12, 76, 76, 8, a, 4),
+      (a, b, c) => C(36, 50, 28, a) + C(46, 50, 23, c) + C(64, 50, 28, b) + C(54, 50, 23, c) + C(50, 50, 6, a),
+      (a, b) => C(34, 50, 20, a) + CS(70, 50, 15, b, 7),
+      (a, b, c) => P('M50 8 Q56 44 92 50 Q56 56 50 92 Q44 56 8 50 Q44 44 50 8Z', a) + C(50, 50, 6, c) + C(80, 20, 6, b),
+      (a, b) => P('M12 86 V48 A19 19 0 0 1 50 48 V86 H38 V48 A7 7 0 0 0 24 48 V86Z', a) + P('M50 86 V48 A19 19 0 0 1 88 48 V86 H76 V48 A7 7 0 0 0 62 48 V86Z', b),
+      (a, b) => P('M10 16 H32 L58 84 H36Z', a) + P('M68 16 H90 L64 84 H42Z', b, .92),
+      (a, b, c) => Array.from({ length: 6 }, (_, i) => R(45, 6, 10, 32, a, 2, `rotate(${i * 60} 50 50)`)).join('') + CS(50, 50, 24, b, 4) + C(50, 50, 11, a) + C(50, 50, 4, c),
+      (a, b) => C(50, 82, 9, a) + L('M50 74 C46 50 30 28 12 14', a, 6) + L('M50 74 C54 50 70 32 88 22', b, 6),
+      (a, b, c) => R(16, 16, 68, 68, a) + R(53, 16, 31, 31, b) + R(46, 16, 8, 68, c) + R(16, 46, 68, 8, c),
+      (a, b) => [[28, a], [50, b], [72, a]].map(([y, f]) => L(`M10 ${y + 8} L26 ${y - 8} L42 ${y + 8} L58 ${y - 8} L74 ${y + 8} L90 ${y - 8}`, f, 6, 'round', 'miter')).join(''),
+      (a, b, c) => R(8, 22, 84, 56, a, 28) + R(20, 34, 60, 32, c, 16) + R(32, 44, 36, 12, b, 6),
+      (a, b, c) => P('M16 86 V14 L86 86Z', a) + P('M30 72 V48 L54 72Z', c) + C(70, 30, 12, b),
+      (a, b) => CS(50, 50, 38, a, 7) + L('M16 52 H34 L42 30 L54 72 L62 44 L66 52 H84', b, 6),
+      (a, b, c) => R(10, 24, 80, 7, a) + P('M10 36 A40 40 0 0 0 90 36Z', a) + P('M24 36 A26 26 0 0 0 76 36Z', c) + P('M36 36 A14 14 0 0 0 64 36Z', b),
+      (a, b, c) => C(50, 50, 38, a) + C(50, 50, 24, c) + R(40, 40, 20, 20, b, 2, 'rotate(45 50 50)')
+    ];
+    const svgURI = s => 'data:image/svg+xml,' + encodeURIComponent(s);
+    const mark = (i, a, b, c) => svgURI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${M[i](a, b, c)}</svg>`);
+    const pat = (t, f, g, k, mi, sc) => {
+      let w = 28, h = 28, s = '';
+      switch (t) {
+        case 'dots': w = h = 24; s = C(6, 6, 3, f) + C(18, 18, 3, g); break;
+        case 'diag': w = h = 20; s = L('M-5 5 L5 -5 M0 20 L20 0 M15 25 L25 15', f, 4, 'butt'); break;
+        case 'chev': w = 32; h = 16; s = L('M0 13 L16 4 L32 13', f, 3, 'butt', 'miter'); break;
+        case 'check': w = h = 24; s = R(2, 2, 8, 8, f) + R(14, 14, 8, 8, g); break;
+        case 'scallop': w = 32; h = 16; s = L('M0 16 A16 16 0 0 1 32 16', f, 2.5) + C(16, 16, 2.5, g); break;
+        case 'plus': s = R(12, 6, 4, 16, f) + R(6, 12, 16, 4, f) + C(0, 0, 2.5, g) + C(28, 0, 2.5, g) + C(0, 28, 2.5, g) + C(28, 28, 2.5, g); break;
+        case 'tri': s = P('M4 24 L14 5 L24 24Z', f) + C(14, 19, 2.5, g); break;
+        case 'rings': w = h = 30; s = CS(15, 15, 9, f, 2.5) + C(15, 15, 3, g); break;
+        case 'ticks': w = h = 24; s = L('M6 3 V14', f, 3, 'butt') + L('M18 11 V22', g, 3, 'butt'); break;
+        case 'steps': w = h = 24; s = L('M0 24 V16 H8 V8 H16 V0 H24', f, 2.5, 'butt', 'miter') + C(20, 20, 2, g); break;
+        case 'diamond': w = h = 24; s = P('M12 3 L21 12 L12 21 L3 12Z', f) + P('M12 8.5 L15.5 12 L12 15.5 L8.5 12Z', g); break;
+        case 'grid': w = h = 24; s = L('M0 0.75 H24 M0.75 0 V24', f, 1.5, 'butt') + C(12, 12, 2.5, g); break;
+        case 'truchet': w = h = 32; s = L('M16 0 A16 16 0 0 1 0 16 M32 16 A16 16 0 0 0 16 32', f, 3, 'butt'); break;
+        case 'brick': w = 32; h = 16; s = L('M0 0.75 H32 M0 8.75 H32 M8 0 V8 M24 8 V16', f, 1.5, 'butt') + R(14, 3, 4, 2.5, g); break;
+        case 'mark': w = h = 44; s = `<svg x="8" y="8" width="28" height="28" viewBox="0 0 100 100">${M[mi](f, g, k)}</svg>`; break;
+        case 'node': w = 40; h = 20; s = L('M0 10 H40', f, 2, 'butt') + C(20, 10, 4, g); break;
+        case 'wave': w = 40; h = 16; s = L('M0 8 Q10 0 20 8 T40 8', f, 2.5, 'butt'); break;
+        case 'zig': w = 24; h = 12; s = L('M0 9 L6 3 L12 9 L18 3 L24 9', f, 2.5, 'butt', 'miter'); break;
+        case 'half': s = P('M2 24 A12 12 0 0 1 26 24Z', f) + C(14, 24, 3, g); break;
+        case 'bars': w = 16; h = 24; s = R(0, 0, 6, 24, f) + R(10, 8, 2.5, 8, g); break;
+        case 'cross': w = h = 24; s = L('M7 7 L17 17 M17 7 L7 17', f, 2.5) + C(0, 0, 2, g) + C(24, 24, 2, g) + C(24, 0, 2, g) + C(0, 24, 2, g); break;
+      }
+      const uri = svgURI(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${k}"/>${s}</svg>`);
+      return { position: 'absolute', inset: 0, backgroundImage: `url("${uri}")`, backgroundSize: `${w * sc}px ${h * sc}px` };
+    };
+    const FA = {
+      vaz: ["'Vazirmatn'", 'وزیرمتن، سنگین و باز', 800],
+      kufi: ["'Noto Kufi Arabic'", 'نوتو کوفی، هندسی و استوار', 800],
+      naskh: ["'Noto Naskh Arabic'", 'نوتو نسخ، کلاسیک و خوانا', 700],
+      markazi: ["'Markazi Text'", 'مرکزی، نسخ کتابی و گرم', 700],
+      lalezar: ["'Lalezar'", 'لاله‌زار، نمایشی و پرحجم', 400],
+      amiri: ["'Amiri'", 'امیری، نسخ رسمی و سنتی', 700],
+      reem: ["'Reem Kufi'", 'ریم کوفی، کوفی مدرن و کشیده', 700],
+      messiri: ["'El Messiri'", 'المسیری، نرم و دوستانه', 700],
+      lateef: ["'Lateef'", 'لطیف، نسخ آرام', 700],
+      harm: ["'Harmattan'", 'هرمتان، ساده و فشرده', 700],
+      plex: ["'IBM Plex Sans Arabic'", 'پلکس عربی، فنی و دقیق', 700],
+      readex: ["'Readex Pro'", 'ریدکس، گرد و امروزی', 700],
+      baloo: ["'Baloo Bhaijaan 2'", 'بالو، گرد و صمیمی', 800],
+      sch: ["'Scheherazade New'", 'شهرزاد، نسخ پرکنتراست', 700]
+    };
+    const UI = { lalezar: "'Vazirmatn'", amiri: "'Vazirmatn'", lateef: "'Vazirmatn'", sch: "'Vazirmatn'", markazi: "'Vazirmatn'", baloo: "'Vazirmatn'" };
+    const LA = {
+      archivo: ['Archivo', 'گروتسک سنگین', 800], dmserif: ['DM Serif Display', 'سریف نمایشی پرکنتراست', 400],
+      syne: ['Syne', 'گروتسک پهن', 800], brico: ['Bricolage Grotesque', 'گروتسک با شخصیت', 800],
+      instr: ['Instrument Serif', 'سریف باریک و ظریف', 400], plexmono: ['IBM Plex Mono', 'تک‌فاصلهٔ فنی', 500],
+      caslon: ['Libre Caslon Text', 'سریف کلاسیک', 700], manrope: ['Manrope', 'سنس هندسی نرم', 800],
+      unbounded: ['Unbounded', 'سنس پهن و گرد', 800], josefin: ['Josefin Sans', 'هندسی کلاسیک', 700],
+      bodoni: ['Bodoni Moda', 'دیدون پرکنتراست', 800], chivo: ['Chivo', 'گروتسک صنعتی', 800],
+      redhat: ['Red Hat Display', 'سنس نمایشی سنگین', 900], gloock: ['Gloock', 'سریف سنگین معاصر', 400],
+      bigsh: ['Big Shoulders Display', 'فشردهٔ تابلویی', 900], epilogue: ['Epilogue', 'گروتسک محکم', 800],
+      spectral: ['Spectral', 'سریف متنی دقیق', 700], lexend: ['Lexend', 'سنس بسیار خوانا', 700],
+      young: ['Young Serif', 'سریف گرم و پهن', 400], sora: ['Sora', 'سنس فنی گرد', 700]
+    };
+    const AR = 'بایگانی؛ برای مقایسهٔ بصری';
+    const D = [
+      ['استیما', 'Stima', ['#7A1F2B', '#D9A441', '#E8603C', '#F3EBDD'], 'plex', 'spectral', 't', 'ticks', 'd', 'new', '', '', 'استیما در ایتالیایی به معنای برآورد و ارج‌گذاری است؛ نشانه حرف S را با درجه‌های سنجش همراه می‌کند تا تصمیمِ مبتنی بر اندازه‌گیری را نشان دهد.'],
+      ['رِجیا', 'Regia', ['#23305E', '#8FA3C8', '#E4B23A', '#F1EDE4'], 'reem', 'bodoni', 'u', 'grid', 'd', 'new', '', '', 'رِجیا در ایتالیایی به معنای کارگردانی و هماهنگی است؛ قاب و گره‌های نشانه، مزرعه را به شکل یک مرکز فرمان واحد تصویر می‌کنند.'],
+      ['روندا', 'Ronda', ['#1F4D3A', '#A7C4A0', '#E07A3F', '#F2EEE3'], 'vaz', 'sora', 'l', 'mark', 'l', 'new', '', '', 'روندا در ایتالیایی یعنی گشت و بازرسی؛ حلقهٔ بخش‌بخش، نظارت پیوسته در طول شبانه‌روز را نشان می‌دهد.'],
+      ['ریتمو', 'Ritmo', ['#D2462E', '#F2B6A0', '#1D3557', '#F6EFE6'], 'lalezar', 'unbounded', 'l', 'bars', 'd', 'new', '', '', 'ریتمو در ایتالیایی یعنی ریتم؛ ستون‌های پیمانه‌ای، آهنگ ثابت کارهای روزانهٔ مزرعه را نشان می‌دهند.'],
+      ['سیلون', 'Sillon', ['#5B6B2E', '#D8C89A', '#8C3B2B', '#F1EBDD'], 'markazi', 'caslon', 't', 'brick', 'l', 'new', '', '', 'سیلون در فرانسوی یعنی شیار کشت؛ خط پیوستهٔ رفت‌وبرگشتی، کشتِ منظم و حرف S را هم‌زمان می‌سازد.'],
+      ['بالیز', 'Balise', ['#E35D1F', '#1E2A38', '#F4C542', '#F4EEE4'], 'harm', 'bigsh', 'u', 'tri', 'd', 'new', '', '', 'بالیز در فرانسوی یعنی نشانگر و چراغ راهنما؛ برج و امواج نشانه، اقدام بعدی را پیش از رسیدنش نمایان می‌کنند.'],
+      ['اِسور', 'Essor', ['#0F6B4F', '#E9C46A', '#F28C6B', '#F3EFE5'], 'messiri', 'dmserif', 't', 'half', 'd', 'new', '', '', 'اِسور در فرانسوی به معنای رشد و اوج‌گیری است؛ دو نیمهٔ مربع با جابه‌جایی رو به بالا، رشد بهره‌وری را نشان می‌دهند.'],
+      ['آمون', 'Amont', ['#12475B', '#7FB7BE', '#D96C4F', '#EEF0EB'], 'kufi', 'epilogue', 'u', 'chev', 'd', 'new', '', '', 'آمون در فرانسوی یعنی بالادست؛ شِورون‌های رو به بالا یادآور آماده‌سازی پیش از بروز مشکل‌اند.'],
+      ['رِجیوو', 'Regivo', ['#4B2A7B', '#C9BBEA', '#F0A23B', '#F2EEF0'], 'readex', 'lexend', 'l', 'node', 'l', 'new', '', 'نام ساختگی؛ واژهٔ لغت‌نامه‌ای ایتالیایی ادعا نمی‌شود', 'رِجیوو نامی ساختگی با الهام از مفهوم هماهنگی است؛ شبکهٔ نقطه‌ها، داده‌های پراکندهٔ مزرعه را در یک مسیر هماهنگ به هم وصل می‌کند.'],
+      ['اِلانو', 'Elano', ['#E2A21B', '#2B2118', '#C2412D', '#F7F0E1'], 'baloo', 'young', 't', 'rings', 'd', 'new', '', 'نام ساختگی؛ معنای لغت‌نامه‌ای فرانسوی ادعا نمی‌شود', 'اِلانو نامی ساختگی با الهام از élan فرانسوی و «الان» فارسی است؛ عقربهٔ تنها، کار روشنِ همین امروز را نشان می‌دهد.'],
+      ['آبزیدار', 'Abzidar', ['#0E3B5C', '#C7A15A', '#6FA8A0', '#F2EDE2'], 'amiri', 'instr', 't', 'scallop', 'd', 'prior', 'ترجیح پیشین کاربر · رتبهٔ ۱', 'ترجیح پیشین بازخورد کاربر است، نه تصمیم', 'آبزیدار بر نگهداری حرفه‌ای آبزی تأکید دارد؛ طاق استوار و خط سطح آب، حس امانت‌داری و ثبات را منتقل می‌کنند.'],
+      ['آبزیبان', 'Abziban', ['#2F6B6A', '#E6C9A8', '#B5482F', '#F1ECE2'], 'kufi', 'chivo', 'u', 'diamond', 'l', 'prior', 'ترجیح پیشین کاربر · رتبهٔ ۲', 'کاربرد هم‌نام در صنعت؛ فقط برای مقایسه', 'آبزیبان به معنای نگهبان آبزی است؛ شش‌ضلعیِ محافظ، قطرهٔ آب را در میان گرفته است.'],
+      ['میگوبان', 'Migoban', ['#D9583B', '#2E3A46', '#F2C14E', '#F6EEE6'], 'vaz', 'syne', 'u', 'mark', 'd', 'prior', 'ترجیح پیشین کاربر · رتبهٔ ۳', 'ترجیح پیشین بازخورد کاربر است، نه تصمیم', 'میگوبان یعنی نگهبان میگو؛ قوس بندبندِ میگو درون قابی محکم و محافظ قرار گرفته است.'],
+      ['میگودار', 'Migodar', ['#6B3F22', '#E2B776', '#3E7C59', '#F4ECDF'], 'markazi', 'gloock', 't', 'half', 'd', 'prior', 'در دور پیشین پسندیده شد', '', 'میگودار، کشاورز و گردانندهٔ مزرعه را خطاب می‌کند؛ قوس بندبند میگو بر نیم‌دایرهٔ استخر نشسته است.'],
+      ['آبزیگر', 'Abzigar', ['#2448A6', '#F2B880', '#E2533A', '#F1EEE8'], 'reem', 'josefin', 'u', 'rings', 'd', 'prior', '', '', 'آبزیگر بر مهارت و تجربهٔ عملی صنعت تکیه دارد؛ دو حلقهٔ درهم، پیوند دانش و کار میدانی را نشان می‌دهند.'],
+      ['آبزین', 'Abzin', ['#6E2A55', '#EBB4C2', '#2E8B7A', '#F4ECEC'], 'readex', 'manrope', 'l', 'dots', 'l', 'prior', '', 'نام محصول مستقل؛ معنای لغوی ادعا نمی‌شود', 'آبزین نام محصولی فشرده با شباهت به ریشهٔ آبزی است؛ مربع گرد با روزنهٔ خارج از مرکز، شکلی مستقل و به‌یادماندنی می‌سازد.'],
+      ['آبزی', 'Abzi', ['#1585A0', '#0D2B36', '#F2D16B', '#EFF1EC'], 'vaz', 'redhat', 'l', 'wave', 'd', 'prior', '', 'واژهٔ عمومی صنعت', 'آبزی واژهٔ عمومی صنعت است؛ قطرهٔ هندسی ساده، صراحت و آشنایی را بر تمایز مقدم می‌کند.'],
+      ['آبزیک', 'Abzik', ['#9DB022', '#1F2A1A', '#E85D3A', '#F2F0E2'], 'lalezar', 'brico', 'l', 'zig', 'd', 'prior', '', 'نام شرکتی هم‌نام در حوزه‌ای دیگر شناخته شده؛ بررسی رسمی در انتظار', 'آبزیک نامی ساختگی و فشرده است و معنای خاصی برایش ادعا نمی‌شود؛ دو مثلث روبه‌رو، نشانه‌ای قابل تشخیص در اندازهٔ آیکون می‌سازند.'],
+      ['آبزیکار', 'Abzikar', ['#B5502A', '#2C3E50', '#E9C46A', '#F3ECE1'], 'harm', 'archivo', 'u', 'plus', 'd', 'prior', '', '', 'آبزیکار بر کار روزانهٔ مزرعه تمرکز دارد؛ چرخ‌دندهٔ ساده، عملیات منظم و تکرارشونده را نشان می‌دهد.'],
+      ['میراب', 'Mirab', ['#3A5A78', '#B4D2DE', '#D88C2B', '#EEF0EE'], 'naskh', 'spectral', 'u', 'bars', 'l', 'prior', '', 'کاربرد شناخته‌شده در برند آب و شیرآلات؛ فقط برای مقایسه', 'میراب نام نقش سنتی مدیریت تقسیم آب است؛ دریچه‌های آب‌بند، کنترل جریان و سهم‌بندی را نشان می‌دهند.'],
+      ['میگوسام', 'Migosam', ['#A61E4D', '#F4A259', '#2F4858', '#F5EDE8'], 'kufi', 'sora', 't', 'truchet', 'd', 'prior', '', 'نام ساخته‌شده', 'میگوسام نامی ساخته‌شده برای عملیات منظم مزرعهٔ میگو است؛ چهار ربع‌دایرهٔ چرخان، نظم تکرارشونده را نشان می‌دهند.'],
+      ['میگاب', 'Migab', ['#2A9D8F', '#264653', '#F4A261', '#F1EFE7'], 'baloo', 'unbounded', 'l', 'check', 'd', 'prior', '', 'ترکیب ساخته‌شده', 'میگاب ترکیبی فشرده از میگو و آب است؛ دایرهٔ دونیمه، استخر و محصول را در یک شکل می‌نشاند.'],
+      ['میگوران', 'Migoran', ['#C99A1E', '#3B2F2F', '#4F7CAC', '#F5EFE0'], 'plex', 'bigsh', 'u', 'steps', 'd', 'prior', '', 'نام ساخته‌شده', 'میگوران بر راهبری دورهٔ پرورش دلالت دارد؛ مارپیچ مربعی، پیشروی مرحله‌به‌مرحلهٔ دوره را نشان می‌دهد.'],
+      ['میگوش', 'Migosh', ['#5E1F3B', '#D7A35B', '#86A873', '#F3ECE6'], 'messiri', 'instr', 't', 'dots', 'd', 'prior', '', 'نام ساخته‌شده؛ ادعای واژهٔ لغت‌نامه‌ای نیست', 'میگوش نامی ساخته‌شده با تداعی میگو و گوش‌به‌زنگی است؛ شکل بادامی و مردمک، توجه دائمی را نشان می‌دهد.'],
+      ['میگودان', 'Migodan', ['#2E4A3F', '#C8B98F', '#A63D2F', '#F1ECDF'], 'sch', 'caslon', 't', 'brick', 'd', 'prior', '', '', 'میگودان بر دانش و سوابق مزرعه تأکید دارد؛ لایه‌های روی هم، دفتر ثبت دوره‌های پرورش را تداعی می‌کنند.'],
+      ['میگوکار', 'Migokar', ['#E04A3F', '#F7C59F', '#1B4965', '#F6EEE5'], 'reem', 'redhat', 'u', 'tri', 'l', 'prior', '', '', 'میگوکار بر کار و تولید تکیه دارد؛ هرم لایه‌لایه، تولید بر پایهٔ کار روزانه را نشان می‌دهد.'],
+      ['میگور', 'Migor', ['#F07C2B', '#3A1F14', '#2C7DA0', '#F7EFE4'], 'vaz', 'gloock', 'l', 'mark', 'd', 'prior', '', 'نام ساخته‌شده', 'میگور نامی کوتاه و ساخته‌شده از ریشهٔ میگو است؛ حلقهٔ سه‌چهارم با دُم مثلثی، پیچش میگو را خلاصه می‌کند.'],
+      ['میگوستان', 'Migostan', ['#4F7A28', '#E8D8A0', '#7B3F61', '#F2EFE3'], 'harm', 'josefin', 't', 'check', 'l', 'prior', '', '', 'میگوستان مزرعه را یک زیست‌بوم و مکان معرفی می‌کند؛ قطعه‌های مربعی درون دایره، استخرهای یک مجموعه را نشان می‌دهند.'],
+      ['پروربان', 'Parvarban', ['#B4532A', '#6E7F3E', '#F0C987', '#F4ECE0'], 'markazi', 'young', 't', 'truchet', 'd', 'prior', 'در دور پیشین تأیید نشد', '', 'پروربان بر مراقبت از یک دورهٔ پرورش تأکید دارد؛ حلقه‌های رشدِ هم‌مماس، افزایش تدریجی را نشان می‌دهند.'],
+      ['آبشبان', 'Abshaban', ['#34407A', '#E9B0A0', '#E8C547', '#F0EEEA'], 'lateef', 'dmserif', 't', 'wave', 'd', 'archive', 'ردشده در دور پیشین', AR, 'آبشبان استعارهٔ آب و شبان است؛ عصای چوپانی بالای خط آب، مراقبت و راهبری را نشان می‌دهد.'],
+      ['پرورآب', 'Parvarab', ['#2F7D5B', '#F2CC8F', '#3D405B', '#F2EEE4'], 'naskh', 'epilogue', 't', 'ticks', 'd', 'archive', 'ردشده در دور پیشین', AR, 'پرورآب، پرورش و آب را کنار هم می‌گذارد؛ قرص آب بر فراز شیارهای کشت قرار گرفته است.'],
+      ['روبیار', 'Rubiyar', ['#E07A5F', '#3D405B', '#81B29A', '#F6EEE7'], 'baloo', 'brico', 'l', 'scallop', 'd', 'archive', 'ردشده در دور پیشین', AR + ' · آشنایی مشتری با «روبیان» تأیید نشده', 'روبیار از «روبیان» و «یار» ساخته شده و معنایش برای مشتری نامطمئن است؛ دو هلال پشت‌به‌پشت، همراهی را نشان می‌دهند.'],
+      ['آبزیار', 'Abziyar', ['#00757F', '#FFD166', '#EF476F', '#EFF0EB'], 'readex', 'manrope', 't', 'node', 'd', 'prior', '', 'کاربرد مجاور در خدمات آبزی‌پروری با همین شناسهٔ تماس؛ فقط برای مقایسه', 'آبزیار به همراه و پشتیبان کارشناس اشاره دارد؛ دو دایرهٔ مجاور، همراهی مزرعه‌دار و کارشناس را نشان می‌دهند.'],
+      ['مروشا', 'Merosha', ['#3D1E4F', '#E6A157', '#C9D3A9', '#F3EEF0'], 'amiri', 'bodoni', 't', 'diamond', 'd', 'archive', 'ردشده در دور پیشین', AR + ' · ریشه‌شناسی ادعا نمی‌شود', 'مروشا جهتی ساختگی است؛ ستارهٔ چهارپرِ مقعر، نشانه‌ای انتزاعی و آرام می‌سازد.'],
+      ['میونا', 'Meyuna', ['#B23A48', '#FCC9C2', '#2E2E3A', '#F6EEEC'], 'messiri', 'syne', 't', 'half', 'l', 'archive', 'ردشده در دور پیشین', AR + ' · ریشه‌شناسی ادعا نمی‌شود', 'میونا جهتی ساختگی است؛ دو طاق کنار هم، حرف M را شکل می‌دهند.'],
+      ['ومارا', 'Vemara', ['#13322B', '#B9E4C9', '#E76F51', '#F1EEE6'], 'kufi', 'bigsh', 'u', 'diag', 'd', 'archive', 'ردشده در دور پیشین', AR + ' · ریشه‌شناسی ادعا نمی‌شود', 'ومارا جهتی ساختگی است؛ دو بازوی متوازی‌الاضلاع، حرف V را می‌سازند.'],
+      ['پره', 'Parreh', ['#F2B701', '#222222', '#3C7A89', '#F5F0E3'], 'lalezar', 'archivo', 'u', 'plus', 'd', 'archive', 'بایگانی', AR, 'پره از هندسهٔ چرخ پارویی هوادهی گرفته شده است؛ پره‌های شعاعی گرد یک توپی، هوادهی استخر را نشان می‌دهند.'],
+      ['شاخک', 'Shakhak', ['#C8401E', '#FBD1A2', '#315C5E', '#F5EDE3'], 'reem', 'spectral', 'l', 'node', 'l', 'archive', 'بایگانی', AR, 'شاخک به حس‌گرهای میگو اشاره دارد؛ دو خط بلند از یک نقطه، حس کردن و پایش را نشان می‌دهند.'],
+      ['روزن', 'Rowzan', ['#1F5FAD', '#F7D488', '#F28F3B', '#F0F0EC'], 'plex', 'lexend', 't', 'grid', 'd', 'archive', 'بایگانی', AR, 'روزن یعنی پنجره و دید؛ پنجرهٔ چهارقاب با یک قاب روشن، دید روشن به وضعیت مزرعه را نشان می‌دهد.'],
+      ['هم‌موج', 'Hammoj', ['#5940A0', '#F5B3C6', '#4CB5AE', '#F2EFF2'], 'vaz', 'unbounded', 't', 'zig', 'd', 'archive', 'بایگانی', AR, 'هم‌موج بر هماهنگی و ریتم مشترک تأکید دارد؛ زیگزاگ‌های هم‌گام، کار هماهنگ تیم را نشان می‌دهند.'],
+      ['برکه', 'Berkeh', ['#3B6E4F', '#C4E0C5', '#D9A441', '#F0EEE3'], 'sch', 'instr', 't', 'mark', 'l', 'archive', 'بایگانی', AR, 'برکه محیط محصور پرورش را تداعی می‌کند؛ مستطیل‌های گرد تودرتو، استخر و مرزهای آن را نشان می‌دهند.'],
+      ['آبزار', 'Abzar', ['#39424E', '#E3B23C', '#C8553D', '#EFEEEA'], 'harm', 'plexmono', 'u', 'cross', 'd', 'archive', 'بایگانی', AR + ' · ادعای واژهٔ لغت‌نامه‌ای نیست', 'آبزار ترکیبی ساخته‌شده از آب و ابزار است؛ گونیای مثلثی و دایره، دقت ابزار را نشان می‌دهند.'],
+      ['نبض', 'Nabz', ['#C1121F', '#003049', '#F7B267', '#F4EEE8'], 'kufi', 'redhat', 'u', 'chev', 'd', 'archive', 'بایگانی', 'برندهای نرم‌افزاری موجود با همین نام؛ فقط برای مقایسه', 'نبض بر پایش علائم حیاتی استخر تأکید دارد؛ خط ضربان درون دایره، سنجش پیوسته را نشان می‌دهد.'],
+      ['شریمگو', 'Shrimgo', ['#FF6B4A', '#1E1B4B', '#FFC857', '#F8F0EA'], 'baloo', 'brico', 't', 'dots', 'd', 'archive', 'عدم تطابق با مخاطب در دور پیشین', AR, 'شریمگو نامی ساختگی با ریشهٔ انگلیسی shrimp است؛ نیم‌دایره‌های تودرتو، شکلی پرانرژی و فشرده می‌سازند.'],
+      ['پاندکور', 'Pondcore', ['#0B3C49', '#F0A202', '#D95D39', '#EEF0EC'], 'plex', 'plexmono', 'l', 'rings', 'd', 'archive', 'عدم تطابق با مخاطب در دور پیشین', AR, 'پاندکور از pond و core ساخته شده است؛ هستهٔ لوزی در مرکز حلقه، دادهٔ مرکزی استخر را نشان می‌دهد.']
+    ];
+    const lum = h => { const v = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4)); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+    const con = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+    const INK = '#1F1C18';
+    const GL = { new: 'جهت تازه', prior: 'نام پیشین', archive: 'بایگانی' };
+    return D.map((d, i) => {
+      const [faN, la, [c1, c2, c3, c4], fk, lk, cs, pt, hm, g, tag, note, idea] = d;
+      const n = i + 1;
+      const on = con(c4, c1) >= 3.2 ? c4 : (lum(c2) < .08 ? c2 : INK);
+      const tx = con(c1, c4) >= 4.5 ? c1 : (con(c2, c4) >= 4.5 ? c2 : INK);
+      let heroBg = c1, heroFg = on;
+      if (hm === 'l') { heroBg = c2; heroFg = con(c1, c2) >= 4.5 ? c1 : INK; }
+      const F = FA[fk], La = LA[lk];
+      const laText = cs === 'u' ? la.toUpperCase() : cs === 'l' ? la.toLowerCase() : la;
+      return {
+        n, nfa: fa(String(n).padStart(2, '0')), pg: fa(n + 2), fa: faN, la, laText, c1, c2, c3, c4, on, tx, heroBg, heroFg,
+        label: `${String(n).padStart(2, '0')} ${la}`,
+        tag: tag || GL[g], note, idea,
+        faF: `${F[0]}, 'Vazirmatn', sans-serif`, faW: F[2], uiF: `${UI[fk] || F[0]}, 'Vazirmatn', sans-serif`,
+        laF: `'${La[0]}', sans-serif`, laW: La[2], laTr: cs === 'u' ? '0.14em' : '0.01em',
+        typeDir: `حروف‌نگاری: فارسی ${F[1]} · لاتین ${La[0]}، ${La[1]}`,
+        mHero: mark(i, heroFg, c3, heroBg), mIcon: mark(i, on, c3, c1), mMono: mark(i, INK, INK, '#FFFFFF'), mWhite: mark(i, c1, c3, '#FFFFFF'),
+        patA: pat(pt, c1, c3, c4, i, 1.5), patB: pat(pt, on, c3, c1, i, 1),
+        go: () => { const s = document.querySelector('deck-stage'); if (s && s.goTo) s.goTo(n + 1); }
+      };
+    });
+  }
+
+  renderVals() {
+    if (!this._d) this._d = this.build();
+    const all = this._d;
+    const q = (this.state.q || '').trim().toLowerCase();
+    const toLat = s => s.replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c));
+    const index = !q ? all : all.filter(b => b.fa.replace(/[ًٌٍَُِّْ]/g, '').includes(q.replace(/[ًٌٍَُِّْ]/g, '')) || b.la.toLowerCase().includes(q) || String(b.n) === toLat(q) || String(b.n).padStart(2, '0') === toLat(q));
+    return {
+      brands: all, index,
+      pages: this._pages || (this._pages = [{ isCover: true }, { isGuide: true }, ...all.map(b => Object.assign({ isBoard: true }, b)), { isScore: true }]), q: this.state.q, noResults: index.length === 0,
+      onQ: e => this.setState({ q: e.target.value }),
+      scoreRows: ['۱', '۲', '۳', '۴', '۵'].map(n => ({ n }))
+    };
+  }
+}
+</script>
+</body>
+</html>

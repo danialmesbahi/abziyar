@@ -1,0 +1,148 @@
+<title>Abziyar Shrimp References</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Manrope:wght@400;600;700&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+/* Layout: one long reference wall; R2 pinned at the top as the yardstick, then labelled plates in groups */
+:root {
+  --ink: #0B1220;
+  --aqua: #09B7DC;
+  --bg: #F3F6F8;
+  --plate: #FFFFFF;
+  --line: #D9E1E7;
+  --muted: #5A6878;
+  --fg: #0B1220;
+  --chip: #E3F6FB;
+  --warn-bg: #FFF4E5;
+  --warn-fg: #7A4A00;
+  --f-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --f-body: "Manrope", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A0F1A; --plate: #F7F9FA; --line: #1F2A3A; --muted: #93A1B3; --fg: #E8EEF4;
+    --chip: #0F2D38; --warn-bg: #2A2112; --warn-fg: #F2C27B; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0A0F1A; --plate: #F7F9FA; --line: #1F2A3A; --muted: #93A1B3; --fg: #E8EEF4;
+  --chip: #0F2D38; --warn-bg: #2A2112; --warn-fg: #F2C27B; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 48px; }
+header { display: grid; gap: 8px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--f-display); font-weight: 500; font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 0; text-wrap: balance; }
+h1 .dot { color: var(--aqua); }
+.lede { max-width: 65ch; color: var(--muted); margin: 0; }
+section { display: grid; gap: 16px; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; border-top: 1px solid var(--line); padding-top: 16px; }
+h2 { font-family: var(--f-display); font-weight: 500; font-size: 24px; margin: 0; }
+.count { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.sec-note { color: var(--muted); margin: 0; max-width: 70ch; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.grid.photos { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+figure { margin: 0; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.plate { background: var(--plate); border: 1px solid var(--line); border-radius: 6px; aspect-ratio: 4 / 3; max-width: 100%; display: grid; place-items: center; overflow: hidden; }
+.plate img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.photos .plate img { object-fit: cover; }
+figcaption { display: grid; gap: 2px; font-size: 13px; }
+.cap-top { display: flex; gap: 8px; align-items: baseline; }
+.id { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.who { font-weight: 600; }
+.what { color: var(--muted); }
+.lic { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+a { color: inherit; text-decoration-color: var(--aqua); text-underline-offset: 2px; }
+a:focus-visible { outline: 2px solid var(--aqua); outline-offset: 2px; }
+.r2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+.r2 .plate { aspect-ratio: 2 / 1; }
+.r2 ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.tag { display: inline-block; font-family: var(--f-mono); font-size: 11px; background: var(--chip); padding: 1px 6px; border-radius: 3px; }
+.notice { background: var(--warn-bg); color: var(--warn-fg); border-radius: 6px; padding: 14px 16px; max-width: 80ch; }
+.notice code { font-family: var(--f-mono); font-size: 12.5px; }
+.prompts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); margin: 0; padding: 0; list-style: none; }
+.prompts li { border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; font-size: 13.5px; min-width: 0; }
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+@media (max-width: 720px) { .r2 { grid-template-columns: 1fr; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Abziyar · logo · reference round 07 · 28 Oct 2026</div>
+    <h1>Making R2 read as a shrimp<span class="dot">.</span></h1>
+    <p class="lede">Real anatomy, logos that read instantly as shrimp, and our current mark side by side. For internal reference only: third-party logos are here to learn from, never to copy.</p>
+  </header>
+
+  <section id="r2">
+    <div class="sec-head"><h2>R2 · our candidate</h2><span class="count">R2.png</span></div>
+    <div class="r2">
+      <figure><div class="plate"><img src="R2.png" alt="Abziyar lockup R2: dark curled shrimp mark with aqua eye beside the abziyar wordmark"></div></figure>
+      <div>
+        <p class="sec-note">Things to compare against the references below:</p>
+        <ul>
+          <li>Abdomen segments: do they taper toward the tail like p01, p03 and l10?</li>
+          <li>Tail fan: a central telson plus uropods (p03, p07) versus R2's leaf shapes.</li>
+          <li>Antennae: in real shrimp they start under the head front and run back along the body (p02, p06).</li>
+          <li>Head: the carapace, a short rostrum above the eye (p08), and the eye position.</li>
+          <li>Swimmerets under the abdomen, which R2 hints at with three small arcs.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="photos">
+    <div class="sec-head"><h2>Real shrimp</h2><span class="count">8 photos · Wikimedia Commons</span></div>
+    <div class="grid photos">
+      <figure><div class="plate"><img src="photos/p01.jpg" alt="Two whiteleg shrimp specimens in side view" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">p01</span><span class="who">L. vannamei, side view</span></div><span class="what">Segments, rostrum, legs and tail fan, with moults</span><span class="lic"><a href="https://commons.wikimedia.org/wiki/File:Litopenaeus_vannamei_specimen.jpg">Herman Gunawan</a> · CC BY-SA 3.0</span></figcaption></figure>
+      <figure><div class="plate"><img src="photos/p02.jpg" alt="Live translucent whiteleg shrimp with long antennae" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">p02</span><span class="who">Live P. vannamei</span></div><span class="what">Translucent body, long antennae trailing back</span><span class="lic"><a href="https://commons.wikimedia.org/wiki/File:Penaeus_vannamei_01.jpg">Commons</a> · Public domain</span></figcaption></figure>
+      <figure><div class="plate"><img src="photos/p03.jpg" alt="King prawn in clean side view on white" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">p03</span><span class="who">King prawn, clean side view</span></div><span class="what">The clearest silhouette: rostrum, legs, telson and uropods</span><span class="lic"><a href="https://commons.wikimedia.org/wiki/File:King_prawn_side_view_A_2022-04.jpg">Pelagic</a> · CC BY-SA 4.0</span></figcaption></figure>
+      <figure><div class="plate"><img src="photos/p04.jpg" alt="Two Penaeus specimens curled into a C shape on black" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">p04</span><span class="who">Penaeus, curled C</span></div><span class="what">The C curl our mark uses, with antennae looping out</span><span class="lic"><a href="https://commons.wikimedia.org/wiki/File:Penaeus_(MNHN-IU-2014-22211).jpeg">Laura Flamme, MNHN</a> · CC BY 4.0</span></figcaption></figure>
+      <figure><div class="plate"><img src="photos/p05.jpg" alt="Cooked shrimp curled on a tray" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">p05</span><span class="who">Cooked, curled</span></div><span class="what">How most people picture a shrimp</span><span class="lic"><a href="https://commons.wikimedia.org/wiki/File:Cooked_shrimps.jpg">SungMinSeung</a> · CC BY-SA 4.0</span></figcaption></figure>
+      <figure><div class="plate"><img src="photos/p06.jpg" alt="Giant tiger prawn with very long antennae" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">p06</span><span class="who">P. monodon, long antennae</span></div><span class="what">Antennae about twice the body length, sweeping back</span><span class="lic"><a href="https://commons.wikimedia.org/wiki/File:Penaeus_monodon.jpg">Epipelagic</a> · CC BY-SA 3.0</span></figcaption></figure>
+      <figure><div class="plate"><img src="photos/p07.jpg" alt="Live Penaeus kerathurus on sand" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">p07</span><span class="who">Live P. kerathurus</span></div><span class="what">Swimmerets and a spread tail fan</span><span class="lic"><a href="https://commons.wikimedia.org/wiki/File:Penaeus_kerathurus_144319882.jpg">Julien Renoult</a> · CC BY 4.0</span></figcaption></figure>
+      <figure><div class="plate"><img src="photos/p08.jpg" alt="Live tiger prawn head and legs at close range" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">p08</span><span class="who">Head close-up</span></div><span class="what">Eye, rostrum and carapace at close range</span><span class="lic"><a href="https://commons.wikimedia.org/wiki/File:Mike_the_Tiger_Prawn_08.20.2013_041.jpg">Louisiana Sea Grant</a> · CC BY 2.0</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section id="logos">
+    <div class="sec-head"><h2>Shrimp logos</h2><span class="count">12 logos · 2 company brands, 10 design showcases</span></div>
+    <p class="sec-note">All rights belong to their owners. They are collected to study what makes a mark read as a shrimp at a glance: a hooked C curl, a segmented back, one eye, and antennae as a single long arc.</p>
+    <div class="grid">
+      <figure><div class="plate"><img src="logos/l01.png" alt="Minh Phu Seafood logo" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">l01</span><span class="who">Minh Phu Seafood</span></div><span class="what"><span class="tag">brand</span> Vietnamese shrimp producer · curled C</span><span class="lic"><a href="https://minhphu.com/en/">minhphu.com</a></span></figcaption></figure>
+      <figure><div class="plate"><img src="logos/l02.png" alt="Inland Shrimp Company logo" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">l02</span><span class="who">Inland Shrimp Company</span></div><span class="what"><span class="tag">brand</span> US indoor shrimp farm · curled shrimp</span><span class="lic"><a href="https://www.inlandshrimp.com/">inlandshrimp.com</a></span></figcaption></figure>
+      <figure><div class="plate"><img src="logos/l03.png" alt="Modern shrimp logo by Iwan Yulianto" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">l03</span><span class="who">Iwan Yulianto</span></div><span class="what">Modern Shrimp Logo · dark ink, curled C</span><span class="lic"><a href="https://dribbble.com/shots/24567240-Modern-Shrimp-Logo">Dribbble</a></span></figcaption></figure>
+      <figure><div class="plate"><img src="logos/l04.png" alt="Shrimp logo mark by Cresk Design" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">l04</span><span class="who">Gert van Duinen · Cresk Design</span></div><span class="what">Shrimp Logo Mark · minimal, premium</span><span class="lic"><a href="https://dribbble.com/shots/5403288-Shrimp-Logo-Mark">Dribbble</a></span></figcaption></figure>
+      <figure><div class="plate"><img src="logos/l05.png" alt="Aperture shrimp logo by Jan Meeus" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">l05</span><span class="who">Jan Meeus</span></div><span class="what">Aperture / Shrimp · minimal curled</span><span class="lic"><a href="https://dribbble.com/shots/2508203-Aperture-Shrimp-logo">Dribbble</a></span></figcaption></figure>
+      <figure><div class="plate"><img src="logos/l06.png" alt="Geometric prawn logo by Flowgrid" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">l06</span><span class="who">Flowgrid</span></div><span class="what">Prawn Logo · geometric C, built from arcs</span><span class="lic"><a href="https://dribbble.com/shots/26408549-Prawn-Logo">Dribbble</a></span></figcaption></figure>
+      <figure><div class="plate"><img src="logos/l07.png" alt="Shrimp logomark by Kristian Grljevic" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">l07</span><span class="who">Kristian Grljevic</span></div><span class="what">Shrimp Logomark · minimal</span><span class="lic"><a href="https://dribbble.com/shots/18913444-Shrimp-Logomark">Dribbble</a></span></figcaption></figure>
+      <figure><div class="plate"><img src="logos/l08.png" alt="S plus shrimp monoline logo by Lewis France" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">l08</span><span class="who">Lewis France</span></div><span class="what">S+Shrimp · monoline, premium</span><span class="lic"><a href="https://dribbble.com/shots/23049286-S-Shrimp-Logo">Dribbble</a></span></figcaption></figure>
+      <figure><div class="plate"><img src="logos/l09.png" alt="Geometric line prawn by Zalo Estévez" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">l09</span><span class="who">Zalo Estévez</span></div><span class="what">Prawn · geometric line, curled</span><span class="lic"><a href="https://dribbble.com/shots/25675981-Prawn">Dribbble</a></span></figcaption></figure>
+      <figure><div class="plate"><img src="logos/l10.png" alt="Segmented prawn mark by Murad Malik" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">l10</span><span class="who">Murad Malik</span></div><span class="what">Prawn · segmented curl with white gaps</span><span class="lic"><a href="https://dribbble.com/shots/4942099-Prawn">Dribbble</a></span></figcaption></figure>
+      <figure><div class="plate"><img src="logos/l11.png" alt="Shrimp mark by Martín Penta" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">l11</span><span class="who">Martín Penta</span></div><span class="what">Shrimp · long antenna arc plus segmented tail</span><span class="lic"><a href="https://dribbble.com/shots/6081798-Shrimp">Dribbble</a></span></figcaption></figure>
+      <figure><div class="plate"><img src="logos/l12.png" alt="Curled shrimp icon by Tamas Zelizi" loading="lazy"></div><figcaption><div class="cap-top"><span class="id">l12</span><span class="who">Tamas Zelizi</span></div><span class="what">Shrimp icon · curled C</span><span class="lic"><a href="https://dribbble.com/shots/2786696-Shrimp-icon">Dribbble</a></span></figcaption></figure>
+    </div>
+  </section>
+
+  <section id="codex">
+    <div class="sec-head"><h2>Codex images</h2><span class="count">0 of 8 generated</span></div>
+    <div class="notice"><strong>Not generated yet.</strong> All 8 jobs, plus one retry, failed inside Codex with <code>image generation failed: network error: error sending request</code>. The text model ran fine. The prompts below are ready: <code>brand/logo/reference/round-07/codex/prompts.json</code>, run with <code>codex/gen.sh</code>.</div>
+    <ul class="prompts">
+      <li><span class="id">c01</span> · Photoreal whole vannamei, straight side view, light background</li>
+      <li><span class="id">c02</span> · Photoreal whole vannamei, curled into a C, light background</li>
+      <li><span class="id">c03</span> · R2 language · abdomen with 5–6 segments tapering to the tail</li>
+      <li><span class="id">c04</span> · R2 language · rounded carapace, eye top-front, four soft swimmerets</li>
+      <li><span class="id">c05</span> · R2 language · two long antennae from under the head, sweeping back over the body</li>
+      <li><span class="id">c06</span> · R2 language · proper tail fan: rounded telson plus two pairs of uropods</li>
+      <li><span class="id">c07</span> · R2 language · small, soft rounded rostrum above the eye</li>
+      <li><span class="id">c08</span> · R2 language · all features combined in one compact C silhouette</li>
+    </ul>
+  </section>
+
+  <footer>Sources and licences for every file: <span class="id">brand/logo/reference/round-07/sources.md</span>. Photos are free licences from Wikimedia Commons; logos are third-party, for private internal reference only.</footer>
+</div>

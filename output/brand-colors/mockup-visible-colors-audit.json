@@ -1,0 +1,383 @@
+{
+  "scope": "Exact sRGB pixel presence inside the rendered app mockups, excluding palette swatches and report labels",
+  "results": [
+    {
+      "route": "water-field",
+      "appearance": "light",
+      "colors": {
+        "primary": {
+          "hex": "#124C50",
+          "pixels": 28714,
+          "minimum": 500,
+          "passed": true
+        },
+        "secondary": {
+          "hex": "#A6573E",
+          "pixels": 6652,
+          "minimum": 400,
+          "passed": true
+        },
+        "accent": {
+          "hex": "#F2B896",
+          "pixels": 28177,
+          "minimum": 200,
+          "passed": true
+        },
+        "soft": {
+          "hex": "#E5F1EE",
+          "pixels": 36169,
+          "minimum": 1000,
+          "passed": true
+        },
+        "canvas": {
+          "hex": "#F7F6F2",
+          "pixels": 58541,
+          "minimum": 800,
+          "passed": true
+        },
+        "text": {
+          "hex": "#172D32",
+          "pixels": 384,
+          "minimum": 20,
+          "passed": true
+        }
+      }
+    },
+    {
+      "route": "water-field",
+      "appearance": "dark",
+      "colors": {
+        "primary": {
+          "hex": "#7FC8C2",
+          "pixels": 2908,
+          "minimum": 500,
+          "passed": true
+        },
+        "secondary": {
+          "hex": "#E1A083",
+          "pixels": 5527,
+          "minimum": 400,
+          "passed": true
+        },
+        "accent": {
+          "hex": "#F2B896",
+          "pixels": 478,
+          "minimum": 200,
+          "passed": true
+        },
+        "soft": {
+          "hex": "#223F40",
+          "pixels": 27642,
+          "minimum": 1000,
+          "passed": true
+        },
+        "canvas": {
+          "hex": "#0F1C20",
+          "pixels": 46071,
+          "minimum": 800,
+          "passed": true
+        },
+        "text": {
+          "hex": "#E8F0ED",
+          "pixels": 403,
+          "minimum": 20,
+          "passed": true
+        }
+      }
+    },
+    {
+      "route": "water-field",
+      "appearance": "light",
+      "colors": {
+        "primary": {
+          "hex": "#124C50",
+          "pixels": 24910,
+          "minimum": 500,
+          "passed": true
+        },
+        "secondary": {
+          "hex": "#A6573E",
+          "pixels": 5555,
+          "minimum": 400,
+          "passed": true
+        },
+        "accent": {
+          "hex": "#F2B896",
+          "pixels": 22009,
+          "minimum": 200,
+          "passed": true
+        },
+        "soft": {
+          "hex": "#E5F1EE",
+          "pixels": 27763,
+          "minimum": 1000,
+          "passed": true
+        },
+        "canvas": {
+          "hex": "#F7F6F2",
+          "pixels": 46175,
+          "minimum": 800,
+          "passed": true
+        },
+        "text": {
+          "hex": "#172D32",
+          "pixels": 347,
+          "minimum": 20,
+          "passed": true
+        }
+      }
+    },
+    {
+      "route": "control-data",
+      "appearance": "light",
+      "colors": {
+        "primary": {
+          "hex": "#193B5B",
+          "pixels": 28670,
+          "minimum": 500,
+          "passed": true
+        },
+        "secondary": {
+          "hex": "#25798A",
+          "pixels": 6442,
+          "minimum": 400,
+          "passed": true
+        },
+        "accent": {
+          "hex": "#C3E1E8",
+          "pixels": 28387,
+          "minimum": 200,
+          "passed": true
+        },
+        "soft": {
+          "hex": "#EAF1F7",
+          "pixels": 36167,
+          "minimum": 1000,
+          "passed": true
+        },
+        "canvas": {
+          "hex": "#F4F6F8",
+          "pixels": 58593,
+          "minimum": 800,
+          "passed": true
+        },
+        "text": {
+          "hex": "#182F43",
+          "pixels": 384,
+          "minimum": 20,
+          "passed": true
+        }
+      }
+    },
+    {
+      "route": "control-data",
+      "appearance": "dark",
+      "colors": {
+        "primary": {
+          "hex": "#9AC7EE",
+          "pixels": 2911,
+          "minimum": 500,
+          "passed": true
+        },
+        "secondary": {
+          "hex": "#7FC9D8",
+          "pixels": 5362,
+          "minimum": 400,
+          "passed": true
+        },
+        "accent": {
+          "hex": "#B5DBEA",
+          "pixels": 478,
+          "minimum": 200,
+          "passed": true
+        },
+        "soft": {
+          "hex": "#253F55",
+          "pixels": 27577,
+          "minimum": 1000,
+          "passed": true
+        },
+        "canvas": {
+          "hex": "#101923",
+          "pixels": 46071,
+          "minimum": 800,
+          "passed": true
+        },
+        "text": {
+          "hex": "#EDF2F7",
+          "pixels": 403,
+          "minimum": 20,
+          "passed": true
+        }
+      }
+    },
+    {
+      "route": "control-data",
+      "appearance": "light",
+      "colors": {
+        "primary": {
+          "hex": "#193B5B",
+          "pixels": 24978,
+          "minimum": 500,
+          "passed": true
+        },
+        "secondary": {
+          "hex": "#25798A",
+          "pixels": 5389,
+          "minimum": 400,
+          "passed": true
+        },
+        "accent": {
+          "hex": "#C3E1E8",
+          "pixels": 22175,
+          "minimum": 200,
+          "passed": true
+        },
+        "soft": {
+          "hex": "#EAF1F7",
+          "pixels": 27695,
+          "minimum": 1000,
+          "passed": true
+        },
+        "canvas": {
+          "hex": "#F4F6F8",
+          "pixels": 46175,
+          "minimum": 800,
+          "passed": true
+        },
+        "text": {
+          "hex": "#182F43",
+          "pixels": 347,
+          "minimum": 20,
+          "passed": true
+        }
+      }
+    },
+    {
+      "route": "care-cultivation",
+      "appearance": "light",
+      "colors": {
+        "primary": {
+          "hex": "#2B503C",
+          "pixels": 28586,
+          "minimum": 500,
+          "passed": true
+        },
+        "secondary": {
+          "hex": "#876020",
+          "pixels": 6652,
+          "minimum": 400,
+          "passed": true
+        },
+        "accent": {
+          "hex": "#E8D6AC",
+          "pixels": 28177,
+          "minimum": 200,
+          "passed": true
+        },
+        "soft": {
+          "hex": "#EAF0E8",
+          "pixels": 36240,
+          "minimum": 1000,
+          "passed": true
+        },
+        "canvas": {
+          "hex": "#F7F5EF",
+          "pixels": 58593,
+          "minimum": 800,
+          "passed": true
+        },
+        "text": {
+          "hex": "#26372B",
+          "pixels": 378,
+          "minimum": 20,
+          "passed": true
+        }
+      }
+    },
+    {
+      "route": "care-cultivation",
+      "appearance": "dark",
+      "colors": {
+        "primary": {
+          "hex": "#A9CCAD",
+          "pixels": 2908,
+          "minimum": 500,
+          "passed": true
+        },
+        "secondary": {
+          "hex": "#D6B271",
+          "pixels": 5362,
+          "minimum": 400,
+          "passed": true
+        },
+        "accent": {
+          "hex": "#E8D6AC",
+          "pixels": 478,
+          "minimum": 200,
+          "passed": true
+        },
+        "soft": {
+          "hex": "#2D4434",
+          "pixels": 27652,
+          "minimum": 1000,
+          "passed": true
+        },
+        "canvas": {
+          "hex": "#141D17",
+          "pixels": 46071,
+          "minimum": 800,
+          "passed": true
+        },
+        "text": {
+          "hex": "#EDF1E8",
+          "pixels": 403,
+          "minimum": 20,
+          "passed": true
+        }
+      }
+    },
+    {
+      "route": "care-cultivation",
+      "appearance": "light",
+      "colors": {
+        "primary": {
+          "hex": "#2B503C",
+          "pixels": 24968,
+          "minimum": 500,
+          "passed": true
+        },
+        "secondary": {
+          "hex": "#876020",
+          "pixels": 5389,
+          "minimum": 400,
+          "passed": true
+        },
+        "accent": {
+          "hex": "#E8D6AC",
+          "pixels": 22175,
+          "minimum": 200,
+          "passed": true
+        },
+        "soft": {
+          "hex": "#EAF0E8",
+          "pixels": 27700,
+          "minimum": 1000,
+          "passed": true
+        },
+        "canvas": {
+          "hex": "#F7F5EF",
+          "pixels": 46175,
+          "minimum": 800,
+          "passed": true
+        },
+        "text": {
+          "hex": "#26372B",
+          "pixels": 339,
+          "minimum": 20,
+          "passed": true
+        }
+      }
+    }
+  ]
+}

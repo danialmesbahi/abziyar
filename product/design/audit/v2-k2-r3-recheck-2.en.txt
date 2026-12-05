@@ -1,0 +1,61 @@
+**No BLOCKER found; one MAJOR remains: M6, desktop critical-action feedback and recovery.**
+
+Reviewed all **70 updated images**, including annotation columns, against the previous findings and both contracts. **ACCEPTED-AS-SPEC** means the updated contract adequately resolves the behavior at annotated-wireframe level. The three owner-pending proposals are excluded from defect counts.
+
+**A) Previous findings**
+
+| ID | Status | Evidence |
+|---|---|---|
+| **M1** | **FIXED** | A2f now includes «دیدن خلاصهٔ دور»; note 4 preserves the originating pond and draft when returning. |
+| **M2** | **FIXED** | A8b’s reconciled annotation restores values, frozen measurement time and focused field; the contract explicitly extends restoration to tablet rail navigation. |
+| **M3** | **FIXED** | A8c visibly shows an outstanding critical action with «هواده روشن شد»; A8/I8 distinguish a recorded response, and A3’s annotation adds below-threshold significance during confirmation. |
+| **M4** | **FIXED** | A2a/A2e keep «اندازه‌گیری نشد» fixed and show complete active input boxes; the latest annotation specifies oxygen → temperature → time scrolling and full active-field visibility. |
+| **M5** | **ACCEPTED-AS-SPEC** | E4 note 5 defines correction choices → «ثبت دوباره» → locked submission → acceptance or renewed rejection, sending only the unresolved row; the removal-path count error is listed in B. |
+| **M6** | **PARTLY — MAJOR remains** | E2 adds descriptive status copy **outside the modal, under the scrim**; the modal still lacks usable reading/action status and an actual failed-delivery retry control. |
+| **M7** | **ACCEPTED-AS-SPEC** | A2f note 5 and the contract define caller-specific «ذخیره و برگشت به استخر n» and cancellation back to the preserved originating draft. |
+| **m1** | **PARTLY** | Accessible arrow labels and endpoint disabling are specified, but I2/I2se still draw both accessory arrows active while oxygen—the first field—is focused. |
+| **m2** | **PARTLY** | The contract now defines older-reading age and «قبلی ندارد»; phone entry comparisons still show only «دیروز صبح», without the actual measurement time. |
+| **m3** | **PARTLY** | A3 now says «درست است؛ ذخیره و بعدی», but still describes the difference as “more than 3” instead of the actual **3.8** difference between 7.9 and 4.1. |
+| **m4** | **ACCEPTED-AS-SPEC** | The contract explicitly restores the summary’s row, scroll position and focus after saving or cancelling; Back cancels without changing the record. |
+| **m5** | **PARTLY** | Tab/Enter traversal and sticky headings/context are now specified; TL1’s active-cell information remains one dense sentence rather than clearly separated comparison, threshold and range information. |
+| **m6** | **NOT FIXED** | A1a still places a standalone exclusion explanation before the task; it has no expandable eligible-count disclosure. |
+| **m7** | **ACCEPTED-AS-SPEC** | The contract explicitly blocks saving with temperature empty, focuses temperature and displays «دمای آب را بزنید». |
+| **m8** | **FIXED** | A2c now labels both «ساعت» and «دقیقه»; minute precision and return to the previous field remain specified. |
+| **m9** | **NOT FIXED** | A2d retains the large multiline storage-cleanup banner above the fields, with no compact error plus expandable guidance. |
+| **m10** | **ACCEPTED-AS-SPEC** | The contract supplies all four boundary messages and simultaneous field-associated errors, oxygen-first focus and scrolling above the keyboard. |
+| **m11** | **PARTLY** | E3 now explains the disabled action beside submission; reconnection announcement and preservation of keyboard/screen-reader focus remain unspecified. |
+| **m12** | **ACCEPTED-AS-SPEC** | Field-associated errors, save/new-pond announcements without focus theft, and platform target sizes—including arrows and close controls—are explicitly documented. |
+| **m13** | **ACCEPTED-AS-SPEC** | The contract specifies separate bidi handling for numbers, times, units and shortcuts, number-with-unit speech, and pasted-input normalization. |
+| **m14** | **FIXED** | I2/I2se use the shorter «اکسیژن و دما» title with separate space for «امروز» and «اندازه‌گیری نشد»; the previous collision/wrapping is gone. |
+| **m15** | **NOT FIXED** | A4 and MP1 both say **2 of 8**, but their fills remain approximately **25%** and **14%**, respectively. |
+| **m16** | **FIXED** | I1/I8 tab labels now fit above the home-indicator area without clipped lower glyphs. |
+| **m17** | **ACCEPTED-AS-SPEC** | A2f note 5 and the contract require «پیش‌نویس» beside every pond containing unfinished values, independently of round status. |
+| **m18** | **ACCEPTED-AS-SPEC** | Selecting an omitted pond now opens its existing reason/note and an explicit «وارد کردن عدد» route. |
+
+The **proposed designs** are coherent: A2f now supports summary access, preserved drafts and caller-aware editing; desktop «وارد شد» appropriately distinguishes browser entry from server acceptance; configuring visiting order once, with a documented default and wraparound traversal, is adequate for K2 while its settings screen belongs to the later flow. All three remain **«پیشنهادی، منتظر تأیید دنی»**.
+
+**B) Regressions from this round**
+
+| Severity / ID | Frame | Evidence | Fix |
+|---|---|---|---|
+| **MAJOR — M6, already counted above** | **E2** | The added paragraph describing reading storage, action delivery and retry sits below the modal on the dimmed background; hypothetical outcomes are prose rather than usable states. | Put reading status and separate action status inside the modal. Show pending, accepted and failed variants, with a real «ارسال دوباره» control on failure. |
+| **MINOR R1** | **A8, I8** | The longer outcome line including «هواده روشن شد» extends underneath the pond icon, obscuring part of the counts/text. | Reserve the icon column and wrap counts and response information onto separate lines; increase card height as needed. |
+| **MINOR R2** | **E4 annotation 5; contract** | The new «حذف از این دور» branch still ends with unconditional «۸ از ۸ رسید», although removal does not mean an eighth record was accepted. | Derive the result from accepted records and show the exclusion separately; reserve “8 received” for eight accepted records. |
+| **MINOR R3** | **A8c** | The new banner says the action is **not recorded**, but the queue remains **14**; its annotation explicitly totals six oxygen + six temperature + one reason + **one aerator action**. | Show **13** queued records before recording the action and **14** after successful local storage; update the sample annotation accordingly. |
+
+**C) New BLOCKER or MAJOR issues**
+
+None beyond the continuing **M6** described above.
+
+**D) Remaining counts**
+
+Counts are unique defects; E2/M6 is counted once.
+
+| Source | BLOCKER | MAJOR | MINOR |
+|---|---:|---:|---:|
+| Unresolved previous findings | 0 | 1 | 8 |
+| Additional regressions | 0 | 0 | 3 |
+| New high-severity issues | 0 | 0 | 0 |
+| **Total** | **0** | **1** | **11** |
+
+**Verdict: No BLOCKER; one MAJOR remains. K2 should pass this recheck after E2’s critical-action status and retry interaction are made usable.**

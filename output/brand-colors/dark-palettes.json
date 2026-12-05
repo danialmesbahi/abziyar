@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "status": "Proposed dark appearances for the three shortlisted color directions",
+    "colorSpace": "sRGB",
+    "scope": "Screen UI; printed letterhead retains the light appearance"
+  },
+  "routes": [
+    {
+      "id": "water-field",
+      "title": "سبزآبی و مسی",
+      "story": "برای دارک، سبزآبی روشن‌تری گرفتم. مسی هم کمی روشن‌تر شده؛ زمینه و کارت‌ها تیره‌اند و عددها روشن می‌مانند.",
+      "canvas": "#0F1C20",
+      "surface": "#172B30",
+      "card": "#20383D",
+      "primary": "#7FC8C2",
+      "primary-hover": "#93D5CF",
+      "primary-pressed": "#6FB7B2",
+      "on-primary": "#10272B",
+      "secondary": "#E1A083",
+      "accent": "#F2B896",
+      "expert-surface": "#40332E",
+      "text": "#E8F0ED",
+      "muted": "#B6C8C6",
+      "selected": "#223F40",
+      "border-decorative": "#3E565B",
+      "border-control": "#7B9598"
+    },
+    {
+      "id": "control-data",
+      "title": "سرمه‌ای و آبی",
+      "story": "اینجا زمینه را سرمه‌ای خیلی تیره گرفتم. آبی روشن روی نام برند و دکمه‌ها می‌آید و کارت‌ها یک درجه از زمینه روشن‌ترند.",
+      "canvas": "#101923",
+      "surface": "#172635",
+      "card": "#1D3042",
+      "primary": "#9AC7EE",
+      "primary-hover": "#AED5F5",
+      "primary-pressed": "#85B6DF",
+      "on-primary": "#13283B",
+      "secondary": "#7FC9D8",
+      "accent": "#B5DBEA",
+      "expert-surface": "#243B46",
+      "text": "#EDF2F7",
+      "muted": "#B8C8D8",
+      "selected": "#253F55",
+      "border-decorative": "#496076",
+      "border-control": "#8298AB"
+    },
+    {
+      "id": "care-cultivation",
+      "title": "سبز و اخرایی",
+      "story": "برای این نسخه، سبز روشن‌تری روی زمینهٔ سبز تیره می‌نشیند. اخرایی هم روشن‌تر شده تا جزئیاتش در دارک گم نشود.",
+      "canvas": "#141D17",
+      "surface": "#1D2B22",
+      "card": "#27392D",
+      "primary": "#A9CCAD",
+      "primary-hover": "#BCDABD",
+      "primary-pressed": "#96BA9A",
+      "on-primary": "#1B2E21",
+      "secondary": "#D6B271",
+      "accent": "#E8D6AC",
+      "expert-surface": "#3C3527",
+      "text": "#EDF1E8",
+      "muted": "#C1CDBB",
+      "selected": "#2D4434",
+      "border-decorative": "#4D6452",
+      "border-control": "#8CA38F"
+    }
+  ]
+}

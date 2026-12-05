@@ -1,0 +1,1355 @@
+{
+  "version": 1,
+  "passed": true,
+  "cases": [
+    {
+      "id": "switch",
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "startValue": 22,
+        "endValue": 2,
+        "intermediateFrames": 13,
+        "firstIntermediateMs": 26.175,
+        "reachedEndMs": 132.43,
+        "fit": {
+          "expectedMs": 120,
+          "fittedMs": 120.104,
+          "fitErrorMs": 0.893,
+          "onsetMs": 16.35,
+          "samples": 10
+        }
+      }
+    },
+    {
+      "id": "press",
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "startValue": 1,
+        "endValue": 0.97,
+        "intermediateFrames": 13,
+        "firstIntermediateMs": 16.15,
+        "reachedEndMs": 124.84,
+        "minScale": 0.97,
+        "fit": {
+          "expectedMs": 120,
+          "fittedMs": 121.081,
+          "fitErrorMs": 0.991,
+          "onsetMs": 9.734,
+          "samples": 11
+        }
+      }
+    },
+    {
+      "id": "auth-route",
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "startValue": 0,
+        "endValue": 1,
+        "intermediateFrames": 38,
+        "firstIntermediateMs": 27.135,
+        "reachedEndMs": 344,
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 339.992,
+          "fitErrorMs": 0.073,
+          "onsetMs": 18.958,
+          "samples": 29
+        },
+        "configuredMs": 340,
+        "easing": "cubic-bezier(0.2, 0, 0, 1)",
+        "horizontalPx": 16,
+        "overflow": false
+      }
+    },
+    {
+      "id": "workspace-route",
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "startValue": 0,
+        "endValue": 1,
+        "intermediateFrames": 39,
+        "firstIntermediateMs": 31.805,
+        "reachedEndMs": 352.255,
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 339.774,
+          "fitErrorMs": 0.163,
+          "onsetMs": 23.314,
+          "samples": 30
+        },
+        "configuredMs": 340,
+        "easing": "cubic-bezier(0.2, 0, 0, 1)",
+        "horizontalPx": 16,
+        "overflow": false
+      }
+    },
+    {
+      "id": "menu-open",
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "startValue": 0,
+        "endValue": 1,
+        "intermediateFrames": 24,
+        "firstIntermediateMs": 12.715,
+        "reachedEndMs": 212.62,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.246,
+          "fitErrorMs": 0.046,
+          "onsetMs": 2.489,
+          "samples": 18
+        }
+      }
+    },
+    {
+      "id": "menu-close",
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "startValue": 1,
+        "endValue": 0,
+        "intermediateFrames": 26,
+        "firstIntermediateMs": 15.495,
+        "reachedEndMs": 232.465,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.269,
+          "fitErrorMs": 0.056,
+          "onsetMs": 7.025,
+          "samples": 23
+        },
+        "unmountedMs": 241.67000000178814
+      }
+    },
+    {
+      "id": "row-saved",
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "startValue": 1,
+        "endValue": 0,
+        "intermediateFrames": 26,
+        "firstIntermediateMs": 32.94,
+        "reachedEndMs": 249.585,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.043,
+          "fitErrorMs": 0.426,
+          "onsetMs": 21.822,
+          "samples": 23
+        }
+      }
+    },
+    {
+      "id": "sheet-open",
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "movementPx": 388,
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 340.007,
+          "fitErrorMs": 0.463,
+          "onsetMs": 18.053,
+          "samples": 28
+        },
+        "fadeFrames": 0,
+        "lastVisibleMs": 632.5,
+        "goneMs": null,
+        "shieldedFrames": 76,
+        "exposedFrames": 0,
+        "overflow": false
+      }
+    },
+    {
+      "id": "sheet-close",
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "movementPx": 383.157,
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 339.841,
+          "fitErrorMs": 0.677,
+          "onsetMs": 17.549,
+          "samples": 36
+        },
+        "fadeFrames": 0,
+        "lastVisibleMs": 353.8,
+        "goneMs": 362.44,
+        "shieldedFrames": 46,
+        "exposedFrames": 0,
+        "overflow": false
+      }
+    },
+    {
+      "id": "live-preference",
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "changedTo": "reduce",
+        "movementPx": 0,
+        "fadeFrames": 22
+      }
+    },
+    {
+      "id": "review-banner",
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "startValue": 0,
+        "endValue": 1,
+        "intermediateFrames": 26,
+        "firstIntermediateMs": 13.995,
+        "reachedEndMs": 231.835,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.554,
+          "fitErrorMs": 0.349,
+          "onsetMs": 15.338,
+          "samples": 19
+        }
+      }
+    },
+    {
+      "id": "meal-entry",
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 339.863,
+          "fitErrorMs": 0.061,
+          "onsetMs": 7.8,
+          "samples": 29
+        },
+        "overflow": false,
+        "configuredMs": 340
+      }
+    },
+    {
+      "id": "meal-feed-sheet",
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 339.786,
+          "fitErrorMs": 0.539,
+          "onsetMs": 14.248,
+          "samples": 29
+        },
+        "overflow": false
+      }
+    },
+    {
+      "id": "mortality-sheet",
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 339.998,
+          "fitErrorMs": 0.89,
+          "onsetMs": 20.687,
+          "samples": 29
+        },
+        "overflow": false
+      }
+    },
+    {
+      "id": "mortality-confirm",
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.124,
+          "fitErrorMs": 0.553,
+          "onsetMs": 13.18,
+          "samples": 18
+        },
+        "overflow": false
+      }
+    },
+    {
+      "id": "exchange-sheet",
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 339.426,
+          "fitErrorMs": 0.544,
+          "onsetMs": 16.632,
+          "samples": 29
+        },
+        "overflow": false
+      }
+    },
+    {
+      "id": "biometry-page",
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 339.966,
+          "fitErrorMs": 0.023,
+          "onsetMs": 6.561,
+          "samples": 29
+        },
+        "overflow": false,
+        "configuredMs": 340
+      }
+    },
+    {
+      "id": "survival-page",
+      "engine": "chromium",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 339.857,
+          "fitErrorMs": 0.029,
+          "onsetMs": 13.996,
+          "samples": 28
+        },
+        "overflow": false,
+        "configuredMs": 340
+      }
+    },
+    {
+      "id": "switch",
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "startValue": 22,
+        "endValue": 2,
+        "intermediateFrames": 0,
+        "firstIntermediateMs": null,
+        "reachedEndMs": 23.62,
+        "fit": null
+      }
+    },
+    {
+      "id": "press",
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "startValue": 1,
+        "endValue": 0.97,
+        "intermediateFrames": 0,
+        "firstIntermediateMs": null,
+        "reachedEndMs": null,
+        "minScale": 1,
+        "fit": null
+      }
+    },
+    {
+      "id": "auth-route",
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "startValue": 0,
+        "endValue": 1,
+        "intermediateFrames": 25,
+        "firstIntermediateMs": 24.575,
+        "reachedEndMs": 233.22,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.066,
+          "fitErrorMs": 0.021,
+          "onsetMs": 15.818,
+          "samples": 18
+        },
+        "configuredMs": 220,
+        "easing": "cubic-bezier(0.2, 0, 0, 1)",
+        "horizontalPx": 0,
+        "overflow": false
+      }
+    },
+    {
+      "id": "workspace-route",
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "startValue": 0,
+        "endValue": 1,
+        "intermediateFrames": 25,
+        "firstIntermediateMs": 13.41,
+        "reachedEndMs": 216.52,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.266,
+          "fitErrorMs": 0.072,
+          "onsetMs": 5.409,
+          "samples": 19
+        },
+        "configuredMs": 220,
+        "easing": "cubic-bezier(0.2, 0, 0, 1)",
+        "horizontalPx": 0,
+        "overflow": false
+      }
+    },
+    {
+      "id": "menu-open",
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "startValue": 0,
+        "endValue": 1,
+        "intermediateFrames": 25,
+        "firstIntermediateMs": 35.91,
+        "reachedEndMs": 243.53,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.498,
+          "fitErrorMs": 0.102,
+          "onsetMs": 28.542,
+          "samples": 18
+        }
+      }
+    },
+    {
+      "id": "menu-close",
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "startValue": 1,
+        "endValue": 0,
+        "intermediateFrames": 26,
+        "firstIntermediateMs": 15.71,
+        "reachedEndMs": 228.605,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.146,
+          "fitErrorMs": 0.076,
+          "onsetMs": 7.281,
+          "samples": 24
+        },
+        "unmountedMs": 235.89000000059605
+      }
+    },
+    {
+      "id": "row-saved",
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "startValue": 1,
+        "endValue": 0,
+        "intermediateFrames": 26,
+        "firstIntermediateMs": 24.6,
+        "reachedEndMs": 240.99,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 219.99,
+          "fitErrorMs": 0.789,
+          "onsetMs": 21.75,
+          "samples": 23
+        }
+      }
+    },
+    {
+      "id": "sheet-open",
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "movementPx": 0,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.008,
+          "fitErrorMs": 0.281,
+          "onsetMs": 18.048,
+          "samples": 19
+        },
+        "fadeFrames": 21,
+        "lastVisibleMs": 629.51,
+        "goneMs": null,
+        "shieldedFrames": 76,
+        "exposedFrames": 0,
+        "overflow": false
+      }
+    },
+    {
+      "id": "sheet-close",
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "movementPx": 0,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 219.818,
+          "fitErrorMs": 0.297,
+          "onsetMs": 16.437,
+          "samples": 24
+        },
+        "fadeFrames": 25,
+        "lastVisibleMs": 231.98,
+        "goneMs": 240.57,
+        "shieldedFrames": 31,
+        "exposedFrames": 0,
+        "overflow": false
+      }
+    },
+    {
+      "id": "live-preference",
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "changedTo": "no-preference",
+        "movementPx": 388,
+        "fadeFrames": 0
+      }
+    },
+    {
+      "id": "review-banner",
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "startValue": 0,
+        "endValue": 1,
+        "intermediateFrames": 26,
+        "firstIntermediateMs": 13.93,
+        "reachedEndMs": 226.58,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 222.936,
+          "fitErrorMs": 1.418,
+          "onsetMs": 12.495,
+          "samples": 19
+        }
+      }
+    },
+    {
+      "id": "meal-entry",
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 219.91,
+          "fitErrorMs": 0.064,
+          "onsetMs": 6.319,
+          "samples": 18
+        },
+        "overflow": false,
+        "configuredMs": 220,
+        "translationPx": 0
+      }
+    },
+    {
+      "id": "meal-feed-sheet",
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.292,
+          "fitErrorMs": 1.002,
+          "onsetMs": 13.438,
+          "samples": 19
+        },
+        "overflow": false,
+        "translationPx": 0
+      }
+    },
+    {
+      "id": "mortality-sheet",
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.226,
+          "fitErrorMs": 1.114,
+          "onsetMs": 22.31,
+          "samples": 18
+        },
+        "overflow": false,
+        "translationPx": 0
+      }
+    },
+    {
+      "id": "mortality-confirm",
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.432,
+          "fitErrorMs": 0.329,
+          "onsetMs": 14.185,
+          "samples": 18
+        },
+        "overflow": false
+      }
+    },
+    {
+      "id": "exchange-sheet",
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 219.933,
+          "fitErrorMs": 0.69,
+          "onsetMs": 13.435,
+          "samples": 19
+        },
+        "overflow": false,
+        "translationPx": 0
+      }
+    },
+    {
+      "id": "biometry-page",
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 219.97,
+          "fitErrorMs": 0.023,
+          "onsetMs": 6.311,
+          "samples": 18
+        },
+        "overflow": false,
+        "configuredMs": 220,
+        "translationPx": 0
+      }
+    },
+    {
+      "id": "survival-page",
+      "engine": "chromium",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 219.92,
+          "fitErrorMs": 0.016,
+          "onsetMs": 14.182,
+          "samples": 18
+        },
+        "overflow": false,
+        "configuredMs": 220,
+        "translationPx": 0
+      }
+    },
+    {
+      "id": "switch",
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "startValue": 22,
+        "endValue": 2,
+        "intermediateFrames": 7,
+        "firstIntermediateMs": 48,
+        "reachedEndMs": 163,
+        "fit": {
+          "expectedMs": 120,
+          "fittedMs": 120.753,
+          "fitErrorMs": 1.354,
+          "onsetMs": 37.194,
+          "samples": 5
+        }
+      }
+    },
+    {
+      "id": "press",
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "startValue": 1,
+        "endValue": 0.97,
+        "intermediateFrames": 7,
+        "firstIntermediateMs": 32,
+        "reachedEndMs": 147,
+        "minScale": 0.97,
+        "fit": {
+          "expectedMs": 120,
+          "fittedMs": 124.414,
+          "fitErrorMs": 1.027,
+          "onsetMs": 19.167,
+          "samples": 5
+        }
+      }
+    },
+    {
+      "id": "auth-route",
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "startValue": 0,
+        "endValue": 1,
+        "intermediateFrames": 20,
+        "firstIntermediateMs": 44,
+        "reachedEndMs": 362,
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 339.998,
+          "fitErrorMs": 0.003,
+          "onsetMs": 28.001,
+          "samples": 15
+        },
+        "configuredMs": 340,
+        "easing": "cubic-bezier(0.2, 0, 0, 1)",
+        "horizontalPx": 16,
+        "overflow": false
+      }
+    },
+    {
+      "id": "workspace-route",
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "startValue": 0,
+        "endValue": 1,
+        "intermediateFrames": 20,
+        "firstIntermediateMs": 39,
+        "reachedEndMs": 364,
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 339.48,
+          "fitErrorMs": 0.224,
+          "onsetMs": 29.138,
+          "samples": 15
+        },
+        "configuredMs": 340,
+        "easing": "cubic-bezier(0.2, 0, 0, 1)",
+        "horizontalPx": 16,
+        "overflow": false
+      }
+    },
+    {
+      "id": "menu-open",
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "startValue": 0,
+        "endValue": 1,
+        "intermediateFrames": 12,
+        "firstIntermediateMs": 21,
+        "reachedEndMs": 221,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.719,
+          "fitErrorMs": 0.256,
+          "onsetMs": 8.612,
+          "samples": 10
+        }
+      }
+    },
+    {
+      "id": "menu-close",
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "startValue": 1,
+        "endValue": 0,
+        "intermediateFrames": 13,
+        "firstIntermediateMs": 32,
+        "reachedEndMs": 249,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.044,
+          "fitErrorMs": 0.276,
+          "onsetMs": 14.891,
+          "samples": 12
+        },
+        "unmountedMs": 267
+      }
+    },
+    {
+      "id": "row-saved",
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "startValue": 1,
+        "endValue": 0,
+        "intermediateFrames": 13,
+        "firstIntermediateMs": 50,
+        "reachedEndMs": 261,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 222.179,
+          "fitErrorMs": 1.222,
+          "onsetMs": 29.625,
+          "samples": 12
+        }
+      }
+    },
+    {
+      "id": "sheet-open",
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "movementPx": 388,
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 340.519,
+          "fitErrorMs": 1.25,
+          "onsetMs": 28.194,
+          "samples": 15
+        },
+        "fadeFrames": 0,
+        "lastVisibleMs": 611,
+        "goneMs": null,
+        "shieldedFrames": 37,
+        "exposedFrames": 0,
+        "overflow": false
+      }
+    },
+    {
+      "id": "sheet-close",
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "movementPx": 364.119,
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 336.454,
+          "fitErrorMs": 1.88,
+          "onsetMs": 30.645,
+          "samples": 19
+        },
+        "fadeFrames": 0,
+        "lastVisibleMs": 353,
+        "goneMs": 368,
+        "shieldedFrames": 25,
+        "exposedFrames": 0,
+        "overflow": false
+      }
+    },
+    {
+      "id": "live-preference",
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "changedTo": "reduce",
+        "movementPx": 0,
+        "fadeFrames": 11
+      }
+    },
+    {
+      "id": "review-banner",
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "startValue": 0,
+        "endValue": 1,
+        "intermediateFrames": 12,
+        "firstIntermediateMs": 32,
+        "reachedEndMs": 232,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.418,
+          "fitErrorMs": 0.464,
+          "onsetMs": 22.156,
+          "samples": 9
+        }
+      }
+    },
+    {
+      "id": "meal-entry",
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 340.003,
+          "fitErrorMs": 0.003,
+          "onsetMs": 17.998,
+          "samples": 14
+        },
+        "overflow": false,
+        "configuredMs": 340
+      }
+    },
+    {
+      "id": "meal-feed-sheet",
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 339.288,
+          "fitErrorMs": 1.342,
+          "onsetMs": 28.951,
+          "samples": 15
+        },
+        "overflow": false
+      }
+    },
+    {
+      "id": "mortality-sheet",
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 341.581,
+          "fitErrorMs": 1.535,
+          "onsetMs": 34.132,
+          "samples": 14
+        },
+        "overflow": false
+      }
+    },
+    {
+      "id": "mortality-confirm",
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 219.873,
+          "fitErrorMs": 1.415,
+          "onsetMs": 23.72,
+          "samples": 9
+        },
+        "overflow": false
+      }
+    },
+    {
+      "id": "exchange-sheet",
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 339.927,
+          "fitErrorMs": 0.973,
+          "onsetMs": 25.67,
+          "samples": 14
+        },
+        "overflow": false
+      }
+    },
+    {
+      "id": "biometry-page",
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 340.51,
+          "fitErrorMs": 0.225,
+          "onsetMs": 15.734,
+          "samples": 15
+        },
+        "overflow": false,
+        "configuredMs": 340
+      }
+    },
+    {
+      "id": "survival-page",
+      "engine": "webkit",
+      "preference": "no-preference",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 340,
+          "fittedMs": 340.007,
+          "fitErrorMs": 0.003,
+          "onsetMs": 18.998,
+          "samples": 14
+        },
+        "overflow": false,
+        "configuredMs": 340
+      }
+    },
+    {
+      "id": "switch",
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "startValue": 22,
+        "endValue": 2,
+        "intermediateFrames": 0,
+        "firstIntermediateMs": null,
+        "reachedEndMs": 15,
+        "fit": null
+      }
+    },
+    {
+      "id": "press",
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "startValue": 1,
+        "endValue": 0.97,
+        "intermediateFrames": 0,
+        "firstIntermediateMs": null,
+        "reachedEndMs": null,
+        "minScale": 1,
+        "fit": null
+      }
+    },
+    {
+      "id": "auth-route",
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "startValue": 0,
+        "endValue": 1,
+        "intermediateFrames": 13,
+        "firstIntermediateMs": 33,
+        "reachedEndMs": 245,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 219.996,
+          "fitErrorMs": 0.002,
+          "onsetMs": 27.002,
+          "samples": 9
+        },
+        "configuredMs": 220,
+        "easing": "cubic-bezier(0.2, 0, 0, 1)",
+        "horizontalPx": 0,
+        "overflow": false
+      }
+    },
+    {
+      "id": "workspace-route",
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "startValue": 0,
+        "endValue": 1,
+        "intermediateFrames": 12,
+        "firstIntermediateMs": 33,
+        "reachedEndMs": 238,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.862,
+          "fitErrorMs": 0.265,
+          "onsetMs": 15.558,
+          "samples": 9
+        },
+        "configuredMs": 220,
+        "easing": "cubic-bezier(0.2, 0, 0, 1)",
+        "horizontalPx": 0,
+        "overflow": false
+      }
+    },
+    {
+      "id": "menu-open",
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "startValue": 0,
+        "endValue": 1,
+        "intermediateFrames": 12,
+        "firstIntermediateMs": 22,
+        "reachedEndMs": 221,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.008,
+          "fitErrorMs": 0,
+          "onsetMs": 7.998,
+          "samples": 9
+        }
+      }
+    },
+    {
+      "id": "menu-close",
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "startValue": 1,
+        "endValue": 0,
+        "intermediateFrames": 13,
+        "firstIntermediateMs": 31,
+        "reachedEndMs": 248,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.004,
+          "fitErrorMs": 0.002,
+          "onsetMs": 13.998,
+          "samples": 11
+        },
+        "unmountedMs": 264
+      }
+    },
+    {
+      "id": "row-saved",
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "startValue": 1,
+        "endValue": 0,
+        "intermediateFrames": 13,
+        "firstIntermediateMs": 48,
+        "reachedEndMs": 263,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 219.256,
+          "fitErrorMs": 1.306,
+          "onsetMs": 32.503,
+          "samples": 12
+        }
+      }
+    },
+    {
+      "id": "sheet-open",
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "movementPx": 0,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.562,
+          "fitErrorMs": 1.242,
+          "onsetMs": 26.448,
+          "samples": 9
+        },
+        "fadeFrames": 10,
+        "lastVisibleMs": 624,
+        "goneMs": null,
+        "shieldedFrames": 38,
+        "exposedFrames": 0,
+        "overflow": false
+      }
+    },
+    {
+      "id": "sheet-close",
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "movementPx": 0,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 218.962,
+          "fitErrorMs": 1.292,
+          "onsetMs": 28.447,
+          "samples": 12
+        },
+        "fadeFrames": 12,
+        "lastVisibleMs": 231,
+        "goneMs": 248,
+        "shieldedFrames": 17,
+        "exposedFrames": 0,
+        "overflow": false
+      }
+    },
+    {
+      "id": "live-preference",
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "changedTo": "no-preference",
+        "movementPx": 388,
+        "fadeFrames": 0
+      }
+    },
+    {
+      "id": "review-banner",
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "startValue": 0,
+        "endValue": 1,
+        "intermediateFrames": 13,
+        "firstIntermediateMs": 32,
+        "reachedEndMs": 245,
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 219.7,
+          "fitErrorMs": 1.053,
+          "onsetMs": 24.79,
+          "samples": 9
+        }
+      }
+    },
+    {
+      "id": "meal-entry",
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 219.997,
+          "fitErrorMs": 0.002,
+          "onsetMs": 21.001,
+          "samples": 10
+        },
+        "overflow": false,
+        "configuredMs": 220,
+        "translationPx": 0
+      }
+    },
+    {
+      "id": "meal-feed-sheet",
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 221.436,
+          "fitErrorMs": 1.61,
+          "onsetMs": 26.42,
+          "samples": 9
+        },
+        "overflow": false,
+        "translationPx": 0
+      }
+    },
+    {
+      "id": "mortality-sheet",
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 221.097,
+          "fitErrorMs": 0.449,
+          "onsetMs": 31.134,
+          "samples": 9
+        },
+        "overflow": false,
+        "translationPx": 0
+      }
+    },
+    {
+      "id": "mortality-confirm",
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 219.964,
+          "fitErrorMs": 1.5,
+          "onsetMs": 22.514,
+          "samples": 10
+        },
+        "overflow": false
+      }
+    },
+    {
+      "id": "exchange-sheet",
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.185,
+          "fitErrorMs": 0.665,
+          "onsetMs": 22.589,
+          "samples": 9
+        },
+        "overflow": false,
+        "translationPx": 0
+      }
+    },
+    {
+      "id": "biometry-page",
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 220.885,
+          "fitErrorMs": 0.264,
+          "onsetMs": 13.551,
+          "samples": 9
+        },
+        "overflow": false,
+        "configuredMs": 220,
+        "translationPx": 0
+      }
+    },
+    {
+      "id": "survival-page",
+      "engine": "webkit",
+      "preference": "reduce",
+      "passed": true,
+      "measurement": {
+        "fit": {
+          "expectedMs": 220,
+          "fittedMs": 219.341,
+          "fitErrorMs": 0.286,
+          "onsetMs": 18.134,
+          "samples": 9
+        },
+        "overflow": false,
+        "configuredMs": 220,
+        "translationPx": 0
+      }
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,17 @@
+{
+ "common_suffix": "Single logomark centered on pure white background, flat vector, solid fills, no gradients, no shadows, no mockup, no extra text. Colors: deep navy #0B1220 plus one small accent in aqua #09B7DC. Built on golden-ratio circles, perfectly smooth tangent curves, optically balanced, generous negative space, world-class identity design like Pentagram or Chermayeff & Geismar & Haviv. Brand: Abziyar, aquaculture farm management software (shrimp first, later fish and other species). Avoid water drops, map pins, location markers, generic waves, cartoon animals, seafood restaurant look.",
+ "items": [
+  {"id": "01-alef-madda", "prompt": "A monogram built from the Persian letter آ (alef with madda): one strong vertical stroke, the madda above drawn as a single elegant curved stroke that suggests the motion of a living aquatic creature."},
+  {"id": "02-latin-a", "prompt": "A bold geometric monogram of the letter A whose negative space subtly reveals an abstract aquatic creature."},
+  {"id": "03-two-strokes", "prompt": "An abstract symbol of aquatic life that reads as both a shrimp and a fish, reduced to two or three confident geometric strokes, with a single small aqua dot as the eye."},
+  {"id": "04-pond-grid", "prompt": "Aerial view of aquaculture ponds abstracted into a precise modular grid of rounded squares, one square in aqua with a small curled creature in negative space; feels like a precise management dashboard and a living farm at once."},
+  {"id": "05-circle-negative", "prompt": "A solid deep navy circle with an abstract curled aquatic creature carved out in white negative space, growth-spiral form, one tiny aqua detail."},
+  {"id": "06-growth-rings", "prompt": "Concentric arcs that read as growth rings and water ripples, arranged so together they form an abstract curled aquatic creature; one arc in aqua; golden-ratio spacing."},
+  {"id": "07-girih", "prompt": "Inspired by Persian girih geometry: a compact geometric emblem whose interlaced lines subtly form an aquatic creature, modern and minimal rather than ornamental."},
+  {"id": "08-wordmark", "prompt": "A modern custom Persian logotype wordmark that reads exactly آبزیار, geometric sans-serif, confident and clean, letter dots in aqua, letters in navy. (Text is allowed for this one.)"},
+  {"id": "09-app-icon", "prompt": "Premium rounded-square app icon, deep navy background, minimal white abstract aquatic creature mark, one small aqua accent, simple enough to read at 32 pixels, on plain light grey background."},
+  {"id": "10-surface-growth", "prompt": "An abstract mark combining a calm water-surface line and a rising growth curve that together form a minimal silhouette of an aquatic creature."},
+  {"id": "11-fibonacci-segments", "prompt": "A shrimp abstracted into five or six segments that grow in size following the Fibonacci sequence, arranged in an elegant arc, geometric and premium, also readable as a growth chart; largest segment in aqua."},
+  {"id": "12-monoline", "prompt": "A single continuous monoline stroke of even weight that draws an abstract aquatic creature, part shrimp part fish, rounded ends, one aqua dot eye."}
+ ]
+}

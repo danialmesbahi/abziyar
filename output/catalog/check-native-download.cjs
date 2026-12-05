@@ -1,0 +1,20 @@
+const fs=require('fs'),path=require('path');
+const {chromium}=require('C:/Users/Danial/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+(async()=>{
+ const filename=path.join(__dirname,'claude-design-catalog-final.html');
+ const browser=await chromium.launch({headless:true,channel:'chrome'});
+ const ctx=await browser.newContext({offline:true,viewport:{width:1920,height:1120}});
+ const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('file:///'+filename.replaceAll('\\','/'));
+ await page.locator('#slide-48').waitFor({state:'attached',timeout:20000});
+ await page.evaluate(()=>document.fonts.ready);
+ const photos=await page.locator('img[alt^="موکاپ"]').evaluateAll(els=>({unique:[...new Set(els.filter(e=>e.complete&&e.naturalWidth>0).map(e=>e.alt))].length,broken:els.filter(e=>!e.complete||!e.naturalWidth).map(e=>e.alt)}));
+ const text=await page.locator('body').innerText();
+ const out=path.join(__dirname,'previews');fs.mkdirSync(out,{recursive:true});
+ await page.screenshot({path:path.join(out,'claude-cover.png')});
+ await page.locator('[data-goto="11"]').click();
+ await page.screenshot({path:path.join(out,'claude-abzidar.png')});
+ console.log(JSON.stringify({offline:true,pages:await page.locator('main>section').count(),photos,correctedCopy:text.includes('دو فرمِ روبه‌رو'),errors}));
+ if(photos.unique!==45||photos.broken.length||errors.length)process.exitCode=1;
+ await browser.close();
+})();

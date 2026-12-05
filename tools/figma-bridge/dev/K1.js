@@ -1,0 +1,4 @@
+const w = (n, d) => n.name.slice(0, 16) + (n.type === "TEXT" ? "«" + n.characters.slice(0, 10) + "»" + n.fontSize : "") + "[" + Math.round(n.width) + "x" + Math.round(n.height) + (n.layoutMode && n.layoutMode !== "NONE" ? " " + n.layoutMode[0] + " g" + n.itemSpacing + " p" + [n.paddingTop, n.paddingRight, n.paddingBottom, n.paddingLeft] + " " + n.primaryAxisSizingMode[0] + n.counterAxisSizingMode[0] : "") + "]" + (d < 3 && "children" in n && n.type !== "INSTANCE" ? "{" + n.children.map(c => w(c, d + 1)).join(", ") + "}" : "");
+const out = {};
+for (const id of ["20:4897", "21:5111", "21:5054", "22:5162", "34:6492", "20:4630", "22:5308", "21:4975", "19:4463"]) { const n = await figma.getNodeByIdAsync(id); const v = n.type === "COMPONENT_SET" ? n.children : [n]; out[n.name] = v.slice(0, 3).map(x => w(x, 0)); }
+return out;

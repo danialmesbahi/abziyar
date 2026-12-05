@@ -1,0 +1,255 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-04T14:50:31Z"
+ },
+ "title": "سیستم دیزاین آبزیار",
+ "namespace": "Abziyar",
+ "libraries": [],
+ "sections": {},
+ "groups": [
+  "Logos",
+  "Icons",
+  "Licenses"
+ ],
+ "assetGroups": {
+  "Logos": {
+   "name": "Logos",
+   "tile": "l",
+   "order": [
+    "app-icon-aqua.svg",
+    "app-icon-ink.svg",
+    "mark-on-white.svg",
+    "mark-one-colour-ink.svg",
+    "mark-white-on-aqua.svg"
+   ],
+   "files": {
+    "app-icon-aqua.svg": {
+     "name": "app-icon-aqua.svg",
+     "blob": "7c7447d8fb1378c046dc8a2f06d58186",
+     "size": 7537,
+     "type": "image/svg+xml"
+    },
+    "app-icon-ink.svg": {
+     "name": "app-icon-ink.svg",
+     "blob": "1be81bcb462867e1362c61909508c0f8",
+     "size": 7536,
+     "type": "image/svg+xml"
+    },
+    "mark-on-white.svg": {
+     "name": "mark-on-white.svg",
+     "blob": "014d0cb519f611b0460c5f76ab356468",
+     "size": 7224,
+     "type": "image/svg+xml"
+    },
+    "mark-one-colour-ink.svg": {
+     "name": "mark-one-colour-ink.svg",
+     "blob": "19acd08b80d669e4017646029c22c493",
+     "size": 7225,
+     "type": "image/svg+xml"
+    },
+    "mark-white-on-aqua.svg": {
+     "name": "mark-white-on-aqua.svg",
+     "blob": "58f123d3af323160a4984ce08656b5d9",
+     "size": 7320,
+     "type": "image/svg+xml"
+    }
+   }
+  },
+  "Icons": {
+   "name": "Icons",
+   "tile": "s",
+   "order": [
+    "advisor.svg",
+    "aerator.svg",
+    "conflict.svg",
+    "crit.svg",
+    "feed.svg",
+    "forecast.svg",
+    "harvest.svg",
+    "info.svg",
+    "lab.svg",
+    "lock.svg",
+    "nodata.svg",
+    "offline.svg",
+    "ok.svg",
+    "oxygen.svg",
+    "pond.svg",
+    "rejected.svg",
+    "retry.svg",
+    "sending.svg",
+    "stock.svg",
+    "temp.svg",
+    "verified.svg",
+    "warn.svg",
+    "water.svg",
+    "weight.svg"
+   ],
+   "files": {
+    "advisor.svg": {
+     "name": "advisor.svg",
+     "blob": "97bb742825ab31bd04dc6a2faa8c3adf",
+     "size": 426,
+     "type": "image/svg+xml"
+    },
+    "aerator.svg": {
+     "name": "aerator.svg",
+     "blob": "8d0ee0bf2e8ea23c208b80b5381b1f98",
+     "size": 718,
+     "type": "image/svg+xml"
+    },
+    "conflict.svg": {
+     "name": "conflict.svg",
+     "blob": "0e06f799e09b6908309e2d0aa1800cb7",
+     "size": 456,
+     "type": "image/svg+xml"
+    },
+    "crit.svg": {
+     "name": "crit.svg",
+     "blob": "7490d00287e76ad8fd23b9a2d64153b6",
+     "size": 590,
+     "type": "image/svg+xml"
+    },
+    "feed.svg": {
+     "name": "feed.svg",
+     "blob": "3b57cf9392e43de9485187ce5a6c2998",
+     "size": 708,
+     "type": "image/svg+xml"
+    },
+    "forecast.svg": {
+     "name": "forecast.svg",
+     "blob": "df74a706833cf65fa4f066331677167f",
+     "size": 316,
+     "type": "image/svg+xml"
+    },
+    "harvest.svg": {
+     "name": "harvest.svg",
+     "blob": "f6d30746f8ce4586ccfbee94aa89e63d",
+     "size": 604,
+     "type": "image/svg+xml"
+    },
+    "info.svg": {
+     "name": "info.svg",
+     "blob": "de0330f182fadfeea434857a9613c433",
+     "size": 372,
+     "type": "image/svg+xml"
+    },
+    "lab.svg": {
+     "name": "lab.svg",
+     "blob": "503e4a54f3dca0a781114702cac371fe",
+     "size": 528,
+     "type": "image/svg+xml"
+    },
+    "lock.svg": {
+     "name": "lock.svg",
+     "blob": "ef1e5b0635dbe43b42d89b5b38c4550b",
+     "size": 299,
+     "type": "image/svg+xml"
+    },
+    "nodata.svg": {
+     "name": "nodata.svg",
+     "blob": "9f8ecdc7173d311bb0efeae41842709f",
+     "size": 290,
+     "type": "image/svg+xml"
+    },
+    "offline.svg": {
+     "name": "offline.svg",
+     "blob": "5ab6fe797c9a4a9511ed08e2d06c31f2",
+     "size": 550,
+     "type": "image/svg+xml"
+    },
+    "ok.svg": {
+     "name": "ok.svg",
+     "blob": "708adc51f14231462824322f962ed10c",
+     "size": 363,
+     "type": "image/svg+xml"
+    },
+    "oxygen.svg": {
+     "name": "oxygen.svg",
+     "blob": "6aa3ff2be4ab9cb0e40e6ac30ee810d1",
+     "size": 542,
+     "type": "image/svg+xml"
+    },
+    "pond.svg": {
+     "name": "pond.svg",
+     "blob": "046405914eaf619cc2b24b50d6161652",
+     "size": 790,
+     "type": "image/svg+xml"
+    },
+    "rejected.svg": {
+     "name": "rejected.svg",
+     "blob": "5f877bf090c1a61f3e2f2c6c9f252bf9",
+     "size": 428,
+     "type": "image/svg+xml"
+    },
+    "retry.svg": {
+     "name": "retry.svg",
+     "blob": "b23a1dab7ed881d0bb0b89ea57555a5c",
+     "size": 527,
+     "type": "image/svg+xml"
+    },
+    "sending.svg": {
+     "name": "sending.svg",
+     "blob": "75de0c0a4fc45095020689f4d5659e19",
+     "size": 494,
+     "type": "image/svg+xml"
+    },
+    "stock.svg": {
+     "name": "stock.svg",
+     "blob": "73fc11ba052fb030402f056764632ce7",
+     "size": 510,
+     "type": "image/svg+xml"
+    },
+    "temp.svg": {
+     "name": "temp.svg",
+     "blob": "289cab56263c4612dc7ca2ef568efbc4",
+     "size": 375,
+     "type": "image/svg+xml"
+    },
+    "verified.svg": {
+     "name": "verified.svg",
+     "blob": "4b087006787cf5c844f571bb45373415",
+     "size": 1990,
+     "type": "image/svg+xml"
+    },
+    "warn.svg": {
+     "name": "warn.svg",
+     "blob": "03d03a5c13b24dc68ea4b1b9b7244330",
+     "size": 567,
+     "type": "image/svg+xml"
+    },
+    "water.svg": {
+     "name": "water.svg",
+     "blob": "2a03395db92a708e25fa418e715f16f3",
+     "size": 573,
+     "type": "image/svg+xml"
+    },
+    "weight.svg": {
+     "name": "weight.svg",
+     "blob": "9a64db1d4e4edf341a099cd629cdcee5",
+     "size": 685,
+     "type": "image/svg+xml"
+    }
+   }
+  },
+  "Licenses": {
+   "name": "Licenses",
+   "tile": "s",
+   "order": [],
+   "files": {}
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Dani",
+  "at": "2026-11-16T16:05:00Z",
+  "via": "design system",
+  "note": "نسخه ۳٫۱: راهنمای حروف، شکل و رنگ و راهنمای کارت و کارت شاخص با اندازه‌های tokens.json یکی شد (عنوان بزرگ ۳۴، متن ۱۷/۲۶، شیشه blur ۱۴، عدد قهرمان ۳۴، کارت ۲۲)"
+ }
+}

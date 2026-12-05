@@ -1,0 +1,245 @@
+{
+  "result": "passed",
+  "os": "iOS 27 simulator, iPhone 17e (390 × 844 points)",
+  "testRunner": "Apple XCTest and XCUIAutomation via Expo Go, actual project JavaScript and native APIs, local synthetic API",
+  "tested": [
+    "K7 missing observation opens pond oxygen input",
+    "touch keyboard edits and save action remains hittable",
+    "SwiftUI sheet shows native Liquid Glass and dismisses via downwards swipe",
+    "the iOS Settings Reduce Motion and Reduce Transparency controls both enabled, app used UIKit crossDissolve with opaque material",
+    "44pt title target dismissed by actual downward touch gesture, oxygen entry reachable",
+    "Settings controls restored to their recorded original values (both off)"
+  ],
+  "xcresult": "/private/tmp/abz-native-presentation/handoff.xcresult",
+  "nativeLog": "/private/tmp/abz-native-presentation/handoff.log",
+  "recording": "/private/tmp/abz-native-presentation/handoff.mp4",
+  "frameAnalysis": {
+    "method": "Decode H.264 frames at original presentation timestamps, scale to 195×422. Track small cyan header-action top edge at x=18,33 against x=80. Sample RGB at x=18,y=82. Coordinates below are analysis pixels.",
+    "normalTravel": [
+      [
+        26.966667,
+        387
+      ],
+      [
+        26.983333,
+        348
+      ],
+      [
+        27.0,
+        307
+      ],
+      [
+        27.016667,
+        270
+      ],
+      [
+        27.033333,
+        237
+      ],
+      [
+        27.05,
+        207
+      ],
+      [
+        27.068333,
+        182
+      ],
+      [
+        27.081667,
+        161
+      ],
+      [
+        27.1,
+        144
+      ],
+      [
+        27.116667,
+        129
+      ],
+      [
+        27.133333,
+        118
+      ],
+      [
+        27.15,
+        109
+      ],
+      [
+        27.168333,
+        102
+      ],
+      [
+        27.19,
+        96
+      ],
+      [
+        27.206667,
+        92
+      ],
+      [
+        27.221667,
+        89
+      ],
+      [
+        27.24,
+        86
+      ],
+      [
+        27.256667,
+        84
+      ],
+      [
+        27.273333,
+        82
+      ],
+      [
+        27.288333,
+        81
+      ],
+      [
+        27.305,
+        80
+      ],
+      [
+        27.321667,
+        79
+      ],
+      [
+        27.338333,
+        78
+      ],
+      [
+        27.356667,
+        78
+      ],
+      [
+        27.371667,
+        77
+      ],
+      [
+        27.388333,
+        77
+      ],
+      [
+        27.401667,
+        77
+      ],
+      [
+        27.421667,
+        77
+      ],
+      [
+        27.435,
+        77
+      ],
+      [
+        27.456667,
+        76
+      ]
+    ],
+    "normalDetectedTravelMs": 490,
+    "reducedFixedTop": [
+      79
+    ],
+    "reducedFixedFrameCount": 44,
+    "reducedFirstAndLastDetectionTime": [
+      58.33,
+      61.711667
+    ],
+    "reducedOpeningRGB": [
+      [
+        58.16,
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      [
+        58.1867,
+        [
+          246,
+          250,
+          251
+        ]
+      ],
+      [
+        58.295,
+        [
+          77,
+          157,
+          179
+        ]
+      ],
+      [
+        58.3817,
+        [
+          26,
+          128,
+          157
+        ]
+      ],
+      [
+        58.5333,
+        [
+          3,
+          116,
+          147
+        ]
+      ]
+    ],
+    "reducedDismissalRGB": [
+      [
+        61.675,
+        [
+          3,
+          116,
+          147
+        ]
+      ],
+      [
+        61.7117,
+        [
+          45,
+          138,
+          164
+        ]
+      ],
+      [
+        61.8133,
+        [
+          189,
+          217,
+          226
+        ]
+      ],
+      [
+        61.9483,
+        [
+          246,
+          250,
+          251
+        ]
+      ],
+      [
+        62.0317,
+        [
+          253,
+          252,
+          254
+        ]
+      ]
+    ],
+    "note": "Native attribute checks and scene frames. Native OS chooses presentation timing; sampling does not establish a universal native duration. Earliest low-opacity edge is below color threshold."
+  },
+  "limits": [
+    "Android export succeeded, no local licensed SDK/emulator or configured Android device available for runtime verification",
+    "Older or physical iOS devices and hardware haptics not measured",
+    "Only tested scenarios are covered"
+  ],
+  "localPreview": {
+    "metro": "exp://127.0.0.1:8139",
+    "fixtureAPI": "http://127.0.0.1:8929/api",
+    "state": "interactive services running for requested manual test"
+  }
+}

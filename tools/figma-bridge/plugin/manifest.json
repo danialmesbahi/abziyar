@@ -1,0 +1,14 @@
+{
+  "name": "Abziyar Bridge",
+  "id": "abziyar-bridge-local-dev",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "devAllowedDomains": ["http://localhost:3055"],
+    "reasoning": "Talks only to the local Abziyar bridge on this Mac."
+  }
+}

@@ -1,0 +1,25 @@
+First independent review of flow ک۲ (Codex, gpt-6.1-sol, high effort), 28 Oct 2026. Verdict: NOT «بازبینی‌شده».
+(Recreated from the review output; the original temp file was lost in a session restart. Findings and wording are the reviewer's.)
+
+1. [MINOR] A1 / A1a / I1 — the primary entry action is visually unresolved: oxygen and feeding rounds have equivalent cards and identical «شروع» buttons. Fix: establish the K2 entry hierarchy.
+2. [MAJOR] A4 — previous values are swapped between fields (temperature shows ۴٫۰-ish, oxygen shows ۲۹٫۰). Fix: restore correct pond-specific previous values.
+3. [MAJOR] A2b — landscape removes the measurement-time control and «اندازه‌گیری نشد». Fix: retain them.
+4. [MAJOR] E1 — desktop numeric fields omit previous-value context. Fix: expose previous value + timestamp via cell focus or row detail.
+5. [MAJOR] A2 family / I2 / M1 — measurement-time editing stops at "opens a picker": no picker, confirmation, cancellation or future-time error. Fix: provide the picker state.
+6. [MAJOR] A6 / I6 — "other reason" has no designed input state (field, keyboard, validation). Fix: add that branch.
+7. [MAJOR] A6 / I6 from summary editing — changing a measured pond to "not measured" has undefined consequences. Fix: define replace/withdraw, confirmation, counts and delivery states.
+8. [MAJOR] A2–A4 / I2 / M1 / E1 — validation examples do not resolve combined cases (two unusual fields, simultaneous errors, unusual + critically low). Fix: specify order, confirmation scope, focus, critical-alert precedence; temperature messages explicit.
+9. [MAJOR] A2 / A5 / A6 and equivalents — local-save failure is named but not designed. Fix: one reusable local-save failure state applied to every local write.
+10. [MINOR] A7 / A7b / M2 — summary values lose their units. Fix: units in headings or caption.
+11. [MAJOR] A7 / A7b / M2 / E1 / E3 — completion, delivery and severity occupy one status slot. Fix: distinguish pond completion, delivery and alert severity.
+12. [MAJOR] A7 / A7b / M2 — editing has no defined commit-and-return interaction. Fix: explicit edit mode, commit/cancel, return destination, round-state consequences.
+13. [MAJOR] A7a → A8 / I8 — "finish anyway" has no resulting state. Fix: finished-with-remaining branch with separate counts and later editing.
+14. [BLOCKER] E1 / E3 — final desktop submission has no outcome contract (pending, success, failure, partial acceptance, repeated submission). Fix: define and show those states.
+15. [MAJOR] E1 / E3 — desktop cannot visibly enter measurement time or record «اندازه‌گیری نشد» with a reason. Fix: keyboard-accessible time editing and a per-row reason action.
+16. [MAJOR] E2 — persistence of the «هواده روشن شد» action on desktop is undefined. Fix: define when it persists and failure behaviour.
+17. [MAJOR] E3 — reconnection behaviour is missing. Fix: define recovery feedback, button re-enablement, draft preservation.
+18. [MAJOR] E3 — the table header contains a measurement row instead of column names. Fix: restore unit-bearing headers.
+19. [MAJOR] M1 — tablet-specific interruption states (critical alert, reason sheet) are not mapped. Fix: show or document the tablet presentation.
+
+Spec deviations named: one primary action on Today; A2b missing controls; numeric context (A4 swapped, desktop without previous values); record-state presentation conflated; time editing / other reason / save failure / finishing with remaining not supplied; E3 headers.
+Contract holes named: combined-validation precedence, replacing measurements with a reason, edit-mode completion, desktop submission outcomes, intervention persistence, reconnection.

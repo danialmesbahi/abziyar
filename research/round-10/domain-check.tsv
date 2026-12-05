@@ -1,0 +1,61 @@
+﻿domain	status	method	checked_at
+meyguhoosh.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T00:53:32Z
+meyguhoosh.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T00:55:14Z
+meyguhoosh.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:53:36Z
+migohoosh.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T00:53:39Z
+migohoosh.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T00:55:15Z
+migohoosh.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:53:40Z
+meygutek.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T00:53:43Z
+meygutek.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T00:55:16Z
+meygutek.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:53:44Z
+migotek.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T00:53:45Z
+migotek.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T00:55:17Z
+migotek.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:53:46Z
+abzihoosh.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T00:53:49Z
+abzihoosh.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T00:55:17Z
+abzihoosh.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:53:51Z
+meygupas.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T00:53:54Z
+meygupas.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T00:55:18Z
+meygupas.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:53:55Z
+meygupaya.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T00:53:58Z
+meygupaya.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T00:55:19Z
+meygupaya.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:53:59Z
+migopaya.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T00:54:02Z
+migopaya.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T00:55:20Z
+migopaya.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:54:03Z
+meygutaraz.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T00:54:06Z
+meygutaraz.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T00:55:21Z
+meygutaraz.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:54:07Z
+migotaraz.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T00:54:10Z
+migotaraz.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T00:55:21Z
+migotaraz.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:54:11Z
+meygubina.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T00:54:14Z
+meygubina.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T00:55:22Z
+meygubina.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:54:15Z
+meygudasht.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T00:54:18Z
+meygudasht.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T00:55:23Z
+meygudasht.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:54:19Z
+meygumah.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T00:54:22Z
+meygumah.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T00:55:24Z
+meygumah.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:54:23Z
+hamigo.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T00:54:24Z
+hamigo.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T00:55:25Z
+hamigo.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:54:25Z
+bamigo.com	registered	RDAP rdap.verisign.com (HTTP 200)	2026-10-20T00:54:26Z
+bamigo.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T00:55:25Z
+bamigo.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:54:26Z
+meygubar.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T00:54:29Z
+meygubar.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T00:55:26Z
+meygubar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:54:30Z
+abzivar.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T00:54:33Z
+abzivar.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T00:55:27Z
+abzivar.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:54:34Z
+larvan.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T00:54:37Z
+larvan.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T00:55:28Z
+larvan.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:54:38Z
+meyguboom.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T00:54:41Z
+meyguboom.ir	not-registered	WHOIS whois.nic.ir:43 (no entries found)	2026-10-20T00:55:29Z
+meyguboom.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:54:42Z
+abziboom.com	not-registered	RDAP rdap.verisign.com (HTTP 404)	2026-10-20T00:54:45Z
+abziboom.ir	registered	WHOIS whois.nic.ir:43 (domain record returned)	2026-10-20T00:55:30Z
+abziboom.app	not-registered	RDAP pubapi.registry.google (HTTP 404)	2026-10-20T00:54:46Z

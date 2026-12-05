@@ -1,0 +1,242 @@
+[
+  {
+    "scheme": "day",
+    "name": "phone-otp",
+    "label": "خانهٔ کد",
+    "prop": "width",
+    "expected": 52,
+    "actual": 52
+  },
+  {
+    "scheme": "day",
+    "name": "phone-otp",
+    "label": "خانهٔ کد",
+    "prop": "height",
+    "expected": 62,
+    "actual": 62
+  },
+  {
+    "scheme": "day",
+    "name": "phone-otp",
+    "label": "خانهٔ کد",
+    "prop": "borderRadius",
+    "expected": 16,
+    "actual": 16
+  },
+  {
+    "scheme": "day",
+    "name": "phone-today",
+    "label": "دکمهٔ شروع",
+    "prop": "height",
+    "expected": 44,
+    "actual": 44
+  },
+  {
+    "scheme": "day",
+    "name": "phone-today",
+    "label": "دکمهٔ شروع",
+    "prop": "width",
+    "expected": 329,
+    "actual": 329
+  },
+  {
+    "scheme": "day",
+    "name": "phone-entry",
+    "label": "دکمهٔ ذخیره",
+    "prop": "height",
+    "expected": 50,
+    "actual": 50
+  },
+  {
+    "scheme": "day",
+    "name": "phone-entry",
+    "label": "دکمهٔ ذخیره",
+    "prop": "width",
+    "expected": 361,
+    "actual": 361
+  },
+  {
+    "scheme": "day",
+    "name": "desktop-critical",
+    "label": "پنجرهٔ هشدار",
+    "prop": "width",
+    "expected": 560,
+    "actual": 560
+  },
+  {
+    "scheme": "day",
+    "name": "phone-time",
+    "label": "چرخ ساعت",
+    "prop": "width",
+    "expected": 345,
+    "actual": 345
+  },
+  {
+    "scheme": "day",
+    "name": "phone-time",
+    "label": "چرخ ساعت",
+    "prop": "height",
+    "expected": 136,
+    "actual": 136
+  },
+  {
+    "scheme": "day",
+    "name": "phone-time",
+    "label": "چرخ ساعت",
+    "prop": "borderRadius",
+    "expected": 18,
+    "actual": 18
+  },
+  {
+    "scheme": "day",
+    "name": "desktop-otp",
+    "label": "خانهٔ کد",
+    "prop": "width",
+    "expected": 52,
+    "actual": 52
+  },
+  {
+    "scheme": "day",
+    "name": "desktop-otp",
+    "label": "خانهٔ کد",
+    "prop": "height",
+    "expected": 62,
+    "actual": 62
+  },
+  {
+    "scheme": "day",
+    "name": "desktop-otp",
+    "label": "خانهٔ کد",
+    "prop": "borderRadius",
+    "expected": 16,
+    "actual": 16
+  },
+  {
+    "scheme": "day",
+    "name": "desktop-today",
+    "label": "دکمهٔ شروع",
+    "prop": "height",
+    "expected": 36,
+    "actual": 36
+  },
+  {
+    "scheme": "night",
+    "name": "phone-otp",
+    "label": "خانهٔ کد",
+    "prop": "width",
+    "expected": 52,
+    "actual": 52
+  },
+  {
+    "scheme": "night",
+    "name": "phone-otp",
+    "label": "خانهٔ کد",
+    "prop": "height",
+    "expected": 62,
+    "actual": 62
+  },
+  {
+    "scheme": "night",
+    "name": "phone-otp",
+    "label": "خانهٔ کد",
+    "prop": "borderRadius",
+    "expected": 16,
+    "actual": 16
+  },
+  {
+    "scheme": "night",
+    "name": "phone-today",
+    "label": "دکمهٔ شروع",
+    "prop": "height",
+    "expected": 44,
+    "actual": 44
+  },
+  {
+    "scheme": "night",
+    "name": "phone-today",
+    "label": "دکمهٔ شروع",
+    "prop": "width",
+    "expected": 329,
+    "actual": 329
+  },
+  {
+    "scheme": "night",
+    "name": "phone-entry",
+    "label": "دکمهٔ ذخیره",
+    "prop": "height",
+    "expected": 50,
+    "actual": 50
+  },
+  {
+    "scheme": "night",
+    "name": "phone-entry",
+    "label": "دکمهٔ ذخیره",
+    "prop": "width",
+    "expected": 361,
+    "actual": 361
+  },
+  {
+    "scheme": "night",
+    "name": "desktop-critical",
+    "label": "پنجرهٔ هشدار",
+    "prop": "width",
+    "expected": 560,
+    "actual": 560
+  },
+  {
+    "scheme": "night",
+    "name": "phone-time",
+    "label": "چرخ ساعت",
+    "prop": "width",
+    "expected": 345,
+    "actual": 345
+  },
+  {
+    "scheme": "night",
+    "name": "phone-time",
+    "label": "چرخ ساعت",
+    "prop": "height",
+    "expected": 136,
+    "actual": 136
+  },
+  {
+    "scheme": "night",
+    "name": "phone-time",
+    "label": "چرخ ساعت",
+    "prop": "borderRadius",
+    "expected": 18,
+    "actual": 18
+  },
+  {
+    "scheme": "night",
+    "name": "desktop-otp",
+    "label": "خانهٔ کد",
+    "prop": "width",
+    "expected": 52,
+    "actual": 52
+  },
+  {
+    "scheme": "night",
+    "name": "desktop-otp",
+    "label": "خانهٔ کد",
+    "prop": "height",
+    "expected": 62,
+    "actual": 62
+  },
+  {
+    "scheme": "night",
+    "name": "desktop-otp",
+    "label": "خانهٔ کد",
+    "prop": "borderRadius",
+    "expected": 16,
+    "actual": 16
+  },
+  {
+    "scheme": "night",
+    "name": "desktop-today",
+    "label": "دکمهٔ شروع",
+    "prop": "height",
+    "expected": 36,
+    "actual": 36
+  }
+]
