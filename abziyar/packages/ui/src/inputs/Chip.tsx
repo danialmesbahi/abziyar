@@ -1,4 +1,4 @@
-import { Pressable } from 'react-native';
+import { PressFeedback } from '../actions/PressFeedback';
 import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText } from '../primitives/AzText';
@@ -10,7 +10,8 @@ export function Chip({ label, selected, onPress, icon: Icon, disabled, accessibi
   const { c } = useAz();
   const fg = disabled ? c.textDisabled : selected ? c.onPrimary : c.text;
   return (
-    <Pressable
+    <PressFeedback
+      scale={0.96}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
@@ -31,6 +32,6 @@ export function Chip({ label, selected, onPress, icon: Icon, disabled, accessibi
     >
       {Icon ? <Icon size={16} color={selected ? c.onPrimary : disabled ? c.textDisabled : c.accentText} /> : null}
       <AzText variant="subhead" weight={selected ? 600 : 500} style={{ color: fg }} numberOfLines={1}>{label}</AzText>
-    </Pressable>
+    </PressFeedback>
   );
 }

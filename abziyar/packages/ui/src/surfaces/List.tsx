@@ -1,5 +1,6 @@
 import { Children, Fragment, isValidElement, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
+import { clear, PressFeedback } from '../actions/PressFeedback';
 import { CaretLeftIcon, CheckIcon } from 'phosphor-react-native';
 import { radius } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
@@ -85,8 +86,8 @@ export interface ListRowProps {
 export function ListRow({ title, subtitle, value, icon: Icon, lead, titleEnd, end, onPress, chevron, checked, done, selected, strong, destructive, disabled, accessibilityHint }: ListRowProps) {
   const { c } = useAz();
   const showChevron = chevron ?? (!!onPress && checked === undefined && !end);
-  const body = (pressed: boolean) => (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46, paddingVertical: 10, paddingHorizontal: 16, backgroundColor: pressed ? c.fill2 : selected ? c.accentSoft : 'transparent' }}>
+  const body = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46, paddingVertical: 10, paddingHorizontal: 16, backgroundColor: !onPress && selected ? c.accentSoft : undefined }}>
       {done ? <View style={{ minWidth: 30, alignItems: 'center' }}><CheckIcon size={22} color={c.accentText} weight="bold" /></View> : null}
       {lead ?? (Icon ? <View style={{ minWidth: 30, alignItems: 'center' }}><Icon size={22} color={disabled ? c.textDisabled : c.accentText} /></View> : null)}
       <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
@@ -102,17 +103,20 @@ export function ListRow({ title, subtitle, value, icon: Icon, lead, titleEnd, en
       {showChevron ? <CaretLeftIcon size={16} color={c.text3} weight="regular" /> : null}
     </View>
   );
-  if (!onPress) return body(false);
+  if (!onPress) return body;
+  // The row's grey highlight fades in on press (and on hover with a pointer) instead of blinking.
   return (
-    <Pressable
+    <PressFeedback
+      scale={1}
+      style={({ pressed }) => ({ backgroundColor: pressed ? c.fill2 : selected ? c.accentSoft : clear(c.fill2) })}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole={checked !== undefined ? 'radio' : 'button'}
       accessibilityState={{ checked: checked === undefined ? undefined : checked, disabled: !!disabled, selected: !!selected }}
       accessibilityHint={accessibilityHint}
     >
-      {({ pressed }) => body(pressed)}
-    </Pressable>
+      {body}
+    </PressFeedback>
   );
 }
 

@@ -19,6 +19,15 @@ export function Toast({
   const { c } = useAz();
   const [shown, setShown] = useState(true);
   const opacity = useRef(new Animated.Value(0)).current;
+  const native = Platform.OS !== 'web';
+  // Leaves the way it came: fades and drops 12 with the exit curve, then unmounts.
+  const leave = (then?: () => void) =>
+    Animated.timing(opacity, { toValue: 0, duration: duration.base, easing: exitEase, useNativeDriver: native }).start(
+      ({ finished }) => {
+        if (finished) setShown(false);
+        then?.();
+      },
+    );
   useEffect(() => {
     setShown(true);
     opacity.setValue(0);
@@ -51,7 +60,16 @@ export function Toast({
   }, [text, action, opacity]);
   if (!shown) return null;
   return (
-    <Animated.View style={{ opacity }}>
+    <Animated.View
+      style={{
+        opacity,
+        // Rises 16 and grows from 96% as it fades in (board toast: bottom capsule on glass).
+        transform: [
+          { translateY: opacity.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) },
+          { scale: opacity.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) },
+        ],
+      }}
+    >
       <Glass
         radius={radius.pill}
         material="toast"
@@ -72,8 +90,8 @@ export function Toast({
         {action ? (
           <Pressable
             onPress={() => {
-              setShown(false);
               onAction?.();
+              leave();
             }}
             accessibilityRole="button"
             style={{

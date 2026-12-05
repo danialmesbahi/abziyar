@@ -3,6 +3,8 @@ import { Platform, View, type TextStyle } from 'react-native';
 import { WarningIcon } from 'phosphor-react-native';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText } from '../primitives/AzText';
+import { Reveal } from '../primitives/Reveal';
+import { duration } from '@abziyar/tokens/typed';
 
 export interface FieldFrameProps {
   label?: string;
@@ -34,15 +36,20 @@ export function FieldFrame({ desk, label, labelNote, helper, error, warning, chi
       ) : null}
       {children}
       {error ? (
+        // A new message slides in under the field instead of popping (Reveal keys on the text).
+        <Reveal key={'e' + error} offset={-4} time={duration.base}>
         <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }} accessibilityLiveRegion="polite">
           <WarningIcon size={16} color={c.crit} style={{ marginTop: 1 }} />
           <AzText variant="footnote" weight={600} color="crit" style={{ flex: 1 }}>{error}</AzText>
         </View>
+        </Reveal>
       ) : warning ? (
+        <Reveal key={'w' + warning} offset={-4} time={duration.base}>
         <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
           <WarningIcon size={16} color={c.warn} weight="bold" style={{ marginTop: 2 }} />
           <AzText variant="footnote" weight={600} color="warn" style={{ flex: 1 }}>{warning}</AzText>
         </View>
+        </Reveal>
       ) : null}
       {helpers.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>

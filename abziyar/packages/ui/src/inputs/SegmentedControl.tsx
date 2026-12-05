@@ -1,4 +1,7 @@
-import { Pressable, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, View } from 'react-native';
+import { duration } from '@abziyar/tokens/typed';
+import { enterEase, useReducedMotion } from '../theme/Motion';
 import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText } from '../primitives/AzText';
@@ -19,8 +22,36 @@ export interface Segment<K extends string> {
 export function SegmentedControl<K extends string>({ segments, value, onChange, desk }: { segments: Segment<K>[]; value: K; onChange: (k: K) => void; desk?: boolean }) {
   const { c, shadow } = useAz();
   const h = desk ? size.dSegmented : size.segmented;
+  const reduced = useReducedMotion();
+  // One white thumb slides under the chosen segment (physical x from layout, so it is right in RTL too).
+  const [frames, setFrames] = useState<Record<string, { x: number; width: number }>>({});
+  const x = useRef(new Animated.Value(0)).current;
+  const width = useRef(new Animated.Value(0)).current;
+  const placed = useRef(false);
+  const target = frames[value];
+  useEffect(() => {
+    if (!target) return;
+    if (!placed.current || reduced) {
+      placed.current = true;
+      x.setValue(target.x);
+      width.setValue(target.width);
+      return;
+    }
+    const anim = Animated.parallel([
+      Animated.timing(x, { toValue: target.x, duration: duration.base, easing: enterEase, useNativeDriver: false }),
+      Animated.timing(width, { toValue: target.width, duration: duration.base, easing: enterEase, useNativeDriver: false }),
+    ]);
+    anim.start();
+    return () => anim.stop();
+  }, [target?.x, target?.width, reduced, x, width]);
   return (
     <View accessibilityRole="tablist" style={{ height: h, flexDirection: 'row', backgroundColor: c.segTrack, borderRadius: radius.pill, padding: 3, gap: 2 }}>
+      {target ? (
+        <Animated.View
+          pointerEvents="none"
+          style={{ position: 'absolute', top: 3, bottom: 3, left: x, width, borderRadius: radius.pill, backgroundColor: c.segThumb, boxShadow: shadow.seg }}
+        />
+      ) : null}
       {segments.map((s) => {
         const on = s.key === value;
         return (
@@ -32,11 +63,16 @@ export function SegmentedControl<K extends string>({ segments, value, onChange, 
             aria-selected={on}
             accessibilityState={{ selected: on, disabled: !!s.disabled }}
             accessibilityLabel={s.count !== undefined ? `${s.label} ${s.count}` : s.label}
+            onLayout={({ nativeEvent: { layout } }) => {
+              const key = s.key;
+              setFrames((f) => (f[key]?.x === layout.x && f[key]?.width === layout.width ? f : { ...f, [key]: { x: layout.x, width: layout.width } }));
+            }}
             style={{
               flex: 1,
               borderRadius: radius.pill,
-              backgroundColor: on ? c.segThumb : 'transparent',
-              boxShadow: on ? shadow.seg : undefined,
+              // Until the layout is known the chosen segment paints its own thumb, so the first frame is never empty.
+              backgroundColor: on && !target ? c.segThumb : 'transparent',
+              boxShadow: on && !target ? shadow.seg : undefined,
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
