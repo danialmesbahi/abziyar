@@ -1,9 +1,10 @@
 import { formatIranMobile, toPersianDigits } from '@abziyar/domain';
 import { duration } from '@abziyar/tokens/typed';
-import { AzText, BackButton, Button, Reveal, TopBar, TextField } from '@abziyar/ui';
+import { AzText, BackButton, Button, Reveal, TopBar, TextField, useAz } from '@abziyar/ui';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, View, useWindowDimensions } from 'react-native';
+import { CheckCircleIcon } from 'phosphor-react-native';
 import { useSession } from '@/auth/session';
 import { AuthFrame, RememberBrowser } from '@/components/auth-frame';
 import { OtpInput } from '@/components/otp-input';
@@ -32,6 +33,8 @@ export function VerifyScreen(props: Challenge & { onChangeNumber?: () => void })
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const { c } = useAz();
   const [spent, setSpent] = useState(false);
   const [resendAt, setResendAt] = useState(() => Date.now() + props.resendIn * 1000);
   const [now, setNow] = useState(() => Date.now());
@@ -52,6 +55,10 @@ export function VerifyScreen(props: Challenge & { onChangeNumber?: () => void })
         signal: request.signal,
         body: { challengeId, code: value, deviceLabel: 'abziyar-app' },
       });
+      if (request.signal.aborted) return;
+      // A short beat of «ورود موفق بود» before the app opens, so the person sees the code was right.
+      setSignedIn(true);
+      await new Promise((done) => setTimeout(done, 650));
       if (!request.signal.aborted) await signIn(tokens);
     } catch (e) {
       if (request.signal.aborted) return;
@@ -141,14 +148,31 @@ export function VerifyScreen(props: Challenge & { onChangeNumber?: () => void })
           length={LENGTH}
           value={code}
           error={!!error}
-          disabled={busy || spent}
-          checking={busy && code.length === LENGTH}
+          disabled={busy || spent || signedIn}
+          checking={(busy && code.length === LENGTH) || signedIn}
           onChange={(v) => {
             setCode(v);
             setError(null);
             if (v.length === LENGTH) verify(v);
           }}
         />
+        {!error && (signedIn || (busy && code.length === LENGTH)) ? (
+          <Reveal key={signedIn ? 'in' : 'checking'} offset={-4} time={duration.base}>
+            <View
+              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+              accessibilityLiveRegion="polite"
+            >
+              {signedIn ? (
+                <CheckCircleIcon size={18} weight="fill" color={c.ok} />
+              ) : (
+                <ActivityIndicator size="small" color={c.text2} />
+              )}
+              <AzText variant="footnote" weight={600} color={signedIn ? 'ok' : 'text2'}>
+                {signedIn ? 'ورود موفق بود' : 'در حال ورود…'}
+              </AzText>
+            </View>
+          </Reveal>
+        ) : null}
         {error ? (
           <AzText
             variant="footnote"
