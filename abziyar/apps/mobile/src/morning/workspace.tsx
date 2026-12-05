@@ -840,7 +840,8 @@ export function MorningWorkspace({
             )}
             {page === 'today' && !view.day && (dayReport.report?.closure
               ? <ClosedDay report={dayReport.report}/>
-              : <Button kind="secondary" size={wide?'desk':'lg'} label="پایان ثبت امروز" onPress={()=>{dayReport.refresh();patch({closing:true});}}/>)}
+              // پ-۱ note 5: a secondary 44 pt button at the foot of the page, after a flexible spacer.
+              : <>{!wide && <View style={{ flexGrow: 1 }} />}<Button kind="secondary" size={wide?'desk':'md'} full={!wide} label="پایان ثبت امروز" onPress={()=>{dayReport.refresh();patch({closing:true});}}/></>)}
             {(page === 'entry' || reviewDialog) && pond && (
               <>
                 {!wide && (

@@ -69,7 +69,7 @@
       393,
       798
      ],
-     "differingPixels": 24210,
+     "differingPixels": 17073,
      "totalPixels": 313614
     },
     "night": {
@@ -82,7 +82,7 @@
       393,
       798
      ],
-     "differingPixels": 19079,
+     "differingPixels": 12027,
      "totalPixels": 313614
     }
    },
@@ -429,7 +429,7 @@
       768,
       970
      ],
-     "differingPixels": 103904,
+     "differingPixels": 91814,
      "totalPixels": 744960
     },
     "night": {
@@ -442,7 +442,7 @@
       768,
       970
      ],
-     "differingPixels": 104273,
+     "differingPixels": 92184,
      "totalPixels": 744960
     }
    },
@@ -482,6 +482,5 @@
    }
   }
  ],
- "commit": "39ec282",
- "note": "Scoped run (pnpm design:check), Chromium, sample fixture day 2026-10-28."
+ "note": "Scoped run (pnpm design:check), Chromium, sample fixture day 2026-10-28, after the end-of-day button fix."
 }
