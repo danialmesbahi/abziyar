@@ -4,6 +4,7 @@ import { radius, size } from '@abziyar/tokens/typed';
 import { FormPageModal } from '@/utils/form-page-modal';
 import {
   AzText,
+  Collapsible,
   FieldFrame,
   GlassButton,
   Button,
@@ -221,7 +222,7 @@ export function PondSurvival({
     </View>
   );
   const date = (
-    <View style={{ gap: 8 }}>
+    <View>
       {wide ? (
         // Desktop board ک۱۰-۳: the date is a field beside «درصد زنده», same label line and 36 height.
         <FieldFrame desk label="تاریخ">
@@ -251,8 +252,8 @@ export function PondSurvival({
           />
         </ListGroup>
       )}
-      {editingDay && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <Collapsible open={editingDay} space={8}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
           <Button
             kind="secondary"
             size="sm"
@@ -269,7 +270,7 @@ export function PondSurvival({
           />
           <Button kind="plain" size="sm" label="تأیید تاریخ" onPress={() => setEditingDay(false)} />
         </View>
-      )}
+      </Collapsible>
     </View>
   );
   const submit = (

@@ -8,7 +8,7 @@ export { faDigits, rtlRun, latinDigits, formatNumber, parseNumber, cleanNumberIn
 export { AzText, textStyle, type AzTextProps, type TypeVariant } from './primitives/AzText';
 export { GlassScene } from './primitives/GlassScene';
 export { Glass, type GlassProps } from './primitives/Glass';
-export { Reveal, useShake, usePop } from './primitives/Reveal';
+export { Reveal, Collapsible, useShake, usePop } from './primitives/Reveal';
 export { ring, shadowList, splitShadow } from './primitives/shadow';
 export type { AzIcon, IconWeight } from './primitives/icon';
 
