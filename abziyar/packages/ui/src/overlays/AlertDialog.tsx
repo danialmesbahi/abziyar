@@ -47,39 +47,54 @@ export function AlertPanel({
 }) {
   const { c, shadow } = useAz();
   const wide = useWindowDimensions().width >= 840;
+  // Desktop follows board `.d-modal`: title and buttons at the start (right), the decision first, 36 buttons.
+  const ordered = wide ? [...actions].sort((a, b) => +((a.style ?? 'default') === 'default') - +((b.style ?? 'default') === 'default')) : actions;
   return (
     <View
       accessibilityRole="alert"
       style={{
         width: wide ? 440 : 300,
         maxWidth: '100%',
-        backgroundColor: c.raised,
+        backgroundColor: wide ? c.surface : c.raised,
         borderRadius: radius.xl,
-        paddingTop: 24,
-        paddingHorizontal: 20,
-        paddingBottom: 20,
+        paddingTop: wide ? 0 : 24,
+        paddingHorizontal: wide ? 0 : 20,
+        paddingBottom: wide ? 0 : 20,
         boxShadow: shadow['3'],
+        overflow: 'hidden',
       }}
     >
-      <View style={{ paddingHorizontal: 4, paddingBottom: 12, gap: 4 }}>
-        <AzText variant="headline" align="center" style={{ lineHeight: 24 }}>
-          {title}
-        </AzText>
-        {message ? (
-          <AzText variant="subhead" color="text2" align="center" style={{ lineHeight: 24 }}>
-            {message}
+      {wide ? (
+        <>
+          <AzText variant="headline" style={{ fontSize: 19, lineHeight: 28, paddingTop: 22, paddingHorizontal: 24, paddingBottom: 8 }}>
+            {title}
           </AzText>
-        ) : null}
-      </View>
+          {message ? (
+            <AzText variant="subhead" color="text2" style={{ lineHeight: 25.5, paddingTop: 8, paddingHorizontal: 24, paddingBottom: 16 }}>
+              {message}
+            </AzText>
+          ) : null}
+        </>
+      ) : (
+        <View style={{ paddingHorizontal: 4, paddingBottom: 12, gap: 4 }}>
+          <AzText variant="headline" align="center" style={{ lineHeight: 24 }}>
+            {title}
+          </AzText>
+          {message ? (
+            <AzText variant="subhead" color="text2" align="center" style={{ lineHeight: 24 }}>
+              {message}
+            </AzText>
+          ) : null}
+        </View>
+      )}
       <View
-        style={{
-          gap: 8,
-          flexDirection: wide ? 'row' : 'column',
-          justifyContent: wide ? 'flex-end' : undefined,
-          flexWrap: wide ? 'wrap' : undefined,
-        }}
+        style={
+          wide
+            ? { gap: 8, flexDirection: 'row', flexWrap: 'wrap', paddingTop: 14, paddingHorizontal: 24, paddingBottom: 20 }
+            : { gap: 8 }
+        }
       >
-        {actions.map((a) => {
+        {ordered.map((a) => {
           const st = a.style ?? 'default';
           const solid = st === 'primary' || st === 'destructivePrimary';
           const bg = st === 'primary' ? c.primary : st === 'destructivePrimary' ? c.danger : c.control;
@@ -89,8 +104,9 @@ export function AlertPanel({
               key={a.label}
               onPress={a.onPress}
               accessibilityRole="button"
+              accessibilityLabel={a.label}
               style={({ pressed }) => ({
-                height: 44,
+                height: wide ? 36 : 44,
                 borderRadius: radius.pill,
                 backgroundColor:
                   pressed && st === 'primary'
@@ -101,10 +117,15 @@ export function AlertPanel({
                 boxShadow: solid ? undefined : ring(1, c.controlLine),
                 alignItems: 'center',
                 justifyContent: 'center',
-                paddingHorizontal: 12,
+                paddingHorizontal: wide ? 16 : 12,
               })}
             >
-              <AzText variant="callout" weight={500} align="center" style={{ color: fg, lineHeight: 22 }}>
+              <AzText
+                variant="callout"
+                weight={500}
+                align="center"
+                style={{ color: fg, lineHeight: wide ? 20 : 22, fontSize: wide ? 14 : 16 }}
+              >
                 {a.label}
               </AzText>
             </PressFeedback>

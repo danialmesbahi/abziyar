@@ -168,15 +168,22 @@ export function AccountMenu({
       <AlertDialog
         visible={confirm}
         title={pending?.total ? faDigits(pending.total) + ' ثبت هنوز ارسال نشده' : 'خروج از حساب؟'}
+        // Board ع۱-۳ copy. Its «اول ارسال کن، بعد خروج» needs a send-everything step that does not exist yet (open item).
         message={
           pending?.total
-            ? 'ثبت‌ها روی این دستگاه برای همین حساب می‌مانند و پس از ورود دوباره ارسال می‌شوند.'
+            ? 'اگر حالا خارج شوید، این ' + faDigits(pending.total) +
+              ' ثبت روی همین گوشی می‌مانند و تا شما دوباره با همین حساب وارد نشوید، به صاحب مزرعه نمی‌رسند.'
             : undefined
         }
         onDismiss={() => setConfirm(false)}
         actions={[
+          {
+            label: pending?.total ? 'خروج، ' + faDigits(pending.total) + ' ثبت روی گوشی می‌ماند' : 'خروج از حساب',
+            // ع۱-۳ draws the queue-keeping exit as a plain capsule.
+            style: pending?.total ? 'default' : 'destructive',
+            onPress: signOut,
+          },
           { label: 'ماندن در حساب', style: 'default', onPress: () => setConfirm(false) },
-          { label: 'خروج از حساب', style: 'destructive', onPress: signOut },
         ]}
       />
     </View>
