@@ -345,7 +345,7 @@ export function PondSurvival({
             <Screen
               top={<TopBar title={title} start={<GlassButton label="انصراف" showLabel onPress={cancel} />} />}
               footer={
-                <View style={{ gap: 6, paddingBottom: 4 }}>
+                <View style={{ gap: 6 }}>
                   {caption}
                   {submit}
                 </View>

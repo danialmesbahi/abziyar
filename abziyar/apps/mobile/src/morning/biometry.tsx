@@ -276,9 +276,10 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue, 
           <Screen
             top={<TopBar title={title} start={<BackButton label="انصراف" onPress={dismiss} />} />}
             footer={
-              <View style={{ gap: 4 }}>
-                {submitButton}
+              // Board `.p-cta`: the note (`.cta-sub`) above the button, 6 apart.
+              <View style={{ gap: 6 }}>
                 {caption}
+                {submitButton}
               </View>
             }
             bottomSpace={16}

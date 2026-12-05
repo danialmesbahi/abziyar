@@ -45,7 +45,7 @@ export function FieldFrame({ desk, label, labelNote, helper, error, warning, chi
         </View>
       ) : null}
       {helpers.length ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
           {helpers.map((h, i) => (typeof h === 'string' ? <AzText key={i} variant="footnote" color="text2" style={desk ? { lineHeight: 24 } : undefined}>{h}</AzText> : <View key={i}>{h}</View>))}
         </View>
       ) : null}

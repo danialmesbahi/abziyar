@@ -138,6 +138,8 @@ export function SheetPanel({
           keyboardShouldPersistTaps="handled"
           style={{ flexGrow: height == null ? 0 : 1, flexShrink: 1 }}
           contentContainerStyle={{
+            // A fixed-height sheet lets a `flexGrow` spacer pin its action to the bottom (board `.sh-body > .grow`).
+            flexGrow: height == null ? 0 : 1,
             gap: 16,
             paddingHorizontal: 16,
             paddingBottom: 30 + Math.max(0, insets.bottom - 34),
@@ -148,7 +150,8 @@ export function SheetPanel({
             <AzText
               variant="footnote"
               color="text2"
-              style={{ paddingHorizontal: 16, marginTop: -8, lineHeight: 19 }}
+              // Board `.sh-body > .t-foot`: full body width, the body's 16 gap, 20 line height.
+              style={{ lineHeight: 20 }}
             >
               {footnote}
             </AzText>
@@ -184,29 +187,26 @@ function SheetAction({
   onPress?: () => void;
 }) {
   const { c } = useAz();
-  return (
-    <PressFeedback
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      disabled={disabled}
-      onPress={onPress}
-      style={{
-        height: 44,
-        minWidth: 44,
-        paddingHorizontal: 14,
-        justifyContent: 'center',
-        alignItems: 'center',
-        borderRadius: radius.pill,
-        backgroundColor: strong ? c.primary : c.glassTint,
-      }}
+  const text = (
+    <AzText
+      variant="headline"
+      weight={strong ? 600 : 500}
+      style={{ color: disabled ? c.textDisabled : strong ? c.onPrimary : c.text }}
     >
-      <AzText
-        variant="headline"
-        weight={strong ? 600 : 500}
-        style={{ color: disabled ? c.textDisabled : strong ? c.onPrimary : c.text }}
-      >
-        {label}
-      </AzText>
+      {label}
+    </AzText>
+  );
+  const box = { height: 44, minWidth: 44, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center' } as const;
+  // Board `.sh-head .hf-gbtn`: cancel is the same white glass capsule as the top-bar buttons; confirm is solid primary.
+  return (
+    <PressFeedback accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress}>
+      {strong ? (
+        <View style={[box, { borderRadius: radius.pill, backgroundColor: c.primary }]}>{text}</View>
+      ) : (
+        <Glass radius={radius.pill}>
+          <View style={box}>{text}</View>
+        </Glass>
+      )}
     </PressFeedback>
   );
 }

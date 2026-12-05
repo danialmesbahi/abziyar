@@ -494,7 +494,7 @@ export function MorningWorkspace({
       }
     />
   );
-  const reviewFooter = <View style={{ gap: 8 }}>
+  const reviewFooter = <View style={{ gap: 6 }}>
     {!!remaining.length && <AzText variant="footnote" color="text2" align="center">
                   {(remaining.length === 1 ? 'استخر ' : 'استخرهای ') + remaining.map(p => faDigits(p.label)).join('، ') + (remaining.length === 1 ? ' هنوز مانده است.' : ' هنوز مانده‌اند.')}
                 </AzText>}

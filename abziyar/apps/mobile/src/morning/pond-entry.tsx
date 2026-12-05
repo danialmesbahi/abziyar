@@ -1,4 +1,5 @@
 import {
+  Chip,
   AlertDialog,
   AzText,
   Banner,
@@ -62,6 +63,9 @@ type Props = {
   skipOpen: boolean;
   closeSkip: () => void;
 };
+/** Board time chips write the hour without a leading zero: «۶:۱۰». */
+const clockLabel = (time: string) => faDigits(time.replace(/^0(?=\d:)/, ''));
+
 export function PondEntry({
   timeOpen,
   setTimeOpen,
@@ -298,13 +302,15 @@ export function PondEntry({
           helper={
             wide
               ? undefined
-              : help +
-                ' · ' +
-                (oxygen
-                  ? threshold === null
-                    ? 'آستانه تعیین نشده'
-                    : 'هشدار زیر ' + formatNumber(threshold, { decimals: 1 })
-                  : 'عادی ۲۰ تا ۳۵')
+              : // Board `.helper`: two spans 16 apart, no separator.
+                [
+                  help,
+                  oxygen
+                    ? threshold === null
+                      ? 'آستانه تعیین نشده'
+                      : 'هشدار زیر ' + formatNumber(threshold, { decimals: 1 })
+                    : 'عادی ۲۰ تا ۳۵',
+                ]
           }
           trailing={
             wide &&
@@ -380,7 +386,7 @@ export function PondEntry({
       maxLength={5}
       ltr
       onChangeText={(s) => {
-        const next: Form = { ...form, time: latinDigits(s), lastField: 'time' };
+        const next: Form = { ...form, time: latinDigits(s), lastField: 'time', manualTime: true };
         setForm(next);
         onDraft(next);
       }}
@@ -463,34 +469,20 @@ export function PondEntry({
               accessibilityRole="button"
               accessibilityLabel={'استخر ' + faDigits(pond.label) + '، انتخاب استخر'}
               onPress={choosePond}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}
+              hitSlop={4}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 }}
             >
               <AzText variant="title2" style={{ fontSize: 28, lineHeight: 36 }}>
                 {'استخر ' + faDigits(pond.label)}
               </AzText>
               <CaretDownIcon size={16} color={ink} />
             </Pressable>
-            <Pressable
-              accessibilityRole="button"
+            <Chip
               accessibilityLabel="ساعت اندازه‌گیری"
+              icon={ClockIcon}
               onPress={selectTime}
-              style={{
-                minHeight: 36,
-                paddingHorizontal: 12,
-                borderRadius: 24,
-                borderWidth: 1,
-                borderColor: c.controlLine,
-                backgroundColor: c.surface,
-                flexDirection: 'row',
-                gap: 6,
-                alignItems: 'center',
-              }}
-            >
-              <ClockIcon size={16} color={c.accentText} />
-              <AzText variant="footnote">
-                {faDigits(form.time || now()) + (form.time ? '' : '، الان')}
-              </AzText>
-            </Pressable>
+              label={clockLabel(form.time || now()) + (form.manualTime || saved ? '' : '، الان')}
+            />
           </View>
         )}
         {skip && wide ? (
@@ -581,7 +573,7 @@ export function PondEntry({
           doneDisabled={!validTime}
           onDone={() => {
             if (validTime) {
-              update({ ...form, time: draftTime });
+              update({ ...form, time: draftTime, manualTime: true });
               setTimeOpen(false);
             }
           }}

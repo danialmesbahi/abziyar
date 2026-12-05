@@ -69,6 +69,8 @@ export type Form = {
   oxygen: string;
   temp: string;
   time: string;
+  /** The time was picked by hand, so the chip drops «، الان». */
+  manualTime?: boolean;
   reason?: SkipReason;
   note: string;
   oxygenAlert?: { value: number; time: string; action: 'started' | 'later'; actionAt?: string };

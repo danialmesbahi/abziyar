@@ -109,7 +109,7 @@ async function fixture(req, res, url, inventory) {
         id: ids(10 + n),
         cycleId: ids(20 + n),
         label: String(n),
-        previous: { day: dayAt(Date.now() - 86400000), oxygen: 5.2, temp: 28.1 },
+        previous: { day: dayAt(Date.now() - 86400000), oxygen: 5.2, temp: 28.1, oxygenSlot: 'morning', tempSlot: 'morning' },
       })),
     });
   }

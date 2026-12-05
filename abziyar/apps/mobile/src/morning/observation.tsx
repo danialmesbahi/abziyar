@@ -62,7 +62,7 @@ export function PondObservation({ kind, pond, report, onSave, onClose }: Props) 
         'ناممکن بالای ۱۰۰',
       ];
   const unit = loss ? ' تلفات' : '٪ تعویض آب';
-  const caption = 'بعد از ثبت، فقط صاحب مزرعه می‌تواند اصلاح کند.';
+  const caption = 'بعد از ثبت، فقط صاحب مزرعه می‌تواند اصلاح کند';
   const cancel = () => {
     if (!lock.current) onClose();
   };
@@ -159,11 +159,12 @@ export function PondObservation({ kind, pond, report, onSave, onClose }: Props) 
           </View>
         </>
       ) : (
-        <View style={{ gap: 4 }}>
-          {submit}
+        // Board ک۴-۱ `.p-cta`: the note above the button, 6 apart.
+        <View style={{ gap: 6 }}>
           <AzText variant="footnote" color="text2" align="center">
             {caption}
           </AzText>
+          {submit}
         </View>
       )}
     </>

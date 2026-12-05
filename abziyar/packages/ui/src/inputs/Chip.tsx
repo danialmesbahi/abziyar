@@ -6,7 +6,7 @@ import { ring } from '../primitives/shadow';
 import type { AzIcon } from '../primitives/icon';
 
 /** Filter / choice chip, 36 high (touch area 48). Selected = solid primary with a white label. */
-export function Chip({ label, selected, onPress, icon: Icon, disabled }: { label: string; selected?: boolean; onPress?: () => void; icon?: AzIcon; disabled?: boolean }) {
+export function Chip({ label, selected, onPress, icon: Icon, disabled, accessibilityLabel }: { label: string; selected?: boolean; onPress?: () => void; icon?: AzIcon; disabled?: boolean; accessibilityLabel?: string }) {
   const { c } = useAz();
   const fg = disabled ? c.textDisabled : selected ? c.onPrimary : c.text;
   return (
@@ -14,6 +14,7 @@ export function Chip({ label, selected, onPress, icon: Icon, disabled }: { label
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected: !!selected, disabled: !!disabled }}
       hitSlop={{ top: 6, bottom: 6, left: 2, right: 2 }}
       style={({ pressed }) => ({

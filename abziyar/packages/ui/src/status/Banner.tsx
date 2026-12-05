@@ -61,7 +61,8 @@ export function Banner({
         alignItems: 'flex-start',
       }}
     >
-      <Icon size={24} color={col} weight={kind === 'info' ? 'regular' : 'fill'} />
+      {/* Board `.p-banner .ic`: the regular (outline) icon for every kind. */}
+      <Icon size={24} color={col} weight="regular" />
       <View style={{ flex: 1, minWidth: 0 }}>
         <AzText
           variant="callout"

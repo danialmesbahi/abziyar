@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -11,6 +12,27 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassSurface } from '../primitives/GlassScene';
 import { useAz } from '../theme/ThemeProvider';
+
+/**
+ * Space under a bottom action: 16 above the keyboard while it is open, otherwise 16 above the home indicator
+ * (board `.p-cta`). Phone-width web has no inset, so it reserves the 34 home-indicator band itself, as the tab bar
+ * does, on a full-height screen; a short one means the keyboard has the bottom. No change on blur, so a button
+ * never jumps under the finger.
+ */
+function useFooterBottom(insetBottom: number, width: number, height: number) {
+  const [keyboard, setKeyboard] = useState(false);
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', () => setKeyboard(true));
+    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setKeyboard(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  if (Platform.OS === 'web') return 16 + (width < 600 && height >= 640 ? Math.max(insetBottom, 34) : insetBottom);
+  return 16 + (keyboard ? 0 : insetBottom);
+}
 
 /**
  * Phone screen background: bg-tint at the top fading to bg by 300, so the glass bars have something to refract.
@@ -41,7 +63,8 @@ export function Screen({
 }) {
   const { c } = useAz();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const footerBottom = useFooterBottom(insets.bottom, width, height);
   const bg = grey ? undefined : `linear-gradient(180deg, ${c.bgTint} 0px, ${c.bg} ${gradientHeight}px)`;
   const pad: StyleProp<ViewStyle> = [
     // flexGrow: a short page fills the screen like .p-content (flex: 1), so a spacer can push an action to the bottom.
@@ -80,7 +103,7 @@ export function Screen({
               alignSelf: 'center',
               paddingHorizontal: 16,
               paddingTop: 8,
-              paddingBottom: Math.max(12, insets.bottom),
+              paddingBottom: footerBottom,
               backgroundColor: c.bg,
             }}
           >

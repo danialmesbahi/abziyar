@@ -49,7 +49,7 @@ export function DayCloseScreen({
   );
   const lockNote = (
     <AzText variant="footnote" color="text2" align={wide ? undefined : 'center'}>
-      روز بسته‌شده دوباره باز نمی‌شود.
+      روز بسته‌شده دوباره باز نمی‌شود
     </AzText>
   );
   const names = (ids: string[]) => {
@@ -67,9 +67,10 @@ export function DayCloseScreen({
       footer={
         !wide &&
         action && (
-          <View style={{ gap: 4 }}>
-            {action}
+          // Board ک۷-۱ `.p-cta`: the note sits above the button, 6 apart.
+          <View style={{ gap: 6 }}>
             {lockNote}
+            {action}
           </View>
         )
       }

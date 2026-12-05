@@ -15,7 +15,8 @@ const { captureRole, captureMeal } = require('./design-role-flows.cjs');
 const args = process.argv.slice(2);
 const scoped = args[0] === '--scoped';
 if (scoped) args.shift();
-const [dist, output, project = path.resolve(__dirname, '../../../..')] = args;
+const [dist, output, projectArg = path.resolve(__dirname, '../../../..')] = args;
+const project = path.resolve(projectArg);
 const reference = path.join(project, 'product/design/final-ui/all-flows/final-ui-all.html');
 const comparisons = [
   ['ک۱-۲', 'phone-login'],
