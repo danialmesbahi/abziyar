@@ -24,6 +24,7 @@ const comparisons = [
   ['ک۱-۴', 'phone-farms'],
   ['ک۱-۸', 'desktop-otp'],
   ['پ-۱', 'phone-today'],
+  ['پ-۲', 'phone-midday'],
   ['ن۱-۱', 'tablet-today'],
   ['ن۱-۲', 'tablet-entry'],
   ['ن۱-۳', 'tablet-owner-today'],

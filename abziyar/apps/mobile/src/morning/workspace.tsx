@@ -53,7 +53,7 @@ import { MealRound, useMealReceipts } from '@/inventory/meal-round';
 import { Inventory, useWarmInventory } from '@/inventory/inventory';
 import { DailyRecords } from './daily-records';
 import { PageSkeleton } from '@/components/page-skeleton';
-import { AccountMenu, AccountProfile, appVersion, Support } from './account';
+import { AccountMenu, AccountProfile, appVersion, pendingCounts, Support } from './account';
 import { useDayReport } from './use-day-report';
 import { ClosedDay, DayCloseScreen } from './day-close';
 import { PondObservation } from './observation';
@@ -178,6 +178,21 @@ export function MorningWorkspace({
       }),
     [registerGuard, loaded, state.unsaved, view.farm, view.day, view.slot],
   );
+  // Everything still on this device (round, meals, pond records, stock), for the offline line on «امروز».
+  const [queued, setQueued] = useState(0);
+  const [offlineAt, setOfflineAt] = useState<string | null>(null);
+  useEffect(() => setOfflineAt((v) => (state.connected ? null : v ?? new Date().toISOString())), [state.connected]);
+  useEffect(() => {
+    if (state.connected) return;
+    let active = true;
+    const update = () => void pendingCounts(user, farm.id, view.day ?? '').then((v) => active && setQueued(v.total)).catch(() => {});
+    update();
+    const timer = setInterval(update, 5000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [state.connected, user, farm.id, view.day]);
   if (!loaded)
     return (
       <Screen maxWidth={640}>
@@ -474,7 +489,12 @@ export function MorningWorkspace({
     Keyboard.dismiss();
     setShowPonds(true);
   };
-  const syncText = !state.connected
+  // پ-۲: offline with records still on this device shows how many wait and «ارسال» (opens the sync status page).
+  const offlineCount = Math.max(waiting, queued);
+  const offlineQueue = !state.connected && offlineCount > 0;
+  const syncText = offlineQueue
+    ? 'آفلاین' + (offlineAt ? ' از ' + clockOf(offlineAt) : '') + ' | ' + faDigits(offlineCount) + ' ثبت در صف ارسال'
+    : !state.connected
     ? 'اتصال قطع است. پیش‌نویس در این مرورگر می‌ماند.'
     : rejected
       ? faDigits(rejected) + ' ثبت نیاز به اصلاح دارد'
@@ -493,6 +513,7 @@ export function MorningWorkspace({
     <SyncBar
       state={!state.connected ? 'offline' : rejected ? 'failed' : waiting ? 'sending' : 'sent'}
       text={syncText}
+      {...(offlineQueue && destination !== 'sync' ? { action: 'ارسال', onAction: () => setDestination('sync') } : {})}
     />
   );
   const header = wide ? undefined : page === 'today' ? (

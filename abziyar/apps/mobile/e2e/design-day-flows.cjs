@@ -166,6 +166,11 @@ async function captureQueuedLogout(page, shot) {
   await shot('phone-logout-pending');
   await button('ماندن در حساب').click();
   await page.getByText('۶ در صف', { exact: true }).waitFor();
+  // پ-۲: the same offline phone back on «امروز» mid-morning, with its queue and the open alert.
+  await page.clock.setSystemTime(new Date('2026-10-28T10:52:00+03:30'));
+  await tab('امروز').click();
+  await page.getByText(/ثبت در صف ارسال/).first().waitFor();
+  await shot('phone-midday');
 }
 
 async function captureSurvival(page, wide, shot, verify, missing) {

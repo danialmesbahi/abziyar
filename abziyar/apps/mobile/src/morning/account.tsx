@@ -52,7 +52,7 @@ function Avatar({ large = false }: { large?: boolean }) {
   );
 }
 
-async function pendingCounts(user: string, farm: string, day: string) {
+export async function pendingCounts(user: string, farm: string, day: string) {
   const result = { total: 0, today: 0 };
   for (const key of await keys('round:' + user + ':' + farm + ':')) {
     const round = await read<Round>(key);
