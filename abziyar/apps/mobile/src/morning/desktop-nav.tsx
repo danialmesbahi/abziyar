@@ -44,6 +44,9 @@ export const destinationTitle = {
   account: 'حساب کاربری',
   alerts: 'اعلان‌ها',
 };
+// Web only: the hover tint fades in instead of snapping (react-native-web passes these through to CSS).
+const hoverFade = { transitionProperty: 'background-color', transitionDuration: '150ms' } as object;
+
 export function DesktopNav({
   farm,
   person,
@@ -70,7 +73,8 @@ export function DesktopNav({
         disabled={!d}
         accessibilityState={{ selected: on, disabled: !d }}
         onPress={() => d && open(d)}
-        style={{
+        style={({ hovered, pressed }: { hovered?: boolean; pressed?: boolean }) => ({
+          ...hoverFade,
           outlineColor: c.focus,
           height: 40,
           paddingHorizontal: 12,
@@ -78,8 +82,8 @@ export function DesktopNav({
           borderRadius: 12,
           flexDirection: 'row',
           alignItems: 'center',
-          backgroundColor: on ? c.glassTint : 'transparent',
-        }}
+          backgroundColor: on ? c.glassTint : d && (hovered || pressed) ? c.fill1 : 'transparent',
+        })}
       >
         <Icon size={20} weight={on ? 'fill' : 'regular'} color={on ? c.accentText : c.text2} />
         <AzText variant="dBody" color={d ? 'text' : 'text3'} weight={on ? 600 : 400}>
@@ -171,14 +175,17 @@ export function DesktopNav({
           accessibilityRole="button"
           accessibilityLabel="حساب کاربری"
           onPress={() => open('account')}
-          style={{
+          style={({ hovered, pressed }: { hovered?: boolean; pressed?: boolean }) => ({
+            ...hoverFade,
+            borderRadius: 12,
+            backgroundColor: hovered || pressed ? c.fill1 : 'transparent',
             height: 44,
             flex: 1,
             flexDirection: 'row',
             alignItems: 'center',
             gap: 8,
             paddingHorizontal: 8,
-          }}
+          })}
         >
           <UserCircleIcon size={22} color={c.text2} />
           <AzText variant="dBody" weight={600}>
@@ -189,7 +196,15 @@ export function DesktopNav({
           accessibilityRole="button"
           accessibilityLabel="اعلان‌ها"
           onPress={() => open('alerts')}
-          style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+          style={({ hovered, pressed }: { hovered?: boolean; pressed?: boolean }) => ({
+            ...hoverFade,
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: hovered || pressed ? c.fill1 : 'transparent',
+          })}
         >
           <BellIcon size={22} color={c.text2} />
         </Pressable>
