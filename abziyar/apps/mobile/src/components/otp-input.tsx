@@ -1,8 +1,9 @@
 import { toAsciiDigits, toPersianDigits } from '@abziyar/domain';
-import { radius } from '@abziyar/tokens/typed';
-import { AzText, ring, useAz } from '@abziyar/ui';
+import { duration, radius } from '@abziyar/tokens/typed';
+import { AzText, ring, useAz, useReducedMotion, useShake } from '@abziyar/ui';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { Platform, StyleSheet, TextInput, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { signalFeedback } from '@/morning/feedback';
 import { noBrowserOutline } from '@/theme/web';
 
 type Props = {
@@ -11,6 +12,8 @@ type Props = {
   onChange: (v: string) => void;
   error?: boolean;
   disabled?: boolean;
+  /** The full code is being checked: the boxes ripple left to right until the answer. */
+  checking?: boolean;
 };
 
 /**
@@ -18,8 +21,62 @@ type Props = {
  * Android SMS retriever hint) fills all boxes at once. Boxes read left to
  * right like the number in the SMS.
  */
-export function OtpInput({ length, value, onChange, error, disabled }: Props) {
+export function OtpInput({ length, value, onChange, error, disabled, checking }: Props) {
   const { c } = useAz();
+  const reduced = useReducedMotion();
+  const scales = useRef(Array.from({ length }, () => new Animated.Value(1))).current;
+  const { shake, style: shaking } = useShake();
+  const typed = useRef(value.length);
+  // Scale styles exist only while a box moves, so resting boxes render exactly as designed.
+  const [moving, setMoving] = useState(0);
+  const run = (anim: Animated.CompositeAnimation) => {
+    setMoving((n) => n + 1);
+    anim.start(() => setMoving((n) => n - 1));
+    return anim;
+  };
+  // Each new digit lands with a small pop in its box.
+  useEffect(() => {
+    const grew = value.length > typed.current;
+    typed.current = value.length;
+    const cell = scales[value.length - 1];
+    if (!grew || reduced || !cell) return;
+    cell.setValue(0.86);
+    // A short timed overshoot rather than a spring: same feel, but it ends on time.
+    run(
+      Animated.timing(cell, {
+        toValue: 1,
+        duration: duration.base,
+        easing: Easing.out(Easing.back(2.4)),
+        useNativeDriver: false,
+      }),
+    );
+  }, [value, reduced, scales]);
+  // A wrong code shakes the row with a warning tap.
+  useEffect(() => {
+    if (!error) return;
+    shake();
+    signalFeedback('warning');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [error]);
+  useEffect(() => {
+    if (!checking || reduced) return;
+    const wave = Animated.loop(
+      Animated.stagger(
+        70,
+        scales.map((v) =>
+          Animated.sequence([
+            Animated.timing(v, { toValue: 1.07, duration: duration.fast, easing: Easing.out(Easing.quad), useNativeDriver: false }),
+            Animated.timing(v, { toValue: 1, duration: duration.base, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+          ]),
+        ),
+      ),
+    );
+    run(wave);
+    return () => {
+      wave.stop();
+      scales.forEach((v) => v.setValue(1));
+    };
+  }, [checking, reduced, scales]);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const reported = useRef('');
   useEffect(() => {
@@ -32,15 +89,15 @@ export function OtpInput({ length, value, onChange, error, disabled }: Props) {
   const boxes = Array.from({ length }, (_, i) => value[i] ?? '');
   return (
     <View style={styles.wrap}>
-      <View
+      <Animated.View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={[styles.row, { gap: 10 }]}
+        style={[styles.row, { gap: 10 }, shaking]}
       >
         {boxes.map((d, i) => {
           const active = !disabled && focused && i === Math.min(value.length, length - 1);
           return (
-            <View
+            <Animated.View
               key={i}
               testID={'otp-cell-' + i}
               style={[
@@ -49,17 +106,18 @@ export function OtpInput({ length, value, onChange, error, disabled }: Props) {
                   borderRadius: radius.tile,
                   backgroundColor: c.control,
                   // inset ring like every field of the design system: 2px red on a wrong code, 2px focus on the next box
-                  boxShadow: error ? ring(2, c.crit) : active ? ring(2, c.focus) : ring(1, c.controlLine),
+                  boxShadow: error ? ring(2, c.crit) : checking ? ring(2, c.focus) : active ? ring(2, c.focus) : ring(1, c.controlLine),
+                  transform: moving > 0 ? [{ scale: scales[i]! }] : undefined,
                 },
               ]}
             >
               <AzText variant="title2" style={{ fontSize: 28, lineHeight: 36 }}>
                 {d ? toPersianDigits(d) : ''}
               </AzText>
-            </View>
+            </Animated.View>
           );
         })}
-      </View>
+      </Animated.View>
       <TextInput
         accessibilityLabel="کد تأیید"
         ref={input}

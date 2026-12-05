@@ -1,5 +1,6 @@
 import { formatIranMobile, toPersianDigits } from '@abziyar/domain';
-import { AzText, BackButton, Button, TopBar, TextField } from '@abziyar/ui';
+import { duration } from '@abziyar/tokens/typed';
+import { AzText, BackButton, Button, Reveal, TopBar, TextField } from '@abziyar/ui';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { View, useWindowDimensions } from 'react-native';
@@ -115,6 +116,8 @@ export function VerifyScreen(props: Challenge & { onChangeNumber?: () => void })
           />
         </>
       )}
+      {/* Desktop swaps the code in place, so it slides in; the phone gets the system push. */}
+      <Reveal offset={desktop ? 8 : 0} time={desktop ? duration.base : 0}>
       <View style={{ gap: desktop ? 10 : 16 }}>
         {desktop ? (
           <AzText variant="footnote" color="text2">
@@ -139,6 +142,7 @@ export function VerifyScreen(props: Challenge & { onChangeNumber?: () => void })
           value={code}
           error={!!error}
           disabled={busy || spent}
+          checking={busy && code.length === LENGTH}
           onChange={(v) => {
             setCode(v);
             setError(null);
@@ -184,6 +188,7 @@ export function VerifyScreen(props: Challenge & { onChangeNumber?: () => void })
           />
         </View>
       </View>
+      </Reveal>
       {desktop && <RememberBrowser />}
     </AuthFrame>
   );

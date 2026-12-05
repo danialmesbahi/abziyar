@@ -251,6 +251,16 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await p.evaluate(async () => {
         await document.fonts.ready;
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        // Let entrance motion (Reveal, ripples, pops) settle: inline transform/opacity unchanged for 4 frames.
+        const snap = () => [...document.querySelectorAll('[style]')].map((n) => n.style.transform + n.style.opacity).join('|');
+        let prior = snap(), still = 0;
+        const end = performance.now() + 4000;
+        while (still < 4 && performance.now() < end) {
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+          const next = snap();
+          still = next === prior ? still + 1 : 0;
+          prior = next;
+        }
       });
       if (name === 'phone-partial') {
         await p.waitForFunction(() => {
