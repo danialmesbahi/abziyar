@@ -507,6 +507,9 @@ async function appBoards(browser, base, scheme, wide, persona) {
       const temp = field('دمای آب، درجه سانتی‌گراد');
       const save = button('ذخیره و استخر بعدی');
       await temp.fill('28.1');
+      // v19 ک۲ boards advance the farm clock pond by pond: ۶:۱۰، ۶:۱۲، ۶:۱۵، ۶:۱۸ (aerator)، ۶:۲۰، ۶:۲۴، ۶:۲۷.
+      const at = (minute) => p.clock.setSystemTime(new Date('2026-10-28T06:' + minute + ':00+03:30'));
+      await at('12');
       await save.click();
       await p.getByText('استخر ۲', { exact: true }).waitFor();
       await oxygen.fill('56');
@@ -520,6 +523,7 @@ async function appBoards(browser, base, scheme, wide, persona) {
       assert.equal(await save.isDisabled(), true);
       await p.getByText(/این عدد با دیروز .* فرق دارد/).waitFor();
       await shot('phone-unusual');
+      await at('15');
       await button('درست است، ذخیره').click();
       await p.getByText('استخر ۳', { exact: true }).waitFor();
       await oxygen.fill('2.8');
@@ -532,8 +536,10 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await p.getByTestId('critical-desktop-dialog').waitFor();
       await shot('desktop-critical');
       await p.setViewportSize({ width: 393, height: 798 });
+      await at('18');
       await button('هواده روشن شد').click();
       await p.getByText('استخر ۴', { exact: true }).waitFor();
+      await at('20');
       await button('اندازه‌گیری نشد').click();
       await p.getByText('دستگاه اندازه‌گیری خراب است', { exact: true }).click();
       await shot('phone-skip');
@@ -544,6 +550,7 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await p.getByText('دستگاه اندازه‌گیری خراب است', { exact: true }).click();
       await button('ثبت دلیل').click();
       await p.getByText('استخر ۵', { exact: true }).waitFor();
+      await at('24');
       await button('ساعت اندازه‌گیری').click();
       await button('برگشت به الان').waitFor();
       await shot('phone-time');
@@ -557,6 +564,7 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await temp.fill('28.6');
       await save.click();
       await p.getByText('استخر ۶', { exact: true }).waitFor();
+      await at('27');
       await oxygen.fill('5.3');
       await temp.fill('28.2');
       await p.evaluate(() => {

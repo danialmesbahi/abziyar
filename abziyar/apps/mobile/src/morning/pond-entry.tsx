@@ -264,6 +264,25 @@ export function PondEntry({
       : baseline;
     const value = reading(form[field]);
     const ref = oxygen ? oxygenInput : tempInput;
+    const shownError =
+      checking || (form[field] && Number.isFinite(reading(form[field]))) ? fields.errors[field] : undefined;
+    // Board `.helper` (ک۲-۱ … ک۲-۱۳): two spans 16 apart. The limit span drops out where the boards drop it:
+    // oxygen hides «هشدار زیر» under an error or when editing a saved row; temperature hides the 20–35 range
+    // once a value is typed, and when editing a saved row shows only the range.
+    const limit = oxygen
+      ? threshold === null
+        ? 'آستانه تعیین نشده'
+        : 'هشدار زیر ' + formatNumber(threshold, { decimals: 1 })
+      : 'عادی ۲۰ تا ۳۵';
+    const helperSpans = oxygen
+      ? shownError || savedValue
+        ? [help]
+        : [help, limit]
+      : saved
+        ? [limit]
+        : form[field]
+          ? [help]
+          : [help, limit];
     const needs = pendingConfirmation && fields.needs[0] === field;
     return (
       <View style={wide ? roundColumns[field] : undefined}>
@@ -299,19 +318,7 @@ export function PondEntry({
           value={form[field]}
           unit={oxygen ? 'میلی‌گرم در لیتر' : 'درجه سانتی‌گراد'}
           big={!wide}
-          helper={
-            wide
-              ? undefined
-              : // Board `.helper`: two spans 16 apart, no separator.
-                [
-                  help,
-                  oxygen
-                    ? threshold === null
-                      ? 'آستانه تعیین نشده'
-                      : 'هشدار زیر ' + formatNumber(threshold, { decimals: 1 })
-                    : 'عادی ۲۰ تا ۳۵',
-                ]
-          }
+          helper={wide ? undefined : helperSpans}
           trailing={
             wide &&
             !skip &&
@@ -321,11 +328,7 @@ export function PondEntry({
               <StatusPill tone="warn" label="غیرعادی" />
             ) : null)
           }
-          error={
-            checking || (form[field] && Number.isFinite(reading(form[field])))
-              ? fields.errors[field]
-              : undefined
-          }
+          error={shownError}
           onChangeValue={(text) => {
             const confirmed = { ...form.confirmed };
             delete confirmed[field];
