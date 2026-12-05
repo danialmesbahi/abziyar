@@ -82,7 +82,8 @@ export function SignInScreen() {
           // Backspace on one of the spaces the grouping put in removes the digit before it, not nothing.
           const digits = (t: string) => t.replace(/\s/g, '');
           if (v.length < displayMobile.length && digits(v) === digits(displayMobile)) v = digits(v).slice(0, -1);
-          setMobile(v);
+          // Keep only what the field shows, so a digit past the 11th never reaches the check behind the button.
+          setMobile(typeIranMobile(v));
           setError(null);
         }}
         placeholder={toPersianDigits('0912 345 6789')}
