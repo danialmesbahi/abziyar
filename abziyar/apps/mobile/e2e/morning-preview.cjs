@@ -42,12 +42,25 @@ async function fixture(req, res, url, inventory) {
     return json(res,200,{day,timeZone:'Asia/Tehran',ponds,inactive:nums.length?['۷']:[],rows,mortalityThreshold:40,
       closure:close?{closedAt:close.closedAt,receivedAt:close.receivedAt,waiting:close.pendingIds.filter(id=>!inventory.dayRecords.has(id)).length,rejected:0}:null});
   }
-  if (url === '/auth/otp/request') return json(res, 200, { challengeId: 'preview', resendIn: 45 });
+  if (url === '/auth/otp/request') {
+    // A number ending in 2 signs in as the farm owner of the first sample farm, to see what the expert sent.
+    inventory.owner = /2$/.test(String(body.mobile ?? ''));
+    return json(res, 200, { challengeId: 'preview', resendIn: 45 });
+  }
   if (url === '/auth/otp/verify')
     return body.code === '24680' ? json(res, 200, tokens) : json(res, 400, { code: 'otp_wrong' });
   if (url === '/auth/refresh') return json(res, 200, tokens);
   if (url === '/auth/logout') return json(res, 200, {});
   if (url === '/auth/devices') return json(res,200,[{id:ids(41),label:'وب',current:true,createdAt:new Date().toISOString(),lastSeenAt:null}]);
+  if (url === '/me' && inventory.owner)
+    return json(res, 200, {
+      user: { id: user, mobile: '+989120000002', fullName: 'حسین کریمی' },
+      farms: [{ id: farm, name: 'مزرعه نمونه', pondCount: 8, role: 'owner' }],
+    });
+  if (url === '/me/farms/' + farm + '/staff')
+    return json(res, 200, [{ id: user, name: 'علی رضایی', role: 'farm_expert', mobile: null, revokedAt: null, lastReceivedAt: inventory.lastPush ?? null }]);
+  if (url === '/me/farms/' + farm + '/oxygen-alerts' && req.method === 'GET')
+    return json(res, 200, [...inventory.alerts.values()].sort((a, b) => (a.occurredAt < b.occurredAt ? 1 : -1)));
   if (url === '/me')
     return json(res, 200, {
       user: { id: user, mobile: '+989120000001', fullName: 'علی رضایی' },
@@ -102,11 +115,20 @@ async function fixture(req, res, url, inventory) {
         : [],
       recentMeals: sample ? inventory.meals : [],
       activityCount:sample ? inventory.receipts.size + Array.from(inventory.entries.values()).filter(e=>e.kind==='received').length : 0,
-      directory: (sample ? [1, 2, 3, 4, 5, 6, 7, 8] : []).map(n => ({
-        id: ids(10 + n), label: String(n), cycleId: n === 7 ? null : ids(20 + n),
-        stockedOn: n === 7 ? null : dayAt(Date.now() - 44 * 86400000), meals: 0,
-        mortalities: null, sample: null, morning: null,
-      })),
+      // What the expert has sent today, so the owner's view shows it.
+      directory: (sample ? [1, 2, 3, 4, 5, 6, 7, 8] : []).map(n => {
+        const today = [...inventory.dayRecords.values()].filter(r => r.farmId === farm && r.data.pondId === ids(10 + n) && r.data.localDate === dayAt(Date.now()));
+        const water = today.filter(r => r.entity === 'water_readings' && r.data.slot === 'morning').at(-1);
+        const feeds = today.filter(r => r.entity === 'feedings'), loss = today.filter(r => r.entity === 'mortalities');
+        return {
+          id: ids(10 + n), label: String(n), cycleId: n === 7 ? null : ids(20 + n), threshold: 4,
+          stockedOn: n === 7 ? null : dayAt(Date.now() - 44 * 86400000), meals: feeds.length || null,
+          feedKg: feeds.length ? feeds.reduce((sum, r) => sum + (r.data.feedKg ?? 0), 0) : null,
+          mortalities: loss.length ? loss.reduce((sum, r) => sum + r.data.count, 0) : null, sample: null,
+          morning: water ? { oxygen: water.data.oxygenMgL ?? null, temp: water.data.tempC ?? null, skipped: water.data.skipReason ?? null,
+            actionAt: water.data.aeratorStartedAt ?? null, occurredAt: water.occurredAt, receivedAt: water.receivedAt } : null,
+        };
+      }),
       ponds: (sample ? [1, 2, 3, 4, 5, 6, 8] : []).map((n) => ({
         id: ids(10 + n),
         cycleId: ids(20 + n),
@@ -129,7 +151,14 @@ async function fixture(req, res, url, inventory) {
       hasMore: false,
     });
   const notice = /^\/me\/farms\/([^/]+)\/oxygen-alerts\/([^/]+)$/.exec(url);
-  if (notice && notice[1] === farm) return json(res, 200, { id: notice[2], receivedAt: new Date().toISOString() });
+  if (notice && notice[1] === farm) {
+    const old = inventory.alerts.get(notice[2]);
+    const receivedAt = old?.receivedAt ?? new Date().toISOString();
+    inventory.alerts.set(notice[2], { id: notice[2], authorId: user, pond: String(Number(body.pondId.slice(-3)) - 10),
+      oxygen: body.oxygen, threshold: body.threshold, occurredAt: body.occurredAt, receivedAt,
+      actionAt: old?.actionAt ?? body.actionAt ?? null, closedAt: old?.closedAt ?? body.closedAt ?? null });
+    return json(res, 200, { id: notice[2], receivedAt });
+  }
   if (url === '/sync/push') {
     const { receipts } = inventory;
     const results = body.ops.map((op) => {
@@ -147,7 +176,8 @@ async function fixture(req, res, url, inventory) {
           itemId: data.feedItemId ?? null, skipReason: data.skipReason ?? null, occurredAt: op.occurredAt });
       }
       receipts.set(op.opId, value);
-      if(op.kind==='create')inventory.dayRecords.set(op.opId,{...op,farmId:body.farmId});
+      inventory.lastPush = new Date().toISOString();
+      if(op.kind==='create')inventory.dayRecords.set(op.opId,{...op,farmId:body.farmId,receivedAt:inventory.lastPush});
       return value;
     });
     return json(res, 200, { protocol: 1, epoch: ids(40), results });
@@ -173,7 +203,7 @@ function preview(dist, port) {
       { id: ids(200), name: 'خوراک پرورش، دانه ۲', bagKg: 25, balance: 1240, dailyUse: 205 },
       { id: ids(201), name: 'خوراک پرورش، دانه ۳', bagKg: 25, balance: 2050, dailyUse: 185 },
       { id: ids(202), name: 'خوراک آغازین', bagKg: 25, balance: -35, dailyUse: 0 },
-    ], entries: new Map(), receipts: new Map(), meals: [],
+    ], entries: new Map(), receipts: new Map(), meals: [], alerts: new Map(), owner: false, lastPush: null,
   };
   if (!fs.existsSync(path.join(root, 'index.html')))
     throw new Error('Export the Expo web build before starting the preview');
