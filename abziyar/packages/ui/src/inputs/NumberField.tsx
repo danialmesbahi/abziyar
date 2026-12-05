@@ -78,6 +78,7 @@ export function NumberField({
   returnKeyType,
   trailing,
   unitInLabel,
+  desk,
 }: NumberFieldProps) {
   const { c } = useAz();
   const [focus, setFocus] = useState(false);
@@ -90,6 +91,7 @@ export function NumberField({
         : ring(1, c.controlLine);
   return (
     <FieldFrame
+      desk={desk}
       label={compact ? undefined : label}
       labelNote={unitInLabel ? unit : labelNote}
       helper={helper}
@@ -123,11 +125,12 @@ export function NumberField({
     >
       <View
         style={{
-          height: compact ? size.dField : big ? size.fieldNumber : size.field,
-          borderRadius: radius.md,
+          // Desktop (desk): the 36 d-field with its radius, like TextField desk.
+          height: compact || desk ? size.dField : big ? size.fieldNumber : size.field,
+          borderRadius: desk ? radius.dField : radius.md,
           backgroundColor: locked ? c.fill1 : c.control,
           boxShadow: edge,
-          paddingHorizontal: 14,
+          paddingHorizontal: desk ? 12 : 14,
           flexDirection: 'row',
           alignItems: 'center',
           gap: 8,
@@ -158,7 +161,7 @@ export function NumberField({
             onBlur?.();
           }}
           style={[
-            big ? textStyle('numEntry') : textStyle('body'),
+            desk ? textStyle('dBody') : big ? textStyle('numEntry') : textStyle('body'),
             INPUT_RESET,
             {
               color: c.text,

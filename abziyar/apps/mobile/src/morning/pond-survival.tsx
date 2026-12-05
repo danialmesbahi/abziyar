@@ -1,8 +1,10 @@
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
+import { radius, size } from '@abziyar/tokens/typed';
 import { FormPageModal } from '@/utils/form-page-modal';
 import {
   AzText,
+  FieldFrame,
   GlassButton,
   Button,
   faDigits,
@@ -13,6 +15,7 @@ import {
   MotionModal,
   NumberField,
   parseNumber,
+  ring,
   Screen,
   SegmentedControl,
   StatTile,
@@ -219,13 +222,35 @@ export function PondSurvival({
   );
   const date = (
     <View style={{ gap: 8 }}>
-      <ListGroup>
-        <ListRow
-          title="تاریخ"
-          value={dateLabel(recordDay, true)}
-          onPress={() => setEditingDay(!editingDay)}
-        />
-      </ListGroup>
+      {wide ? (
+        // Desktop board ک۱۰-۳: the date is a field beside «درصد زنده», same label line and 36 height.
+        <FieldFrame desk label="تاریخ">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={'تاریخ، ' + dateLabel(recordDay, true)}
+            onPress={() => setEditingDay(!editingDay)}
+            style={{
+              height: size.dField,
+              borderRadius: radius.dField,
+              backgroundColor: c.control,
+              boxShadow: ring(1, c.controlLine),
+              paddingHorizontal: 12,
+              justifyContent: 'center',
+              outlineColor: c.focus,
+            }}
+          >
+            <AzText variant="dBody">{dateLabel(recordDay, true)}</AzText>
+          </Pressable>
+        </FieldFrame>
+      ) : (
+        <ListGroup>
+          <ListRow
+            title="تاریخ"
+            value={dateLabel(recordDay, true)}
+            onPress={() => setEditingDay(!editingDay)}
+          />
+        </ListGroup>
+      )}
       {editingDay && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Button
