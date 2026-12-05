@@ -21,8 +21,11 @@ export function tabBarBottom(insetBottom: number): number {
   return Math.max(21, insetBottom - 13);
 }
 
-/** Space to leave under scrolling content so the last row clears the tab bar. */
-export const TAB_BAR_SPACE = 96;
+/**
+ * Band the tab bar takes at the bottom: 21 + 62 + 1 (board `.p-content` ends at the bar's top).
+ * Screens add their own 16 content padding on top of it.
+ */
+export const TAB_BAR_SPACE = 84;
 
 /**
  * iOS 26 floating glass tab bar: capsule 62 high, 25 from the screen sides, icons 24, labels 11.

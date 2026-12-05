@@ -269,7 +269,7 @@ export function OwnerHome({
         <Screen
           maxWidth={wide ? undefined : 560}
           gradientHeight={wide ? 260 : 300}
-          bottomSpace={wide || medium ? 20 : TAB_BAR_SPACE}
+          bottomSpace={wide || medium ? 20 : TAB_BAR_SPACE + 16}
           top={
             !wide &&
             (destination === 'today' ? (
