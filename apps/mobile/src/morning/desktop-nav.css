@@ -7,3 +7,9 @@
   outline-width: 2px;
   outline-offset: -2px;
 }
+
+#expert-round-table-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}

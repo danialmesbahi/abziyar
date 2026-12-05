@@ -8,6 +8,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GlassSurface } from '../primitives/GlassScene';
 import { useAz } from '../theme/ThemeProvider';
 
 /**
@@ -46,7 +47,7 @@ export function Screen({
     contentStyle,
   ];
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg, backgroundImage: bg, paddingTop: insets.top }}>
+    <GlassSurface style={{ flex: 1, backgroundColor: c.bg, backgroundImage: bg, paddingTop: insets.top }}>
       {top}
       <KeyboardAvoidingView
         enabled={!scroll || !!footer}
@@ -80,6 +81,6 @@ export function Screen({
           </View>
         )}
       </KeyboardAvoidingView>
-    </View>
+    </GlassSurface>
   );
 }

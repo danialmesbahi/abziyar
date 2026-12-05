@@ -20,7 +20,61 @@ const comparisons = [
   ['k2', 7, 'phone-ponds'],
   ['k2', 8, 'phone-time'],
   ['k2', 9, 'phone-review'],
+  ['base', 3, 'phone-pond-list'],
+  ['base', 6, 'phone-more'],
+  ['k2', 2, 'phone-unusual'],
+  ['k2', 3, 'phone-invalid'],
+  ['k2', 4, 'phone-critical'],
+  ['k2', 6, 'phone-other-reason'],
+  ['k2', 10, 'phone-partial'],
+  ['k2', 12, 'phone-edit'],
+  ['k2', 14, 'phone-resume'],
+  ['k2', 15, 'desktop-table'],
+  ['k2', 17, 'desktop-critical'],
 ];
+// Each measurement pairs the rendered board element with the same live control.
+const landmarks = {
+  'phone-otp': [
+    ['خانهٔ کد', '.otp span', '[data-testid="otp-cell-0"]', ['width', 'height', 'borderRadius']],
+  ],
+  'desktop-otp': [
+    ['خانهٔ کد', '.otp span', '[data-testid="otp-cell-0"]', ['width', 'height', 'borderRadius']],
+  ],
+  'phone-time': [['چرخ ساعت', '.wheel', '[data-testid="time-wheel"]', ['width', 'height', 'borderRadius']]],
+  'phone-entry': [
+    ['دکمهٔ ذخیره', '.btn.pri.lg', '[role="button"][aria-label="ذخیره و استخر بعدی"]', ['height', 'width']],
+  ],
+  'phone-today': [
+    ['دکمهٔ شروع', '.p-card.hero .btn.pri', '[role="button"][aria-label="شروع"]', ['height', 'width']],
+  ],
+  'desktop-today': [
+    ['دکمهٔ شروع', '.d-panel.hero .btn.pri', '[role="button"][aria-label="شروع"]', ['height']],
+  ],
+  'desktop-critical': [['پنجرهٔ هشدار', '.d-modal.crit', '[data-testid="critical-desktop-dialog"]', ['width']]],
+};
+const referenceMetrics = new Map();
+const measurements = [];
+async function measure(page, scheme, name, design) {
+  for (const [label, refSelector, liveSelector, props] of landmarks[name] ?? []) {
+    const box = page.locator(design ? '#reference-device ' + refSelector : liveSelector).first();
+    const result = await box.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      return {
+        width: rect.width,
+        height: rect.height,
+        borderRadius: parseFloat(getComputedStyle(node).borderTopLeftRadius),
+      };
+    });
+    const key = [scheme, name, label].join('/');
+    if (design) {
+      referenceMetrics.set(key, result);
+      continue;
+    }
+    const expected = referenceMetrics.get(key);
+    for (const prop of props)
+      measurements.push({ scheme, name, label, prop, expected: expected[prop], actual: result[prop] });
+  }
+}
 const escapeHtml = (s) =>
   s.replace(
     /[&<>"']/g,
@@ -78,6 +132,7 @@ async function referenceBoards(page, scheme, font) {
       { width, height },
     );
     await page.evaluate(() => document.fonts.ready);
+    await measure(page, scheme, name, true);
     await page
       .locator('#reference-device')
       .screenshot({ path: path.join(output, scheme + '-' + name + '-design.png') });
@@ -102,7 +157,7 @@ async function appBoards(browser, base, scheme, wide) {
       const sheetAction = {
         'phone-time': 'برگشت به الان',
         'phone-skip': 'ثبت دلیل',
-        'phone-ponds': 'بازبینی دور',
+        'phone-ponds': 'بازبینی و ثبت دور',
       }[name];
       if (sheetAction) {
         const el = button(sheetAction);
@@ -123,6 +178,8 @@ async function appBoards(browser, base, scheme, wide) {
           throw new Error('Sheet action did not settle inside the viewport');
         });
       }
+      await p.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth + 1);
+      await measure(p, scheme, name, false);
       await p.screenshot({
         path: path.join(output, scheme + '-' + name + '-app.png'),
         animations: 'disabled',
@@ -159,14 +216,12 @@ async function appBoards(browser, base, scheme, wide) {
       assert.equal(await field('شماره موبایل').isVisible(), true);
       assert.equal(await p.getByText('این مرورگر را به خاطر بسپار', { exact: true }).isVisible(), true);
     }
-    const boxes = await p.locator('div').evaluateAll(
-      (nodes) =>
-        nodes.filter((n) => {
-          const r = n.getBoundingClientRect();
-          return r.width === 52 && r.height === 62 && getComputedStyle(n).boxShadow !== 'none';
-        }).length,
-    );
-    assert.equal(boxes, 5, 'five 52 × 62 code cells');
+    const boxes = p.locator('[data-testid^="otp-cell-"]');
+    assert.equal(await boxes.count(), 5);
+    for (const cell of await boxes.all()) {
+      const size = await cell.evaluate((el) => [el.offsetWidth, el.offsetHeight]);
+      assert.deepEqual(size, [52, 62], 'OTP cell dimensions');
+    }
     await shot(wide ? 'desktop-otp' : 'phone-otp');
     await otp.fill('24680');
     const farm = p.getByText('مزرعه نمونه', { exact: true });
@@ -176,6 +231,9 @@ async function appBoards(browser, base, scheme, wide) {
     await button('شروع').waitFor();
     await shot(wide ? 'desktop-today' : 'phone-today');
     if (wide) {
+      await button('شروع').click();
+      await shot('desktop-table');
+      await button('امروز').click();
       await p.setViewportSize({ width: 1728, height: 962 });
       for (const label of [
         'امروز',
@@ -208,6 +266,25 @@ async function appBoards(browser, base, scheme, wide) {
       await button('امروز').click();
       await button('ادامه').waitFor();
     } else {
+      const tab = (name) => p.getByRole('tab', { name, exact: true });
+      await tab('بیشتر').click();
+      await shot('phone-more');
+      await tab('استخرها').click();
+      await shot('phone-pond-list');
+      await tab('امروز').click();
+      for (const width of [599, 600, 768, 839, 840]) {
+        await p.setViewportSize({ width, height: 900 });
+        if (width >= 840) {
+          await button('امروز').waitFor();
+          continue;
+        }
+        const row = p.getByRole('tablist');
+        await row.waitFor();
+        await p.waitForFunction((compact) => {
+          const box=document.querySelector('[role="tablist"]')?.getBoundingClientRect();
+          return box && box.width > 0 && box.height > 0 && (compact ? box.width>box.height : box.height>box.width);
+        },width<600);
+      }
       await p.setViewportSize({ width: 520, height: 990 });
       await button('شروع').click();
       await p.getByRole('button', { name: /، انتخاب استخر$/ }).waitFor();
@@ -219,23 +296,60 @@ async function appBoards(browser, base, scheme, wide) {
       await p.setViewportSize({ width: 393, height: 798 });
       await field('اکسیژن محلول، میلی‌گرم در لیتر').fill('5.6');
       await shot('phone-entry');
-      await field('دمای آب، درجه سانتی‌گراد').fill('28.1');
-      await button('ذخیره و استخر بعدی').click();
+      const oxygen = field('اکسیژن محلول، میلی‌گرم در لیتر');
+      const temp = field('دمای آب، درجه سانتی‌گراد');
+      const save = button('ذخیره و استخر بعدی');
+      await oxygen.fill('24');
+      await shot('phone-invalid');
+      await oxygen.fill('9.4');
+      await temp.fill('28.1');
+      await save.click();
+      await button('درست است').waitFor();
+      await shot('phone-unusual');
+      await button('درست است').click();
       await p.getByText('استخر ۲', { exact: true }).waitFor();
+      await oxygen.fill('2.8');
+      await temp.fill('28');
+      await save.click();
+      await button('هواده روشن شد').waitFor();
+      await shot('phone-critical');
+      await p.setViewportSize({ width: 1440, height: 860 });
+      await button('هواده روشن شد').waitFor();
+      await p.getByTestId('critical-desktop-dialog').waitFor();
+      await shot('desktop-critical');
+      await p.setViewportSize({ width: 393, height: 798 });
+      await button('هواده روشن شد').click();
+      await p.getByText('استخر ۳', { exact: true }).waitFor();
       await button('اندازه‌گیری نشد').click();
       await p.getByText('چرا اندازه‌گیری نشد؟', { exact: true }).waitFor();
       await shot('phone-skip');
+      await p.getByText('دلیل دیگر', { exact: true }).click();
+      await field('یادداشت کوتاه').fill('پمپ');
+      await shot('phone-other-reason');
       await button('انصراف').click();
       await button('ساعت اندازه‌گیری').click();
       await button('برگشت به الان').waitFor();
       await shot('phone-time');
       await button('انصراف').click();
       await p.getByRole('button', { name: /، انتخاب استخر$/ }).click();
-      await button('بازبینی دور').waitFor();
+      await button('بازبینی و ثبت دور').waitFor();
       await shot('phone-ponds');
-      await button('بازبینی دور').click();
+      await button('بازبینی و ثبت دور').click();
       await p.getByText('آخرین فرصت اصلاح').waitFor();
       await shot('phone-review');
+      await p.getByRole('button', { name: /^ثبت دور/ }).click();
+      await button('همین‌طور ثبت کن').waitFor();
+      await shot('phone-partial');
+      await button('برگرد و وارد کن').click();
+      await p.getByRole('button', { name: /، انتخاب استخر$/ }).click();
+      await button('بازبینی و ثبت دور').click();
+      await p.getByRole('button', { name: /^استخر ۱،/ }).click();
+      await button('ذخیره و بازگشت').waitFor();
+      await shot('phone-edit');
+      await button('انصراف').first().click();
+      await button('امروز').click();
+      await button('ادامه').waitFor();
+      await shot('phone-resume');
     }
     assert.deepEqual(failures, []);
   } finally {
@@ -331,7 +445,30 @@ async function main() {
       .map((b) => article(b, sources.get(b.id)))
       .join('') +
     '</html>';
-  await fs.writeFile(path.join(output, 'index.html'), html);
+  const rows = measurements
+    .map(
+      (m) =>
+        '<tr><td>' +
+        escapeHtml(m.name + ' / ' + m.scheme) +
+        '</td><td>' +
+        m.label +
+        '</td><td>' +
+        m.prop +
+        '</td><td>' +
+        m.expected.toFixed(1) +
+        '</td><td>' +
+        m.actual.toFixed(1) +
+        '</td></tr>',
+    )
+    .join('');
+  const figures =
+    '<aside id="measurements"><h2>اندازه‌گیری از طرح و اجرا</h2><table><thead><tr><th>قاب</th><th>جزء</th><th>ویژگی</th><th>طرح (px)</th><th>اجرا (px)</th></tr></thead><tbody>' +
+    rows +
+    '</tbody></table></aside>';
+  await fs.writeFile(path.join(output, 'index.html'), html.replace('<aside>', figures + '<aside>'));
+  await fs.writeFile(path.join(output, 'geometry.json'), JSON.stringify(measurements, null, 2));
+  const differences = measurements.filter((m) => Math.abs(m.actual - m.expected) > 1);
+  assert.deepEqual(differences, [], 'Board geometry differs by more than one CSS pixel');
   console.log(catalog.length + ' reference boards; ' + comparisons.length + ' screen pairs per theme');
 }
 main().catch((e) => {

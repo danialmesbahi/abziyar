@@ -12,10 +12,12 @@ import {
   Sheet,
   useAz,
 } from '@abziyar/ui';
-import { type Ref, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
-import { Keyboard, Pressable, TextInput, View } from 'react-native';
+import { type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { Keyboard, Platform, Pressable, TextInput, View } from 'react-native';
+import { roundColumns } from './table-layout';
+import { signalFeedback } from './feedback';
 import { TimeWheel } from './time-wheel';
-import { CaretDownIcon, ClockIcon } from 'phosphor-react-native';
+import { CaretDownIcon, ClockIcon, DotsThreeIcon } from 'phosphor-react-native';
 import {
   emptyForm,
   farmClock,
@@ -32,9 +34,14 @@ import {
 } from './model';
 
 type Props = {
+  timeOpen: boolean;
+  setTimeOpen: (open: boolean) => void;
   saveRef?: Ref<() => void>;
+  allowShortcut?: boolean;
+  registerOxygen?: (node: React.ComponentRef<typeof TextInput> | null) => void;
   pond: Pond;
   context: Context;
+  storageFailed?: boolean;
   initial?: Form;
   saved?: Row;
   wide: boolean;
@@ -49,9 +56,14 @@ type Props = {
   closeSkip: () => void;
 };
 export function PondEntry({
+  timeOpen,
+  setTimeOpen,
   saveRef,
+  registerOxygen,
+  allowShortcut,
   pond,
   context,
+  storageFailed,
   initial,
   saved,
   wide,
@@ -68,11 +80,23 @@ export function PondEntry({
   const { c } = useAz();
   const ink = c.text;
   const [form, setForm] = useState<Form>(() => initial ?? saved?.form ?? emptyForm());
-  const [timeOpen, setTimeOpen] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
   const [wheelRevision, resetWheel] = useState(0);
-  const [draftTime, setDraftTime] = useState('');
+  const [draftTime, setDraftTime] = useState(() => form.time || farmClock(context.timeZone).time);
+  const [showReasons, setShowReasons] = useState(false);
   const [skipInline, setSkip] = useState(!!form.reason);
   const skip = wide ? skipInline : skipOpen;
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !wide || !active || !allowShortcut) return;
+    const shortcut = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.code !== 'KeyN') return;
+      e.preventDefault();
+      setActionsOpen(true);
+      setSkip(true);
+    };
+    window.addEventListener('keydown', shortcut, true);
+    return () => window.removeEventListener('keydown', shortcut, true);
+  }, [active, wide, allowShortcut]);
   const [checking, setChecking] = useState(!!initial?.oxygenAlert);
   const [replacing, setReplacing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -81,7 +105,7 @@ export function PondEntry({
   const tempInput = useRef<import('react').ComponentRef<typeof TextInput>>(null);
   const timeInput = useRef<import('react').ComponentRef<typeof TextInput>>(null);
   const focused = useRef<Field | 'time' | null>(null);
-  const resumeField = useRef(active ? initial?.lastField : undefined).current;
+  const [resumeField] = useState(() => active ? initial?.lastField : undefined);
   const layout = useRef(wide);
   useLayoutEffect(() => {
     const changed = layout.current !== wide;
@@ -139,8 +163,10 @@ export function PondEntry({
     if (
       !at ||
       (skip ? !next.reason || !noteValid : Object.keys(validation.errors).length || validation.needs.length)
-    )
+    ) {
+      signalFeedback('warning');
       return;
+    }
     if (skip && saved && !saved.form.reason && !replace) {
       setReplacing(true);
       return;
@@ -196,11 +222,18 @@ export function PondEntry({
     const ref = oxygen ? oxygenInput : tempInput;
     const needs = checking && !Object.keys(fields.errors).length && fields.needs[0] === field;
     return (
-      <View style={wide ? { flex: 1, minWidth: 100 } : undefined}>
+      <View style={wide ? roundColumns[field] : undefined}>
         <NumberField
           compact={wide}
           unitInLabel={!wide}
-          inputRef={ref}
+          inputRef={
+            oxygen && registerOxygen
+              ? (node) => {
+                  oxygenInput.current = node;
+                  registerOxygen(node);
+                }
+              : ref
+          }
           autoFocus={
             active &&
             !skipOpen &&
@@ -217,9 +250,7 @@ export function PondEntry({
               );
           }}
           returnKeyType="next"
-          onSubmitEditing={() =>
-            oxygen ? tempInput.current?.focus() : wide ? timeInput.current?.focus() : void save()
-          }
+          onSubmitEditing={() => (wide ? void save() : oxygen ? tempInput.current?.focus() : void save())}
           label={oxygen ? 'اکسیژن محلول' : 'دمای آب'}
           value={form[field]}
           unit={oxygen ? 'میلی‌گرم در لیتر' : 'درجه سانتی‌گراد'}
@@ -304,7 +335,7 @@ export function PondEntry({
       focused.current = 'time';
       timeInput.current?.focus();
     }
-  }, [wide, timeOpen]);
+  }, [wide, timeOpen, setTimeOpen]);
   const validTime = !!measuredAt(context.day, draftTime, context.timeZone);
   function selectTime() {
     Keyboard.dismiss();
@@ -313,19 +344,26 @@ export function PondEntry({
   }
   const skipFields = (
     <>
-      {' '}
       <ListGroup>
-        {(Object.keys(reasonLabel) as SkipReason[]).map((k) => (
+        {(form.reason === 'other' && !wide && !showReasons
+          ? (['other'] as SkipReason[])
+          : (Object.keys(reasonLabel) as SkipReason[])
+        ).map((k) => (
           <ListRow
             key={k}
             title={reasonLabel[k]}
             checked={form.reason === k}
-            onPress={() => update({ ...form, reason: k })}
+            onPress={() => {
+              setShowReasons(k === 'other' && form.reason === 'other' && !showReasons);
+              update({ ...form, reason: k });
+            }}
           />
         ))}
       </ListGroup>
       {form.reason === 'other' && (
         <TextField
+          autoFocus
+          helper="دست‌کم ۴ حرف"
           label="یادداشت کوتاه"
           maxLength={250}
           value={form.note}
@@ -337,16 +375,26 @@ export function PondEntry({
     </>
   );
   return (
-    <View style={{ gap: wide ? 8 : 16, flexGrow: wide ? 0 : 1, paddingVertical: wide ? 8 : 0 }}>
+    <View
+      style={{
+        gap: wide ? 8 : 16,
+        flexGrow: wide ? 0 : 1,
+        paddingVertical: wide ? 7 : 0,
+        paddingHorizontal: wide ? 16 : 0,
+        borderTopWidth: wide ? 1 : 0,
+        borderColor: c.border,
+        backgroundColor: wide && active ? c.accentSoft : undefined,
+      }}
+    >
       <View
         style={{
           flexDirection: wide ? 'row' : 'column',
           alignItems: wide ? 'center' : 'stretch',
-          gap: wide ? 10 : 16,
+          gap: wide ? 12 : 16,
         }}
       >
         {wide ? (
-          <AzText variant="dBody" style={{ width: 85 }}>
+          <AzText variant="dBody" style={roundColumns.pond}>
             {'استخر ' + faDigits(pond.label)}
           </AzText>
         ) : (
@@ -397,9 +445,9 @@ export function PondEntry({
             </>
           )
         )}
-        {wide && <View style={{ width: 110 }}>{clock}</View>}
+        {wide && <View style={roundColumns.time}>{clock}</View>}
         {wide && (
-          <AzText variant="footnote" style={{ width: 88 }}>
+          <AzText variant="footnote" style={roundColumns.status}>
             {saved
               ? saved.form.reason
                 ? 'اندازه‌گیری نشد'
@@ -409,14 +457,35 @@ export function PondEntry({
                 : 'مانده'}
           </AzText>
         )}
+        {wide && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={'بیشتر، استخر ' + faDigits(pond.label)}
+            accessibilityState={{ expanded: active && actionsOpen }}
+            onPress={() => {
+              select();
+              setActionsOpen(!active || !actionsOpen);
+            }}
+            style={{
+              ...roundColumns.actions,
+              height: 36,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 12,
+            }}
+          >
+            <DotsThreeIcon size={22} color={c.text2} weight="bold" />
+          </Pressable>
+        )}
       </View>
       {wide && skip && active && skipFields}
       {!wide && (
         <Sheet
           visible={skipOpen}
           title="چرا اندازه‌گیری نشد؟"
+          height={form.reason === 'other' ? 440 : undefined}
           cancelLabel="انصراف"
-          subtitle={'استخر ' + faDigits(pond.label) + '، دور صبح'}
+          subtitle={'استخر ' + faDigits(pond.label)}
           onClose={closeSkip}
         >
           {skipFields}
@@ -429,15 +498,20 @@ export function PondEntry({
               <Button label="تأیید جایگزینی" onPress={() => void save(form, true)} />
             </>
           ) : (
-            <Button label="ثبت دلیل" disabled={!form.reason || !noteValid} onPress={() => void save()} />
+            <Button
+              label={storageFailed ? 'دوباره' : 'ثبت دلیل'}
+              disabled={!form.reason || !noteValid}
+              onPress={() => void save()}
+            />
           )}
-          {failure ? <InlineWarning kind="crit">{failure}</InlineWarning> : null}
+          {failure && !storageFailed ? <InlineWarning kind="crit">{failure}</InlineWarning> : null}
         </Sheet>
       )}
       {!wide && (
         <Sheet
           visible={timeOpen}
           title="ساعت اندازه‌گیری"
+          height={380}
           cancelLabel="انصراف"
           doneLabel="تأیید"
           doneDisabled={!validTime}
@@ -471,8 +545,10 @@ export function PondEntry({
           />
         </Sheet>
       )}
-      {failure ? <InlineWarning kind="crit">{failure}</InlineWarning> : null}
-      {(!wide || active) &&
+      {failure && !storageFailed ? <InlineWarning kind="crit">{failure}</InlineWarning> : null}
+      {wide &&
+        active &&
+        (actionsOpen || skip || replacing || saved) &&
         (replacing && wide ? (
           <>
             <AzText>عددهای این استخر با دلیل اندازه‌گیری‌نشدن جایگزین می‌شوند.</AzText>
@@ -480,13 +556,19 @@ export function PondEntry({
             <Button label="برگشت" kind="plain" onPress={() => setReplacing(false)} />
           </>
         ) : (
-          <View
-            style={{ gap: 8, marginTop: wide ? 0 : 'auto', alignItems: wide ? 'flex-start' : 'stretch' }}
-          >
+          <View style={{ gap: 8, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}>
             {wide && (
               <Button
                 size="desk"
-                label={skip && wide ? 'ثبت دلیل' : saved ? 'ذخیره و بازگشت' : 'ذخیره و استخر بعدی'}
+                label={
+                  storageFailed
+                    ? 'دوباره'
+                    : skip && wide
+                      ? 'ثبت دلیل'
+                      : saved
+                        ? 'ذخیره و بازگشت'
+                        : 'ذخیره و استخر بعدی'
+                }
                 loading={busy}
                 onPress={() => void save()}
               />

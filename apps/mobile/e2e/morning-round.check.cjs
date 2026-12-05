@@ -31,7 +31,8 @@ async function run(browserType, base, out) {
       .or(page.getByText(/استخری با دوره.*فعال وجود ندارد/))
       .first()
       .waitFor();
-    await btn('تغییر مزرعه').click();
+    await page.getByRole('tab', { name: 'بیشتر' }).click();
+    await page.getByText('مزرعه', { exact: true }).click();
     await page.getByText('مزرعه نمونه', { exact: true }).click();
     await btn('شروع').waitFor();
     await shot('today');
@@ -67,7 +68,11 @@ async function run(browserType, base, out) {
     await page.waitForTimeout(120);
     assert.equal(await page.locator('input:focus').getAttribute('aria-label'), 'ساعت اندازه‌گیری');
     await shot('desktop');
-    await page.getByRole('button', { name: 'بازبینی دور', exact: true }).last().click();
+    const header = page.locator('#expert-round-table-header');
+    assert.equal(await header.evaluate((node) => getComputedStyle(node).position), 'sticky');
+    await page.locator('input:focus').press('Alt+n');
+    await btn('ورود عدد').click();
+    await page.getByRole('button', { name: 'بازبینی و ثبت دور', exact: true }).last().click();
     await page
       .getByText(/تأیید اکسیژن/)
       .first()
@@ -122,7 +127,7 @@ async function run(browserType, base, out) {
       await action('درست است').click();
       await q.getByText('استخر ۲', { exact: true }).waitFor();
       await q.getByRole('button', { name: /، انتخاب استخر$/ }).click();
-      await action('بازبینی دور').click();
+      await action('بازبینی و ثبت دور').click();
       await q.getByText(/بحرانی.*هواده روشن شد/).waitFor();
     } finally {
       await warning.close();

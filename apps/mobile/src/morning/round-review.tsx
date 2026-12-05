@@ -1,5 +1,5 @@
-import { AzText, faDigits, formatNumber, useAz } from '@abziyar/ui';
-import { Pressable, View } from 'react-native';
+import { AzText, StatusPill, faDigits, formatNumber, useAz } from '@abziyar/ui';
+import { Pressable, View, type ViewStyle } from 'react-native';
 import { needsReceipt } from './delivery';
 import { reading, reasonLabel, type Pond, type Round } from './model';
 
@@ -17,7 +17,12 @@ const rejection = {
   unknown_pond_or_cycle: 'استخر یا دوره در دسترس نیست.',
 } satisfies Record<import('@abziyar/sync').RejectReason, string>;
 const columns = ['استخر', 'اکسیژن', 'دما', 'ساعت', 'وضعیت'];
-const weights = [0.8, 1.25, 0.85, 1, 1.45];
+const cellStyles: ViewStyle[] = [40, 100, 44, 40].map((width) => ({
+  flexBasis: width,
+  flexShrink: 1,
+  minWidth: 28,
+}));
+cellStyles.push({ flexGrow: 1, flexBasis: 48 });
 
 export function RoundReview({
   ponds,
@@ -44,13 +49,13 @@ export function RoundReview({
       <View
         style={{
           flexDirection: 'row',
-          backgroundColor: c.fill1,
-          paddingHorizontal: 10,
-          paddingVertical: 8,
+          gap: 6,
+          paddingHorizontal: 14,
+          paddingVertical: 9,
         }}
       >
         {columns.map((name, i) => (
-          <AzText key={name} variant="footnote" weight={600} style={{ flex: weights[i] }}>
+          <AzText key={name} variant="caption" weight={600} color="text3" style={cellStyles[i]}>
             {name}
           </AzText>
         ))}
@@ -86,18 +91,28 @@ export function RoundReview({
             onPress={() => onSelect(pond)}
             style={{
               gap: 4,
-              paddingHorizontal: 10,
+              paddingHorizontal: 14,
               paddingVertical: 10,
               borderTopWidth: 1,
               borderColor: c.border,
               minHeight: 44,
             }}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               {values.map((v, i) => (
-                <AzText key={columns[i]} variant="subhead" style={{ flex: weights[i] }}>
-                  {v}
-                </AzText>
+                <View
+                  key={columns[i]}
+                  style={[
+                    cellStyles[i],
+                    { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4 },
+                  ]}
+                >
+                  <AzText variant="subhead">{v}</AzText>
+                  {i === 1 && row?.critical && <StatusPill tone="crit" label="بحرانی" />}
+                  {i === 1 && !!Object.keys(form?.confirmed ?? {}).length && (
+                    <StatusPill tone="warn" label="غیرعادی" />
+                  )}
+                </View>
               ))}
             </View>
             {row?.critical && (

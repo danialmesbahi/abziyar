@@ -1,3 +1,4 @@
+export { useReducedMotion } from './theme/Motion';
 // @abziyar/ui — Abziyar React Native components (design system v3.1, final UI v19).
 // Import fonts separately: `import { useAzFonts } from '@abziyar/ui/fonts'`.
 export { AzThemeProvider, AzScheme, useAz, type AzTheme, type SchemePreference } from './theme/ThemeProvider';
@@ -5,6 +6,7 @@ export { FONT_FAMILY, fontFamily } from './theme/fontFamily';
 export { faDigits, latinDigits, formatNumber, parseNumber, cleanNumberInput, DECIMAL, THOUSANDS } from './format/digits';
 
 export { AzText, textStyle, type AzTextProps, type TypeVariant } from './primitives/AzText';
+export { GlassScene } from './primitives/GlassScene';
 export { Glass, type GlassProps } from './primitives/Glass';
 export { ring, shadowList, splitShadow } from './primitives/shadow';
 export type { AzIcon, IconWeight } from './primitives/icon';

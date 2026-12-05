@@ -1,0 +1,98 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { BackHandler, Platform } from 'react-native';
+import type { Destination } from './desktop-nav';
+
+export const initialView = {
+  farm: null as string | null,
+  day: null as string | null,
+  destination: 'today' as Destination,
+  page: 'today' as 'today' | 'entry' | 'review',
+  editing: null as string | null,
+  chooser: false,
+  skipPond: null as string | null,
+  timePond: null as string | null,
+  partial: false,
+};
+type View = typeof initialView;
+type Marker = { session: string; index: number };
+const browser = Platform.OS === 'web' && typeof window !== 'undefined';
+const equal = (a: View, b: View) => (Object.keys(a) as (keyof View)[]).every((key) => a[key] === b[key]);
+
+// The browser stores only a cursor. Farm membership, forms, readings and past views never come from a URL.
+export function useWorkspaceNavigation() {
+  const [view, setView] = useState(initialView);
+  const [session] = useState(() => Math.random().toString(36).slice(2) + Date.now().toString(36));
+  const stackRef = useRef({ views: [initialView], index: 0, session });
+  const canLeave = useRef<(target: View) => boolean>(() => true);
+  const registerGuard = useCallback((guard: (target: View) => boolean) => {
+    canLeave.current = guard;
+    return () => {
+      if (canLeave.current === guard) canLeave.current = () => true;
+    };
+  }, []);
+  const patch = useCallback(
+    (changes: Partial<View>) =>
+      setView((old) => {
+        const next = { ...old, ...changes };
+        if ((old.farm !== next.farm || old.day !== next.day) && !canLeave.current(next)) return old;
+        return equal(old, next) ? old : next;
+      }),
+    [],
+  );
+
+  useLayoutEffect(() => {
+    const stack = stackRef.current;
+    const current = stack.views[stack.index]!;
+    if (equal(view, current)) return;
+    if (browser) {
+      // Preserve Expo Router's own entry id on the shared document. It still owns all route changes.
+      const marker: Marker = { session: stack.session, index: stack.index };
+      window.history.replaceState({ ...window.history.state, abziyarView: marker }, '');
+    }
+    if (stack.index > 0 && equal(view, stack.views[stack.index - 1]!)) {
+      stack.index -= 1;
+      if (browser) window.history.back();
+      return;
+    }
+    stack.views.splice(stack.index + 1, Infinity, view);
+    stack.index += 1;
+    if (browser) {
+      const marker: Marker = { session: stack.session, index: stack.index };
+      window.history.pushState({ ...window.history.state, abziyarView: marker }, '');
+    }
+  }, [view]);
+
+  useEffect(() => {
+    const stack = stackRef.current;
+    const restore = (index: number) => {
+      const target = stack.views[index];
+      if (!target) return false;
+      if (!canLeave.current(target)) return false;
+      stack.index = index;
+      setView(target);
+      return true;
+    };
+    if (browser) {
+      const onPop = (event: PopStateEvent) => {
+        const cursor = event.state?.abziyarView as Marker | undefined;
+        if (cursor?.session !== stack.session || !stack.views[cursor.index]) return;
+        event.stopImmediatePropagation();
+        if (cursor.index !== stack.index && !restore(cursor.index)) {
+          window.history.go(stack.index - cursor.index);
+        }
+      };
+      window.addEventListener('popstate', onPop, true);
+      return () => window.removeEventListener('popstate', onPop, true);
+    }
+    if (Platform.OS === 'android') {
+      const handle = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (!stack.index) return !canLeave.current(initialView);
+        restore(stack.index - 1);
+        return true;
+      });
+      return () => handle.remove();
+    }
+  }, []);
+  return { view, patch, registerGuard };
+}
+export type WorkspaceNavigation = ReturnType<typeof useWorkspaceNavigation>;

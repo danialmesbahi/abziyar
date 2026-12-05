@@ -1,8 +1,8 @@
 import { AzText, faDigits, useAz } from '@abziyar/ui';
-import { type ComponentRef, useRef } from 'react';
+import { type ComponentRef, useLayoutEffect, useRef } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
-const height = 44;
+const height = 40;
 function Wheel({
   label,
   limit,
@@ -16,7 +16,7 @@ function Wheel({
 }) {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const initial = useRef(value);
-  const { c } = useAz();
+  const { c, shadow } = useAz();
   function select(n: number) {
     const next = Math.max(0, Math.min(limit - 1, n));
     scroll.current?.scrollTo({ y: next * height, animated: false });
@@ -24,7 +24,7 @@ function Wheel({
   }
   return (
     <View
-      style={{ height: 3 * height, width: 76 }}
+      style={{ height: 3 * height, width: 88 }}
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={label}
@@ -40,8 +40,9 @@ function Wheel({
           height,
           left: 0,
           right: 0,
-          borderRadius: 12,
-          backgroundColor: c.fill1,
+          borderRadius: 10,
+          backgroundColor: c.surface,
+          boxShadow: shadow['1'],
         }}
       />
       <ScrollView
@@ -76,9 +77,12 @@ function Wheel({
   );
 }
 export function TimeWheel({ value, onChange }: { value: string; onChange: (s: string) => void }) {
+  const { c } = useAz();
   const [h, m] = value.split(':').map(Number);
   const latest = useRef([h || 0, m || 0]);
-  latest.current = [h || 0, m || 0];
+  useLayoutEffect(() => {
+    latest.current = [h || 0, m || 0];
+  }, [h, m]);
   const set = (i: number, n: number) => {
     if (latest.current[i] === n) return;
     latest.current[i] = n;
@@ -86,7 +90,17 @@ export function TimeWheel({ value, onChange }: { value: string; onChange: (s: st
   };
   return (
     <View
-      style={{ direction: 'ltr', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8 }}
+      testID="time-wheel"
+      style={{
+        direction: 'ltr',
+        borderRadius: 18,
+        paddingVertical: 8,
+        backgroundColor: c.fill1,
+        justifyContent: 'center',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+      }}
     >
       <Wheel label="ساعت" limit={24} value={h || 0} change={(n) => set(0, n)} />
       <AzText variant="title2">:</AzText>

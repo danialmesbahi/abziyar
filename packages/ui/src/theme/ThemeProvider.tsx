@@ -1,3 +1,4 @@
+import { MotionPreference } from './Motion';
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 import { colors, shadows, type Palette, type ThemeName } from '@abziyar/tokens/typed';
@@ -27,7 +28,7 @@ export function AzThemeProvider({ scheme = 'system', children }: { scheme?: Sche
   const system = useColorScheme();
   const resolved: ThemeName = scheme === 'system' ? (system === 'dark' ? 'night' : 'day') : scheme;
   const value = useMemo(() => THEMES[resolved], [resolved]);
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={value}><MotionPreference>{children}</MotionPreference></Ctx.Provider>;
 }
 
 /** The current Abziyar theme: colours (`c`), shadows and the resolved scheme. */

@@ -1,4 +1,5 @@
-import { Pressable, View } from 'react-native';
+import { PressFeedback } from './PressFeedback';
+import { View } from 'react-native';
 import { CaretRightIcon } from 'phosphor-react-native';
 import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
@@ -22,23 +23,45 @@ export interface GlassButtonProps {
 }
 
 /** 44 glass circle (or capsule) for the top bar of phone screens: back, more, add, alerts. */
-export function GlassButton({ label, onPress, icon: Icon, showLabel, strong, disabled, badge }: GlassButtonProps) {
+export function GlassButton({
+  label,
+  onPress,
+  icon: Icon,
+  showLabel,
+  strong,
+  disabled,
+  badge,
+}: GlassButtonProps) {
   const { c } = useAz();
   const fg = disabled ? c.textDisabled : strong ? c.onPrimary : c.text;
   const inner = (
-    <View style={{ height: size.glassButton, minWidth: size.glassButton, paddingHorizontal: showLabel ? 14 : 0, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}>
+    <View
+      style={{
+        height: size.glassButton,
+        minWidth: size.glassButton,
+        paddingHorizontal: showLabel ? 14 : 0,
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexDirection: 'row',
+        gap: 6,
+      }}
+    >
       {Icon ? <Icon size={22} color={fg} /> : null}
-      {showLabel ? <AzText variant="headline" weight={strong ? 600 : 500} style={{ color: fg }}>{label}</AzText> : null}
+      {showLabel ? (
+        <AzText variant="headline" weight={strong ? 600 : 500} style={{ color: fg }}>
+          {label}
+        </AzText>
+      ) : null}
     </View>
   );
   return (
-    <Pressable
+    <PressFeedback
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
       hitSlop={4}
-      style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.94 : 1 }] })}
+      scale={0.94}
     >
       {strong ? (
         <View style={{ borderRadius: radius.pill, backgroundColor: c.primary }}>{inner}</View>
@@ -46,7 +69,7 @@ export function GlassButton({ label, onPress, icon: Icon, showLabel, strong, dis
         <Glass radius={radius.pill}>{inner}</Glass>
       )}
       {badge ? <CountBadge count={badge} style={{ position: 'absolute', top: -2, end: -2 }} /> : null}
-    </Pressable>
+    </PressFeedback>
   );
 }
 

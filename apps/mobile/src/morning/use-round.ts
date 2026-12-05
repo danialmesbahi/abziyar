@@ -16,10 +16,13 @@ export const newId = () =>
     getRandomValues(b);
   });
 type Loaded = { key: string; liveEpoch?: string; context: Context; round: Round };
-export function useRound(user: string, farm: string) {
+export function useRound(user: string, farm: string, requestedDay: string | null) {
   const { authed } = useSession();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const [error, setError] = useState('');
+  const [problem, setProblem] = useState<{
+    kind: 'load' | 'send' | 'storage' | 'conflict';
+    message: string;
+  } | null>(null);
   const [attempt, retry] = useState(0);
   const current = useRef<Loaded | null>(null);
   const queue = useRef(Promise.resolve());
@@ -36,7 +39,6 @@ export function useRound(user: string, farm: string) {
     };
   }, []);
   const [busy, setBusy] = useState(false);
-  const [requestedDay, openDay] = useState<string | null>(null);
   const [otherDays, setOtherDays] = useState<string[]>([]);
   const [today, setToday] = useState('');
   const [unsaved, setUnsaved] = useState<Record<string, Form>>({});
@@ -44,9 +46,11 @@ export function useRound(user: string, farm: string) {
   useEffect(() => {
     let alive = true;
     current.current = null;
+    // Clear the previous farm's editable data while its replacement loads.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoaded(null);
     setUnsaved({});
-    setError('');
+    setProblem(null);
     async function load() {
       let context: Context;
       try {
@@ -91,7 +95,11 @@ export function useRound(user: string, farm: string) {
       setLoaded(current.current);
     }
     load().catch(() => {
-      if (alive) setError('اطلاعات دور دریافت نشد. اتصال را بررسی کنید و دوباره تلاش کنید.');
+      if (alive)
+        setProblem({
+          kind: 'load',
+          message: 'اطلاعات دور دریافت نشد. اتصال را بررسی کنید و دوباره تلاش کنید.',
+        });
     });
     return () => {
       alive = false;
@@ -99,10 +107,11 @@ export function useRound(user: string, farm: string) {
     };
   }, [authed, user, farm, scope, attempt, requestedDay]);
 
+  const timeZone = loaded?.context.timeZone;
   useEffect(() => {
-    if (!loaded || requestedDay) return;
+    if (!timeZone || requestedDay) return;
     const check = () => {
-      if (farmClock(loaded.context.timeZone).day !== today)
+      if (farmClock(timeZone).day !== today)
         void queue.current.then(() => retry((n) => n + 1));
     };
     const timer = setInterval(check, 60000);
@@ -113,7 +122,7 @@ export function useRound(user: string, farm: string) {
       clearInterval(timer);
       sub.remove();
     };
-  }, [loaded?.key, requestedDay, today]);
+  }, [timeZone, requestedDay, today]);
 
   const change = useCallback((update: (round: Round) => Round) => {
     const target = current.current?.key;
@@ -128,14 +137,21 @@ export function useRound(user: string, farm: string) {
       if (current.current?.key !== target) return;
       current.current = { ...base, round: next };
       setLoaded(current.current);
-      setError('');
+      setProblem(null);
     });
     queue.current = task.catch((e) => {
       if (current.current?.key === target)
-        setError(
+        setProblem(
           e.message === 'draft_changed'
-            ? 'نسخه تازه‌تری در پنجره دیگر ذخیره شده است. دور را دوباره باز کنید.'
-            : 'ذخیره نشد. فضای دستگاه را بررسی کنید و دوباره تلاش کنید.',
+            ? {
+                kind: 'conflict',
+                message: 'نسخه تازه‌تری در پنجره دیگر ذخیره شده است. دور را دوباره باز کنید.',
+              }
+            : {
+                kind: 'storage',
+                message:
+                  'ذخیره روی دستگاه انجام نشد. فضای دستگاه را بررسی کنید و دوباره بزنید. عددها در همین صفحه مانده‌اند.',
+              },
         );
     });
     return task;
@@ -182,15 +198,20 @@ export function useRound(user: string, farm: string) {
       }
     } catch {
       if (current.current?.key === base.key)
-        setError('ارسال کامل نشد. ثبت‌های بدون رسید برای تلاش دوباره نگه داشته شدند.');
+        setProblem({
+          kind: 'send',
+          message: 'ارسال کامل نشد. ثبت‌های بدون رسید برای تلاش دوباره نگه داشته شدند.',
+        });
     } finally {
       sending.current = false;
       setBusy(false);
     }
   }, [authed, change, farm, scope]);
-  const waiting = !!loaded && Object.values(loaded.round.rows).some((r) => needsReceipt(r, loaded.liveEpoch));
+  const waiting =
+    !!loaded && Object.values(loaded.round.rows).some((r) => needsReceipt(r, loaded.liveEpoch));
+  const loadedKey = loaded?.key;
   useEffect(() => {
-    if (!connected || !loaded || (!waiting && !otherDays.length)) return;
+    if (!connected || !loadedKey || (!waiting && !otherDays.length)) return;
     void send();
     const timer = setInterval(() => void send(), 60_000);
     const sub = AppState.addEventListener('change', (state) => {
@@ -200,10 +221,11 @@ export function useRound(user: string, farm: string) {
       clearInterval(timer);
       sub.remove();
     };
-  }, [send, waiting, otherDays, loaded?.key, connected]);
+  }, [send, waiting, otherDays, loadedKey, connected]);
   return {
     loaded,
-    error,
+    error: problem?.message,
+    errorKind: problem?.kind,
     unsaved,
     saveScratch,
     change,
@@ -212,7 +234,6 @@ export function useRound(user: string, farm: string) {
     connected,
     today,
     otherDays,
-    openDay,
     reload: () => retry((n) => n + 1),
   };
 }

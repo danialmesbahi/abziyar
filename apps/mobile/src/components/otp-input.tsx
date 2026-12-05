@@ -42,6 +42,7 @@ export function OtpInput({ length, value, onChange, error, disabled }: Props) {
           return (
             <View
               key={i}
+              testID={'otp-cell-' + i}
               style={[
                 styles.box,
                 {

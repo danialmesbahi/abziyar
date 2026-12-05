@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { initialView, useWorkspaceNavigation } from '@/morning/use-workspace-navigation';
 import { MorningWorkspace } from '@/morning/workspace';
 import { formatIranMobile } from '@abziyar/domain';
 import { AzText, Button, Card, ListGroup, ListRow, Screen, TopBar, faDigits } from '@abziyar/ui';
 import { View } from 'react-native';
-import { useSession } from '@/auth/session';
+import { useSession, type Me } from '@/auth/session';
 
 const roleName = { owner: 'صاحب مزرعه', farm_expert: 'کارشناس مزرعه', storekeeper: 'انباردار' } as const;
 
@@ -11,17 +11,24 @@ const roleName = { owner: 'صاحب مزرعه', farm_expert: 'کارشناس م
 export function HomeScreen() {
   const s = useSession();
   const me = s.status === 'signedIn' ? s.me : null;
-  const [selection, choose] = useState<string | null>(null);
+  return <FarmHome key={me?.user.id ?? 'offline'} me={me} signOut={s.signOut} />;
+}
+
+function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
+  const navigation = useWorkspaceNavigation();
+  const selection = navigation.view.farm;
+  const choose = (farm: string | null) => navigation.patch({ ...initialView, farm });
   const farm =
     me?.farms.find((f) => f.id === selection) ?? (me?.farms.length === 1 ? me.farms[0] : undefined);
   if (me && farm?.role === 'farm_expert')
     return (
       <MorningWorkspace
         key={me.user.id + farm.id}
+        navigation={navigation}
         user={me.user.id}
         person={me.user.fullName?.trim() || formatIranMobile(me.user.mobile)}
         farm={farm}
-        signOut={s.signOut}
+        signOut={signOut}
         onBack={me.farms.length > 1 ? () => choose(null) : undefined}
       />
     );
@@ -82,7 +89,7 @@ export function HomeScreen() {
       {me && me.farms.length > 1 && (
         <Button kind="secondary" label="انتخاب مزرعه" onPress={() => choose(null)} />
       )}
-      <Button kind="plain" label="خروج از حساب" onPress={s.signOut} style={{ alignSelf: 'center' }} />
+      <Button kind="plain" label="خروج از حساب" onPress={signOut} style={{ alignSelf: 'center' }} />
     </Screen>
   );
 }

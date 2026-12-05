@@ -1,8 +1,11 @@
-import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, View, type StyleProp, type ViewStyle } from 'react-native';
 import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText, type TypeVariant } from '../primitives/AzText';
 import { ring } from '../primitives/shadow';
+import { PressFeedback } from './PressFeedback';
+import { useReducedMotion } from '../theme/Motion';
+import { CircleNotchIcon } from 'phosphor-react-native';
 import type { AzIcon } from '../primitives/icon';
 
 export type ButtonKind = 'primary' | 'secondary' | 'plain' | 'danger' | 'destructive';
@@ -38,8 +41,20 @@ const SIZES: Record<ButtonSize, { h: number; pad: number; text: TypeVariant; ico
 };
 
 /** Capsule button, flat iOS 26 style: no gradient or shadow, label weight 500, pressed = darker and 0.97 scale. */
-export function Button({ label, onPress, kind = 'primary', size: sz = 'md', icon: Icon, disabled, loading, full, accessibilityHint, style }: ButtonProps) {
+export function Button({
+  label,
+  onPress,
+  kind = 'primary',
+  size: sz = 'md',
+  icon: Icon,
+  disabled,
+  loading,
+  full,
+  accessibilityHint,
+  style,
+}: ButtonProps) {
   const { c } = useAz();
+  const reduced = useReducedMotion();
   const s = SIZES[sz];
   const off = disabled || loading;
   const fg = off
@@ -52,7 +67,7 @@ export function Button({ label, onPress, kind = 'primary', size: sz = 'md', icon
           ? c.crit
           : c.text;
   return (
-    <Pressable
+    <PressFeedback
       onPress={onPress}
       disabled={off}
       accessibilityRole="button"
@@ -61,22 +76,28 @@ export function Button({ label, onPress, kind = 'primary', size: sz = 'md', icon
       accessibilityState={{ disabled: !!off, busy: !!loading }}
       hitSlop={s.h < 44 ? { top: (48 - s.h) / 2, bottom: (48 - s.h) / 2 } : undefined}
       style={({ pressed }) => {
-        const bg = off && kind !== 'plain'
-          ? c.fillDisabled
-          : kind === 'primary'
-            ? pressed ? c.primaryPressed : c.primary
-            : kind === 'danger'
-              ? c.danger
-              : kind === 'plain'
-                ? 'transparent'
-                : pressed ? c.controlPressed : c.control;
+        const bg =
+          off && kind !== 'plain'
+            ? c.fillDisabled
+            : kind === 'primary'
+              ? pressed
+                ? c.primaryPressed
+                : c.primary
+              : kind === 'danger'
+                ? c.danger
+                : kind === 'plain'
+                  ? 'transparent'
+                  : pressed
+                    ? c.controlPressed
+                    : c.control;
         return [
           {
             height: s.h,
             paddingHorizontal: kind === 'plain' ? 12 : s.pad,
             borderRadius: radius.pill,
             backgroundColor: bg,
-            boxShadow: (kind === 'secondary' || kind === 'destructive') && !off ? ring(1, c.controlLine) : undefined,
+            boxShadow:
+              (kind === 'secondary' || kind === 'destructive') && !off ? ring(1, c.controlLine) : undefined,
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'center',
@@ -84,18 +105,25 @@ export function Button({ label, onPress, kind = 'primary', size: sz = 'md', icon
             alignSelf: full || sz === 'lg' ? 'stretch' : 'flex-start',
             opacity: pressed && kind === 'plain' ? 0.6 : 1,
             filter: pressed && kind === 'danger' ? 'brightness(0.9)' : undefined,
-            transform: [{ scale: pressed ? 0.97 : 1 }],
           },
           style,
         ];
       }}
     >
-      {loading ? <ActivityIndicator size="small" color={c.textDisabled} /> : Icon ? <Icon size={s.icon} color={fg} /> : null}
+      {loading ? (
+        reduced ? (
+          <CircleNotchIcon size={s.icon} color={c.textDisabled} />
+        ) : (
+          <ActivityIndicator size="small" color={c.textDisabled} />
+        )
+      ) : Icon ? (
+        <Icon size={s.icon} color={fg} />
+      ) : null}
       <View>
         <AzText variant={s.text} weight={500} style={{ color: fg }} numberOfLines={1}>
           {label}
         </AzText>
       </View>
-    </Pressable>
+    </PressFeedback>
   );
 }

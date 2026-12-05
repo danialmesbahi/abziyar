@@ -1,20 +1,41 @@
-import { Platform, StyleSheet } from 'react-native';
-import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Platform, StyleSheet } from 'react-native';
+import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
 
-/**
- * True on iOS 26+, where the system draws real Liquid Glass (UIGlassEffect via expo-glass-effect).
- * Glass then leaves out its own clear fill, rim and lift shadow, because the system material has them.
- */
-export const SYSTEM_GLASS = Platform.OS === 'ios' && isLiquidGlassAvailable();
+export type GlassMode = 'system' | 'blur' | 'opaque';
+const available = Platform.OS === 'ios' && isGlassEffectAPIAvailable() && isLiquidGlassAvailable();
 
-/** True where something behind the glass is blurred; elsewhere Glass uses its thicker fill so text stays readable. */
-export const HAS_BLUR = SYSTEM_GLASS;
+export function useGlassMode(): GlassMode {
+  const [reduced, setReduced] = useState(true);
+  useEffect(() => {
+    if (!available) return;
+    let current = true;
+    const listener = AccessibilityInfo.addEventListener('reduceTransparencyChanged', (value) => {
+      current = false;
+      setReduced(value);
+    });
+    AccessibilityInfo.isReduceTransparencyEnabled()
+      .then((value) => {
+        if (current) setReduced(value);
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+      listener.remove();
+    };
+  }, []);
+  return available && !reduced ? 'system' : 'opaque';
+}
 
-/**
- * Native backdrop of the glass layer. iOS 26: the system Liquid Glass. Older iOS and Android draw nothing
- * (no reliable cheap blur there), and Glass falls back to the solid glass-thick fill.
- */
-export function Blur({ night }: { radius: number; night: boolean }) {
-  if (!SYSTEM_GLASS) return null;
-  return <GlassView glassEffectStyle="regular" colorScheme={night ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />;
+export type BlurProps = { radius: number; cornerRadius: number; night: boolean };
+
+export function Blur({ cornerRadius, night }: BlurProps) {
+  return (
+    <GlassView
+      testID="az-system-glass-material"
+      glassEffectStyle="regular"
+      colorScheme={night ? 'dark' : 'light'}
+      style={[StyleSheet.absoluteFill, { borderRadius: cornerRadius }]}
+    />
+  );
 }

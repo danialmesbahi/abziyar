@@ -61,15 +61,15 @@ export function DesktopNav({
           outlineColor: c.focus,
           height: 40,
           paddingHorizontal: 12,
-          gap: 12,
-          borderRadius: 20,
+          gap: 10,
+          borderRadius: 12,
           flexDirection: 'row',
           alignItems: 'center',
           backgroundColor: on ? c.glassTint : 'transparent',
         }}
       >
         <Icon size={20} weight={on ? 'fill' : 'regular'} color={on ? c.accentText : c.text2} />
-        <AzText variant="dBody" color={on ? 'accentText' : d ? 'text' : 'text3'} weight={on ? 600 : 400}>
+        <AzText variant="dBody" color={d ? 'text' : 'text3'} weight={on ? 600 : 400}>
           {label}
         </AzText>
       </Pressable>
