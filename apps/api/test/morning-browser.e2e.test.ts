@@ -104,11 +104,11 @@ it.skipIf(!process.env.MORNING_WEB_DIST)(
       await page.getByRole('button',{name:'ثبت ۰ تلفات',exact:true}).click();
       await page.getByRole('button',{name:/تلفات.*ثبت/}).waitFor({state:'hidden'});
       await page.getByRole('button',{name:'همین درست است، روز را ببند',exact:true}).click();
-      await page.getByText(/^ثبت امروز بسته شد/).waitFor();
+      await page.getByText(/^روز بسته شد/).waitFor();
       await expect.poll(async () => (await withUser(db, owner, tx => tx.select().from(farmDayClosures).where(eq(farmDayClosures.farmId,farm)))).length).toBe(1);
       expect((await withUser(db,owner,tx=>tx.select().from(mortalities).where(eq(mortalities.farmId,farm)))).map(r=>r.count)).toEqual([0]);
       await page.reload();
-      await page.getByText(/^ثبت امروز بسته شد/).waitFor();
+      await page.getByText(/^روز بسته شد/).waitFor();
       expect(await page.getByRole('button',{name:'شروع',exact:true}).count()).toBe(0);
       if (process.env.MORNING_SHOTS)
         await page.screenshot({ path: join(process.env.MORNING_SHOTS, 'real-server-receipt.png') });

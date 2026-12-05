@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Animated,
+  Platform,
   Pressable,
   StyleSheet,
   type PressableProps,
@@ -49,6 +50,7 @@ export function PressFeedback({
   return (
     <AnimatedPressable
       {...props}
+      {...(Platform.OS === 'web' ? { delayPressIn: 0, delayPressOut: 0 } : {})}
       onPressIn={(event) => {
         setDown(true);
         props.onPressIn?.(event);

@@ -267,6 +267,7 @@ export function OwnerHome({
       {medium && tabBar}
       <GlassScene overlay={!medium && tabBar}>
         <Screen
+          maxWidth={wide ? undefined : 560}
           gradientHeight={wide ? 260 : 300}
           bottomSpace={wide || medium ? 20 : TAB_BAR_SPACE}
           top={
@@ -279,7 +280,7 @@ export function OwnerHome({
           }
           contentStyle={{
             paddingTop: wide ? 26 : 8,
-            paddingHorizontal: wide ? 32 : medium ? 24 : 16,
+            paddingHorizontal: wide ? 32 : 16,
             gap: wide ? 20 : 12,
           }}
         >

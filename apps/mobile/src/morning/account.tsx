@@ -14,14 +14,14 @@ import {
   SectionHeader,
   useAz,
 } from '@abziyar/ui';
-import { useSession } from '@/auth/session';
+import { farmRoleNames } from '@/auth/farm-roles';
+import { type Me, useSession } from '@/auth/session';
 import { keys, read } from './storage';
 import { needsReceipt } from './delivery';
 import type { Context, Round } from './model';
 import type { Destination } from './desktop-nav';
 
 export const appVersion = faDigits(Constants.expoConfig?.version ?? '').replaceAll('.', '٫');
-const roles = { owner: 'صاحب مزرعه', farm_expert: 'کارشناس مزرعه', storekeeper: 'انباردار' };
 const dayLabel = (s: string) =>
   new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(s));
 type Device = {
@@ -98,8 +98,8 @@ export function AccountMenu({
   signOut,
 }: {
   person: string;
-  role: keyof typeof roles;
-  farm: { id: string; name: string };
+  role: Me['farms'][number]['role'];
+  farm: { id: string; name: string; hasStorekeeperRole?: boolean };
   user: string;
   context: Context;
   open: (d: Destination) => void;
@@ -132,7 +132,7 @@ export function AccountMenu({
       <ListGroup>
         <ListRow
           title={person}
-          subtitle={roles[role] + ' | ⁦' + mobile + '⁩'}
+          subtitle={farmRoleNames({ ...farm, role }).join('، ') + ' | ⁦' + mobile + '⁩'}
           lead={<Avatar />}
           onPress={() => open('profile')}
         />
@@ -208,7 +208,7 @@ export function AccountProfile() {
   }, [authed, version]);
   if (!me) return null;
   const name = me.user.fullName || formatIranMobile(me.user.mobile);
-  const roleNames = [...new Set(me.farms.map((f) => roles[f.role]))].join('، ');
+  const roleNames = [...new Set(me.farms.flatMap(farmRoleNames))].join('، ');
   return (
     <View style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
@@ -229,7 +229,7 @@ export function AccountProfile() {
         {me.farms.map((f) => (
           <ListRow
             key={f.id}
-            title={roles[f.role]}
+            title={farmRoleNames(f).join('، ')}
             subtitle={f.name + (f.joinedAt ? ' | از ' + dayLabel(f.joinedAt) : '')}
           />
         ))}

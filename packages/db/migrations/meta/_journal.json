@@ -85,6 +85,27 @@
       "when": 1796443115884,
       "tag": "0011_closure_expected_tasks",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796451206892,
+      "tag": "0012_secondary_storekeeper",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796451638368,
+      "tag": "0013_survival_method",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796452158779,
+      "tag": "0014_closure_missing_tasks",
+      "breakpoints": true
     }
   ]
 }

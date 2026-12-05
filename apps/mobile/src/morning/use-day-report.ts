@@ -7,7 +7,7 @@ import { keys, read, write } from './storage';
 import type { Round } from './model';
 
 type LocalOp={op:SyncOp; result?:OpResult};
-type PendingClose={day:string; closedAt:string; pendingIds:string[]};
+type PendingClose={day:string; closedAt:string; pendingIds:string[]; missingAtClose?:DayReport['rows']};
 type Capture={id:string; task:DayTask|null; pond:string; accepted:boolean};
 function capture(op:SyncOp, receipt?:OpResult):Capture|undefined {
   if(op.kind!=='create' || receipt && receipt.status!=='applied')return;
@@ -61,7 +61,7 @@ export function useDayReport(user:string,farm:string,day?:string) {
         for(const key of await keys(scope+'close:')) {
           const close=await read<PendingClose&{received?:boolean}>(key);if(!alive)return;if(!close||close.received)continue;
           try {
-            const response=await authed<DayReport>(api(close.day)+'/closure',{method:'PUT',body:{closedAt:close.closedAt,pendingIds:close.pendingIds}});
+            const response=await authed<DayReport>(api(close.day)+'/closure',{method:'PUT',body:{closedAt:close.closedAt,pendingIds:close.pendingIds,missingAtClose:close.missingAtClose}});
             if(response.closure){
               await write(scope+close.day,response);
               await write(key,{...close,received:true});
@@ -95,7 +95,13 @@ export function useDayReport(user:string,farm:string,day?:string) {
         }
         if(!alive)return;
         setFailure(rejected.length ? 'یک ثبت تلفات یا تعویض آب پذیرفته نشد. وضعیت ثبت‌ها را بررسی کنید.' : '');
-        setState({key:dayKey, report:{...data, rows:data.rows.map(r=>({...r,missing:r.missing.filter(id=>!done.has(r.task+':'+id))})),
+        const recordedMissing = data.closure?.missingAtClose ?? local?.missingAtClose ?? [];
+        const rows = data.rows.map(row => {
+          const ids = new Set(recordedMissing.find(r=>r.task===row.task)?.missing ?? []);
+          for (const id of row.missing) if (!done.has(row.task+':'+id)) ids.add(id);
+          return { ...row, missing: [...ids] };
+        });
+        setState({key:dayKey, report:{...data, rows,
           closure:data.closure??(local?{closedAt:local.closedAt,receivedAt:null,waiting:local.pendingIds.length,rejected:0}:null)}});
       } catch {if(alive)setFailure('خواندن وضعیت ثبت روز ممکن نشد. دوباره تلاش کنید.');}
       finally{loading=false;}
@@ -112,7 +118,7 @@ export function useDayReport(user:string,farm:string,day?:string) {
       const pendingIds=(await recorded(user,farm,day)).filter(x=>!x.accepted).map(x=>x.id);
       const closedAt=new Date().toISOString();
       const key=scope+'close:'+day;
-      await write(key,{day,closedAt,pendingIds},0);
+      await write(key,{day,closedAt,pendingIds,missingAtClose:report.rows.filter(r=>r.missing.length)},0);
       setState({key:dayKey, report:{...report,closure:{closedAt,receivedAt:null,waiting:pendingIds.length,rejected:0}}});
       refresh();
       return true;
@@ -121,7 +127,9 @@ export function useDayReport(user:string,farm:string,day?:string) {
   }
   async function enqueue(op:SyncOp) {
     if(!day || report?.closure || await read(scope+'close:'+day))throw new Error('day_closed');
-    await write('pond-op:'+user+':'+farm+':'+day+':'+op.opId,{op},0);
+    const recordDay = op.kind === 'create' && typeof op.data.localDate === 'string' ? op.data.localDate : day;
+    if(recordDay > day || (recordDay !== day && await read(scope+'close:'+recordDay))) throw new Error('day_closed');
+    await write('pond-op:'+user+':'+farm+':'+recordDay+':'+op.opId,{op},0);
     refresh();
   }
   return {report,failure,busy,refresh,close,enqueue};

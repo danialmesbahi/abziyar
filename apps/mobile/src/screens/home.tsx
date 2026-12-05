@@ -7,7 +7,7 @@ import { AzText, Button, Card, ListGroup, ListRow, Screen, TopBar, faDigits } fr
 import { View } from 'react-native';
 import { useSession, type Me } from '@/auth/session';
 
-const roleName = { owner: 'صاحب مزرعه', farm_expert: 'کارشناس مزرعه', storekeeper: 'انباردار' } as const;
+import { farmRoleNames } from '@/auth/farm-roles';
 
 /** Farm selection is scoped to the signed-in account. */
 export function HomeScreen() {
@@ -42,7 +42,7 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
   if (!farm && me && me.farms.length > 1)
     return (
       <Screen top={<TopBar title="انتخاب مزرعه" />} maxWidth={560}>
-        <AzText variant="subhead" color="text2">
+        <AzText variant="subhead" color="text2" prose>
           {'شما در ' +
             (me.farms.length === 2 ? 'دو' : faDigits(me.farms.length)) +
             ' مزرعه نقش دارید. بعداً از «بیشتر» عوض می‌شود.'}
@@ -53,7 +53,7 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
               key={f.id}
               title={f.name}
               subtitle={
-                roleName[f.role] + (f.pondCount != null ? ' | ' + faDigits(f.pondCount) + ' استخر' : '')
+                farmRoleNames(f).join('، ') + (f.pondCount != null ? ' | ' + faDigits(f.pondCount) + ' استخر' : '')
               }
               onPress={() => choose(f.id)}
             />
@@ -82,7 +82,7 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
                 <ListRow
                   key={f.id}
                   title={f.name}
-                  subtitle={roleName[f.role]}
+                  subtitle={farmRoleNames(f).join('، ')}
                   onPress={f.role === 'farm_expert' ? () => choose(f.id) : undefined}
                 />
               ))}

@@ -7,6 +7,9 @@ const { chromium } = require('playwright');
 const { preview } = require('./morning-preview.cjs');
 const { assessBoards, comparePixels, readVisibleValues } = require('./design-parity.cjs');
 const { useDesignFixtures } = require('./design-fixtures.cjs');
+const { spawnSync } = require('node:child_process');
+const { assessAcceptance } = require('./design-acceptance.cjs');
+const { verifyAuthentication } = require('./design-auth-behavior.cjs');
 const { captureRole, captureMeal } = require('./design-role-flows.cjs');
 
 const args = process.argv.slice(2);
@@ -20,8 +23,14 @@ const comparisons = [
   ['ک۱-۴', 'phone-farms'],
   ['ک۱-۸', 'desktop-otp'],
   ['پ-۱', 'phone-today'],
+  ['ن۱-۱', 'tablet-today'],
+  ['ن۱-۲', 'tablet-entry'],
+  ['ن۱-۳', 'tablet-owner-today'],
+  ['ک۹-۱', 'phone-idle-pond'],
   ['پ-۷', 'desktop-today'],
   ['ک۲-۱', 'phone-entry'],
+  ['ک۲-۱۱', 'phone-submitted-today'],
+  ['ک۲-۱۵', 'desktop-submission-rejected'],
   ['ک۲-۵', 'phone-skip'],
   ['ک۲-۷', 'phone-ponds'],
   ['ک۲-۸', 'phone-time'],
@@ -31,6 +40,24 @@ const comparisons = [
   ['پ-۵', 'phone-stock'],
   ['پ-۶', 'phone-more'],
   ['ع۱-۱', 'phone-profile'],
+  ['ع۱-۴', 'desktop-owner-profile'],
+  ['ع۱-۳', 'phone-logout-pending'],
+  ['ک۶-۱', 'phone-daily-records'],
+  ['ک۶-۲', 'phone-record-detail'],
+  ['ک۶-۵', 'desktop-daily-records'],
+  ['ک۴-۱', 'phone-mortality'],
+  ['ک۴-۲', 'phone-exchange'],
+  ['ک۴-۴', 'phone-mortality-warning'],
+  ['ک۴-۵', 'desktop-mortality'],
+  ['ک۵-۱', 'phone-biometry'],
+  ['ک۵-۲', 'phone-biometry-result'],
+  ['ک۵-۳', 'desktop-biometry'],
+  ['ک۱۰-۱', 'phone-survival'],
+  ['ک۱۰-۲', 'phone-survival-missing'],
+  ['ک۱۰-۳', 'desktop-survival'],
+  ['ک۷-۱', 'phone-day-close'],
+  ['ک۷-۲', 'phone-day-closed-offline'],
+  ['ک۷-۳', 'desktop-day-close'],
   ['ک۳-۱', 'phone-meal-entry'],
   ['ک۳-۲', 'phone-meal-feed'],
   ['ک۳-۳', 'phone-meal-negative'],
@@ -88,6 +115,8 @@ const landmarks = {
 };
 // Only captures produced by this run count toward acceptance.
 const captures = new Map();
+const behavior = new Map();
+const behaviorFailures = [];
 const contentBounds = new Map();
 function record(scheme, name, side, png, values) {
   const key = scheme + '/' + name;
@@ -132,6 +161,10 @@ async function readCatalog(page) {
       flow: b.closest('.flow').id.slice(2),
       id: b.querySelector('.board-head .id').textContent.trim(),
       name: b.querySelector('.board-head .name').textContent.trim(),
+      notes: [...b.querySelectorAll('.notes .note')].map((note, index) => ({
+        number: index + 1, title: note.querySelector('h3')?.lastChild?.textContent.trim(),
+        requirement: [...note.querySelectorAll('p')].map(p => p.innerText.trim()).join(' '),
+      })),
     })),
   );
 }
@@ -182,7 +215,7 @@ async function referenceBoards(page, scheme, font, catalog) {
       if (width <= 0 || height <= 0) throw new Error('Empty board content viewport');
       // The web viewport begins below OS/browser chrome and ends above the system keyboard.
       // Board notes are siblings of .dev; numbered annotations and leader lines can also be inside it.
-      copy.querySelectorAll('.p-kb,.p-status,.hf-island,.hf-home,.d-chrome,.badge,.leader')
+      copy.querySelectorAll('.p-kb,.p-status,.hf-island,.hf-home,.hf-cam,.d-chrome,.badge,.leader')
         .forEach((element) => element.remove());
       copy.style.setProperty('width', width + 'px', 'important');
       copy.style.setProperty('height', height + 'px', 'important');
@@ -254,13 +287,18 @@ async function appBoards(browser, base, scheme, wide, persona) {
         });
       }
       await p.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth + 1);
+      await p.waitForFunction(() => !document.getAnimations().some(animation =>
+        animation.playState === 'running' && animation.effect?.getComputedTiming().endTime < Infinity),
+        undefined, { timeout: 5000 });
+      // The compositor may keep a layer for a paint after the finite animation ends.
+      await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       await measure(p, scheme, name, false);
       // Expo navigation and RN Animated can still be drawing after the target exists in the DOM.
       // Compare settled frames; a running animation cannot be used as a final-state baseline.
       let png, previous, stable = 0;
       const deadline = Date.now() + 5000;
       while (Date.now() < deadline) {
-        png = await p.screenshot({ animations: 'disabled', caret: name === 'phone-login' ? 'initial' : 'hide' });
+        png = await p.screenshot({ animations: 'allow', caret: 'initial' });
         stable = previous?.equals(png) ? stable + 1 : 0;
         if (stable === 2) break;
         previous = png;
@@ -278,12 +316,25 @@ async function appBoards(browser, base, scheme, wide, persona) {
     };
     await useDesignFixtures(p, persona);
     await p.goto(base);
+    const verify = async (id, note, check) => {
+      const key = [id, note, scheme].join('/');
+      try { await check(); behavior.set(key, 'passed'); }
+      catch (e) {
+        behavior.set(key, 'failed');
+        behaviorFailures.push({ id, note, scheme, message: e.message });
+      }
+    };
+    if (persona === 'expert-auth') {
+      await verifyAuthentication(p, wide, verify);
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (persona !== 'expert') {
       await field('شماره موبایل').fill('09123456789');
       await button('دریافت کد').click();
       await field('کد تأیید').fill('24680');
       await p.getByText('مزرعه نمونه', { exact: true }).click();
-      await captureRole(p, persona, wide, shot);
+      await captureRole(p, persona, wide, shot, verify);
       assert.deepEqual(failures, []);
       return;
     }
@@ -341,6 +392,7 @@ async function appBoards(browser, base, scheme, wide, persona) {
     await farm.click();
     await button('شروع').waitFor();
     await shot(wide ? 'desktop-today' : 'phone-today');
+    if (!wide) await shot('tablet-today');
     if (wide) {
       await button('شروع').click();
       await shot('desktop-table');
@@ -392,6 +444,7 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await shot('phone-pond-list');
       await p.getByText('استخر ۷', { exact: true }).click();
       await p.getByText('دوره باز ندارد', { exact: true }).waitFor();
+      await shot('phone-idle-pond');
       await button('استخرها').click();
       await p.getByText('استخر ۳', { exact: true }).click();
       await p.getByText('وضعیت دوره', { exact: true }).waitFor();
@@ -489,6 +542,7 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await shot('phone-ponds');
       await button('بستن').last().click();
       await oxygen.fill('5.0');
+      await shot('tablet-entry');
       await temp.fill('28.6');
       await save.click();
       await p.getByText('استخر ۶', { exact: true }).waitFor();
@@ -538,6 +592,18 @@ async function appBoards(browser, base, scheme, wide, persona) {
     await context.close();
   }
 }
+async function runMotionProbe(script, args, filename) {
+  const report = path.resolve(output, filename);
+  await fs.rm(report, { force: true });
+  const probe = spawnSync(process.execPath, [path.join(__dirname, script), ...args, '--report', report],
+    { encoding: 'utf8', timeout: 180000 });
+  let result;
+  try { result = JSON.parse(await fs.readFile(report, 'utf8')); } catch {}
+  if (probe.status === 0 && result?.version === 1 && Array.isArray(result.cases)) return result;
+  return { ...result, passed: false,
+    errors: [...(result?.errors ?? []), probe.error?.message || probe.stderr || 'Invalid or missing ' + filename] };
+}
+
 async function main() {
   await fs.mkdir(output, { recursive: true });
   const resultFile = path.join(output, scoped ? 'scoped-parity.json' : 'parity.json');
@@ -545,8 +611,6 @@ async function main() {
   const font = (
     await fs.readFile(path.join(project, 'product/design/system/project/fonts/Vazirmatn-Variable.woff2'))
   ).toString('base64');
-  const server = preview(path.resolve(dist), 0);
-  await once(server, 'listening');
   const browser = await chromium.launch();
   let catalog, parity;
   const runtimeFailures = [];
@@ -560,24 +624,32 @@ async function main() {
         runtimeFailures.push({ scheme, scope: 'reference', message: error.message });
       }
       for (const wide of [false, true]) {
-        for (const persona of wide ? ['expert', 'storekeeper', 'owner'] : ['expert', 'storekeeper', 'owner', 'owner-empty']) {
+        for (const persona of wide ? ['expert', 'storekeeper', 'owner', 'expert-events', 'expert-survival', 'expert-auth'] : ['expert', 'storekeeper', 'owner', 'owner-empty', 'expert-events', 'expert-queue', 'expert-survival', 'expert-survival-missing', 'expert-final', 'expert-auth']) {
+          const server = preview(path.resolve(dist), 0);
+          await once(server, 'listening');
           try {
             await appBoards(browser, 'http://127.0.0.1:' + server.address().port, scheme, wide, persona);
           } catch (error) {
             runtimeFailures.push({ scheme, scope: persona + '-' + (wide ? 'desktop' : 'phone'), message: error.message });
+          } finally {
+            server.close();
           }
         }
       }
     }
     await ref.close();
     const decoder = await browser.newPage();
-    parity = await assessBoards(catalog, comparisons, captures, (pair) => decoder.evaluate(comparePixels, pair), measurements);
+    const visual = await assessBoards(catalog, comparisons, captures, (pair) => decoder.evaluate(comparePixels, pair), measurements);
+    let motion, components;
+    if (!scoped) {
+      motion = await runMotionProbe('motion.check.cjs', [path.resolve(dist)], 'motion.json');
+      components = await runMotionProbe('component-motion.check.cjs', [], 'component-motion.json');
+    }
+    parity = assessAcceptance(visual, behavior, motion, runtimeFailures, undefined, components);
+    parity.behaviorFailures = behaviorFailures;
     parity.mode = scoped ? 'scoped' : 'full';
-    parity.runtimeFailures = runtimeFailures;
-    if (runtimeFailures.length) parity.status = 'blocked';
   } finally {
     await browser.close();
-    server.close();
   }
   const sources = new Map(comparisons.filter(([, key]) =>
     ['day', 'night'].every((scheme) => {
@@ -677,12 +749,15 @@ async function main() {
     '<p><strong>' + statusText + '</strong> ' + parity.matched.toLocaleString('fa-IR') +
     ' از ' + parity.total.toLocaleString('fa-IR') + ' قاب در هر دو تم تطابق دارند. ' +
     parity.missing.toLocaleString('fa-IR') + ' قاب تصویر کامل ندارند. ' +
+    parity.behaviorVerified.toLocaleString('fa-IR') + ' قاب تمام یادداشت‌های رفتاری را در هر دو تم گذراندند. ' +
+    parity.motionVerified.toLocaleString('fa-IR') + ' قاب برای حرکت‌های مشخص خود در هر دو مرورگر و هر دو تنظیم حرکت شواهد دارند. ' +
     '<a href="' + path.basename(resultFile) + '">نتیجهٔ هر قاب</a></p>';
   await fs.writeFile(path.join(output, 'index.html'), html.replace('<aside>', summary + figures + '<aside>'));
   await fs.writeFile(path.join(output, 'geometry.json'), JSON.stringify(measurements, null, 2));
   await fs.writeFile(resultFile, JSON.stringify(parity, null, 2));
   console.log(parity.matched + '/' + parity.total + ' boards match both themes; ' + parity.missing + ' lack complete captures');
   assert.deepEqual(runtimeFailures, [], 'An interaction or reference capture failed');
+  assert.deepEqual(behaviorFailures, [], 'A tested design-note requirement failed');
   assert.deepEqual(parity.geometryDifferences, [], 'Board geometry differs by more than one CSS pixel');
   if (!scoped) assert.equal(parity.status, 'passed', 'Design acceptance blocked. See ' + resultFile);
 }

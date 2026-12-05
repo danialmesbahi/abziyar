@@ -11,14 +11,14 @@ const TONE = { default: 'text', ok: 'ok', warn: 'warn', crit: 'crit' } as const;
  * Stat tile (final UI p-stat): label 13, the number and its unit together in 22 bold with an optional tone,
  * an optional small outline tag («تخمینی») and one short grey line. Flat grey inside a card.
  */
-export function StatTile({ label, value, unit, sub, tag, tone = 'default', desk }: { label: string; value: string; unit?: string; sub?: string; tag?: string; tone?: Tone; desk?: boolean }) {
+export function StatTile({ label, value, unit, sub, tag, tone = 'default', desk, unavailable }: { unavailable?: boolean; label: string; value: string; unit?: string; sub?: string; tag?: string; tone?: Tone; desk?: boolean }) {
   const { c, shadow } = useAz();
   const nested = useInsideSurface() !== 'none';
   return (
     <View style={{ flex: 1, minWidth: 0, backgroundColor: nested ? c.fill1 : c.surface, borderRadius: radius.stat, paddingVertical: 12, paddingHorizontal: 14, gap: 2, boxShadow: nested ? undefined : shadow['1'] }}>
       <AzText variant="footnote" color="text2">{label}</AzText>
       <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 6, flexWrap: 'wrap' }}>
-        <AzText variant={desk ? 'numMetric' : 'numStat'} color={TONE[tone]}>{unit ? `${value} ${unit}` : value}</AzText>
+        <AzText variant={unavailable ? 'subhead' : desk ? 'numMetric' : 'numStat'} weight={unavailable ? 500 : undefined} color={unavailable ? 'text3' : TONE[tone]} style={unavailable ? { lineHeight: desk ? 36 : 30 } : undefined}>{unit ? `${value} ${unit}` : value}</AzText>
         {tag ? (
           <View style={{ borderRadius: 999, paddingHorizontal: 7, boxShadow: `inset 0 0 0 1px ${c.controlLine}`, backgroundColor: c.surface }}>
             <AzText variant="caption2" weight={600} color="text2" style={{ lineHeight: 18 }}>{tag}</AzText>

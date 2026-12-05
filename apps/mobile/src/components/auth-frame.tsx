@@ -34,7 +34,7 @@ export function AuthFrame({
             {mark}
             {children}
           </Card>
-          <AzText variant="footnote" color="text2" align="center">
+          <AzText variant="footnote" color="text2" align="center" prose>
             ورود در وب اینترنت می‌خواهد. برای ثبت بی‌اینترنت در مزرعه از اپ گوشی استفاده کنید.
           </AzText>
         </>

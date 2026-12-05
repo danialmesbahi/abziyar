@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { Modal, View } from 'react-native';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
+import { TextInput, View } from 'react-native';
+import { FormPageModal } from '@/utils/form-page-modal';
 import {
   AzText,
   Button,
@@ -17,7 +18,6 @@ import {
   TopBar,
   BackButton,
   useAz,
-  useReducedMotion,
 } from '@abziyar/ui';
 import type { OpResult, SyncOp } from '@abziyar/sync';
 import { createOp } from '@/sync/record';
@@ -37,7 +37,6 @@ type Local = { op: SyncOp; result?: OpResult };
 
 export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }: Props) {
   const { c } = useAz();
-  const reduced = useReducedMotion();
   const [form, setForm] = useState(false);
   const [sampleCount, setCount] = useState('');
   const [sampleGrams, setGrams] = useState('');
@@ -46,6 +45,7 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }
   const [busy, setBusy] = useState(false);
   const [local, setLocal] = useState<Local | null>(null);
   const guard = useRef(false);
+  const weightInput = useRef<ComponentRef<typeof TextInput>>(null);
   useEffect(() => {
     let active = true;
     async function load() {
@@ -129,6 +129,27 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }
   const dismiss = () => {
     if (!guard.current) setForm(false);
   };
+  const submitButton = (
+    <Button
+      full={!wide}
+      size={wide ? 'desk' : 'lg'}
+      disabled={!valid || busy}
+      loading={busy}
+      label={
+        warning
+          ? 'درست است'
+          : valid
+            ? 'ثبت ' + formatNumber(n) + ' نمونه | ' + formatNumber(avg, { decimals: 1 }) + ' گرم'
+            : 'ثبت زیست‌سنجی'
+      }
+      onPress={() => void save()}
+    />
+  );
+  const caption = (
+    <AzText variant="footnote" color="text2" align={wide ? undefined : 'center'}>
+      بعد از ثبت، فقط صاحب مزرعه می‌تواند اصلاح کند.
+    </AzText>
+  );
   const panel = (
     <View
       style={{
@@ -139,11 +160,17 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }
       }}
     >
       {wide && <AzText variant="title2">{title}</AzText>}
-      <View style={{ flexDirection: wide ? 'row' : 'column', gap: 12 }}>
-        <View style={{ flexGrow: 1 }}>
+      <View style={{ flexDirection: wide ? 'row' : 'column', gap: wide ? 12 : 16 }}>
+        <View style={wide ? { flex: 1, minWidth: 0 } : undefined}>
           <NumberField
             label="تعداد نمونه"
             unit="عدد"
+            autoFocus
+            validateInteger
+            unitInLabel
+            desk={wide}
+            returnKeyType="next"
+            onSubmitEditing={() => weightInput.current?.focus()}
             decimals={0}
             value={sampleCount}
             onChangeValue={(v) => input(true, v)}
@@ -151,10 +178,14 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }
             big={!wide}
           />
         </View>
-        <View style={{ flexGrow: 1 }}>
+        <View style={wide ? { flex: 1, minWidth: 0 } : undefined}>
           <NumberField
             label="وزن کل نمونه‌ها"
             unit="گرم"
+            unitInLabel
+            desk={wide}
+            inputRef={weightInput}
+            onSubmitEditing={() => void save()}
             value={sampleGrams}
             onChangeValue={(v) => input(false, v)}
             big={!wide}
@@ -163,13 +194,18 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }
       </View>
       {n > 0 && n < 20 && <InlineWarning>نمونه کم است.</InlineWarning>}
       <Card>
-        <ListGroup>
-          <ListRow title="میانگین وزن" value={valid ? formatNumber(avg, { decimals: 1 }) + ' گرم' : '—'} />
-          <ListRow
-            title="رشد هفتگی"
-            value={growth == null ? '—' : formatNumber(growth, { decimals: 1 }) + ' گرم'}
-          />
-        </ListGroup>
+        {[
+          ['میانگین وزن', valid ? formatNumber(avg, { decimals: 1 }) + ' گرم' : '—'],
+          ['رشد هفتگی', growth == null ? '—' : formatNumber(growth, { decimals: 1 }) + ' گرم'],
+        ].map(([label, value]) => (
+          <View
+            key={label}
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+          >
+            <AzText variant="subhead">{label}</AzText>
+            <AzText variant="headline">{value}</AzText>
+          </View>
+        ))}
         {previousLabel && (
           <AzText variant="footnote" color="text2">
             {previousLabel}
@@ -178,23 +214,15 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }
       </Card>
       {warning && <InlineWarning>وزن با زیست‌سنجی قبلی فرق دارد. درست است؟</InlineWarning>}
       {!!error && <InlineWarning>{error}</InlineWarning>}
-      <AzText variant="footnote" color="text2">
-        بعد از ثبت، فقط صاحب مزرعه می‌تواند اصلاح کند.
-      </AzText>
-      <Button
-        full
-        disabled={!valid || busy}
-        loading={busy}
-        label={
-          warning
-            ? 'درست است'
-            : valid
-              ? 'ثبت ' + formatNumber(n) + ' نمونه | ' + formatNumber(avg, { decimals: 1 }) + ' گرم'
-              : 'ثبت زیست‌سنجی'
-        }
-        onPress={() => void save()}
-      />
-      {wide && <Button kind="plain" disabled={busy} label="انصراف" onPress={dismiss} />}
+      {wide && (
+        <>
+          {caption}
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {submitButton}
+            <Button kind="secondary" size="desk" disabled={busy} label="انصراف" onPress={dismiss} />
+          </View>
+        </>
+      )}
     </View>
   );
   return (
@@ -229,18 +257,24 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }
         />
       )}
       {wide ? (
-        <MotionModal visible={form} maxWidth={520} onClose={dismiss}>
+        <MotionModal visible={form} maxWidth={560} onClose={dismiss}>
           {panel}
         </MotionModal>
       ) : (
-        <Modal visible={form} animationType={reduced ? 'none' : 'fade'} onRequestClose={dismiss}>
+        <FormPageModal visible={form} screen="biometry" onClose={dismiss}>
           <Screen
             top={<TopBar title={title} start={<BackButton label="انصراف" onPress={dismiss} />} />}
+            footer={
+              <View style={{ gap: 4 }}>
+                {submitButton}
+                {caption}
+              </View>
+            }
             bottomSpace={16}
           >
             {panel}
           </Screen>
-        </Modal>
+        </FormPageModal>
       )}
     </>
   );

@@ -46,7 +46,12 @@ export const farms = pgTable('farms', {
     .notNull()
     .references(() => accounts.id),
   name: text('name').notNull(),
-  dailySchedule: jsonb('daily_schedule').$type<{ day: string; items: { title: string; time?: string }[] }>(),
+  dailySchedule: jsonb('daily_schedule').$type<{
+    day: string;
+    items: { title: string; time?: string }[];
+    /** Final amounts supplied by the published daily plan, scoped to the current cycle. */
+    publishedFeedTargets?: { cycleId: string; meal: number; kg: number }[];
+  }>(),
   criticalSteps: jsonb('critical_steps').$type<string[]>(),
   mortalityThreshold: integer('mortality_threshold'),
   oxygenThreshold: numeric('oxygen_threshold', { mode: 'number' }),
@@ -77,10 +82,14 @@ export const memberships = pgTable(
       .notNull()
       .references(() => users.id),
     role: membershipRole('role').notNull(),
+    hasStorekeeperRole: boolean('has_storekeeper_role').notNull().default(false),
     createdAt: createdAt(),
     revokedAt: timestamp('revoked_at', { withTimezone: true }),
   },
-  (t) => [primaryKey({ columns: [t.farmId, t.userId] })],
+  (t) => [
+    primaryKey({ columns: [t.farmId, t.userId] }),
+    check('secondary_storekeeper_requires_expert', sql`not ${t.hasStorekeeperRole} or ${t.role} = 'farm_expert'`),
+  ],
 );
 
 export const ponds = pgTable(
@@ -385,6 +394,7 @@ export const farmDayClosures = pgTable('farm_day_closures', {
   closedAt: timestamp('closed_at', {withTimezone:true}).notNull(),
   receivedAt: timestamp('received_at', {withTimezone:true}).notNull().defaultNow(),
   expectedTasks: jsonb('expected_tasks').$type<string[]>(),
+  missingAtClose: jsonb('missing_at_close').$type<{task:string;missing:string[]}[]>(),
   pendingIds: jsonb('pending_ids').$type<string[]>().notNull(),
 }, t=>[primaryKey({columns:[t.farmId,t.day]})]);
 
@@ -407,9 +417,11 @@ export const survivalEstimates = pgTable(
   {
     ...pondDayColumns(),
     survivalPct: numeric('survival_pct', { mode: 'number' }).notNull(),
+    method: text('method', { enum: ['cast_net', 'harvest_count', 'estimate'] }),
   },
   (t) => [
     ...pondDayConstraints('survival_estimates', t),
+    check('survival_method_ck', sql`${t.method} in ('cast_net','harvest_count','estimate')`),
     uniqueIndex('survival_estimates_day_uq').on(t.cycleId, t.localDate).where(sql`${t.deletedAt} is null`),
   ],
 );

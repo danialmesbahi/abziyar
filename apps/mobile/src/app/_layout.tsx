@@ -1,12 +1,12 @@
-import { duration, easing } from '@abziyar/tokens/typed';
 import { AzThemeProvider, useAz, useReducedMotion } from '@abziyar/ui';
 import { useAzFonts } from '@abziyar/ui/fonts';
 import { Stack, useIsFocused } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
-import { Animated, Easing, Platform, View } from 'react-native';
+import { useEffect, type ReactNode } from 'react';
+import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SessionProvider, useSession } from '@/auth/session';
+import { RouteTransition } from '@/utils/route-transition';
 import { SyncProvider } from '@/sync/sync-provider';
 
 SplashScreen.preventAutoHideAsync();
@@ -18,39 +18,7 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
 
 function WebRoute({ children }: { children: ReactNode }) {
   const focused = useIsFocused();
-  const reduced = useReducedMotion();
-  const [progress] = useState(() => new Animated.Value(0));
-  useLayoutEffect(() => {
-    if (!focused) return;
-    progress.setValue(0);
-    const animation = Animated.timing(progress, {
-      toValue: 1,
-      duration: duration.slow,
-      easing: Easing.bezier(...easing.standard),
-      useNativeDriver: false,
-    });
-    animation.start();
-    return () => animation.stop();
-  }, [progress, focused]);
-  return (
-    <View style={{ flex: 1, overflow: 'hidden' }}>
-      <Animated.View
-        style={{
-          flex: 1,
-          opacity: progress,
-          transform: reduced
-            ? undefined
-            : [
-                {
-                  translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [-16, 0] }),
-                },
-              ],
-        }}
-      >
-        {children}
-      </Animated.View>
-    </View>
-  );
+  return <RouteTransition focused={focused}>{children}</RouteTransition>;
 }
 
 const webLayout = ({ children }: { children: ReactNode }) => <WebRoute>{children}</WebRoute>;

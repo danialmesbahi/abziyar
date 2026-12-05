@@ -28,6 +28,7 @@ const tokens = { accessToken: 'a', accessExpiresIn: 900, refreshToken: 'r', refr
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 393, height: 852 } });
   const p = await ctx.newPage();
+  await p.clock.setFixedTime(new Date('2026-12-05T06:10:00+03:30'));
   const errors = []; p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   const pulls = [];
   let loads = 0;
@@ -39,6 +40,9 @@ const tokens = { accessToken: 'a', accessExpiresIn: 900, refreshToken: 'r', refr
     if (u.pathname === '/auth/otp/verify' || u.pathname === '/auth/refresh') return json(200, tokens);
     if (u.pathname === '/me') return json(200, { user: { id: 'u', mobile: '09123456789', fullName: null }, farms: [{ id: farm, name: 'مزرعه نویان', role: 'farm_expert' }] });
     if (u.pathname.endsWith('/morning')) { loads++; return json(200,{day:'2026-12-05',timeZone:'Asia/Tehran',threshold:4,ponds:[]}); }
+    if (u.pathname === '/me/farms/' + farm + '/days/2026-12-05') {
+      return json(200, { day: '2026-12-05', timeZone: 'Asia/Tehran', ponds: [], inactive: [], rows: [], mortalityThreshold: null, closure: null });
+    }
     if (u.pathname === '/sync/pull') {
       const q = Object.fromEntries(u.searchParams);
       pulls.push(q);

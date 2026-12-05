@@ -47,7 +47,7 @@ export class MeController {
         {table:mortalities,kind:'mortalities',values:sql`jsonb_build_object('count',count)`},
         {table:waterExchanges,kind:'water_exchanges',values:sql`jsonb_build_object('percent',percent)`},
         {table:biometries,kind:'biometries',values:sql`jsonb_build_object('sampleCount',sample_count,'avgWeightG',avg_weight_g)`},
-        {table:survivalEstimates,kind:'survival_estimates',values:sql`jsonb_build_object('survivalPct',survival_pct)`},
+        {table:survivalEstimates,kind:'survival_estimates',values:sql`jsonb_build_object('survivalPct',survival_pct,'method',method)`},
       ];
       const rows=await tx.execute(sql`
         select * from (
@@ -146,6 +146,20 @@ export class MeController {
           ),
         )
         .orderBy(biometries.cycleId, desc(biometries.localDate));
+      const estimates = await tx.selectDistinctOn([survivalEstimates.cycleId], {
+        cycleId: survivalEstimates.cycleId, day: survivalEstimates.localDate,
+        percent: survivalEstimates.survivalPct, method: survivalEstimates.method,
+      }).from(survivalEstimates).where(and(eq(survivalEstimates.farmId, farmId),
+        lte(survivalEstimates.localDate, farm.day), isNull(survivalEstimates.deletedAt)))
+        .orderBy(survivalEstimates.cycleId, desc(survivalEstimates.localDate));
+      const survivalByCycle = new Map(estimates.map(({ cycleId, ...estimate }) => [cycleId, estimate]));
+      // A cycle's last feed remains its default even when no feeding was recorded yesterday.
+      const lastFeeds = await tx.selectDistinctOn([feedings.cycleId], {
+        cycleId: feedings.cycleId, itemId: feedings.feedItemId,
+      }).from(feedings).where(and(eq(feedings.farmId, farmId), lt(feedings.localDate, farm.day),
+        sql`${feedings.feedItemId} is not null`, isNull(feedings.deletedAt)))
+        .orderBy(feedings.cycleId, desc(feedings.localDate), desc(feedings.meal));
+      const lastItems = new Map(lastFeeds.map((r) => [r.cycleId,r.itemId]));
       const recentMeals = await tx
         .select({
           cycleId: feedings.cycleId,
@@ -242,9 +256,16 @@ export class MeController {
               )
               .sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
           : [];
+      const cycles = new Set(active.map((p) => p.cycleId));
+      const feedTargets = dailySchedule?.day === farm.day && Array.isArray(dailySchedule.publishedFeedTargets)
+        ? dailySchedule.publishedFeedTargets.filter((target) =>
+            target && cycles.has(target.cycleId) && Number.isInteger(target.meal) && target.meal >= 1 &&
+            target.meal <= 12 && Number.isFinite(target.kg) && target.kg > 0 && target.kg <= 5000)
+        : [];
       return {
         ...context,
         schedule,
+        feedTargets,
         recentMeals,
         activityCount:byType.rows[0]?.count ?? 0,
         directory: directory.map(({ id, label, cycleId, stockedOn, threshold, type, areaM2, depthM }) => ({
@@ -257,6 +278,7 @@ export class MeController {
           meals: cycleId ? (mealCount.get(cycleId)?.count ?? 0) : 0,
           feedKg: cycleId ? (mealCount.get(cycleId)?.weight ?? null) : null,
           mortalities: cycleId ? (lossCount.get(cycleId) ?? null) : null,
+          survival: cycleId ? (survivalByCycle.get(cycleId) ?? null) : null,
           sample: cycleId ? (sampleByCycle.get(cycleId) ?? null) : null,
           morning: cycleId ? (morningByCycle.get(cycleId) ?? null) : null,
         })),
@@ -265,6 +287,7 @@ export class MeController {
             t = temps.get(p.cycleId);
           return {
             ...p,
+            lastFeedItemId: lastItems.get(p.cycleId) ?? null,
             previous:
               o || t
                 ? {
@@ -291,7 +314,7 @@ export class MeController {
           isNull(memberships.revokedAt)));
       if (owner?.role !== 'owner') throw new ForbiddenException();
       const members = await tx.select({
-        id: memberships.userId, role: memberships.role, revokedAt: memberships.revokedAt,
+        id: memberships.userId, role: memberships.role, hasStorekeeperRole: memberships.hasStorekeeperRole, revokedAt: memberships.revokedAt,
         name: users.fullName, mobile: users.mobile,
       }).from(memberships).leftJoin(users, eq(users.id, memberships.userId))
         .where(eq(memberships.farmId, farmId)).orderBy(memberships.revokedAt, users.fullName, memberships.userId);
@@ -315,6 +338,7 @@ export class MeController {
           id: farms.id,
           name: farms.name,
           role: memberships.role,
+          hasStorekeeperRole: memberships.hasStorekeeperRole,
           joinedAt: memberships.createdAt,
           pondCount: tx.$count(ponds, eq(ponds.farmId, farms.id)),
         })

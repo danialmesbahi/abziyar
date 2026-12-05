@@ -8,6 +8,7 @@ export const reasonLabel: Record<SkipReason, string> = {
   other: 'دلیل دیگر',
 };
 export type Pond = {
+  lastFeedItemId?: string | null;
   id: string;
   label: string;
   cycleId: string;
@@ -34,6 +35,7 @@ export type Context = {
   threshold: number | null;
   ponds: Pond[];
   directory?: DirectoryPond[];
+  feedTargets?: { cycleId: string; meal: number; kg: number }[];
   recentMeals?: {cycleId:string;meal:number;day:string;kg:number;itemId:string|null;skipReason:string|null;occurredAt:string}[];
   schedule?: { title: string; time?: string }[];
 };
@@ -49,9 +51,15 @@ export type DirectoryPond = {
   meals: number | null;
   feedKg?: number | null;
   mortalities: number | null;
+  survival?: { day: string; percent: number; method: import('@abziyar/sync').SurvivalMethod | null } | null;
   sample: { day: string; weight: number } | null;
   morning: { oxygen: number | null; temp: number | null; skipped: string | null; actionAt: string | null; occurredAt?: string; submittedAt?: string | null; receivedAt?: string } | null;
 };
+export function offlineContext(cached: Context, slot: NonNullable<Context['slot']>, now = new Date()): Context {
+  const day = farmClock(cached.timeZone, now).day;
+  if (day === cached.day) return { ...cached, slot };
+  return { ...cached, day, slot, schedule: [], feedTargets: [], directory: undefined, activityCount: undefined };
+}
 export type Field = 'oxygen' | 'temp';
 export type Confirmation = { at: string; value: number; previous: number | null };
 export type Form = {

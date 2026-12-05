@@ -36,7 +36,7 @@ const stockEntry = z
 
 async function access(tx: Tx, user: string, farm: string) {
   const [scope] = await tx
-    .select({ role: memberships.role, day: sql<string>`(now() at time zone ${farms.timeZone})::date::text` })
+    .select({ role: memberships.role, hasStorekeeperRole: memberships.hasStorekeeperRole, day: sql<string>`(now() at time zone ${farms.timeZone})::date::text` })
     .from(memberships)
     .innerJoin(farms, eq(farms.id, memberships.farmId))
     .where(and(eq(memberships.userId, user), eq(memberships.farmId, farm), isNull(memberships.revokedAt)));
@@ -107,8 +107,8 @@ export class InventoryController {
     )
       throw new BadRequestException();
     return withUser(this.db, auth.userId, async (tx) => {
-      const { role, day } = await access(tx, auth.userId, farm);
-      if (role !== 'storekeeper' && !(role === 'farm_expert' && kind === 'received'))
+      const { role, hasStorekeeperRole, day } = await access(tx, auth.userId, farm);
+      if (role !== 'storekeeper' && !(role === 'farm_expert' && (kind === 'received' || hasStorekeeperRole)))
         throw new ForbiddenException();
       await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${farm},0))`);
       const [existing] = await tx

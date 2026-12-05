@@ -23,12 +23,36 @@ function readVisibleValues(root) {
     clips.set(el, bounds);
     return bounds;
   }
+  const opaque = new Map();
+  function blocksBelow(el) {
+    if (opaque.has(el)) return opaque.get(el);
+    const color = getComputedStyle(el).backgroundColor;
+    let solid = /^rgb\(/.test(color) || /^rgba\(.*,[ ]*1\)$/.test(color);
+    for (let node = el; solid && node && node !== root; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (Number(style.opacity) < 1 || style.mixBlendMode !== 'normal' || style.maskImage !== 'none')
+        solid = false;
+    }
+    opaque.set(el, solid);
+    return solid;
+  }
+  function covered(x, y, el) {
+    // Hit testing tells us the paint order. A transparent backdrop cannot hide the
+    // directory data beneath a desktop dialog; a solid full-screen mobile form can.
+    for (const layer of document.elementsFromPoint(x, y)) {
+      if (layer === el || layer.contains(el) || el.contains(layer)) return false;
+      if (root.contains(layer) && blocksBelow(layer)) return true;
+    }
+    return false;
+  }
   function visible(el, rect) {
     const bounds = clip(el);
-    return rect.width > 0 && rect.height > 0 && rect.right > bounds.left && rect.left < bounds.right &&
-      rect.bottom > bounds.top && rect.top < bounds.bottom && bounds.left < bounds.right && bounds.top < bounds.bottom &&
-      el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
-      getComputedStyle(el).color !== 'rgba(0, 0, 0, 0)';
+    const left = Math.max(rect.left, bounds.left), right = Math.min(rect.right, bounds.right);
+    const top = Math.max(rect.top, bounds.top), bottom = Math.min(rect.bottom, bounds.bottom);
+    if (right <= left || bottom <= top || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ||
+      getComputedStyle(el).color === 'rgba(0, 0, 0, 0)') return false;
+    return [0.15, 0.5, 0.85].some(x => [0.25, 0.75].some(y =>
+      !covered(left + (right - left) * x, top + (bottom - top) * y, el)));
   }
   const parts = [];
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -115,7 +139,7 @@ async function assessBoards(catalog, scenarios, captures, compare, measurements)
       const missingValues = pair.referenceValues.filter((value) => !pair.actualValues.includes(value));
       const extraValues = pair.actualValues.filter((value) => !pair.referenceValues.includes(value));
       if (missingValues.length || extraValues.length) {
-        themes[scheme] = { status: 'different-displayed-values', missingValues, extraValues };
+        themes[scheme] = { status: 'different-displayed-values', missingValues, extraValues, pixels: await compare(pair) };
         continue;
       }
       themes[scheme] = await compare(pair);

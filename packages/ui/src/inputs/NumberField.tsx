@@ -18,6 +18,8 @@ export interface NumberFieldProps extends Omit<FieldFrameProps, 'children' | 'wa
   unit?: string;
   /** Fraction digits allowed (oxygen 1, feed 1, mortality 0). Default 1. */
   decimals?: number;
+  /** Let integer-only forms show and reject a pasted fraction instead of silently rounding it. */
+  validateInteger?: boolean;
   /**
    * Pond-side daily numbers of the farm expert (oxygen, temperature, feed, mortality, water exchange, sampling)
    * use the big field: 56 high, 24 bold digits (Dani 2026-11-09). Everything else stays 48 / 17. Default true.
@@ -37,6 +39,7 @@ export interface NumberFieldProps extends Omit<FieldFrameProps, 'children' | 'wa
   /** Locked after «ثبت» (only the owner may correct it, with a reason, within the time limit). */
   locked?: boolean;
   autoFocus?: boolean;
+  selectTextOnFocus?: boolean;
   inputRef?: Ref<import('react').ComponentRef<typeof TextInput>>;
   onFocus?: () => void;
   onBlur?: () => void;
@@ -61,10 +64,12 @@ export function NumberField({
   onChangeValue,
   unit,
   decimals = 1,
+  validateInteger,
   big = true,
   ask,
   locked,
   autoFocus,
+  selectTextOnFocus,
   inputRef,
   onFocus,
   onBlur,
@@ -132,13 +137,14 @@ export function NumberField({
           ref={inputRef}
           value={value}
           onChangeText={(t) => {
-            const clean = cleanNumberInput(t, decimals);
+            const clean = cleanNumberInput(t, validateInteger ? Math.max(decimals, 2) : decimals);
             onChangeValue(clean, parseNumber(clean));
           }}
           editable={!locked}
           keyboardType={decimals > 0 ? 'decimal-pad' : 'number-pad'}
           inputMode={decimals > 0 ? 'decimal' : 'numeric'}
           autoFocus={autoFocus}
+          selectTextOnFocus={selectTextOnFocus}
           onSubmitEditing={onSubmitEditing}
           returnKeyType={returnKeyType}
           accessibilityLabel={label ? `${label}${unit ? `، ${unit}` : ''}` : unit}

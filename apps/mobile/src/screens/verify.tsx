@@ -171,7 +171,6 @@ export function VerifyScreen(props: Challenge & { onChangeNumber?: () => void })
             <Button
               kind="plain"
               size={desktop ? 'deskSm' : 'md'}
-              style={desktop ? undefined : { paddingTop: 2 }}
               label="ارسال دوباره"
               onPress={resend}
               disabled={busy}
@@ -180,7 +179,6 @@ export function VerifyScreen(props: Challenge & { onChangeNumber?: () => void })
           <Button
             kind="plain"
             size={desktop ? 'deskSm' : 'md'}
-            style={desktop ? undefined : { paddingTop: 2 }}
             label="شماره را عوض کنید"
             onPress={back}
           />

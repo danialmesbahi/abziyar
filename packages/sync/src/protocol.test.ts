@@ -37,6 +37,16 @@ describe('op data', () => {
     expect(parseOpData(create('survival_estimates', { ...day, survivalPct: 101 }))).toBeNull();
   });
 
+  it('persists supported survival methods, rejects invalid estimates and accepts previously queued percentages', () => {
+    const data = { ...day, survivalPct: 73 };
+    expect(parseOpData(create('survival_estimates', data))).toEqual(data);
+    for (const method of ['cast_net', 'harvest_count', 'estimate']) {
+      expect(parseOpData(create('survival_estimates', { ...data, method }))).toEqual({ ...data, method });
+    }
+    expect(parseOpData(create('survival_estimates', { ...data, method: 'unknown' }))).toBeNull();
+    expect(parseOpData(create('survival_estimates', { ...data, survivalPct: 0 }))).toBeNull();
+  });
+
   it('rejects unknown fields, so a typo never passes silently', () => {
     expect(parseOpData(create('feedings', { ...day, meal: 1, feedKg: 12, feed_kg: 12 }))).toBeNull();
   });

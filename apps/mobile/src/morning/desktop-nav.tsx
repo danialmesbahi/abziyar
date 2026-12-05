@@ -66,6 +66,7 @@ export function DesktopNav({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
+        aria-current={on ? 'page' : undefined}
         disabled={!d}
         accessibilityState={{ selected: on, disabled: !d }}
         onPress={() => d && open(d)}

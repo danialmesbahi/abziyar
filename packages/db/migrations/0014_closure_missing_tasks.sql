@@ -1,0 +1,1 @@
+ALTER TABLE "farm_day_closures" ADD COLUMN "missing_at_close" jsonb;

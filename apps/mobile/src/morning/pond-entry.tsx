@@ -13,6 +13,8 @@ import {
   TextField,
   Sheet,
   StatusPill,
+  SaveFeedback,
+  Disclosure,
   useAz,
 } from '@abziyar/ui';
 import { type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
@@ -48,6 +50,7 @@ type Props = {
   storageFailed?: string;
   initial?: Form;
   saved?: Row;
+  savedRevision?: number;
   wide: boolean;
   active: boolean;
   select: (field?: Field | 'time') => void;
@@ -71,6 +74,7 @@ export function PondEntry({
   storageFailed,
   initial,
   saved,
+  savedRevision = 0,
   wide,
   active,
   select,
@@ -441,6 +445,7 @@ export function PondEntry({
         backgroundColor: wide && active ? c.accentSoft : undefined,
       }}
     >
+      {wide && <SaveFeedback revision={savedRevision} />}
       <View
         style={{
           flexDirection: wide ? 'row' : 'column',
@@ -606,7 +611,7 @@ export function PondEntry({
       )}
       {storageFailed && active && <Banner kind="crit" title="ذخیره روی دستگاه انجام نشد">{storageFailed}</Banner>}
       {failure && !storageFailed ? <InlineWarning kind="crit">{failure}</InlineWarning> : null}
-      {wide && active && (actionsOpen || skip || saved) && (
+      {wide && <Disclosure open={active && (actionsOpen || skip || !!saved)}>
         <View style={{ gap: 8, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}>
           {wide && (
             <Button
@@ -638,7 +643,7 @@ export function PondEntry({
           )}
           {saved && <Button kind="plain" label="انصراف" onPress={onCancel} />}
         </View>
-      )}
+      </Disclosure>}
     </View>
   );
 }

@@ -22,6 +22,7 @@
   },
   "peerDependencies": {
     "@expo-google-fonts/vazirmatn": "*",
+    "@expo/ui": "*",
     "expo-blur": "*",
     "expo-font": "*",
     "expo-glass-effect": "*",
@@ -41,6 +42,7 @@
   },
   "devDependencies": {
     "@expo-google-fonts/vazirmatn": "0.4.1",
+    "@expo/ui": "~58.0.28",
     "@types/node": "^22.20.5",
     "@types/react": "~19.3.0",
     "@vitejs/plugin-react": "^6.3.0",

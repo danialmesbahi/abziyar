@@ -62,7 +62,8 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
   const [working, setWorking] = useState(false);
   const [rejectedEntries, setRejectedEntries] = useState<Entry[]>([]);
   const [amending, setAmending] = useState<Entry | null>(null);
-  const writable = farm.role === 'farm_expert' || farm.role === 'storekeeper';
+  const canCount = farm.role === 'storekeeper' || (farm.role === 'farm_expert' && !!farm.hasStorekeeperRole);
+  const writable = farm.role === 'farm_expert' || canCount;
   const mounted = useRef(false);
   const queue = useRef(Promise.resolve());
   const refresh = useCallback(() => {
@@ -71,7 +72,7 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
       const pending: Entry[] = [];
       for (const key of pendingKeys.reverse()) {
         const op = await read<Entry>(key);
-        if (op && (op.kind === 'received' || farm.role === 'storekeeper')) pending.push(op);
+        if (op && (op.kind === 'received' || canCount)) pending.push(op);
       }
       const rejectedList = async () => {
         const entries = await Promise.all((await keys(scope + ':rejected:')).map((key) => read<Entry>(key)));
@@ -129,7 +130,7 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
       if (mounted.current) setError('خواندن اطلاعات این دستگاه ممکن نشد.');
     });
     return queue.current;
-  }, [authed, endpoint, scope, writable, farm.role]);
+  }, [authed, endpoint, scope, writable, canCount]);
   useEffect(() => {
     mounted.current = true;
     void refresh();
@@ -208,7 +209,7 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
                 value={weight(entry.quantity) + ' کیلوگرم'}
                 subtitle={entry.reason ?? asDate(entry.localDate)}
                 onPress={
-                  writable && (entry.kind === 'received' || farm.role === 'storekeeper')
+                  writable && (entry.kind === 'received' || canCount)
                     ? () => {
                         setAmending(entry);
                         setMode(entry.kind);
@@ -262,7 +263,7 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
               <AzText color="text2">هنوز خوراکی در انبار ثبت نشده است.</AzText>
             </Card>
           )}
-          {farm.role === 'storekeeper' && data.items.length > 0 && (
+          {canCount && data.items.length > 0 && (
             <Button
               label="شمارش و اصلاح موجودی"
               kind="secondary"

@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Platform, Pressable, View, type ViewStyle } from 'react-native';
+import { AppState, Platform, Pressable, View, type KeyDownEvent, type ViewStyle } from 'react-native';
 import {
   AlertDialog,
   Screen,
   TopBar,
   AzText,
   BackButton,
+  Banner,
+  GlassButton,
+  ListGroup,
+  StatusPill,
+  SyncBar,
   Button,
   Card,
   ChoiceList,
@@ -28,7 +33,9 @@ import {
   type SyncOp,
 } from '@abziyar/sync';
 import { useSession } from '@/auth/session';
-import { type Context, type Pond } from '@/morning/model';
+import { CaretDownIcon, ClockIcon } from 'phosphor-react-native';
+import { TimeWheel } from '@/morning/time-wheel';
+import { farmClock, measuredAt, type Context, type Pond } from '@/morning/model';
 import { ReviewFrame } from '@/morning/round-review';
 import { newId } from '@/morning/use-round';
 import { keys, read, write } from '@/morning/storage';
@@ -38,6 +45,8 @@ type Row = {
   amount: string;
   item: string;
   at: string;
+  manualTime?: boolean;
+  confirmed?: { kg: number; target: number };
   reason?: string;
   saved?: boolean;
   op?: SyncOp;
@@ -151,7 +160,12 @@ export function MealRound({
   const [meal, setMeal] = useState<Meal | null>(null);
   const [items, setItems] = useState<InventoryData['items']>([]);
   const [error, setError] = useState('');
-  const [sheet, setSheet] = useState<'feed' | 'skip' | null>(null);
+  const [sheet, setSheet] = useState<'feed' | 'skip' | 'pond' | 'time' | null>(null);
+  const [pendingItem, setPendingItem] = useState('');
+  const [pendingTime, setPendingTime] = useState('');
+  const [unusual, setUnusual] = useState<{ pond: Pond; kg: number; target: number; submit: boolean } | null>(
+    null,
+  );
   const [reason, setReason] = useState('');
   const [note, setNote] = useState('');
   const [review, setReview] = useState(false);
@@ -243,10 +257,13 @@ export function MealRound({
   const ponds = context.ponds;
   const pond = ponds.find((p) => p.id === meal.current) ?? ponds[0];
   const recent = context.recentMeals ?? [];
+  const yesterday = new Date(Date.parse(context.day) - 86_400_000).toISOString().slice(0, 10);
   const previous = (p: Pond) =>
-    recent.find((r) => r.cycleId === p.cycleId && r.meal === number && r.day !== context.day);
+    recent.find((r) => r.cycleId === p.cycleId && r.meal === number && r.day === yesterday);
   const serverRow = (p: Pond) =>
     recent.find((r) => r.cycleId === p.cycleId && r.meal === number && r.day === context.day);
+  const targetOf = (p: Pond) =>
+    context.feedTargets?.find((target) => target.cycleId === p.cycleId && target.meal === number)?.kg;
   function rowOf(p: Pond): Row {
     const saved = meal!.rows[p.id];
     const done = serverRow(p);
@@ -259,10 +276,19 @@ export function MealRound({
         reason: done.skipReason ?? undefined,
       };
     if (saved) return saved;
-    const last = recent.filter((r) => r.cycleId === p.cycleId && r.itemId).at(-1);
+    const prior = previous(p);
+    const initialAmount = targetOf(p) ?? (prior && !prior.skipReason && prior.kg > 0 ? prior.kg : null);
+    const last = recent
+      .filter(
+        (r) =>
+          r.cycleId === p.cycleId &&
+          r.itemId &&
+          (r.day < context.day || (r.day === context.day && r.meal < number)),
+      )
+      .at(-1);
     return {
-      amount: '',
-      item: last?.itemId ?? items[0]?.id ?? '',
+      amount: initialAmount != null ? formatNumber(initialAmount, { decimals: 1, grouping: false }) : '',
+      item: last?.itemId ?? p.lastFeedItemId ?? items[0]?.id ?? '',
       at: new Date().toISOString(),
     };
   }
@@ -271,6 +297,7 @@ export function MealRound({
     (!!meal.rows[p.id]?.op && (!meal.rows[p.id]?.result || meal.rows[p.id]?.result?.status === 'applied'));
   const remaining = ponds.filter((p) => !rowOf(p).saved);
   const done = ponds.length - remaining.length;
+  const skippedCount = ponds.filter((p) => rowOf(p).saved && rowOf(p).reason).length;
   const title = 'وعده ' + faDigits(number);
   const locked = meal.submitted || (ponds.length > 0 && ponds.every((p) => !!serverRow(p)));
   const sums = new Map<string, number>();
@@ -285,6 +312,7 @@ export function MealRound({
     void change((base) => {
       if (base.submitted) return base;
       const row = { ...(base.rows[p.id] ?? seed), ...values };
+      if (values.saved && !row.manualTime && !row.op) row.at = new Date().toISOString();
       const rows = { ...base.rows, [p.id]: row };
       const next =
         advance && !wide && !editing ? ponds.find((x) => !rows[x.id]?.saved && !serverRow(x)) : null;
@@ -307,6 +335,16 @@ export function MealRound({
       })
       .catch(() => {});
   }
+  function unconfirmed(p: Pond, r: Row) {
+    const target = targetOf(p);
+    const kg = parseNumber(r.amount);
+    return !r.reason &&
+      target != null &&
+      Math.abs(kg - target) > target * 0.5 &&
+      !(r.confirmed?.kg === kg && r.confirmed.target === target)
+      ? { pond: p, kg, target }
+      : null;
+  }
   function save(p: Pond) {
     const r = rowOf(p),
       n = parseNumber(r.amount);
@@ -315,10 +353,24 @@ export function MealRound({
       return;
     }
     setError('');
+    const ask = unconfirmed(p, { ...r, reason: undefined });
+    if (ask) {
+      setUnusual({ ...ask, submit: false });
+      return;
+    }
     put(p, { saved: true, reason: undefined }, true);
   }
   async function submit() {
     if (!done || locked) return;
+    for (const p of ponds) {
+      const row = rowOf(p);
+      if (!row.saved || readOnlyRow(p)) continue;
+      const ask = unconfirmed(p, row);
+      if (ask) {
+        setUnusual({ ...ask, submit: true });
+        return;
+      }
+    }
     if (remaining.length && !partial) {
       setPartial(true);
       return;
@@ -395,7 +447,39 @@ export function MealRound({
     const short = full.replace(/^خوراک پرورش[،,]\s*|^خوراک\s+/, '').trim();
     return short || full;
   };
-  const activeRows = pond ? [pond] : [];
+  const openFeed = (p: Pond) =>
+    select(p, () => {
+      setPendingItem(rowOf(p).item);
+      setSheet('feed');
+    });
+  const active = pond && rowOf(pond);
+  const editable = pond && !readOnlyRow(pond);
+  const activeItem = items.find((item) => item.id === active?.item);
+  const inputTime =
+    active?.manualTime || active?.saved
+      ? farmClock(context.timeZone, new Date(active.at)).time
+      : farmClock(context.timeZone).time;
+  function historyOf(p: Pond) {
+    const priorMeal = recent
+      .filter((r) => r.cycleId === p.cycleId && r.day === context.day && r.meal < number)
+      .at(-1);
+    const priorDay = previous(p);
+    return [
+      priorDay &&
+        'دیروز ' + (priorDay.skipReason ? 'غذا داده نشد' : formatNumber(priorDay.kg, { decimals: 1 })),
+      priorMeal &&
+        'وعده ' +
+          faDigits(priorMeal.meal) +
+          ' امروز' +
+          (priorMeal.skipReason
+            ? ': ' + priorMeal.skipReason
+            : ' ' + formatNumber(priorMeal.kg, { decimals: 1 })),
+    ]
+      .filter(Boolean)
+      .join(' | ');
+  }
+  const suggested = pond && targetOf(pond);
+  const history = pond ? historyOf(pond) : '';
   const activePond = ponds.find((p) => p.id === focused) ?? pond;
   const columns: ViewStyle[] = [
     { flexBasis: 90, minWidth: 42 },
@@ -435,6 +519,7 @@ export function MealRound({
   const reviewCells: ViewStyle[] = [{ width: 40 }, { width: 64 }, { width: 72 }, { flex: 1, minWidth: 0 }];
   return (
     <Screen
+      gradientHeight={wide ? 260 : 300}
       maxWidth={wide ? undefined : 560}
       contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: wide ? 26 : 8, gap: summary ? 12 : 16 }}
       top={
@@ -442,18 +527,63 @@ export function MealRound({
           <TopBar
             title={summary ? 'بازبینی ' + title : title}
             start={<BackButton label="امروز" onPress={close} />}
+            end={
+              !summary &&
+              editable && <GlassButton label="غذا داده نشد" showLabel onPress={() => skip(pond)} />
+            }
           />
         )
       }
-      footer={!wide && summary ? action : undefined}
+      footer={
+        wide
+          ? undefined
+          : summary
+            ? action
+            : editable && (
+                <Button
+                  full
+                  size="lg"
+                  label={
+                    editing
+                      ? 'ذخیره و بازگشت'
+                      : remaining.length <= 1
+                        ? 'ذخیره و بازبینی'
+                        : 'ذخیره و استخر بعدی'
+                  }
+                  onPress={() => save(pond)}
+                />
+              )
+      }
     >
       {wide && (
-        <>
-          <BackButton label="امروز" onPress={close} />
-          <AzText variant="dTitle1" accessibilityRole="header">
-            {title}
-          </AzText>
-        </>
+        <View
+          style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}
+        >
+          <View style={{ gap: 4 }}>
+            <AzText variant="dTitle1" accessibilityRole="header">
+              {title}
+            </AzText>
+            <AzText variant="dBody" color="text2">
+              {[
+                new Intl.DateTimeFormat('fa-IR', {
+                  weekday: 'long',
+                  day: 'numeric',
+                  month: 'long',
+                  timeZone: 'UTC',
+                }).format(new Date(context.day + 'T12:00:00Z')),
+                faDigits(context.schedule?.find((s) => faDigits(s.title) === title)?.time ?? ''),
+                faDigits(ponds.length) + ' استخر با دوره',
+              ]
+                .filter(Boolean)
+                .join(' | ')}
+            </AzText>
+          </View>
+          {!locked && Platform.OS === 'web' && (
+            <View style={{ maxWidth: '48%' }}>
+              <SyncBar state="sent" text="پیش‌نویس در این مرورگر نگه داشته می‌شود" />
+            </View>
+          )}
+        </View>
       )}
       {!!error && <InlineWarning>{error}</InlineWarning>}
       {summary ? (
@@ -546,9 +676,10 @@ export function MealRound({
             </View>
             <AzText variant="footnote" color="text2">
               {'از انبار: ' +
-                Array.from(sums, ([id, kg]) => reviewItemName(id) + ' ' + formatNumber(kg, { decimals: 1 })).join(
-                  ' | ',
-                )}
+                Array.from(
+                  sums,
+                  ([id, kg]) => reviewItemName(id) + ' ' + formatNumber(kg, { decimals: 1 }),
+                ).join(' | ')}
             </AzText>
           </Card>
           {locked && amendable.length > 0 && !Object.values(meal.rows).some((r) => r.op && !r.result) && (
@@ -583,6 +714,23 @@ export function MealRound({
               return (
                 <View
                   key={p.id}
+                  {...(Platform.OS === 'web' && !frozen
+                    ? {
+                        onKeyDown: (event: KeyDownEvent) => {
+                          const key = event.nativeEvent;
+                          if (
+                            key.altKey &&
+                            !key.metaKey &&
+                            !key.ctrlKey &&
+                            !key.shiftKey &&
+                            key.code === 'KeyN'
+                          ) {
+                            event.preventDefault();
+                            skip(p);
+                          }
+                        },
+                      }
+                    : {})}
                   style={{
                     minHeight: 48,
                     flexDirection: 'row',
@@ -598,7 +746,7 @@ export function MealRound({
                   </View>
                   <View style={col(1)}>
                     <AzText variant="dTable" color="text2">
-                      —
+                      {targetOf(p) == null ? '—' : formatNumber(targetOf(p)!, { decimals: 1 })}
                     </AzText>
                   </View>
                   <View style={col(2)}>
@@ -609,6 +757,7 @@ export function MealRound({
                         value={r.amount}
                         label={'مقدار استخر ' + faDigits(p.label)}
                         big={false}
+                        selectTextOnFocus
                         compact
                         locked={frozen}
                         inputRef={(el) => {
@@ -621,6 +770,12 @@ export function MealRound({
                         }
                         returnKeyType="next"
                         onSubmitEditing={() => {
+                          if (!ready(r)) {
+                            setError('مقدار غذا و خوراک این استخر را بررسی کنید.');
+                            return;
+                          }
+                          setError('');
+                          put(p, { saved: true, reason: undefined });
                           const next = ponds.slice(i + 1).find((q) => !serverRow(q) && !rowOf(q).reason);
                           if (next) inputs.current.get(next.id)?.focus();
                         }}
@@ -631,16 +786,12 @@ export function MealRound({
                     <Pressable
                       accessibilityRole="button"
                       disabled={frozen || !!r.reason}
-                      onPress={() => select(p, () => setSheet('feed'))}
+                      onPress={() => openFeed(p)}
                     >
                       <AzText variant="dTable" color="accentText">
-                        {r.reason ? '—' : (stock?.name ?? 'انتخاب خوراک')}
+                        {r.reason ? '—' : stock ? reviewItemName(stock.id) : 'انتخاب خوراک'}
                       </AzText>
-                      {stock && stock.balance < 0 && !r.reason && (
-                        <AzText variant="caption" color="warn">
-                          منفی
-                        </AzText>
-                      )}
+                      {stock && stock.balance < 0 && !r.reason && <StatusPill tone="warn" label="منفی" />}
                     </Pressable>
                   </View>
                   <View style={col(4)}>
@@ -649,7 +800,7 @@ export function MealRound({
                         ? 'غذا داده نشد | ' + r.reason
                         : r.saved
                           ? 'وارد شد'
-                          : r.amount
+                          : meal.rows[p.id]?.amount
                             ? 'پیش‌نویس'
                             : 'مانده'}
                     </AzText>
@@ -669,26 +820,34 @@ export function MealRound({
           </View>
           {activePond && (
             <Card>
-              <AzText variant="dBody" weight={600}>
-                {'خانه فعال: مقدار استخر ' + faDigits(activePond.label)}
-              </AzText>
-              <AzText variant="dFootnote" color="text2">
-                {[
-                  'دیروز ' + (previous(activePond) ? formatNumber(previous(activePond)!.kg) : '—'),
-                  stockAtFocus
-                    ? 'موجودی ' + stockAtFocus.name + ' | ' + formatNumber(stockAtFocus.balance) + ' کیلوگرم'
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(' | ')}
-              </AzText>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
+                <AzText variant="dBody" weight={600}>
+                  {'خانه فعال: مقدار استخر ' + faDigits(activePond.label)}
+                </AzText>
+                <AzText variant="dFootnote" color="text2">
+                  {[
+                    historyOf(activePond),
+                    stockAtFocus
+                      ? 'موجودی ' +
+                        reviewItemName(stockAtFocus.id) +
+                        ': ' +
+                        (stockAtFocus.balance < 0 ? 'منفی ' : '') +
+                        formatNumber(Math.abs(stockAtFocus.balance)) +
+                        ' کیلو'
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' | ')}
+                </AzText>
+              </View>
             </Card>
           )}
           <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
             <Button size="desk" label="بازبینی و ثبت وعده" onPress={() => setReview(true)} />
             <AzText variant="dFootnote" color="text2">
-              {faDigits(done) +
-                ' وارد شد، ' +
+              {faDigits(done - skippedCount) +
+                ' استخر وارد شده، ' +
+                (skippedCount ? faDigits(skippedCount) + ' غذا داده نشد، ' : '') +
                 faDigits(remaining.length) +
                 ' مانده | جمع تا این‌جا ' +
                 formatNumber(total) +
@@ -702,84 +861,169 @@ export function MealRound({
             label={faDigits(done) + ' از ' + faDigits(ponds.length) + ' وارد شد'}
             value={ponds.length ? done / ponds.length : 0}
           />
-          {activeRows.map((p) => {
-            const r = rowOf(p),
-              item = items.find((i) => i.id === r.item),
-              prev = previous(p);
-            return (
-              <Card key={p.id} title={'استخر ' + faDigits(p.label)}>
-                {(r.saved && !editing && !wide) || readOnlyRow(p) ? (
-                  <AzText>{r.reason ?? formatNumber(parseNumber(r.amount)) + ' کیلوگرم'}</AzText>
-                ) : (
-                  <>
-                    <NumberField
-                      label="مقدار غذا"
-                      unit="کیلوگرم"
-                      big={!wide}
-                      compact={wide}
-                      value={r.amount}
-                      onChangeValue={(v) => put(p, { amount: v, saved: false, reason: undefined })}
-                      helper={prev ? 'دیروز ' + formatNumber(prev.kg) : undefined}
-                      onSubmitEditing={() => save(p)}
-                    />
-                    <ListRow
-                      title="خوراک"
-                      value={item?.name ?? 'انتخاب خوراک'}
-                      onPress={() => {
-                        select(p, () => setSheet('feed'));
-                      }}
-                    />
-                    {item && item.balance < 0 && (
-                      <InlineWarning>{'موجودی ' + item.name + ' منفی است.'}</InlineWarning>
-                    )}
-                    <Button
-                      label={
-                        editing
-                          ? 'ذخیره و بازگشت'
-                          : remaining.length <= 1
-                            ? 'ذخیره و بازبینی'
-                            : 'ذخیره و استخر بعدی'
-                      }
-                      onPress={() => save(p)}
-                    />
-                    <Button
-                      kind="plain"
-                      label="غذا داده نشد"
-                      onPress={() => {
-                        select(p, () => {
-                          setReason('');
-                          setNote('');
-                          setSheet('skip');
-                        });
-                      }}
-                    />
-                  </>
-                )}
-              </Card>
-            );
-          })}
-          <Button kind="secondary" label="بازبینی وعده" onPress={() => setReview(true)} />
+          {pond && active && (
+            <>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={'استخر ' + faDigits(pond.label) + '، انتخاب استخر'}
+                  onPress={() => setSheet('pond')}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 }}
+                >
+                  <AzText variant="title2" style={{ fontSize: 28, lineHeight: 36 }}>
+                    {'استخر ' + faDigits(pond.label)}
+                  </AzText>
+                  <CaretDownIcon size={16} color={c.text} />
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="ساعت وعده"
+                  disabled={!editable}
+                  onPress={() => {
+                    setPendingTime(inputTime);
+                    setSheet('time');
+                  }}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 6,
+                    minHeight: 36,
+                    paddingHorizontal: 12,
+                    borderRadius: 24,
+                    backgroundColor: c.surface,
+                    borderColor: c.controlLine,
+                    borderWidth: 1,
+                  }}
+                >
+                  <ClockIcon size={16} color={c.accentText} />
+                  <AzText variant="footnote">
+                    {faDigits(inputTime) + (active.manualTime || active.saved ? '' : '، الان')}
+                  </AzText>
+                </Pressable>
+              </View>
+              {active.reason && !editable ? (
+                <AzText>{active.reason}</AzText>
+              ) : (
+                <NumberField
+                  key={pond.id}
+                  label="مقدار غذا"
+                  unit="کیلوگرم"
+                  unitInLabel
+                  big
+                  autoFocus={!!editable}
+                  selectTextOnFocus
+                  locked={!editable}
+                  value={active.amount}
+                  onChangeValue={(amount) => put(pond, { amount, saved: false, reason: undefined })}
+                  helper={[
+                    suggested != null && 'پیشنهاد مشاور هوشمند: ' + formatNumber(suggested, { decimals: 1 }),
+                    history,
+                  ].filter((line): line is string => !!line)}
+                  onSubmitEditing={() => save(pond)}
+                />
+              )}
+              <ListGroup>
+                <ListRow
+                  title="خوراک"
+                  value={activeItem?.name ?? 'انتخاب خوراک'}
+                  end={
+                    activeItem && activeItem.balance < 0 ? <StatusPill tone="warn" label="منفی" /> : undefined
+                  }
+                  chevron={!!editable}
+                  onPress={editable ? () => openFeed(pond) : undefined}
+                />
+              </ListGroup>
+              {activeItem && activeItem.balance < 0 && (
+                <Banner kind="warn" title={'موجودی ' + activeItem.name + ' منفی است'}>
+                  {'غذا ثبت می‌شود و موجودی به منفی ' +
+                    formatNumber(
+                      Math.abs(activeItem.balance) + (Math.max(0, parseNumber(active.amount)) || 0),
+                    ) +
+                    ' کیلو می‌رسد. شاید ورود خوراک ثبت نشده است.'}
+                </Banner>
+              )}
+            </>
+          )}
         </>
+      )}
+      {pond && sheet === 'pond' && (
+        <Sheet visible title="انتخاب استخر" cancelLabel="انصراف" onClose={() => setSheet(null)}>
+          <ListGroup>
+            {ponds.map((p) => (
+              <ListRow
+                key={p.id}
+                title={'استخر ' + faDigits(p.label)}
+                checked={p.id === pond.id}
+                subtitle={rowOf(p).saved ? 'وارد شد' : 'مانده'}
+                onPress={() => select(p, () => setSheet(null))}
+              />
+            ))}
+          </ListGroup>
+          <Button
+            label="بازبینی وعده"
+            kind="secondary"
+            onPress={() => {
+              setSheet(null);
+              setReview(true);
+            }}
+          />
+        </Sheet>
+      )}
+      {pond && sheet === 'time' && (
+        <Sheet
+          visible
+          title="ساعت وعده"
+          cancelLabel="انصراف"
+          doneLabel="تأیید"
+          onClose={() => setSheet(null)}
+          doneDisabled={!measuredAt(context.day, pendingTime, context.timeZone)}
+          onDone={() => {
+            const at = measuredAt(context.day, pendingTime, context.timeZone);
+            if (at) {
+              put(pond, { at, manualTime: true });
+              setSheet(null);
+            }
+          }}
+        >
+          <TimeWheel value={pendingTime} onChange={setPendingTime} />
+        </Sheet>
       )}
       {pond && (
         <Sheet
-          visible={!!sheet}
+          visible={sheet === 'feed' || sheet === 'skip'}
           onClose={() => setSheet(null)}
+          height={sheet === 'feed' ? 400 : 440}
           title={sheet === 'feed' ? 'خوراک استخر ' + faDigits(pond.label) : 'چرا غذا داده نشد؟'}
           cancelLabel="انصراف"
+          doneLabel={sheet === 'feed' ? 'تأیید' : undefined}
+          doneDisabled={!items.some((i) => i.id === pendingItem)}
+          onDone={() => {
+            if (!items.some((i) => i.id === pendingItem)) return;
+            put(pond, { item: pendingItem, saved: wide && ready({ ...rowOf(pond), item: pendingItem }) });
+            setSheet(null);
+          }}
+          footnote={
+            sheet === 'feed'
+              ? 'خوراک تازه‌ای که در فهرست نیست با «ورود خوراک» در انبار اضافه می‌شود.'
+              : undefined
+          }
         >
           {sheet === 'feed' ? (
             <ChoiceList
               options={items.map((i) => ({
                 key: i.id,
                 label: i.name,
-                subtitle: formatNumber(i.balance) + ' کیلوگرم',
+                subtitle:
+                  i.balance < 0
+                    ? 'موجودی منفی ' + formatNumber(-i.balance) + ' کیلوگرم'
+                    : formatNumber(i.balance) +
+                      ' کیلوگرم' +
+                      (i.dailyUse > 0
+                        ? ' | حدود ' + faDigits(Math.floor(i.balance / i.dailyUse)) + ' روز'
+                        : ''),
               }))}
-              value={rowOf(pond).item}
-              onChange={(item) => {
-                put(pond, { item, saved: wide && ready({ ...rowOf(pond), item }) });
-                setSheet(null);
-              }}
+              value={pendingItem}
+              onChange={setPendingItem}
             />
           ) : (
             <>
@@ -791,7 +1035,10 @@ export function MealRound({
               {reason === 'دلیل دیگر' && (
                 <TextField label="یادداشت کوتاه" maxLength={250} value={note} onChangeText={setNote} />
               )}
+              <View style={{ flexGrow: 1 }} />
               <Button
+                full
+                size="lg"
                 label="ثبت دلیل"
                 disabled={!reason || (reason === 'دلیل دیگر' && !note.trim())}
                 onPress={() =>
@@ -802,6 +1049,47 @@ export function MealRound({
           )}
         </Sheet>
       )}
+      <AlertDialog
+        visible={!!unusual}
+        title="درست است؟"
+        message={
+          unusual
+            ? 'مقدار استخر ' +
+              faDigits(unusual.pond.label) +
+              ' بیش از ۵۰٪ با پیشنهاد ' +
+              formatNumber(unusual.target) +
+              ' کیلوگرم فرق دارد.'
+            : ''
+        }
+        onDismiss={() => setUnusual(null)}
+        actions={[
+          {
+            label: 'درست است',
+            style: 'primary',
+            onPress: () => {
+              if (!unusual) return;
+              put(
+                unusual.pond,
+                { confirmed: { kg: unusual.kg, target: unusual.target }, saved: true, reason: undefined },
+                !unusual.submit,
+              );
+              setUnusual(null);
+            },
+          },
+          {
+            label: 'اصلاح',
+            onPress: () => {
+              if (unusual)
+                select(unusual.pond, () => {
+                  setEditing(unusual.submit);
+                  setReview(false);
+                  inputs.current.get(unusual.pond.id)?.focus();
+                });
+              setUnusual(null);
+            },
+          },
+        ]}
+      />
       <AlertDialog
         visible={partial}
         title={faDigits(remaining.length) + ' استخر مانده است'}

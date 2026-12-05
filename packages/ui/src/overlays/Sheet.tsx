@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { useRef, type ReactNode } from 'react';
+import { Platform, ScrollView, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius } from '@abziyar/tokens/typed';
-import { MotionModal } from './MotionModal';
+import { SheetPresenter } from './SheetPresenter';
+import { useReducedMotion } from '../theme/Motion';
 import { useAz } from '../theme/ThemeProvider';
 import { Glass } from '../primitives/Glass';
 import { AzText } from '../primitives/AzText';
@@ -34,9 +35,9 @@ export interface SheetProps {
  */
 export function Sheet({ visible, onClose, ...panel }: SheetProps) {
   return (
-    <MotionModal visible={visible} onClose={onClose} sheet>
+    <SheetPresenter visible={visible} onClose={onClose} height={panel.height}>
       <SheetPanel onClose={onClose} {...panel} />
-    </MotionModal>
+    </SheetPresenter>
   );
 }
 
@@ -55,9 +56,32 @@ export function SheetPanel({
 }: Omit<SheetProps, 'visible'>) {
   const { c } = useAz();
   const insets = useSafeAreaInsets();
-  const available = Math.max(0, useWindowDimensions().height - insets.top - 16);
+  const size = useWindowDimensions();
+  const reduced = useReducedMotion();
+  const fadingSheet = Platform.OS === 'ios' && size.width < 840 && reduced;
+  const nativeHandle = Platform.OS !== 'web' && size.width < 840 && !fadingSheet;
+  const touchOrigin = useRef<{ x: number; y: number } | null>(null);
+  const dragHeader = fadingSheet ? {
+    onStartShouldSetResponder: () => true,
+    onResponderTerminationRequest: () => false,
+    onResponderGrant: ({ nativeEvent }: GestureResponderEvent) => {
+      touchOrigin.current = { x: nativeEvent.pageX, y: nativeEvent.pageY };
+    },
+    onResponderMove: ({ nativeEvent }: GestureResponderEvent) => {
+      const start = touchOrigin.current;
+      if (!start) return;
+      const down = nativeEvent.pageY - start.y;
+      if (down >= 44 && down > Math.abs(nativeEvent.pageX - start.x)) {
+        touchOrigin.current = null;
+        onClose();
+      }
+    },
+    onResponderRelease: () => { touchOrigin.current = null; },
+    onResponderTerminate: () => { touchOrigin.current = null; },
+  } : undefined;
+  const available = Math.max(0, size.height - insets.top - 16);
   return (
-    <View style={{ marginHorizontal: 8, marginBottom: 8, flexShrink: 1, maxHeight: available }}>
+    <View onAccessibilityEscape={onClose} style={{ marginHorizontal: 8, marginBottom: 8, flexShrink: 1, maxHeight: available }}>
       <Glass
         radius={radius['2xl']}
         material="thick"
@@ -65,11 +89,12 @@ export function SheetPanel({
         contentStyle={{ flexShrink: 1, height: height == null ? undefined : '100%', overflow: 'hidden' }}
       >
         <View
+          {...dragHeader}
           style={{
             width: 36,
             height: 5,
             borderRadius: 3,
-            backgroundColor: c.fill2,
+            backgroundColor: nativeHandle ? 'transparent' : c.fill2,
             alignSelf: 'center',
             marginTop: 7,
           }}
@@ -87,7 +112,8 @@ export function SheetPanel({
           <View style={{ flex: 1, flexBasis: 0, alignItems: 'flex-start' }}>
             {cancelLabel ? <SheetAction label={cancelLabel} onPress={onClose} /> : null}
           </View>
-          <View style={{ flexShrink: 1, alignItems: 'center' }} accessibilityRole="header">
+          <View {...dragHeader} testID={fadingSheet ? 'az-sheet-dismiss-drag' : undefined}
+            style={{ flexShrink: 1, alignItems: 'center', minHeight: fadingSheet ? 44 : undefined, justifyContent: 'center' }} accessibilityRole="header">
             <AzText variant="headline" align="center">
               {title}
             </AzText>

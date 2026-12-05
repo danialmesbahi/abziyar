@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { useSession } from '@/auth/session';
 import { ApiError } from '@/utils/api';
-import { farmClock, type Context, type Form, type Round } from './model';
+import { farmClock, offlineContext, type Context, type Form, type Round } from './model';
 import { readLegacy } from './legacy';
 import { importDraft } from './import-draft';
 import { needsReceipt, sendPending, withReceipts } from './delivery';
@@ -64,8 +64,7 @@ export function useRound(user: string, farm: string, requestedDay: string | null
         if (!(e instanceof ApiError && e.status === 0) || Platform.OS === 'web') throw e;
         const cached = await read<Context>(scope + ':context') ?? await read<Context>(farmScope + ':context');
         if (!cached) throw e;
-        const day = farmClock(cached.timeZone).day;
-        context = { ...cached, slot, day, schedule: cached.day === day ? cached.schedule : [], directory: cached.day === day ? cached.directory : undefined, activityCount: cached.day===day ? cached.activityCount : undefined };
+        context = offlineContext(cached, slot);
       }
       const liveDay = context.day;
       const liveEpoch = context.epoch;

@@ -30,7 +30,13 @@ export const biometryFields = {
   sampleCount: z.int().min(1).max(2000),
   avgWeightG: z.number().min(0.001).max(80),
 };
-export const survivalFields = { survivalPct: z.number().min(0).max(100) };
+export const survivalMethods = ['cast_net', 'harvest_count', 'estimate'] as const;
+export type SurvivalMethod = (typeof survivalMethods)[number];
+export const survivalFields = {
+  survivalPct: z.number().positive().max(100),
+  // Older clients recorded only the percentage. Do not assign them a method retroactively.
+  method: z.enum(survivalMethods).optional(),
+};
 
 const atLeastOneReading = (d: { oxygenMgL?: number | null; tempC?: number | null }) =>
   d.oxygenMgL != null || d.tempC != null;

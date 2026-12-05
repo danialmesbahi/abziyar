@@ -44,7 +44,7 @@ export function TabBar<K extends string>({
   const insets = useSafeAreaInsets();
   const tabs = items.map(({ key, label, icon: Icon, badge, disabled }) => {
     const selected = key === value;
-    const color = disabled ? c.textDisabled : selected ? c.accentText : rail ? c.text2 : c.text;
+    const color = disabled ? c.textDisabled : selected ? c.accentText : c.text;
     return (
       <Pressable
         key={key}
@@ -56,36 +56,25 @@ export function TabBar<K extends string>({
         style={{
           flex: rail ? undefined : 1,
           minWidth: 0,
-          borderRadius: radius.pill,
-          backgroundColor: !rail && selected ? c.glassSel : 'transparent',
+          borderRadius: rail ? 18 : radius.pill,
+          width: rail ? 72 : undefined,
+          paddingVertical: rail ? 10 : undefined,
+          backgroundColor: selected ? c.glassSel : 'transparent',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: rail ? 4 : 2,
+          gap: rail ? 3 : 2,
         }}
       >
-        <View
-          style={
-            rail
-              ? {
-                  width: 56,
-                  height: 32,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderRadius: radius.pill,
-                  backgroundColor: selected ? c.glassSel : 'transparent',
-                }
-              : undefined
-          }
-        >
+        <View>
           <Icon size={24} color={color} weight={selected ? 'fill' : 'regular'} />
           {badge ? (
             <CountBadge count={badge} style={{ position: 'absolute', top: -4, end: rail ? 0 : -12 }} />
           ) : null}
         </View>
         <AzText
-          variant={rail ? 'caption' : 'caption2'}
+          variant="caption2"
           weight={selected ? 600 : 500}
-          style={{ color, lineHeight: rail ? 18 : 14 }}
+          style={{ color, lineHeight: 14 }}
           numberOfLines={1}
         >
           {label}
@@ -95,8 +84,8 @@ export function TabBar<K extends string>({
   });
   if (rail)
     return (
-      <Glass radius={radius.pill} style={{ width: size.rail, marginStart: 12, marginVertical: 12 }}>
-        <View accessibilityRole="tablist" style={{ alignItems: 'center', gap: 12, paddingVertical: 20 }}>
+      <Glass radius={26} style={{ width: 92, marginStart: 12, marginTop: 4 + insets.top, marginBottom: Math.max(12,insets.bottom) }}>
+        <View accessibilityRole="tablist" style={{ alignItems: 'center', gap: 6, paddingTop: 12 }}>
           {tabs}
         </View>
       </Glass>

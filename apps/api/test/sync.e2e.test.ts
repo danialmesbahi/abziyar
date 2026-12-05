@@ -359,6 +359,37 @@ it('delivers an independent oxygen alert before submission, merging retries with
   expect(delivered.body.filter((a: {id: string}) => a.id === id)).toEqual([expect.objectContaining({ actionAt: acted, closedAt: closed })]);
 });
 
+it('serves only published meal targets for the current farm day and active cycle', async () => {
+  const load = () => http().get('/me/farms/' + farmF + '/morning').auth(expertToken, {type:'bearer'}).expect(200);
+  const original = (await admin.query('select daily_schedule from farms where id = $1',[farmF])).rows[0].daily_schedule;
+  const { body: farm } = await load();
+  const target = {cycleId:cycle1, meal:12, kg:6.5};
+  const plan = {day:farm.day,items:[],publishedFeedTargets:[target, {...target,cycleId:uuidv7()}, {...target,meal:13}, {...target,kg:-1}]};
+  try {
+    await admin.query('update farms set daily_schedule=$1 where id=$2',[plan,farmF]);
+    expect((await load()).body.feedTargets).toEqual([target]);
+    await admin.query('update farms set daily_schedule=$1 where id=$2',[{...plan,day:'2000-01-01'},farmF]);
+    expect((await load()).body.feedTargets).toEqual([]);
+  } finally {
+    await admin.query('update farms set daily_schedule=$1 where id=$2',[original,farmF]);
+  }
+});
+
+it('projects the latest dated survival method and restricts corrections to the farm owner', async () => {
+  const context = async () => (await http().get('/me/farms/' + farmF + '/morning')
+    .auth(ownerToken, { type: 'bearer' }).expect(200)).body;
+  const latest = (body: { directory: { cycleId: string; survival: unknown }[] }) =>
+    body.directory.find(p => p.cycleId === cycle1)?.survival;
+  const op = create('survival_estimates', { ...day('2026-11-21'), survivalPct: 73, method: 'cast_net' });
+  expect((await push(expertToken, farmF, [op])).body.results[0].status).toBe('applied');
+  expect(latest(await context())).toEqual({ day: '2026-11-21', percent: 73, method: 'cast_net' });
+  const edit = { opId: uuidv7(), recordId: op.recordId, occurredAt: at, kind: 'update',
+    entity: 'survival_estimates', baseVersion: 1, data: { method: 'harvest_count' } };
+  expect((await push(expertToken, farmF, [edit])).body.results[0]).toMatchObject({ status: 'rejected', reason:'not_allowed' });
+  expect((await push(ownerToken, farmF, [{...edit, opId: uuidv7()}])).body.results[0]).toMatchObject({ status:'applied', version:2 });
+  expect(latest(await context())).toEqual({ day: '2026-11-21', percent: 73, method: 'harvest_count' });
+});
+
 describe('feed store and recorded meals', () => {
   it('counts a delivery or meal once, includes negative stock, and detects a stale recount', async () => {
     const path='/me/farms/'+farmF+'/inventory';
@@ -385,6 +416,26 @@ describe('feed store and recorded meals', () => {
     await add(keeperToken,count).expect(409);
     await add(keeperToken,{...count,expectedBalance:-5}).expect(201);
     expect((await get(keeperToken)).body.items.find((i:{id:string})=>i.id===item.id).balance).toBe(10);
+
+    const me = () => http().get('/me').auth(expertToken, { type: 'bearer' }).expect(200);
+    expect((await me()).body.farms).toContainEqual(expect.objectContaining({
+      id: farmF, role: 'farm_expert', hasStorekeeperRole: false,
+    }));
+    await expect(admin.query(
+      "update memberships set has_storekeeper_role = true where farm_id = $1 and role = 'owner'", [farmF],
+    )).rejects.toMatchObject({ code: '23514' });
+    await admin.query(
+      "update memberships set has_storekeeper_role = true where farm_id = $1 and role = 'farm_expert'", [farmF],
+    );
+    expect((await me()).body.farms).toContainEqual(expect.objectContaining({
+      id: farmF, role: 'farm_expert', hasStorekeeperRole: true,
+    }));
+    const recount = { ...count, id: uuidv7(), quantity: 12, expectedBalance: 10 };
+    await add(expertToken, recount).expect(201);
+    await admin.query(
+      "update memberships set has_storekeeper_role = false where farm_id = $1 and role = 'farm_expert'", [farmF],
+    );
+    await add(expertToken, { ...recount, id: uuidv7(), expectedBalance: 12 }).expect(403);
   });
 });
 
@@ -399,7 +450,8 @@ it('closes the farm day once with omissions, accepts queued work, and locks new 
   const at=now.toISOString();
   const mortality={opId:uuidv7(),recordId:uuidv7(),kind:'create',entity:'mortalities',occurredAt:at,data:{pondId:pond1,cycleId:cycle1,localDate:day,count:0}};
   const exchange={...mortality,opId:uuidv7(),recordId:uuidv7(),entity:'water_exchanges',data:{pondId:pond1,cycleId:cycle1,localDate:day,percent:15}};
-  const closure={closedAt:new Date().toISOString(),pendingIds:[mortality.opId]};
+  const closure={closedAt:new Date().toISOString(),pendingIds:[mortality.opId],missingAtClose:[{task:'evening',missing:[pond1]}]};
+  await http().put(url+'/closure').auth(expertToken,{type:'bearer'}).send({...closure,missingAtClose:[{task:'evening',missing:[uuidv7()]}]}).expect(400);
   await http().put(url+'/closure').auth(ownerToken,{type:'bearer'}).send(closure).expect(403);
   const close=()=>http().put(url+'/closure').auth(expertToken,{type:'bearer'}).send(closure).expect(200);
   const [first,repeated]=await Promise.all([close(),close()]);
@@ -411,6 +463,10 @@ it('closes the farm day once with omissions, accepts queued work, and locks new 
   expect(owner.body.closure).toMatchObject({waiting:0,rejected:0});
   expect(owner.body.rows.find((r:{task:string})=>r.task==='mortality').missing).not.toContain(pond1);
   expect(owner.body.ponds.find((p:{id:string})=>p.id===pond1)).toMatchObject({mortality:0,previousExchange:15});
+  const evening=create('water_readings',{pondId:pond1,cycleId:cycle1,localDate:day,slot:'evening',oxygenMgL:5.4,tempC:29});
+  expect((await push(ownerToken,farmF,[{...evening,occurredAt:at}])).body.results[0].status).toBe('applied');
+  const afterOwnerEntry=await http().get(url).auth(ownerToken,{type:'bearer'}).expect(200);
+  expect(afterOwnerEntry.body.rows.find((r:{task:string})=>r.task==='evening').missing).toContain(pond1);
   const late=await push(expertToken,farmF,[{...mortality,opId:uuidv7(Date.now()+1000),recordId:uuidv7()}]).expect(200);
   expect(late.body.results[0]).toMatchObject({status:'rejected',reason:'day_closed'});
 });

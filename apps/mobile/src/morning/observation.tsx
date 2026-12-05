@@ -1,0 +1,237 @@
+import { useRef, useState, type ComponentRef } from 'react';
+import { TextInput, useWindowDimensions, View } from 'react-native';
+import {
+  AlertDialog,
+  AzText,
+  Button,
+  Chip,
+  formatNumber,
+  faDigits,
+  InlineWarning,
+  MotionModal,
+  NumberField,
+  parseNumber,
+  Sheet,
+  useAz,
+} from '@abziyar/ui';
+import { ClockIcon } from 'phosphor-react-native';
+import type { DayPond, DayReport, SyncOp } from '@abziyar/sync';
+import { farmClock, measuredAt } from './model';
+import { TimeWheel } from './time-wheel';
+import { newId } from './use-round';
+
+type Props = {
+  kind: 'mortality' | 'exchange';
+  pond: DayPond;
+  report: DayReport;
+  onSave: (op: SyncOp) => Promise<void>;
+  onClose: () => void;
+};
+
+export function PondObservation({ kind, pond, report, onSave, onClose }: Props) {
+  const loss = kind === 'mortality';
+  const wide = useWindowDimensions().width >= 840;
+  const { c, shadow } = useAz();
+  const [value, setValue] = useState('');
+  const [time, setTime] = useState<string | null>(null);
+  const [timeEdit, setTimeEdit] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const lock = useRef(false);
+  const number = parseNumber(value);
+  const max = loss ? Math.min(pond.liveCount ?? 1_000_000, 1_000_000) : 100;
+  const valid =
+    Number.isFinite(number) && number >= 0 && number <= max && (!loss || Number.isInteger(number));
+  const unusual = loss
+    ? report.mortalityThreshold != null && number + (pond.mortality ?? 0) > report.mortalityThreshold
+    : number > 50;
+  const name = loss ? 'تلفات' : 'تعویض آب';
+  const title = name + ' استخر ' + faDigits(pond.label);
+  const now = () => farmClock(report.timeZone).time;
+  const total = 'امروز تا الان: ' + faDigits(pond.mortality ?? 0);
+  const history = loss
+    ? [
+        pond.previousLoss == null ? 'قبلی ندارد' : 'دیروز: ' + faDigits(pond.previousLoss),
+        report.mortalityThreshold != null ? 'آستانه روزانه ' + faDigits(report.mortalityThreshold) : '',
+        wide && total,
+      ]
+    : [
+        pond.previousExchange != null ? 'آخرین بار: ' + formatNumber(pond.previousExchange) : '',
+        'ناممکن بالای ۱۰۰',
+      ];
+  const unit = loss ? ' تلفات' : '٪ تعویض آب';
+  const caption = 'بعد از ثبت، فقط صاحب مزرعه می‌تواند اصلاح کند.';
+  const cancel = () => {
+    if (!lock.current) onClose();
+  };
+  const correct = () => {
+    setAsking(false);
+    requestAnimationFrame(() => input.current?.focus());
+  };
+  async function save(consent = false) {
+    if (!valid || lock.current) return;
+    const at = measuredAt(report.day, time ?? now(), report.timeZone);
+    if (!at) {
+      setError('ساعت ثبت را بررسی کنید.');
+      return;
+    }
+    if (unusual && !consent) {
+      setAsking(true);
+      return;
+    }
+    lock.current = true;
+    setBusy(true);
+    try {
+      await onSave({
+        kind: 'create',
+        entity: loss ? 'mortalities' : 'water_exchanges',
+        opId: newId(),
+        recordId: newId(),
+        occurredAt: at,
+        data: {
+          pondId: pond.id,
+          cycleId: pond.cycleId,
+          localDate: report.day,
+          ...(loss ? { count: number } : { percent: number }),
+        },
+      });
+      onClose();
+    } catch {
+      setAsking(false);
+      setError('ثبت روی دستگاه انجام نشد. وضعیت روز و فضای ذخیره‌سازی را بررسی کنید.');
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  const submit = (
+    <Button
+      label={valid ? 'ثبت ' + formatNumber(number) + unit : 'ثبت ' + name}
+      full={!wide}
+      size={wide ? 'desk' : 'lg'}
+      disabled={!valid || busy}
+      loading={busy}
+      onPress={() => void save()}
+    />
+  );
+  const content = (
+    <>
+      <NumberField
+        autoFocus
+        inputRef={input}
+        label={loss ? 'تعداد میگوی مرده' : 'مقدار تعویض'}
+        unit={loss ? 'عدد' : 'درصد حجم استخر'}
+        big={!wide}
+        unitInLabel
+        desk={wide}
+        value={value}
+        validateInteger={loss}
+        decimals={loss ? 0 : 1}
+        onChangeValue={setValue}
+        onSubmitEditing={() => void save()}
+        helper={wide ? history.filter(Boolean).join(' | ') : history.filter((line): line is string => !!line)}
+        error={value && !valid ? 'عدد باید بین ۰ و ' + faDigits(max) + ' باشد.' : undefined}
+      />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Chip
+          label={faDigits(time ?? now()) + (time == null ? '، الان' : '')}
+          icon={ClockIcon}
+          onPress={() => setTimeEdit(time ?? now())}
+        />
+        {loss && !wide && (
+          <AzText variant="footnote" color="text2">
+            {total}
+          </AzText>
+        )}
+      </View>
+      {!!error && <InlineWarning>{error}</InlineWarning>}
+      <View style={{ flexGrow: 1 }} />
+      {wide ? (
+        <>
+          <AzText variant="footnote" color="text2">
+            {caption}
+          </AzText>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {submit}
+            <Button label="انصراف" kind="secondary" size="desk" onPress={cancel} />
+          </View>
+        </>
+      ) : (
+        <View style={{ gap: 4 }}>
+          {submit}
+          <AzText variant="footnote" color="text2" align="center">
+            {caption}
+          </AzText>
+        </View>
+      )}
+    </>
+  );
+  const showForm = !asking && timeEdit == null;
+  return (
+    <>
+      {wide ? (
+        <MotionModal visible={showForm} maxWidth={520} onClose={cancel}>
+          <View
+            style={{
+              backgroundColor: c.raised,
+              borderRadius: 22,
+              padding: 24,
+              gap: 16,
+              boxShadow: shadow['3'],
+            }}
+          >
+            <AzText variant="dTitle2">{title}</AzText>
+            {content}
+          </View>
+        </MotionModal>
+      ) : (
+        <Sheet
+          visible={showForm}
+          title={title}
+          cancelLabel="انصراف"
+          height={loss ? 400 : 380}
+          onClose={cancel}
+        >
+          {content}
+        </Sheet>
+      )}
+      <Sheet
+        visible={timeEdit != null}
+        title="ساعت ثبت"
+        cancelLabel="انصراف"
+        doneLabel="تأیید"
+        onClose={() => setTimeEdit(null)}
+        doneDisabled={!timeEdit || !measuredAt(report.day, timeEdit, report.timeZone)}
+        onDone={() => {
+          setTime(timeEdit);
+          setTimeEdit(null);
+        }}
+      >
+        {timeEdit != null && <TimeWheel value={timeEdit} onChange={setTimeEdit} />}
+      </Sheet>
+      <AlertDialog
+        visible={asking}
+        onDismiss={correct}
+        title={formatNumber(number) + unit + ' درست است؟'}
+        message={
+          loss
+            ? formatNumber(number) +
+              ' میگو در استخر ' +
+              faDigits(pond.label) +
+              '، بالاتر از آستانه روزانه ' +
+              formatNumber(report.mortalityThreshold ?? 0) +
+              (pond.previousLoss == null ? '' : ' و دیروز ' + faDigits(pond.previousLoss)) +
+              '. ' +
+              caption
+            : 'مقدار تعویض آب بیشتر از ۵۰٪ حجم استخر است. ' + caption
+        }
+        actions={[
+          { label: 'اصلاح عدد', style: 'primary', onPress: correct },
+          { label: 'درست است، ثبت ' + formatNumber(number), onPress: () => void save(true) },
+        ]}
+      />
+    </>
+  );
+}

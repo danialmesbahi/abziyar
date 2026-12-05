@@ -1,6 +1,8 @@
 import {
   AzText,
   BackButton,
+  GlassButton,
+  TopBar,
   Card,
   faDigits,
   formatNumber,
@@ -10,6 +12,7 @@ import {
   SegmentedControl,
   StatusPill,
 } from '@abziyar/ui';
+import { PondSurvival } from './pond-survival';
 import { PondBiometry } from './biometry';
 import type { SyncOp } from '@abziyar/sync';
 import { useState } from 'react';
@@ -54,6 +57,7 @@ export function PondDirectory({
   open: (id: string | null) => void;
   wide: boolean;
 }) {
+  const [history, setHistory] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const directory: DirectoryPond[] =
     context.directory ??
@@ -90,9 +94,23 @@ export function PondDirectory({
       new Intl.DateTimeFormat('fa-IR', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(
         new Date(p.stockedOn),
       );
+    const compact = !wide && !!p.cycleId && !!biometry && !p.survival && !morning &&
+      !p.meals && p.mortalities == null && !!p.sample;
+    if (compact && history !== p.id) return <>
+      <View style={{ marginHorizontal: -16, marginTop: -26, marginBottom: -8 }}>
+        <TopBar title={'استخر ' + faDigits(p.label)}
+          start={<BackButton label="استخرها" onPress={() => open(null)} />}
+          end={<GlassButton label="سابقه" showLabel onPress={() => setHistory(p.id)} />} />
+      </View>
+      <AzText variant="footnote" color="text2">
+        {[age && age + ' دوره', stocked && 'ذخیره‌سازی ' + stocked].filter(Boolean).join(' | ')}
+      </AzText>
+      <View style={{ marginBottom: -6 }}><SectionHeader title="وضعیت دوره" /></View>
+      <PondSurvival key={p.cycleId + context.day} pond={p} day={context.day} access={biometry} wide={false} summary/>
+    </>;
     return (
       <>
-        <BackButton label="استخرها" onPress={() => open(null)} />
+        <BackButton label="استخرها" onPress={() => { if (compact) setHistory(null); else open(null); }} />
         <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header">
           {'استخر ' + faDigits(p.label)}
         </AzText>
@@ -151,6 +169,7 @@ export function PondDirectory({
               />
             </ListGroup>
             </>}
+            <PondSurvival key={p.cycleId + context.day} pond={p} day={context.day} access={biometry} wide={wide}/>
           </>
         )}
       </>

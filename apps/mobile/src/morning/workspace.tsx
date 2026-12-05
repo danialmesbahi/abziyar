@@ -42,6 +42,7 @@ import {
   type Row,
 } from './model';
 import { roundColumns } from './table-layout';
+import { RouteTransition } from '@/utils/route-transition';
 import { signalFeedback } from './feedback';
 import { needsReceipt } from './delivery';
 import { DesktopNav, destinationTitle, type Destination } from './desktop-nav';
@@ -50,7 +51,8 @@ import { Inventory } from '@/inventory/inventory';
 import { DailyRecords } from './daily-records';
 import { AccountMenu, AccountProfile, appVersion, Support } from './account';
 import { useDayReport } from './use-day-report';
-import { ClosedDay, DayCloseScreen, PondObservation } from './day-close';
+import { ClosedDay, DayCloseScreen } from './day-close';
+import { PondObservation } from './observation';
 import type { DayTask } from '@abziyar/sync';
 import { PondDirectory } from './pond-directory';
 import { ReviewFrame, RoundReview } from './round-review';
@@ -105,6 +107,7 @@ export function MorningWorkspace({
   const slotLabel = view.slot === 'evening' ? 'عصر' : 'صبح';
   const roundTitle = 'اکسیژن و دمای ' + slotLabel;
   const [discard, setDiscard] = useState<string | null>(null);
+  const [savedRow, setSavedRow] = useState<{ pond: string; revision: number } | null>(null);
   const [formReset, resetForm] = useState(0);
   const [desktopField, setDesktopField] = useState<'oxygen' | 'temp' | 'time'>('oxygen');
   const [desktopFocus, focusPond] = useState<string | null>(null);
@@ -260,6 +263,7 @@ export function MorningWorkspace({
       return { ...corrected, rows, scratch, current: nextPond(ponds, rows, pond.id),
         ...(previous?.receipt?.status === 'rejected' && { rejectedHistory: [...(base.rejectedHistory ?? []), { pondId: pond.id, row: previous }] }) };
     });
+    setSavedRow(previous => ({ pond: pond.id, revision: (previous?.revision ?? 0) + 1 }));
     signalFeedback('pondSaved');
     setSkipPond(null);
     if (editing || (!round.rows[pond.id] && completed + 1 >= ponds.length)) setPage('review');
@@ -523,16 +527,20 @@ export function MorningWorkspace({
         />
       )}
       <GlassScene overlay={!medium && tabs}>
+        <RouteTransition enterInitially={false} screen={
+          destination !== 'today' ? destination : view.closing ? 'day-close' : view.meal != null
+            ? 'meal-' + view.meal : reviewDialog ? 'entry' : page
+        }>
         {view.closing && destination === 'today' ? <DayCloseScreen report={dayReport.report} error={dayReport.failure} busy={dayReport.busy} wide={wide}
           back={home} close={()=>void dayReport.close().then(done=>{if(done)home();})} refresh={dayReport.refresh} open={openMissing}/> : view.meal != null && destination==='today' && !closed ? (
             <MealRound key={context.day+':'+view.meal} user={user} farm={farm.id} context={context} initialPond={view.taskPond} number={view.meal} wide={wide}
               close={home} onSubmitted={meals.refresh}/>
         ) : destination !== 'today' ? (
           <Screen
-            gradientHeight={260}
+            gradientHeight={wide ? 260 : 300}
             bottomSpace={bottomSpace}
             maxWidth={wide ? undefined : 560}
-            contentStyle={{ paddingHorizontal: wide ? 32 : medium ? 24 : 16, paddingTop: 26 }}
+            contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: 26 }}
           >
             {!wide && destination !== 'account' && destination !== 'ponds' && destination !== 'stock' && (
               <BackButton label="بیشتر" onPress={() => openDestination('account')} />
@@ -657,7 +665,7 @@ export function MorningWorkspace({
             contentStyle={{
               flexGrow: 1,
               gap: wide ? 20 : 16,
-              paddingHorizontal: wide ? 32 : medium ? 24 : 16,
+              paddingHorizontal: wide ? 32 : 16,
               paddingTop: wide ? 26 : 8,
             }}
           >
@@ -944,6 +952,7 @@ export function MorningWorkspace({
                         }
                         storageFailed={state.errorKind === 'storage' ? state.error : undefined}
                         saved={row}
+                        savedRevision={savedRow?.pond === p.id ? savedRow.revision : 0}
                         skipOpen={skipPond === p.id}
                         timeOpen={view.timePond === p.id}
                         setTimeOpen={(open) => patch({ timePond: open ? p.id : null })}
@@ -1091,6 +1100,7 @@ export function MorningWorkspace({
             )}
           </Screen>
         )}
+        </RouteTransition>
       </GlassScene>
       {view.observation && observation && dayReport.report && !closed && <PondObservation key={view.observation.kind+observation.id} kind={view.observation.kind} pond={observation} report={dayReport.report} onSave={dayReport.enqueue} onClose={()=>patch({observation:null})}/>}
       {desktopAlert}

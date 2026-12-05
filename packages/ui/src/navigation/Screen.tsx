@@ -3,6 +3,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  useWindowDimensions,
   View,
   type StyleProp,
   type ViewStyle,
@@ -40,6 +41,7 @@ export function Screen({
 }) {
   const { c } = useAz();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const bg = grey ? undefined : `linear-gradient(180deg, ${c.bgTint} 0px, ${c.bg} ${gradientHeight}px)`;
   const pad: StyleProp<ViewStyle> = [
     { paddingTop: 8, paddingHorizontal: 16, paddingBottom: bottomSpace + insets.bottom, gap: 16 },
@@ -48,7 +50,9 @@ export function Screen({
   ];
   return (
     <GlassSurface style={{ flex: 1, backgroundColor: c.bg, backgroundImage: bg, paddingTop: insets.top }}>
-      {top}
+      {top && maxWidth && width > maxWidth ? (
+        <View style={{ width: '100%', maxWidth, alignSelf: 'center' }}>{top}</View>
+      ) : top}
       <KeyboardAvoidingView
         enabled={!scroll || !!footer}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -56,6 +60,8 @@ export function Screen({
       >
         {scroll ? (
           <ScrollView
+            // Avoid a forced GPU layer that changes how translucent content blends with the web gradient.
+            style={Platform.OS === 'web' ? { transform: 'none' } : undefined}
             contentContainerStyle={pad}
             keyboardShouldPersistTaps="handled"
             automaticallyAdjustKeyboardInsets={!footer}

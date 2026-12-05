@@ -200,7 +200,7 @@ describe('who writes what', () => {
       feedings: ['feed_kg', ...sync],
       mortalities: ['count', ...sync],
       biometries: ['avg_weight_g', 'sample_count', ...sync],
-      survival_estimates: ['survival_pct', ...sync],
+      survival_estimates: ['survival_pct', 'method', ...sync],
       farm_sync: [],
       sync_ops: [],
     };

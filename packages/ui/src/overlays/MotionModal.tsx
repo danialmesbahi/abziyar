@@ -62,7 +62,8 @@ export function MotionModal({ visible, onClose, sheet = false, maxWidth, childre
       statusBarTranslucent
     >
       <KeyboardAvoidingView
-        pointerEvents={visible ? 'auto' : 'none'}
+        testID="az-modal-presentation"
+        pointerEvents="auto"
         accessibilityElementsHidden={!visible}
         importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -77,10 +78,11 @@ export function MotionModal({ visible, onClose, sheet = false, maxWidth, childre
           style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim, opacity: web ? progress : 1 }]}
         >
           {sheet && (
-            <Pressable accessibilityLabel="بستن" onPress={onClose} style={StyleSheet.absoluteFill} />
+            <Pressable disabled={!visible} accessibilityLabel="بستن" onPress={onClose} style={StyleSheet.absoluteFill} />
           )}
         </Animated.View>
         <Animated.View
+          pointerEvents={visible ? 'auto' : 'none'}
           style={{
             maxHeight: '100%',
             flexShrink: 1,

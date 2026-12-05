@@ -29,6 +29,7 @@ export function SegmentedControl<K extends string>({ segments, value, onChange, 
             disabled={s.disabled}
             onPress={() => onChange(s.key)}
             accessibilityRole="tab"
+            aria-selected={on}
             accessibilityState={{ selected: on, disabled: !!s.disabled }}
             accessibilityLabel={s.count !== undefined ? `${s.label} ${s.count}` : s.label}
             style={{

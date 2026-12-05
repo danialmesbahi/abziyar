@@ -20,7 +20,7 @@ type Tokens = {
 };
 export type Me = {
   user: { id: string; mobile: string; fullName: string | null };
-  farms: { id: string; name: string; joinedAt?: string; pondCount?: number; role: 'owner' | 'farm_expert' | 'storekeeper' }[];
+  farms: { id: string; name: string; joinedAt?: string; pondCount?: number; hasStorekeeperRole?: boolean; role: 'owner' | 'farm_expert' | 'storekeeper' }[];
 };
 
 type State = { status: 'loading' } | { status: 'signedOut' } | { status: 'signedIn'; me: Me | null };

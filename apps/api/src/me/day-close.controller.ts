@@ -7,7 +7,7 @@ import { Auth, AuthGuard } from '../auth/auth.guard';
 import type { AccessClaims } from '../auth/tokens';
 import { DB } from '../db/db.module';
 
-const closure = z.object({closedAt: z.iso.datetime(), pendingIds: z.array(z.uuid()).max(4096)});
+const closure = z.object({closedAt: z.iso.datetime(), pendingIds: z.array(z.uuid()).max(4096), missingAtClose: z.array(z.object({task:z.string(),missing:z.array(z.uuid()).max(4096)})).max(16).optional()});
 async function scope(tx:Tx,user:string,farm:string) {
   const [row] = await tx.select({role:memberships.role,timeZone:farms.timeZone,schedule:farms.dailySchedule,mortalityThreshold:farms.mortalityThreshold,
     today:sql<string>`(now() at time zone ${farms.timeZone})::date::text`}).from(farms)
@@ -43,8 +43,8 @@ async function report(tx:Tx,farm:string,day:string,base:Awaited<ReturnType<typeo
   const [closed]=await tx.select().from(farmDayClosures).where(and(eq(farmDayClosures.farmId,farm),eq(farmDayClosures.day,day)));
   const receipts=closed?.pendingIds.length ? await tx.select({id:syncOps.opId,status:syncOps.status}).from(syncOps)
     .where(and(eq(syncOps.farmId,farm),eq(syncOps.userId,closed.closedBy),inArray(syncOps.opId,closed.pendingIds))) : [];
-  return {day,timeZone:base.timeZone,ponds,inactive,mortalityThreshold:base.mortalityThreshold,rows:((closed?.expectedTasks ?? [...tasks]) as DayTask[]).map(task=>({task,missing:ponds.filter(p=>!completed.has(task+':'+p.id)).map(p=>p.id)})),
-    closure:closed?{closedAt:closed.closedAt.toISOString(),receivedAt:closed.receivedAt.toISOString(),waiting:closed.pendingIds.length-receipts.length,rejected:receipts.filter(r=>r.status!=='applied').length}:null};
+  return {day,timeZone:base.timeZone,ponds,inactive,mortalityThreshold:base.mortalityThreshold,rows:((closed?.expectedTasks ?? [...tasks]) as DayTask[]).map(task=>({task,missing:ponds.filter(p=>closed?.missingAtClose?.some(row=>row.task===task && row.missing.includes(p.id)) || !completed.has(task+':'+p.id)).map(p=>p.id)})),
+    closure:closed?{closedAt:closed.closedAt.toISOString(),receivedAt:closed.receivedAt.toISOString(),waiting:closed.pendingIds.length-receipts.length,rejected:receipts.filter(r=>r.status!=='applied').length,missingAtClose:(closed.missingAtClose??[]) as DayReport['rows']}:null};
 }
 @Controller('me/farms/:farmId/days/:day')
 @UseGuards(AuthGuard)
@@ -65,8 +65,18 @@ export class DayCloseController {
       if(base.role!=='farm_expert')throw new ForbiddenException();
       if(day>base.today || at.getTime()>Date.now()+60000 || new Intl.DateTimeFormat('sv-SE',{timeZone:base.timeZone}).format(at)!==day)throw new BadRequestException();
       await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${farm},0))`);
-      const expectedTasks=(await report(tx,farm,day,base)).rows.map(r=>r.task);
-      await tx.insert(farmDayClosures).values({expectedTasks,farmId:farm,day,closedBy:auth.userId,closedAt:at,pendingIds:[...new Set(parsed.data.pendingIds)]}).onConflictDoNothing();
+      const current = await report(tx,farm,day,base);
+      if(current.closure) return current;
+      const expectedTasks=current.rows.map(r=>r.task);
+      const missingAtClose=parsed.data.missingAtClose;
+      if(missingAtClose){
+        const tasks=new Set<string>(expectedTasks);
+        const active=new Set(current.ponds.map(p=>p.id));
+        for(const row of missingAtClose){
+          if(!tasks.delete(row.task) || row.missing.some(id=>!active.has(id)))throw new BadRequestException();
+        }
+      }
+      await tx.insert(farmDayClosures).values({expectedTasks,missingAtClose,farmId:farm,day,closedBy:auth.userId,closedAt:at,pendingIds:[...new Set(parsed.data.pendingIds)]}).onConflictDoNothing();
       return report(tx,farm,day,base);
     });
   }

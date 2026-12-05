@@ -11,6 +11,7 @@ export { Glass, type GlassProps } from './primitives/Glass';
 export { ring, shadowList, splitShadow } from './primitives/shadow';
 export type { AzIcon, IconWeight } from './primitives/icon';
 
+export { Disclosure } from './actions/Disclosure';
 export { Button, type ButtonProps, type ButtonKind, type ButtonSize } from './actions/Button';
 export { GlassButton, BackButton, type GlassButtonProps } from './actions/IconButton';
 export { ActionTiles, ActionTile, type ActionTileItem } from './actions/ActionTiles';
@@ -33,6 +34,7 @@ export { StatusPill, type PillTone } from './status/StatusPill';
 export { InlineWarning, type NoteKind } from './status/InlineWarning';
 export { Banner, type BannerKind } from './status/Banner';
 export { SyncBar, type SyncState } from './status/SyncBar';
+export { SaveFeedback } from './status/SaveFeedback';
 export { Toast } from './status/Toast';
 export { Progress, Skeleton } from './status/Progress';
 export { EmptyState } from './status/EmptyState';

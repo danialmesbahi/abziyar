@@ -5,11 +5,12 @@ import { View } from 'react-native';
 import { type Me, useSession } from '@/auth/session';
 import { type Context, type DirectoryPond } from './model';
 
-const roles = { owner: 'صاحب مزرعه', farm_expert: 'کارشناس مزرعه', storekeeper: 'انباردار' };
+import { farmRoleNames } from '@/auth/farm-roles';
 const kinds = { earthen: 'خاکی', lined: 'لاینر', nursery: 'نرسری', reservoir: 'مخزن آب' };
 type Member = {
   id: string;
   role: Me['farms'][number]['role'];
+  hasStorekeeperRole?: boolean;
   name: string | null;
   mobile: string | null;
   revokedAt: string | null;
@@ -88,7 +89,7 @@ export function FarmTeam({ farmId, zone, wide }: { farmId: string; zone: string;
                     <View key={member.id} style={{ flexDirection: 'row', gap: 12, padding: 10 }}>
                       {[
                         member.name || 'نام ثبت نشده',
-                        roles[member.role],
+                        farmRoleNames(member).join('، '),
                         member.mobile ? formatIranMobile(member.mobile) : '—',
                         receipt(member.lastReceivedAt, zone),
                         member.revokedAt ? 'لغو ' + receipt(member.revokedAt, zone) : 'فعال',
@@ -107,7 +108,7 @@ export function FarmTeam({ farmId, zone, wide }: { farmId: string; zone: string;
                       key={member.id}
                       title={member.name || (member.mobile ? formatIranMobile(member.mobile) : 'عضو پیشین')}
                       subtitle={
-                        roles[member.role] +
+                        farmRoleNames(member).join('، ') +
                         ' | ' +
                         (member.revokedAt
                           ? 'لغو ' + receipt(member.revokedAt, zone)

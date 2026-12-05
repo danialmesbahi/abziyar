@@ -1,9 +1,15 @@
 const assert = require('node:assert/strict');
+const { captureSubmittedRound } = require('./design-submission-flow.cjs');
+const { captureDayAndMeasurements, captureQueuedLogout, captureSurvival } = require('./design-day-flows.cjs');
 
-async function captureRole(page, persona, wide, shot) {
+async function captureRole(page, persona, wide, shot, verify) {
   const button = name => page.getByRole('button', { name, exact: true });
   const tab = name => page.getByRole('tab', { name, exact: true });
   const text = name => page.getByText(name, { exact: true });
+  if (persona === 'expert-final') return captureSubmittedRound(page, shot);
+  if (persona.startsWith('expert-survival')) return captureSurvival(page, wide, shot, verify, persona === 'expert-survival-missing');
+  if (persona === 'expert-events') return captureDayAndMeasurements(page, wide, shot, verify);
+  if (persona === 'expert-queue') return captureQueuedLogout(page, shot);
   if (persona === 'owner-empty') {
     await text('هنوز ثبتی از امروز نرسیده است').waitFor();
     await shot('phone-owner-empty');
@@ -12,6 +18,7 @@ async function captureRole(page, persona, wide, shot) {
   if (persona === 'owner') {
     await text('استخر ۳').first().waitFor();
     await shot(wide ? 'desktop-owner-today' : 'phone-owner-today');
+    if (!wide) await shot('tablet-owner-today');
     await text('استخر ۳').first().click();
     await text('وضعیت دوره').waitFor();
     await shot(wide ? 'desktop-owner-pond' : 'phone-owner-pond');
@@ -27,6 +34,12 @@ async function captureRole(page, persona, wide, shot) {
       await (wide ? button(label) : text(label)).click();
       await text(landmark).first().waitFor();
       await shot((wide ? 'desktop-' : 'phone-') + name);
+    }
+    if (wide) {
+      await button('حساب کاربری').click();
+      await text('حسین کریمی').last().click();
+      await text('نقش‌ها').waitFor();
+      await shot('desktop-owner-profile');
     }
     return;
   }
@@ -65,24 +78,27 @@ async function captureMeal(page, shot) {
   const feed = () => page.getByRole('button', { name: /^خوراک / }).click();
   await setTime('04');
   await text('وعده ۲').click();
-  await amount.fill('6');
+  await amount.waitFor();
+  assert.equal(await amount.inputValue(), '۶٫۰');
+  await text('پیشنهاد مشاور هوشمند: ۶٫۰').waitFor();
+  await text('دیروز ۵٫۸ | وعده ۱ امروز ۵٫۵').waitFor();
   await shot('phone-meal-entry');
   await save.click();
   await text('استخر ۲').waitFor();
   await setTime('06');
-  await amount.fill('6');
+  assert.equal(await amount.inputValue(), '۶٫۵');
   await feed();
   await shot('phone-meal-feed');
   await page.getByRole('radio', { name: /خوراک پرورش، دانه ۳/ }).click();
-  await amount.fill('6.5');
+  await button('تأیید').click();
   await save.click();
   await text('استخر ۳').waitFor();
   await setTime('08');
-  await amount.fill('6');
+  assert.equal(await amount.inputValue(), '۵٫۵');
   await button('غذا داده نشد').click();
   await text('اکسیژن پایین است').waitFor();
-  await shot('phone-meal-skip');
   await page.getByRole('radio', { name: 'اکسیژن پایین است', exact: true }).click();
+  await shot('phone-meal-skip');
   await button('ثبت دلیل').click();
   for (const pond of ['۴', '۵']) {
     await text('استخر ' + pond).waitFor();
@@ -93,6 +109,7 @@ async function captureMeal(page, shot) {
   await setTime('15');
   await feed();
   await page.getByRole('radio', { name: /خوراک آغازین/ }).click();
+  await button('تأیید').click();
   await amount.fill('7.5');
   await shot('phone-meal-negative');
   await page.setViewportSize({ width: 1440, height: 860 });
