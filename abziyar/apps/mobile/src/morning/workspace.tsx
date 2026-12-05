@@ -26,7 +26,9 @@ import {
   Progress,
   Screen,
   useAz,
+  Reveal,
 } from '@abziyar/ui';
+import { duration } from '@abziyar/tokens/typed';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Keyboard, Platform, useWindowDimensions, View } from 'react-native';
 import type { Me } from '@/auth/session';
@@ -50,6 +52,7 @@ import { DesktopNav, destinationTitle, type Destination } from './desktop-nav';
 import { MealRound, useMealReceipts } from '@/inventory/meal-round';
 import { Inventory, useWarmInventory } from '@/inventory/inventory';
 import { DailyRecords } from './daily-records';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { AccountMenu, AccountProfile, appVersion, Support } from './account';
 import { useDayReport } from './use-day-report';
 import { ClosedDay, DayCloseScreen } from './day-close';
@@ -178,11 +181,26 @@ export function MorningWorkspace({
   if (!loaded)
     return (
       <Screen maxWidth={640}>
-        <AzText variant="largeTitle">امروز</AzText>
-        <AzText>{state.error || 'در حال دریافت برنامه مزرعه…'}</AzText>
-        {state.error && <Button label="تلاش دوباره" onPress={state.reload} />}
+        {state.error ? (
+          <>
+            <AzText variant="largeTitle">امروز</AzText>
+            <AzText>{state.error}</AzText>
+            <Button label="تلاش دوباره" onPress={state.reload} />
+            <>
         {onBack && <Button kind="plain" label="انتخاب مزرعه" onPress={onBack} />}
         <Button kind="plain" label="خروج از حساب" onPress={signOut} />
+      </>
+          </>
+        ) : (
+          // The today page in outline while the farm's plan arrives; after 6 s the way out shows under it.
+          <PageSkeleton title="امروز" label="در حال دریافت برنامه مزرعه…" slow={<>
+            <AzText color="text2">دریافت برنامه مزرعه بیشتر از معمول طول کشیده است.</AzText>
+            <>
+        {onBack && <Button kind="plain" label="انتخاب مزرعه" onPress={onBack} />}
+        <Button kind="plain" label="خروج از حساب" onPress={signOut} />
+      </>
+          </>} />
+        )}
       </Screen>
     );
   const { round, context } = loaded;
@@ -534,6 +552,8 @@ export function MorningWorkspace({
     />
   );
   return (
+    // The page arrives with a short fade once the farm plan is in, instead of popping over the empty frame.
+    <Reveal offset={0} time={duration.base} style={{ flex: 1 }}>
     <View
       style={{
         flex: 1,
@@ -1178,5 +1198,6 @@ export function MorningWorkspace({
       {view.observation && observation && dayReport.report && !closed && <PondObservation key={view.observation.kind+observation.id} kind={view.observation.kind} pond={observation} report={dayReport.report} onSave={dayReport.enqueue} onClose={()=>patch({observation:null})}/>}
       {desktopAlert}
     </View>
+    </Reveal>
   );
 }

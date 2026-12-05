@@ -31,6 +31,7 @@ import { OwnerCriticalAlerts, OwnerCriticalProtocol } from './owner-critical-ale
 import { AccountProfile, Support } from './account';
 import { FarmOverview, FarmTeam } from './owner-farm';
 import { PondDirectory } from './pond-directory';
+import { PageSkeleton } from '@/components/page-skeleton';
 import type { WorkspaceNavigation } from './use-workspace-navigation';
 
 type Tab = 'today' | 'ponds' | 'stock' | 'account';
@@ -338,9 +339,7 @@ export function OwnerHome({
                 </Card>
               )}
               {!context && !error && (
-                <AzText color="text2" accessibilityLiveRegion="polite">
-                  در حال دریافت اطلاعات مزرعه…
-                </AzText>
+                <PageSkeleton wide={wide} label="در حال دریافت اطلاعات مزرعه…" />
               )}
               {context &&
                 (destination === 'staff' ? (
