@@ -18,10 +18,15 @@ export function OwnerCriticalAlerts({
   farmId,
   timeZone = 'Asia/Tehran',
   showEmpty = false,
+  wide = false,
+  names,
 }: {
   farmId: string;
   timeZone?: string;
   showEmpty?: boolean;
+  wide?: boolean;
+  /** Staff names by user id, so the card can say who acted (م۲-۲). */
+  names?: Record<string, string | null>;
 }) {
   const session = useSession();
   const user = session.status === 'signedIn' ? session.me?.user.id : null;
@@ -47,7 +52,7 @@ export function OwnerCriticalAlerts({
       <AzText color="text2">هشدار اکسیژنی ثبت نشده است.</AzText>
     ) : null;
   const clock = (time: string) =>
-    new Intl.DateTimeFormat('fa-IR', { timeZone, hour: 'numeric', minute: '2-digit' }).format(
+    new Intl.DateTimeFormat('fa-IR', { timeZone, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).format(
       new Date(time),
     );
   return (
@@ -57,21 +62,25 @@ export function OwnerCriticalAlerts({
           key={a.authorId + a.id}
           kind={a.closedAt ? 'info' : 'crit'}
           title={
+            // Boards م۲-۱, ن۲-۲: «استخر ۳: اکسیژن ۲٫۸ در ۶:۱۵»; desktop م۲-۲ adds the threshold to the title.
             'استخر ' +
             faDigits(a.pond) +
-            (a.closedAt ? ' | هشدار با اصلاح پیش از ثبت بسته شد' : ' | اکسیژن بحرانی')
+            ': اکسیژن ' +
+            formatNumber(a.oxygen, { decimals: 1 }) +
+            ' در ' +
+            clock(a.occurredAt) +
+            (wide ? '، زیر آستانه ' + formatNumber(a.threshold, { decimals: 1 }) : '')
           }
         >
-          {formatNumber(a.oxygen, { decimals: 1 }) +
-            ' میلی‌گرم در لیتر | زیر آستانه ' +
-            formatNumber(a.threshold, { decimals: 1 }) +
-            ' | ساعت ' +
-            clock(a.occurredAt) +
-            (a.actionAt
-              ? ' | هواده روشن شد ' + clock(a.actionAt)
+          {[
+            ...(wide ? [] : ['زیر آستانه ' + formatNumber(a.threshold, { decimals: 1 })]),
+            a.actionAt
+              ? 'هواده روشن شد ' + clock(a.actionAt)
               : a.closedAt
-                ? ''
-                : ' | اقدام هنوز ثبت نشده')}
+                ? 'هشدار با اصلاح پیش از ثبت بسته شد'
+                : 'اقدام هنوز ثبت نشده',
+            ...(wide && a.actionAt && names?.[a.authorId] ? [names[a.authorId]!] : []),
+          ].join(' | ')}
         </Banner>
       ))}
       {sorted.length > 1 && (

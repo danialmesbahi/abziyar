@@ -54,7 +54,7 @@ function dated(date: string) {
   );
 }
 function clock(date: string | Date, zone: string) {
-  return new Intl.DateTimeFormat('fa-IR', { hour: 'numeric', minute: '2-digit', timeZone: zone }).format(
+  return new Intl.DateTimeFormat('fa-IR', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: zone }).format(
     new Date(date),
   );
 }
@@ -89,12 +89,22 @@ function OwnerPond({
   const prevDay = old?.oxygen != null ? (old.oxygenDay ?? old.day) : undefined;
   const yesterday = new Date(Date.parse(context.day) - 86_400_000).toISOString().slice(0, 10);
   const morning = pond.morning;
+  // Boards م۲-۱ / ن۲-۲: phone reads «۲٫۸ | دیروز ۴٫۶»; the desktop card (م۲-۲) shows the value alone.
   let oxygen =
     morning?.oxygen != null ? number(morning.oxygen) : morning?.skipped ? 'اندازه‌گیری نشد' : 'ثبت نشده';
-  if (morning?.oxygen != null && old?.oxygen != null && prevDay) {
+  if (!wide && morning?.oxygen != null && old?.oxygen != null && prevDay) {
     oxygen += ' | ' + (prevDay === yesterday ? 'دیروز' : dated(prevDay)) + ' ' + number(old.oxygen);
   }
-  if (morning?.occurredAt) oxygen += ' | ساعت ' + clock(morning.occurredAt, context.timeZone);
+  // Food against yesterday: «۵٫۵ کیلو | دیروز ۵٫۰», a held meal by name «۰ | وعده ۱ نگه داشته شد», nothing yet «هنوز نه».
+  const meals = context.recentMeals?.filter((m) => m.cycleId === pond.cycleId) ?? [];
+  const kgOn = (day: string) => meals.filter((m) => m.day === day).reduce((sum, m) => sum + m.kg, 0);
+  const todayMeals = meals.filter((m) => m.day === context.day);
+  const held = [...new Set(todayMeals.filter((m) => m.skipReason).map((m) => m.meal))].sort((a, b) => a - b);
+  const todayKg = pond.feedKg ?? (todayMeals.length ? kgOn(context.day) : null);
+  let feed = todayKg == null ? 'هنوز نه' : number(todayKg) + (todayKg && !wide ? ' کیلو' : '');
+  if (todayKg != null && held.length)
+    feed += ' | ' + (held.length === 1 ? 'وعده ' : 'وعده‌های ') + held.map(faDigits).join('، ') + ' نگه داشته شد';
+  else if (todayKg != null && meals.some((m) => m.day === yesterday)) feed += ' | دیروز ' + number(kgOn(yesterday));
   const status = !pond.cycleId ? 'بدون دوره' : received ? 'ممکن است کامل نباشد' : 'نرسیده';
   const pill = <StatusPill tone="neutral" label={status} />;
   return (
@@ -122,10 +132,7 @@ function OwnerPond({
         {received ? (
           <>
             <Metric label="اکسیژن صبح" value={oxygen} />
-            <Metric
-              label="غذای امروز"
-              value={pond.feedKg == null ? 'ثبت نشده' : number(pond.feedKg) + ' کیلو'}
-            />
+            <Metric label={wide ? 'غذا' : 'غذای امروز'} value={feed} />
             <Metric
               label="تلفات"
               value={pond.mortalities == null ? 'ثبت نشده' : faDigits(pond.mortalities)}
@@ -167,6 +174,18 @@ export function OwnerHome({
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
   const [now, setNow] = useState(() => new Date());
+  const [staff, setStaff] = useState<
+    { id: string; name: string | null; role: string; revokedAt: string | null; lastReceivedAt: string | null }[]
+  >([]);
+  useEffect(() => {
+    let alive = true;
+    authed<typeof staff>('/me/farms/' + farm.id + '/staff')
+      .then((list) => alive && setStaff(list))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [authed, farm.id, now]);
   useEffect(() => {
     let alive = true,
       reading = false;
@@ -216,6 +235,11 @@ export function OwnerHome({
     return priority(a) - priority(b);
   });
   const records = ranked.some(hasRecords);
+  // Board م۲-۱ note 2: which phone sent data and until when, «گوشی علی رضایی ۶:۳۲».
+  const sender = staff
+    .filter((m) => m.role !== 'owner' && !m.revokedAt && m.lastReceivedAt)
+    .sort((a, b) => (a.lastReceivedAt! < b.lastReceivedAt! ? 1 : -1))[0];
+  const names = Object.fromEntries(staff.map((m) => [m.id, m.name]));
   const latest = ranked
     .map((p) => p.morning?.receivedAt)
     .filter((at): at is string => !!at)
@@ -361,7 +385,9 @@ export function OwnerHome({
                       <SyncBar
                         state="sending"
                         text={
-                          latest
+                          sender?.name && context
+                            ? 'تا این لحظه دریافت شده | گوشی ' + sender.name + ' ' + clock(sender.lastReceivedAt!, context.timeZone)
+                            : latest
                             ? 'تا این لحظه دریافت شده | آخرین دریافت اکسیژن و دما ' +
                               clock(latest, context.timeZone)
                             : 'تا این لحظه دریافت شده'
@@ -372,6 +398,8 @@ export function OwnerHome({
                       farmId={farm.id}
                       timeZone={context.timeZone}
                       showEmpty={destination === 'alerts'}
+                      wide={wide}
+                      names={names}
                     />
                     {destination === 'today' && <OwnerClosedDay farmId={farm.id} day={context.day} />}
                     {destination === 'today' &&

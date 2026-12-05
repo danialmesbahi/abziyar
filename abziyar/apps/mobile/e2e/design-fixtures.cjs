@@ -54,7 +54,7 @@ async function useDesignFixtures(page, persona = 'expert', { realAnimationClock 
   }
   if (owner) {
     const staff = [
-      { name: 'علی رضایی', role: 'farm_expert', lastReceivedAt: at('06:32') },
+      { id: 'sample-expert', name: 'علی رضایی', role: 'farm_expert', lastReceivedAt: at('06:32') },
       { name: 'مریم احمدی', role: 'storekeeper', lastReceivedAt: daysBefore(1) + 'T18:05:00+03:30' },
       { name: 'امیر نادری', role: 'farm_expert', revokedAt: daysBefore(5) },
     ].map((member, i) => ({ id: 'sample-staff-' + i, mobile: null, lastReceivedAt: null, revokedAt: null, ...member }));
