@@ -82,7 +82,7 @@ export function DesktopNav({
           borderRadius: 12,
           flexDirection: 'row',
           alignItems: 'center',
-          backgroundColor: on ? c.glassTint : d && (hovered || pressed) ? c.fill1 : 'transparent',
+          backgroundColor: on ? c.glassTint : d && (hovered || pressed) ? c.fill2 : 'transparent',
         })}
       >
         <Icon size={20} weight={on ? 'fill' : 'regular'} color={on ? c.accentText : c.text2} />
@@ -178,7 +178,7 @@ export function DesktopNav({
           style={({ hovered, pressed }: { hovered?: boolean; pressed?: boolean }) => ({
             ...hoverFade,
             borderRadius: 12,
-            backgroundColor: hovered || pressed ? c.fill1 : 'transparent',
+            backgroundColor: hovered || pressed ? c.fill2 : 'transparent',
             height: 44,
             flex: 1,
             flexDirection: 'row',
@@ -203,7 +203,7 @@ export function DesktopNav({
             borderRadius: 22,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: hovered || pressed ? c.fill1 : 'transparent',
+            backgroundColor: hovered || pressed ? c.fill2 : 'transparent',
           })}
         >
           <BellIcon size={22} color={c.text2} />
