@@ -1,4 +1,4 @@
-import { ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from 'phosphor-react-native';
+import { CheckIcon, ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from 'phosphor-react-native';
 import {
   AzText,
   BackButton,
@@ -20,6 +20,7 @@ import {
   faDigits,
   latinDigits,
   formatNumber,
+  SectionHeader,
   InlineWarning,
   ListGroup,
   ListRow,
@@ -200,6 +201,14 @@ export function MorningWorkspace({
     return n == null || !completedMeal(n);
   });
   const nextTask = round.submitted ? scheduled.find(task => mealNumber(task.title) || task.title === 'اکسیژن و دمای عصر') : undefined;
+  // پ-۲ «انجام شده»: once a meal is done, finished rounds are listed (check, end time, one line) instead of the round banner.
+  const yesterday = new Date(Date.parse(context.day + 'T12:00:00Z') - 86_400_000).toISOString().slice(0, 10);
+  const mealsOn = (day: string, n: number) => context.recentMeals?.filter((m) => m.day === day && m.meal === n) ?? [];
+  const doneMeals = laterTasks.map((t) => mealNumber(t.title)).filter((n): n is number => n != null && completedMeal(n));
+  const clockOf = (at: string) =>
+    new Intl.DateTimeFormat('fa-IR', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: context.timeZone }).format(new Date(at));
+  const nextMeal = nextTask ? mealNumber(nextTask.title) : null;
+  const yesterdayKg = nextMeal ? mealsOn(yesterday, nextMeal).reduce((sum, m) => sum + m.kg, 0) : 0;
   const openTask = (title: string) => {
     if(closed)return;
     if(title === 'تلفات و تعویض آب'){patch({destination:'ponds',directoryPond:null});return;}
@@ -734,7 +743,7 @@ export function MorningWorkspace({
             {page === 'today' && !closed && (
               <>
                 {!wide && status}
-                {round.submitted && <Banner kind="ok" title={'دور صبح ثبت شد' + (round.submittedAt ? '، ' + new Intl.DateTimeFormat('fa-IR',{hour:'2-digit',minute:'2-digit',timeZone:context.timeZone}).format(new Date(round.submittedAt)) : '')}
+                {round.submitted && doneMeals.length === 0 && <Banner kind="ok" title={'دور صبح ثبت شد' + (round.submittedAt ? '، ' + new Intl.DateTimeFormat('fa-IR',{hour:'2-digit',minute:'2-digit',timeZone:context.timeZone}).format(new Date(round.submittedAt)) : '')}
                   actions={<Button kind="plain" label="مشاهده دور" size="sm" onPress={()=>setPage('review')}/>}>{count + ' | قفل شد'}</Banner>}
                 <View
                   style={{
@@ -759,7 +768,8 @@ export function MorningWorkspace({
                       />
                     )}
                     <AzText variant="footnote" color="text2">
-                      {nextTask ? faDigits(ponds.length) + ' استخر' + (nextTask.time ? ' | از ' + faDigits(nextTask.time.replace(/^0/, '')) : '') : resume
+                      {nextTask ? faDigits(ponds.length) + ' استخر' + (nextTask.time ? ' | از ' + faDigits(nextTask.time.replace(/^0/, '')) : '') +
+                        (yesterdayKg > 0 ? ' | دیروز ' + formatNumber(yesterdayKg) + ' کیلوگرم' : '') : resume
                         ? 'ادامه از استخر ' +
                           faDigits(resumePond.label) +
                           (state.unsaved[resumePond.id] || round.scratch[resumePond.id]
@@ -794,6 +804,42 @@ export function MorningWorkspace({
                       />
                     )}
                   </Card>
+                  {round.submitted && doneMeals.length > 0 && (() => {
+                    const rows = ponds.map((p) => round.rows[p.id]).filter(Boolean);
+                    const critical = rows.filter((r) => r!.critical);
+                    const unacted = critical.some((r) => !r!.action);
+                    return (
+                      <View style={{ gap: 8, flex: wide ? 1 : undefined }}>
+                        <SectionHeader title="انجام شده" />
+                        <ListGroup>
+                          <ListRow
+                            title="اکسیژن و دمای صبح"
+                            icon={CheckIcon}
+                            subtitle={count.replace(' استخر', '') + (critical.length ? ' | ' + faDigits(critical.length) + ' بحرانی' + (unacted ? '، اقدام ثبت نشده' : '') : '')}
+                            value={round.submittedAt ? clockOf(round.submittedAt) : undefined}
+                            onPress={() => setPage('review')}
+                          />
+                          {doneMeals.map((n) => {
+                            const fed = mealsOn(context.day, n);
+                            const held = ponds.filter((p) => fed.some((m) => m.cycleId === p.cycleId && m.skipReason));
+                            const last = fed.reduce<string | null>((at, m) => (!at || m.occurredAt > at ? m.occurredAt : at), null);
+                            const reached = fed.length ? new Set(fed.map((m) => m.cycleId)).size : ponds.length;
+                            return (
+                              <ListRow
+                                key={n}
+                                title={'وعده ' + faDigits(n)}
+                                icon={CheckIcon}
+                                subtitle={faDigits(reached) + ' از ' + faDigits(ponds.length) +
+                                  (held.length ? ' | استخر ' + held.map((p) => faDigits(p.label)).join('، ') + ' نگه داشته شد' : '')}
+                                value={last ? clockOf(last) : undefined}
+                                onPress={() => patch({ meal: n, destination: 'today', page: 'today' })}
+                              />
+                            );
+                          })}
+                        </ListGroup>
+                      </View>
+                    );
+                  })()}
                   {laterTasks.length ? (
                     <TaskPanel
                       style={
