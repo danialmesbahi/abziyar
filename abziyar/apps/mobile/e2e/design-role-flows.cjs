@@ -18,6 +18,7 @@ async function captureRole(page, persona, wide, shot, verify) {
   if (persona === 'owner') {
     await text('استخر ۳').first().waitFor();
     await shot(wide ? 'desktop-owner-today' : 'phone-owner-today');
+    await shot(wide ? 'desktop-owner-morning' : 'phone-owner-alert');
     if (!wide) await shot('tablet-owner-today');
     await text('استخر ۳').first().click();
     await text('وضعیت دوره').waitFor();

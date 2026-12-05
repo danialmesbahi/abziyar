@@ -248,7 +248,7 @@ export function PondDirectory({
                     morning?.actionAt
                       ? 'اقدام شد ' +
                         new Intl.DateTimeFormat('fa-IR', {
-                          hour: '2-digit',
+                          hour: 'numeric',
                           minute: '2-digit',
                           timeZone: context.timeZone,
                         }).format(new Date(morning.actionAt))

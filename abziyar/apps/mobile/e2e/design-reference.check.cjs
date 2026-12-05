@@ -93,6 +93,10 @@ const comparisons = [
   ['ک۲-۱۷', 'phone-resume'],
   ['ک۲-۱۴', 'desktop-table'],
   ['ک۲-۱۶', 'desktop-critical'],
+  // ن۲ boards are the same screens in night mode on another morning: the live capture is the same screen.
+  ['ن۲-۱', 'phone-entry-dawn'],
+  ['ن۲-۲', 'phone-owner-alert'],
+  ['ن۲-۳', 'desktop-owner-morning'],
 ];
 // Each measurement pairs the rendered board element with the same live control.
 const landmarks = {
@@ -507,6 +511,7 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await p.setViewportSize({ width: 393, height: 798 });
       await field('اکسیژن محلول، میلی‌گرم در لیتر').fill('5.6');
       await shot('phone-entry');
+      await shot('phone-entry-dawn');
       const oxygen = field('اکسیژن محلول، میلی‌گرم در لیتر');
       const temp = field('دمای آب، درجه سانتی‌گراد');
       const save = button('ذخیره و استخر بعدی');

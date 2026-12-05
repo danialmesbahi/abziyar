@@ -90,7 +90,7 @@ export function DayCloseScreen({
               }).format(new Date(report.day + 'T12:00:00Z')) +
                 ' | ' +
                 new Intl.DateTimeFormat('fa-IR', {
-                  hour: '2-digit',
+                  hour: 'numeric',
                   minute: '2-digit',
                   timeZone: report.timeZone,
                 }).format(new Date())}
@@ -215,7 +215,7 @@ export function ClosedDay({ report, owner = false }: { report: DayReport; owner?
   if (!c) return null;
   const time = new Intl.DateTimeFormat('fa-IR', {
     timeZone: report.timeZone,
-    hour: '2-digit',
+    hour: 'numeric',
     minute: '2-digit',
   }).format(new Date(c.closedAt));
   const missing = report.rows.filter((r) => r.missing.length);

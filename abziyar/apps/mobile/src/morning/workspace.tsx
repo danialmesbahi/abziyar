@@ -779,7 +779,7 @@ export function MorningWorkspace({
             {page === 'today' && !closed && (
               <>
                 {!wide && status}
-                {round.submitted && doneMeals.length === 0 && <Banner kind="ok" title={'دور صبح ثبت شد' + (round.submittedAt ? '، ' + new Intl.DateTimeFormat('fa-IR',{hour:'2-digit',minute:'2-digit',timeZone:context.timeZone}).format(new Date(round.submittedAt)) : '')}
+                {round.submitted && doneMeals.length === 0 && <Banner kind="ok" title={'دور صبح ثبت شد' + (round.submittedAt ? '، ' + new Intl.DateTimeFormat('fa-IR',{hour:'numeric',minute:'2-digit',hourCycle:'h23',timeZone:context.timeZone}).format(new Date(round.submittedAt)) : '')}
                   actions={<Button kind="plain" label="مشاهده دور" size="sm" onPress={()=>setPage('review')}/>}>{count + ' | قفل شد'}</Banner>}
                 <View
                   style={{

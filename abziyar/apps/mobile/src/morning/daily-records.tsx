@@ -179,7 +179,7 @@ export function DailyRecords({
   const time = (s: string) =>
     new Intl.DateTimeFormat('fa-IR', {
       timeZone: context.timeZone,
-      hour: '2-digit',
+      hour: 'numeric',
       minute: '2-digit',
     }).format(new Date(s));
   const visible = rows.filter(

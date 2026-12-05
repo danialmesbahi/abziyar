@@ -47,7 +47,7 @@ export function OwnerCriticalAlerts({
       <AzText color="text2">هشدار اکسیژنی ثبت نشده است.</AzText>
     ) : null;
   const clock = (time: string) =>
-    new Intl.DateTimeFormat('fa-IR', { timeZone, hour: '2-digit', minute: '2-digit' }).format(
+    new Intl.DateTimeFormat('fa-IR', { timeZone, hour: 'numeric', minute: '2-digit' }).format(
       new Date(time),
     );
   return (
