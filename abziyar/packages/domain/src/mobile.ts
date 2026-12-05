@@ -30,3 +30,21 @@ export function formatIranMobile(e164: string, persian = true): string {
   const s = m ? `0${m[1]} ${m[2]} ${m[3]}` : e164;
   return persian ? toPersianDigits(s) : s;
 }
+
+/**
+ * A mobile number as it is being typed: grouped 4 3 4 (۰۹۱۲ ۳۴۵ ۶۷۸۹) at every keystroke, with the leading 0
+ * added when the person starts at 9, and +98 / 0098 turned into 0. Persian digits, at most 11 of them.
+ */
+export function typeIranMobile(input: string): string {
+  const raw = toAsciiDigits(input).trim();
+  let d = raw.replace(/\D/g, '');
+  // A country code still being typed stays as typed (+۹, ۰۰۹) until the national number starts.
+  const code = raw.startsWith('+') ? '98' : d.startsWith('00') ? '0098' : null;
+  if (code && code.startsWith(d)) return toPersianDigits((raw.startsWith('+') ? '+' : '') + d);
+  if (code && d.startsWith(code)) d = '0' + d.slice(code.length);
+  else if (d.length > 11 && d.startsWith('98')) d = '0' + d.slice(2);
+  if (d.startsWith('9')) d = '0' + d;
+  d = d.slice(0, 11);
+  const groups = [d.slice(0, 4), d.slice(4, 7), d.slice(7)].filter(Boolean);
+  return toPersianDigits(groups.join(' '));
+}

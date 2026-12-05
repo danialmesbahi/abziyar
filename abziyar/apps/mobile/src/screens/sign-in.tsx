@@ -1,4 +1,4 @@
-import { formatIranMobile, normalizeIranMobile, toPersianDigits } from '@abziyar/domain';
+import { normalizeIranMobile, toPersianDigits, typeIranMobile } from '@abziyar/domain';
 import { AzText, Button, Reveal, TextField, useAz, usePop, useShake } from '@abziyar/ui';
 import { router } from 'expo-router';
 import { useId, useRef, useState } from 'react';
@@ -53,7 +53,7 @@ export function SignInScreen() {
     setError(null);
   };
   if (challenge) return <VerifyScreen {...challenge} onChangeNumber={changeNumber} />;
-  const displayMobile = normal ? formatIranMobile(normal) : toPersianDigits(mobile);
+  const displayMobile = typeIranMobile(mobile);
   return (
     <AuthFrame>
       <Reveal delay={90}>
@@ -79,6 +79,9 @@ export function SignInScreen() {
           ? { value: displayMobile }
           : { defaultValue: mobile, displayValue: displayMobile })}
         onChangeText={(v) => {
+          // Backspace on one of the spaces the grouping put in removes the digit before it, not nothing.
+          const digits = (t: string) => t.replace(/\s/g, '');
+          if (v.length < displayMobile.length && digits(v) === digits(displayMobile)) v = digits(v).slice(0, -1);
           setMobile(v);
           setError(null);
         }}
