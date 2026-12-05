@@ -25,6 +25,7 @@ import {
   TextField,
 } from '@abziyar/ui';
 import { useSession, type Me } from '@/auth/session';
+import { DeskTable } from '@/components/desk-table';
 import { ApiError } from '@/utils/api';
 import { keys, read, write } from '@/morning/storage';
 import { newId } from '@/morning/use-round';
@@ -653,46 +654,3 @@ function StockForm({
   );
 }
 
-/** Desktop table (board `.d-table`): 18 radius surface, a 13/600 grey head row and 50 high rows with hairlines. */
-function DeskTable({
-  columns,
-  head,
-  rows,
-}: {
-  columns: number[];
-  head: string[];
-  rows: { key: string; cells: React.ReactNode[]; sub?: string }[];
-}) {
-  const { c } = useAz();
-  const cell = (i: number) => ({ flex: columns[i], flexBasis: 0, minWidth: 0 });
-  return (
-    <View style={{ backgroundColor: c.surface, borderRadius: 18, overflow: 'hidden' }}>
-      <View style={{ flexDirection: 'row', gap: 12, paddingVertical: 11, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: c.border }}>
-        {head.map((h, i) => (
-          <AzText key={h} variant="footnote" weight={600} color="text3" style={cell(i)}>
-            {h}
-          </AzText>
-        ))}
-      </View>
-      {rows.map((r, n) => (
-        <View
-          key={r.key}
-          style={{ paddingVertical: 8, paddingHorizontal: 16, minHeight: 50, justifyContent: 'center', borderTopWidth: n ? 1 : 0, borderColor: c.border }}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            {r.cells.map((v, i) => (
-              <View key={i} style={[cell(i), { alignItems: 'flex-start' }]}>
-                {typeof v === 'string' ? <AzText variant="dBody">{v}</AzText> : v}
-              </View>
-            ))}
-          </View>
-          {r.sub ? (
-            <AzText variant="caption" weight={400} color="text3" style={{ lineHeight: 18 }}>
-              {r.sub}
-            </AzText>
-          ) : null}
-        </View>
-      ))}
-    </View>
-  );
-}

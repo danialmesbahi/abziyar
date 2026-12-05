@@ -346,7 +346,7 @@ export function OwnerHome({
                   <FarmTeam farmId={farm.id} zone={context.timeZone} wide={wide} />
                 ) : destination === 'settings' ? (
                   <>
-                    <FarmOverview context={context} farm={farm} person={person} openPond={openPond} />
+                    <FarmOverview context={context} farm={farm} person={person} openPond={openPond} wide={wide} />
                     <OwnerCriticalProtocol
                       key={farm.id}
                       farmId={farm.id}

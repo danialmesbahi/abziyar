@@ -3,6 +3,7 @@ import { AzText, Button, Card, ListGroup, ListRow, SectionHeader, faDigits, form
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { type Me, useSession } from '@/auth/session';
+import { DeskTable } from '@/components/desk-table';
 import { cycleDay, type Context, type DirectoryPond } from './model';
 
 import { farmRoleNames } from '@/auth/farm-roles';
@@ -141,11 +142,13 @@ export function FarmOverview({
   farm,
   person,
   openPond,
+  wide,
 }: {
   context: Context;
   farm: Me['farms'][number];
   person: string;
   openPond: (id: string) => void;
+  wide?: boolean;
 }) {
   const ponds = context.directory;
   return (
@@ -171,7 +174,36 @@ export function FarmOverview({
             : 'استخرها'
         }
       />
-      {ponds?.length ? (
+      {ponds?.length && wide ? (
+        // Board م۴-۲: one row per pond, its facts in columns; a row opens the pond.
+        <DeskTable
+          columns={[1, 0.8, 1, 0.7, 1.6, 1]}
+          head={['استخر', 'نوع', 'مساحت', 'عمق', 'دوره فعال', 'آستانه اکسیژن']}
+          rows={ponds.map((p) => {
+            const age = p.stockedOn ? cycleDay(p.stockedOn, context.day) : null;
+            const stocked = p.stockedOn
+              ? new Intl.DateTimeFormat('fa-IR', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(p.stockedOn))
+              : null;
+            return {
+              key: p.id,
+              label: 'استخر ' + faDigits(p.label),
+              onPress: () => openPond(p.id),
+              cells: [
+                'استخر ' + faDigits(p.label),
+                p.type ? kinds[p.type] : '—',
+                p.areaM2 != null ? formatNumber(p.areaM2) + ' متر مربع' : '—',
+                p.depthM != null ? formatNumber(p.depthM) + ' متر' : '—',
+                !p.cycleId ? 'بدون دوره' : [age && 'روز ' + faDigits(age), stocked && 'از ' + stocked].filter(Boolean).join(' ') || 'دوره باز',
+                p.threshold != null
+                  ? 'جدا، ' + formatNumber(p.threshold, { decimals: 1 })
+                  : context.threshold != null
+                    ? 'مزرعه، ' + formatNumber(context.threshold, { decimals: 1 })
+                    : '—',
+              ],
+            };
+          })}
+        />
+      ) : ponds?.length ? (
         <ListGroup>
           {ponds.map((p) => (
             <ListRow

@@ -1,0 +1,58 @@
+import type { ReactNode } from 'react';
+import { Pressable, View } from 'react-native';
+import { AzText, useAz } from '@abziyar/ui';
+/** Desktop table (board `.d-table`): 18 radius surface, a 13/600 grey head row and 50 high rows with hairlines. */
+export function DeskTable({
+  columns,
+  head,
+  rows,
+}: {
+  columns: number[];
+  head: string[];
+  rows: { key: string; cells: ReactNode[]; sub?: string; onPress?: () => void; label?: string }[];
+}) {
+  const { c } = useAz();
+  const cell = (i: number) => ({ flex: columns[i], flexBasis: 0, minWidth: 0 });
+  return (
+    <View style={{ backgroundColor: c.surface, borderRadius: 18, overflow: 'hidden' }}>
+      <View style={{ flexDirection: 'row', gap: 12, paddingVertical: 11, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: c.border }}>
+        {head.map((h, i) => (
+          <AzText key={h} variant="footnote" weight={600} color="text3" style={cell(i)}>
+            {h}
+          </AzText>
+        ))}
+      </View>
+      {rows.map((r, n) => (
+        <Pressable
+          key={r.key}
+          disabled={!r.onPress}
+          onPress={r.onPress}
+          accessibilityRole={r.onPress ? 'button' : undefined}
+          accessibilityLabel={r.onPress ? r.label : undefined}
+          style={({ hovered }: { hovered?: boolean }) => ({
+            paddingVertical: 8,
+            paddingHorizontal: 16,
+            minHeight: 50,
+            justifyContent: 'center',
+            borderTopWidth: n ? 1 : 0,
+            borderColor: c.border,
+            backgroundColor: r.onPress && hovered ? c.fill1 : undefined,
+          })}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            {r.cells.map((v, i) => (
+              <View key={i} style={[cell(i), { alignItems: 'flex-start' }]}>
+                {typeof v === 'string' ? <AzText variant="dBody">{v}</AzText> : v}
+              </View>
+            ))}
+          </View>
+          {r.sub ? (
+            <AzText variant="caption" weight={400} color="text3" style={{ lineHeight: 18 }}>
+              {r.sub}
+            </AzText>
+          ) : null}
+        </Pressable>
+      ))}
+    </View>
+  );
+}

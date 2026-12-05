@@ -216,8 +216,11 @@ export function PondDirectory({
         </View>
         <SectionHeader title="امروز" />
         {today}
-        <SectionHeader title="ثبت تازه" />
-        <ActionTiles items={actions} />
+        {/* A viewer who can record nothing here (the owner) gets no wall of disabled tiles. */}
+        {(observe || biometry) && <>
+          <SectionHeader title="ثبت تازه" />
+          <ActionTiles items={actions} />
+        </>}
         <SectionHeader title="وضعیت دوره" />
         {cycle}
       </>;

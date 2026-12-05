@@ -110,6 +110,7 @@ export function MorningWorkspace({
   const [discard, setDiscard] = useState<string | null>(null);
   const [savedRow, setSavedRow] = useState<{ pond: string; revision: number } | null>(null);
   const [formReset, resetForm] = useState(0);
+  const [recordOpen, setRecordOpen] = useState(false);
   const [desktopField, setDesktopField] = useState<'oxygen' | 'temp' | 'time'>('oxygen');
   const [desktopFocus, focusPond] = useState<string | null>(null);
   const { destination, skipPond, chooser: showPonds, partial: confirmPartial } = view;
@@ -563,13 +564,13 @@ export function MorningWorkspace({
             maxWidth={wide ? undefined : 560}
             contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: wide ? 26 : 2 }}
           >
-            {!wide && destination !== 'account' && destination !== 'ponds' && destination !== 'stock' && (
+            {!wide && !recordOpen && destination !== 'account' && destination !== 'ponds' && destination !== 'stock' && (
               <BackButton label="بیشتر" onPress={() => openDestination('account')} />
             )}
             {destination === 'stock' ? <Inventory farm={farm} user={user} wide={wide}/> : destination === 'ponds' ? (
               <PondDirectory biometry={{user,farm:farm.id,canRecord:!closed && !!dayReport.report,enqueue:dayReport.enqueue}} observe={closed || !dayReport.report ? undefined : (kind,pond)=>patch({observation:{kind,pond}})} context={context} round={round} wide={wide} selected={view.directoryPond}
                 open={(directoryPond) => patch({ directoryPond })} />
-            ) : (
+            ) : destination === 'records' && recordOpen ? null : (
             // Phone: final UI .p-large (title, 2 to the grey line, 10 + 8 to the content); desktop keeps the 16 gap.
             <View style={{ gap: wide ? 16 : 2, marginBottom: wide ? 0 : 2 }}>
             <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header" style={wide ? undefined : { letterSpacing: -0.2 }}>
@@ -579,8 +580,8 @@ export function MorningWorkspace({
             </View>
             )}
             {destination === 'records' && <>
-              <DailyRecords farm={farm.id} user={user} context={context} wide={wide}/>
-              {!round.submitted && <Button kind="plain" label="بازبینی دور" onPress={()=>{home();setPage('review');}}/>}
+              <DailyRecords farm={farm.id} user={user} context={context} wide={wide} onDetailChange={setRecordOpen}/>
+              {!round.submitted && !recordOpen && <Button kind="plain" label="بازبینی دور" onPress={()=>{home();setPage('review');}}/>}
             </>}
             {destination === 'sync' && (
               <Card title="وضعیت ارسال دور صبح">

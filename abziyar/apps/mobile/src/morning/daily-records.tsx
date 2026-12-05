@@ -13,7 +13,10 @@ import {
   ListRow,
   SegmentedControl,
   StatusPill,
+  TopBar,
+  useAz,
 } from '@abziyar/ui';
+import { LockSimpleIcon } from 'phosphor-react-native';
 import { useSession } from '@/auth/session';
 import type { Context, Round } from './model';
 import { ApiError } from '@/utils/api';
@@ -68,6 +71,9 @@ function summary(r: RecordData) {
       return '';
   }
 }
+function kindName(row: RecordData) {
+  return row.kind === 'feedings' ? 'وعده ' + faDigits(Number(row.data.meal)) : (names[row.kind] ?? row.kind);
+}
 function title(row: RecordData) {
   const name =
     row.kind === 'feedings' ? 'وعده ' + faDigits(Number(row.data.meal)) : (names[row.kind] ?? row.kind);
@@ -78,11 +84,14 @@ export function DailyRecords({
   user,
   context,
   wide,
+  onDetailChange,
 }: {
   farm: string;
   user: string;
   context: Context;
   wide: boolean;
+  /** A record's page replaces the list page: the parent hides its own title and back button meanwhile. */
+  onDetailChange?: (open: boolean) => void;
 }) {
   const { authed } = useSession();
   const [rows, setRows] = useState<RecordData[]>([]);
@@ -170,6 +179,12 @@ export function DailyRecords({
     (r) => filter === 'all' || (filter === 'corrected' ? (r.version ?? 1) > 1 : r.status === filter),
   );
   const record = rows.find((r) => r.id === selected);
+  const detail = !!record;
+  useEffect(() => {
+    onDetailChange?.(detail);
+  }, [detail, onDetailChange]);
+  useEffect(() => () => onDetailChange?.(false), [onDetailChange]);
+  const { c } = useAz();
   const filters: Filter[] = wide ? ['all', 'corrected'] : ['all', 'waiting', 'rejected'];
   return (
     <View style={{ gap: 16 }}>
@@ -181,11 +196,24 @@ export function DailyRecords({
       )}
       {record ? (
         <>
-          <BackButton label="ثبت‌های امروز" onPress={() => select(null)} />
-          <Card title={title(record)}>
-            <AzText variant="title2">{summary(record)}</AzText>
-            <AzText color="text2">
-              {[time(record.at), record.actor, status(record)].filter(Boolean).join(' | ')}
+          {/* Board ک۸-۲: the record is its own page, titled by its kind, with one way back to the list. */}
+          {wide ? (
+            <>
+              <BackButton label="ثبت‌های امروز" onPress={() => select(null)} />
+              <AzText variant="dTitle1" accessibilityRole="header">{title(record)}</AzText>
+            </>
+          ) : (
+            <View style={{ marginHorizontal: -16, marginTop: -2, marginBottom: -8 }}>
+              <TopBar title={kindName(record)} start={<BackButton label="ثبت‌های امروز" onPress={() => select(null)} />} />
+            </View>
+          )}
+          <Card gap={6}>
+            <AzText variant="footnote" color="text2">
+              {[kindName(record), record.pond ? 'استخر ' + faDigits(record.pond) : null, 'امروز'].filter(Boolean).join(' | ')}
+            </AzText>
+            <AzText variant="title2" weight={700} style={{ fontSize: 28, lineHeight: 36 }}>{summary(record)}</AzText>
+            <AzText variant="footnote" color="text2">
+              {['ساعت ' + time(record.at), record.actor, status(record)].filter(Boolean).join(' | ')}
             </AzText>
             {record.receivedAt && (
               <AzText variant="footnote" color="text2">
@@ -193,8 +221,14 @@ export function DailyRecords({
               </AzText>
             )}
           </Card>
-          <Card title="ثبت قفل است">
-            <AzText color="text2">اصلاح این ثبت با صاحب مزرعه است.</AzText>
+          <Card>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <LockSimpleIcon size={22} color={c.accent} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <AzText variant="headline">ثبت قفل است</AzText>
+                <AzText variant="subhead" color="text2">اصلاح این ثبت فقط با صاحب مزرعه است.</AzText>
+              </View>
+            </View>
           </Card>
         </>
       ) : (
