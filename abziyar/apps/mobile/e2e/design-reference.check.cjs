@@ -627,14 +627,19 @@ async function main() {
   try {
     const ref = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     catalog = await readCatalog(ref);
-    for (const scheme of ['day', 'night']) {
+    // Narrow runs for reviewers: DESIGN_SCHEMES=day DESIGN_SIZES=phone DESIGN_PERSONAS=expert,owner
+    const only = (name) => process.env[name]?.split(',').map((v) => v.trim()).filter(Boolean);
+    const schemes = only('DESIGN_SCHEMES') ?? ['day', 'night'];
+    const sizes = only('DESIGN_SIZES') ?? ['phone', 'desktop'];
+    const personas = only('DESIGN_PERSONAS');
+    for (const scheme of schemes) {
       try {
         await referenceBoards(ref, scheme, font, catalog);
       } catch (error) {
         runtimeFailures.push({ scheme, scope: 'reference', message: error.message });
       }
-      for (const wide of [false, true]) {
-        for (const persona of wide ? ['expert', 'storekeeper', 'owner', 'expert-events', 'expert-survival', 'expert-auth'] : ['expert', 'storekeeper', 'owner', 'owner-empty', 'expert-events', 'expert-queue', 'expert-survival', 'expert-survival-missing', 'expert-final', 'expert-auth']) {
+      for (const wide of [false, true].filter((w) => sizes.includes(w ? 'desktop' : 'phone'))) {
+        for (const persona of (wide ? ['expert', 'storekeeper', 'owner', 'expert-events', 'expert-survival', 'expert-auth'] : ['expert', 'storekeeper', 'owner', 'owner-empty', 'expert-events', 'expert-queue', 'expert-survival', 'expert-survival-missing', 'expert-final', 'expert-auth']).filter((p) => !personas || personas.includes(p))) {
           const server = preview(path.resolve(dist), 0);
           await once(server, 'listening');
           try {
