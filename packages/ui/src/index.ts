@@ -40,6 +40,7 @@ export { CountBadge } from './status/CountBadge';
 
 export { Sheet, SheetPanel, SheetNote, type SheetProps } from './overlays/Sheet';
 export { AlertDialog, AlertPanel, type AlertAction } from './overlays/AlertDialog';
+export { MotionModal } from './overlays/MotionModal';
 export { CriticalScreen, type CriticalScreenProps } from './overlays/CriticalScreen';
 
 export { TopBar, LargeTitle } from './navigation/TopBar';

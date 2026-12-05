@@ -1,0 +1,228 @@
+import { useEffect, useState } from 'react';
+import { Platform, View } from 'react-native';
+import type { OpResult, SyncOp } from '@abziyar/sync';
+import {
+  AzText,
+  BackButton,
+  Button,
+  Card,
+  faDigits,
+  formatNumber,
+  InlineWarning,
+  ListGroup,
+  ListRow,
+  SegmentedControl,
+  StatusPill,
+} from '@abziyar/ui';
+import { useSession } from '@/auth/session';
+import type { Context, Round } from './model';
+import { ApiError } from '@/utils/api';
+import { keys, read, write } from './storage';
+
+type RecordData = {
+  id: string;
+  kind: string;
+  pond: string | null;
+  at: string;
+  actor?: string | null;
+  receivedAt?: string;
+  version?: number;
+  data: Record<string, unknown>;
+  status?: 'waiting' | 'rejected' | 'received';
+};
+type Snapshot = { day: string; rows: RecordData[] };
+type Local = { op?: SyncOp; result?: OpResult };
+type Filter = 'all' | 'waiting' | 'rejected' | 'corrected';
+const labels = { all: 'همه', waiting: 'در صف ارسال', rejected: 'پذیرفته نشد', corrected: 'اصلاح‌شده' };
+const names: Record<string, string> = {
+  water_readings: 'اکسیژن و دما',
+  feedings: 'وعده',
+  mortalities: 'تلفات',
+  water_exchanges: 'تعویض آب',
+  biometries: 'زیست‌سنجی',
+  survival_estimates: 'برآورد بازماندگی',
+  stock: 'انبار',
+};
+function summary(r: RecordData) {
+  const d = r.data;
+  const number = (key: string, unit: string) =>
+    typeof d[key] === 'number' ? formatNumber(d[key]) + unit : '—';
+  switch (r.kind) {
+    case 'water_readings':
+      return d.skipReason
+        ? 'اندازه‌گیری نشد'
+        : number('oxygenMgL', ' میلی‌گرم در لیتر') + ' | ' + number('tempC', ' درجه');
+    case 'feedings':
+      return d.skipReason ? 'غذا داده نشد | ' + d.skipReason : number('feedKg', ' کیلوگرم');
+    case 'mortalities':
+      return number('count', ' میگو');
+    case 'water_exchanges':
+      return number('percent', '٪');
+    case 'biometries':
+      return number('sampleCount', ' نمونه') + ' | ' + number('avgWeightG', ' گرم');
+    case 'survival_estimates':
+      return number('survivalPct', '٪');
+    case 'stock':
+      return String(d.name) + ' | ' + number('kg', ' کیلوگرم');
+    default:
+      return '';
+  }
+}
+function title(row: RecordData) {
+  const name =
+    row.kind === 'feedings' ? 'وعده ' + faDigits(Number(row.data.meal)) : (names[row.kind] ?? row.kind);
+  return name + (row.pond ? '، استخر ' + faDigits(row.pond) : '');
+}
+export function DailyRecords({
+  farm,
+  user,
+  context,
+  wide,
+}: {
+  farm: string;
+  user: string;
+  context: Context;
+  wide: boolean;
+}) {
+  const { authed } = useSession();
+  const [rows, setRows] = useState<RecordData[]>([]);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [selected, select] = useState<string | null>(null);
+  const [reload, refresh] = useState(0);
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      const cacheKey = 'accepted-records:' + user + ':' + farm + ':' + context.day;
+      let snap: Snapshot | null = null;
+      let message = '';
+      try {
+        const data = await authed<Snapshot>('/me/farms/' + farm + '/records');
+        if (data.day === context.day) {
+          snap = data;
+          await write(cacheKey, data);
+        }
+      } catch (e) {
+        if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+          if (active) {
+            setRows([]);
+            setError('دسترسی به ثبت‌های این مزرعه برقرار نیست.');
+            setLoading(false);
+          }
+          return;
+        }
+        if (Platform.OS !== 'web' && e instanceof ApiError && e.status === 0)
+          snap = await read<Snapshot>(cacheKey);
+        message = 'ثبت‌های سرور به‌روز نشدند.';
+      }
+      const all = new Map((snap?.rows ?? []).map((r) => [r.id, r]));
+      const local: Local[] = [];
+      for (const slot of ['', ':evening']) {
+        const round = await read<Round>('round:' + user + ':' + farm + slot + ':' + context.day);
+        for (const r of Object.values(round?.rows ?? {}))
+          if (r.op) local.push({ op: r.op, result: r.receipt });
+      }
+      for (const key of await keys('feeding:' + user + ':' + farm + ':' + context.day + ':')) {
+        const m = await read<{ rows: Record<string, Local> }>(key);
+        local.push(...Object.values(m?.rows ?? {}));
+      }
+      for (const key of await keys('pond-op:' + user + ':' + farm + ':' + context.day + ':')) {
+        const v = await read<Local>(key);
+        if (v) local.push(v);
+      }
+      for (const { op, result } of local) {
+        if (!op || op.kind !== 'create' || all.has(op.recordId)) continue;
+        all.set(op.recordId, {
+          id: op.recordId,
+          kind: op.entity,
+          at: op.occurredAt,
+          data: op.data,
+          pond: (context.directory ?? context.ponds).find((p) => p.id === op.data.pondId)?.label ?? null,
+          status: !result ? 'waiting' : result.status === 'applied' ? 'received' : 'rejected',
+        });
+      }
+      if (active) {
+        setRows([...all.values()].sort((a, b) => b.at.localeCompare(a.at)));
+        setError(message);
+        setLoading(false);
+      }
+    }
+    void load().catch(() => {
+      if (active) {
+        setError('خواندن ثبت‌ها ممکن نشد.');
+        setLoading(false);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [authed, user, farm, context, reload]);
+  const status = (r: RecordData) =>
+    r.status === 'waiting' ? 'در صف ارسال' : r.status === 'rejected' ? 'پذیرفته نشد' : 'رسید';
+  const time = (s: string) =>
+    new Intl.DateTimeFormat('fa-IR', {
+      timeZone: context.timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(s));
+  const visible = rows.filter(
+    (r) => filter === 'all' || (filter === 'corrected' ? (r.version ?? 1) > 1 : r.status === filter),
+  );
+  const record = rows.find((r) => r.id === selected);
+  const filters: Filter[] = wide ? ['all', 'corrected'] : ['all', 'waiting', 'rejected'];
+  return (
+    <View style={{ gap: 16 }}>
+      {!!error && (
+        <>
+          <InlineWarning>{error}</InlineWarning>
+          <Button kind="plain" label="دوباره" onPress={() => refresh((n) => n + 1)} />
+        </>
+      )}
+      {record ? (
+        <>
+          <BackButton label="ثبت‌های امروز" onPress={() => select(null)} />
+          <Card title={title(record)}>
+            <AzText variant="title2">{summary(record)}</AzText>
+            <AzText color="text2">
+              {[time(record.at), record.actor, status(record)].filter(Boolean).join(' | ')}
+            </AzText>
+            {record.receivedAt && (
+              <AzText variant="footnote" color="text2">
+                {'رسیدن به سرور | ' + time(record.receivedAt)}
+              </AzText>
+            )}
+          </Card>
+          <Card title="ثبت قفل است">
+            <AzText color="text2">اصلاح این ثبت با صاحب مزرعه است.</AzText>
+          </Card>
+        </>
+      ) : (
+        <>
+          <SegmentedControl
+            segments={filters.map((k) => ({ key: k, label: labels[k] }))}
+            value={filter}
+            onChange={setFilter}
+          />
+          {visible.length > 0 ? (
+            <ListGroup>
+              {visible.map((r) => (
+                <ListRow
+                  key={r.id}
+                  title={title(r)}
+                  subtitle={[summary(r), time(r.at), status(r)].join(' | ')}
+                  onPress={() => select(r.id)}
+                  titleEnd={
+                    (r.version ?? 1) > 1 ? <StatusPill label="اصلاح‌شده" tone="neutral" /> : undefined
+                  }
+                />
+              ))}
+            </ListGroup>
+          ) : (
+            <AzText color="text2">{loading ? 'در حال دریافت ثبت‌ها…' : 'ثبتی برای نمایش نیست.'}</AzText>
+          )}
+        </>
+      )}
+    </View>
+  );
+}

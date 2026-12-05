@@ -47,6 +47,8 @@ export const farms = pgTable('farms', {
     .references(() => accounts.id),
   name: text('name').notNull(),
   dailySchedule: jsonb('daily_schedule').$type<{ day: string; items: { title: string; time?: string }[] }>(),
+  criticalSteps: jsonb('critical_steps').$type<string[]>(),
+  mortalityThreshold: integer('mortality_threshold'),
   oxygenThreshold: numeric('oxygen_threshold', { mode: 'number' }),
   province: text('province'),
   county: text('county'),
@@ -104,6 +106,24 @@ export const ponds = pgTable(
     unique('ponds_farm_id_uq').on(t.farmId, t.id),
   ],
 );
+
+export const oxygenAlerts = pgTable('oxygen_alerts', {
+  id: uuid('id').notNull(),
+  farmId: uuid('farm_id').notNull().references(() => farms.id),
+  authorId: uuid('author_id').notNull().references(() => users.id),
+  pondId: uuid('pond_id').notNull(),
+  occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
+  oxygen: numeric('oxygen', { mode: 'number' }).notNull(),
+  threshold: numeric('threshold', { mode: 'number' }).notNull(),
+  actionAt: timestamp('action_at', { withTimezone: true }),
+  closedAt: timestamp('closed_at', { withTimezone: true }),
+  receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  primaryKey({ columns: [t.farmId, t.authorId, t.id] }),
+  foreignKey({ columns: [t.farmId, t.pondId], foreignColumns: [ponds.farmId, ponds.id] }),
+  index('oxygen_alerts_farm_time_idx').on(t.farmId, t.occurredAt),
+  check('oxygen_alerts_range_ck', sql`${t.oxygen} >= 0 AND ${t.oxygen} < ${t.threshold} AND ${t.threshold} <= 20`),
+]);
 
 /** One-time SMS login codes. Not farm-scoped; only the auth service touches it. */
 export const otpChallenges = pgTable(
@@ -297,6 +317,34 @@ export const waterReadings = pgTable(
   ],
 );
 
+export const feedItems = pgTable('feed_items', {
+  id: uuid('id').primaryKey().default(sql`uuidv7()`),
+  farmId: uuid('farm_id').notNull().references(() => farms.id),
+  name: text('name').notNull(),
+  bagKg: numeric('bag_kg', { mode: 'number' }).notNull(),
+}, t => [
+  unique('feed_items_farm_id_uq').on(t.farmId, t.id),
+  unique('feed_items_name_uq').on(t.farmId, t.name),
+  check('feed_items_bag_ck', sql`${t.bagKg} > 0`),
+]);
+
+export const feedStockEntries = pgTable('feed_stock_entries', {
+  id: uuid('id').primaryKey(),
+  farmId: uuid('farm_id').notNull().references(() => farms.id),
+  itemId: uuid('item_id').notNull(),
+  actorId: uuid('actor_id').notNull().references(() => users.id),
+  localDate: date('local_date', { mode: 'string' }).notNull(),
+  deltaKg: numeric('delta_kg', { mode: 'number' }).notNull(),
+  receivedKg: numeric('received_kg', { mode: 'number' }),
+  countedKg: numeric('counted_kg', { mode: 'number' }),
+  reason: text('reason'),
+  createdAt: createdAt(),
+}, t => [
+  foreignKey({ columns: [t.farmId, t.itemId], foreignColumns: [feedItems.farmId, feedItems.id] }),
+  index('feed_stock_farm_item_idx').on(t.farmId, t.itemId),
+  check('feed_stock_kind_ck', sql`(${t.countedKg} is null and ${t.receivedKg} is not null and ${t.receivedKg} > 0 and ${t.deltaKg} = ${t.receivedKg}) or (${t.receivedKg} is null and ${t.countedKg} is not null and ${t.countedKg} >= 0 and ${t.reason} is not null and length(trim(${t.reason})) > 0)`),
+]);
+
 export const feedings = pgTable(
   'feedings',
   {
@@ -304,9 +352,13 @@ export const feedings = pgTable(
     /** Meal number of the day, 1-based. */
     meal: integer('meal').notNull(),
     feedKg: numeric('feed_kg', { mode: 'number' }).notNull(),
+    feedItemId: uuid('feed_item_id'),
+    skipReason: text('skip_reason'),
   },
   (t) => [
     ...pondDayConstraints('feedings', t),
+    check('feedings_skip_ck', sql`${t.skipReason} is null or (${t.feedKg} = 0 and ${t.feedItemId} is null and length(trim(${t.skipReason})) between 1 and 250)`),
+    foreignKey({ columns: [t.farmId, t.feedItemId], foreignColumns: [feedItems.farmId, feedItems.id] }),
     uniqueIndex('feedings_meal_uq').on(t.cycleId, t.localDate, t.meal).where(sql`${t.deletedAt} is null`),
     check('feedings_meal_ck', sql`${t.meal} between 1 and 12`),
   ],
@@ -321,6 +373,20 @@ export const mortalities = pgTable(
   },
   (t) => [...pondDayConstraints('mortalities', t)],
 );
+
+export const waterExchanges = pgTable('water_exchanges', {
+  ...pondDayColumns(), percent: numeric('percent', { mode:'number' }).notNull(),
+}, t => [...pondDayConstraints('water_exchanges', t), check('water_exchange_pct_ck', sql`${t.percent} between 0 and 100`)]);
+
+export const farmDayClosures = pgTable('farm_day_closures', {
+  farmId: uuid('farm_id').notNull().references(()=>farms.id),
+  day: date('day', { mode:'string' }).notNull(),
+  closedBy: uuid('closed_by').notNull().references(()=>users.id),
+  closedAt: timestamp('closed_at', {withTimezone:true}).notNull(),
+  receivedAt: timestamp('received_at', {withTimezone:true}).notNull().defaultNow(),
+  expectedTasks: jsonb('expected_tasks').$type<string[]>(),
+  pendingIds: jsonb('pending_ids').$type<string[]>().notNull(),
+}, t=>[primaryKey({columns:[t.farmId,t.day]})]);
 
 export const biometries = pgTable(
   'biometries',

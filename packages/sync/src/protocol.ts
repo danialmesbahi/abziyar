@@ -60,6 +60,7 @@ export type PushRequest = z.infer<typeof pushRequest>;
  * the expert can see and fix it; nothing is dropped silently.
  */
 export const REJECT_REASONS = [
+  'day_closed',
   'invalid_data',
   'not_allowed',
   'not_found',

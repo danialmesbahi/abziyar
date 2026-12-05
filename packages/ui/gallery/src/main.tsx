@@ -3,14 +3,6 @@ import { View } from 'react-native';
 import { unstable_createElement } from 'react-native-web';
 import { AzThemeProvider } from '../../src';
 import { SCREENS } from './screens';
-import r400 from '@expo-google-fonts/vazirmatn/400Regular/Vazirmatn_400Regular.ttf?url';
-import r500 from '@expo-google-fonts/vazirmatn/500Medium/Vazirmatn_500Medium.ttf?url';
-import r600 from '@expo-google-fonts/vazirmatn/600SemiBold/Vazirmatn_600SemiBold.ttf?url';
-import r700 from '@expo-google-fonts/vazirmatn/700Bold/Vazirmatn_700Bold.ttf?url';
-
-const faces = { Vazirmatn_400Regular: r400, Vazirmatn_500Medium: r500, Vazirmatn_600SemiBold: r600, Vazirmatn_700Bold: r700 };
-const css = Object.entries(faces).map(([n, u]) => `@font-face{font-family:"${n}";src:url("${u}") format("truetype");font-display:block}`).join('\n');
-document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));
 
 const q = new URLSearchParams(location.search);
 const theme = q.get('theme') === 'night' ? 'night' : 'day';

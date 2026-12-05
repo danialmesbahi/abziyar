@@ -3,6 +3,9 @@ import { AuthModule } from './auth/auth.module';
 import { CONFIG, type Config } from './config';
 import { DbModule } from './db/db.module';
 import { HealthController } from './health/health.controller';
+import { DayCloseController } from './me/day-close.controller';
+import { OxygenAlertsController } from './me/oxygen-alerts.controller';
+import { InventoryController } from './me/inventory.controller';
 import { MeController } from './me/me.controller';
 import { SyncModule } from './sync/sync.module';
 
@@ -13,7 +16,7 @@ export class AppModule {
       module: AppModule,
       global: true,
       imports: [DbModule, AuthModule, SyncModule],
-      controllers: [HealthController, MeController],
+      controllers: [HealthController, DayCloseController, MeController, InventoryController, OxygenAlertsController],
       providers: [{ provide: CONFIG, useValue: config }],
       exports: [CONFIG],
     };

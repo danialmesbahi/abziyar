@@ -1,7 +1,7 @@
 import { Text, type TextProps, type TextStyle } from 'react-native';
 import { type, type ColorName } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
-import { fontFamily } from '../theme/fontFamily';
+import { typeface } from '../theme/typeface';
 
 export type TypeVariant = keyof typeof type;
 
@@ -20,7 +20,7 @@ export interface AzTextProps extends TextProps {
 /** Returns the React Native text style for a design-system variant. */
 export function textStyle(variant: TypeVariant, weight?: number): TextStyle {
   const s = type[variant];
-  return { fontSize: s.fontSize, lineHeight: s.lineHeight, fontFamily: fontFamily(weight ?? s.fontWeight) };
+  return { fontSize: s.fontSize, lineHeight: s.lineHeight, ...typeface(weight ?? s.fontWeight) };
 }
 
 /** Text in Vazirmatn with a design-system style and colour. Writes right to left; digits are the caller's job (see `faDigits`). */

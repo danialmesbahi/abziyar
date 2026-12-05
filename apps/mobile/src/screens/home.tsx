@@ -1,4 +1,6 @@
+import { Storekeeper } from '@/inventory/storekeeper';
 import { initialView, useWorkspaceNavigation } from '@/morning/use-workspace-navigation';
+import { OwnerHome } from '@/morning/owner-home';
 import { MorningWorkspace } from '@/morning/workspace';
 import { formatIranMobile } from '@abziyar/domain';
 import { AzText, Button, Card, ListGroup, ListRow, Screen, TopBar, faDigits } from '@abziyar/ui';
@@ -20,10 +22,15 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
   const choose = (farm: string | null) => navigation.patch({ ...initialView, farm });
   const farm =
     me?.farms.find((f) => f.id === selection) ?? (me?.farms.length === 1 ? me.farms[0] : undefined);
+  if (me && farm?.role === 'owner') return <OwnerHome user={me.user.id} key={me.user.id + farm.id}
+    farm={farm} person={me.user.fullName?.trim() || formatIranMobile(me.user.mobile)}
+    navigation={navigation} signOut={signOut} onFarms={me.farms.length > 1 ? () => choose(null) : undefined} />;
+  if (me && farm?.role === 'storekeeper') return <Storekeeper key={farm.id} me={me} farm={farm} navigation={navigation}
+    chooseFarm={me.farms.length>1?()=>choose(null):undefined} signOut={signOut}/>;
   if (me && farm?.role === 'farm_expert')
     return (
       <MorningWorkspace
-        key={me.user.id + farm.id}
+        key={me.user.id + farm.id + navigation.view.slot}
         navigation={navigation}
         user={me.user.id}
         person={me.user.fullName?.trim() || formatIranMobile(me.user.mobile)}

@@ -1,6 +1,10 @@
 import { AzText, Glass, type AzIcon, useAz } from '@abziyar/ui';
 import {
   BellIcon,
+  BrainIcon,
+  UsersIcon,
+  TreeStructureIcon,
+  CreditCardIcon,
   CaretDownIcon,
   CloudArrowUpIcon,
   GearIcon,
@@ -17,20 +21,26 @@ import { Logo } from '@/components/logo';
 
 export type Destination =
   | 'today'
+  | 'stock'
   | 'ponds'
   | 'records'
   | 'sync'
+  | 'staff'
   | 'settings'
+  | 'profile' | 'support' | 'about' | 'pondOrder'
   | 'guide'
   | 'account'
   | 'alerts';
 export const destinationTitle = {
   today: 'امروز',
   ponds: 'استخرها',
+  stock: 'انبار',
   records: 'ثبت‌های امروز',
   sync: 'وضعیت ارسال',
   settings: 'تنظیم مزرعه',
+  staff: 'کارکنان و گوشی‌ها',
   guide: 'راهنما',
+  profile:'حساب من',support:'تماس با پشتیبانی',about:'درباره',pondOrder:'ترتیب استخرها',
   account: 'حساب کاربری',
   alerts: 'اعلان‌ها',
 };
@@ -40,14 +50,16 @@ export function DesktopNav({
   active,
   open,
   farms,
+  owner = false,
 }: {
   farm: string;
   person: string;
   active: Destination;
   open: (d: Destination) => void;
   farms?: () => void;
+  owner?: boolean;
 }) {
-  const { c } = useAz();
+  const { c, isNight } = useAz();
   function item(label: string, Icon: AzIcon, d?: Destination) {
     const on = active === d;
     return (
@@ -78,15 +90,13 @@ export function DesktopNav({
   return (
     <Glass
       radius={20}
-      material="thick"
-      style={{ width: 248, marginVertical: 12, marginStart: 12 }}
+      material="sidebar"
+      style={{ width: 248, marginVertical: 12, marginStart: 12, zIndex: 1 }}
       contentStyle={{ flex: 1, paddingVertical: 16, paddingHorizontal: 12 }}
     >
-      <View
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 6, height: 48 }}
-      >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingTop: 8, paddingBottom: 16 }}>
         <Logo size={28} />
-        <AzText variant="headline">آبزیار</AzText>
+        <AzText variant="headline" weight={700} style={{ fontSize: 17, lineHeight: 24 }}>آبزیار</AzText>
       </View>
       <Pressable
         accessibilityRole={farms ? 'button' : undefined}
@@ -95,38 +105,54 @@ export function DesktopNav({
         accessibilityLabel={farm}
         style={{
           alignSelf: 'flex-start',
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 8,
-          height: 36,
-          paddingHorizontal: 12,
           marginHorizontal: 4,
-          marginTop: 8,
-          marginBottom: 10,
+          marginTop: 2,
+          marginBottom: 12,
           borderRadius: 18,
-          backgroundColor: c.glass,
         }}
       >
-        <AzText variant="footnote" weight={600}>
-          {farm}
-        </AzText>
-        {farms && <CaretDownIcon size={14} color={c.text2} />}
+        <Glass
+          material="sidebar"
+          radius={18}
+          fill={isNight ? 'rgba(36,47,66,.56)' : 'rgba(255,255,255,.58)'}
+          contentStyle={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 36, paddingStart: 16, paddingEnd: 12 }}
+        >
+          <AzText variant="footnote" weight={600} style={{ fontSize: 14, lineHeight: 24 }}>
+            {farm}
+          </AzText>
+          {farms && <CaretDownIcon size={14} color={c.text2} />}
+        </Glass>
       </Pressable>
       <ScrollView nativeID="expert-desktop-menu" style={{ flex: 1 }} contentContainerStyle={{ gap: 2 }}>
         {item('امروز', HouseIcon, 'today')}
+        {owner && item('مشاور هوشمند', BrainIcon)}
         {item('استخرها', WavesIcon, 'ponds')}
-        {item('انبار', PackageIcon)}
+        {item('انبار', PackageIcon,'stock')}
+        {owner && item('هشدارها', BellIcon, 'alerts')}
         <AzText
           variant="caption"
           color="text3"
-          style={{ paddingHorizontal: 12, paddingTop: 17, paddingBottom: 6 }}
+          weight={600}
+          style={{ paddingHorizontal: 12, paddingTop: 16, paddingBottom: 4 }}
         >
-          حساب و مزرعه
+          {owner ? 'مزرعه' : 'حساب و مزرعه'}
         </AzText>
-        {item('ثبت‌های امروز', ListChecksIcon, 'records')}
-        {item('وضعیت ارسال', CloudArrowUpIcon, 'sync')}
-        {item('تنظیم مزرعه', GearIcon, 'settings')}
-        {item('راهنما', QuestionIcon, 'guide')}
+        {owner ? (
+          <>
+            {item('کارکنان و گوشی‌ها', UsersIcon, 'staff')}
+            {item('مشاورها', UserCircleIcon)}
+            {item('در انتظار بررسی', ListChecksIcon)}
+            {item('مزرعه و استخرها', TreeStructureIcon, 'settings')}
+            {item('اشتراک آبزیار', CreditCardIcon)}
+          </>
+        ) : (
+          <>
+            {item('ثبت‌های امروز', ListChecksIcon, 'records')}
+            {item('وضعیت ارسال', CloudArrowUpIcon, 'sync')}
+            {item('تنظیم مزرعه', GearIcon, 'settings')}
+            {item('راهنما', QuestionIcon, 'guide')}
+          </>
+        )}
       </ScrollView>
       <View
         style={{
@@ -135,6 +161,9 @@ export function DesktopNav({
           flexDirection: 'row',
           alignItems: 'center',
           paddingTop: 10,
+          paddingHorizontal: 4,
+          paddingBottom: 2,
+          gap: 8,
         }}
       >
         <Pressable

@@ -43,8 +43,9 @@ async function run(browserType, base, out) {
     await oxygen().fill('۹٫۴');
     await temp().fill('۳۲٫۱');
     await btn('ذخیره و استخر بعدی').click();
+    assert.equal(await btn('ذخیره و استخر بعدی').isDisabled(), true);
     await btn('درست است').click();
-    await btn('درست است').click();
+    await btn('درست است، ذخیره').click();
     await page.getByText('استخر ۲', { exact: true }).waitFor();
     await oxygen().fill('2.8');
     await temp().fill('28');
@@ -74,7 +75,7 @@ async function run(browserType, base, out) {
     await btn('ورود عدد').click();
     await page.getByRole('button', { name: 'بازبینی و ثبت دور', exact: true }).last().click();
     await page
-      .getByText(/تأیید اکسیژن/)
+      .getByText(/اکسیژن.*با «درست است» پذیرفته شد/)
       .first()
       .waitFor();
     await shot('review');
@@ -82,7 +83,7 @@ async function run(browserType, base, out) {
     await oxygen().fill('6.1');
     await btn('انصراف').click();
     await page
-      .getByText(/تأیید اکسیژن ۹٫۴/)
+      .getByText(/اکسیژن.*با «درست است» پذیرفته شد/)
       .first()
       .waitFor();
     await page.setViewportSize({ width: 393, height: 852 });
@@ -102,9 +103,36 @@ async function run(browserType, base, out) {
     await btn('تلاش دوباره برای ارسال').waitFor();
     await context.setOffline(false);
     await btn('تلاش دوباره برای ارسال').click();
-    await page.getByText('رسید', { exact: true }).first().waitFor();
-    assert.equal(await page.getByText('رسید', { exact: true }).count(), 3);
+    await page.getByText(/^ثبت شد(?: \| اندازه‌گیری نشد)?$/).first().waitFor();
+    assert.equal(await page.getByText(/^ثبت شد(?: \| اندازه‌گیری نشد)?$/).count(), 3);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+    // Only an omitted or rejected pond can be entered after a partial submission.
+    const acceptedRow = page.getByText('۱', { exact: true }).first();
+    assert.equal(await acceptedRow.isVisible(), true);
+    await page.getByRole('button', { name: /^استخر ۴،/ }).click();
+    await oxygen().fill('5.2');
+    await temp().fill('28.1');
+    let rejectedRecord;
+    await page.route('**/api/sync/push', async route => {
+      const request = route.request().postDataJSON();
+      assert.equal(request.ops.length, 1);
+      const op = request.ops[0];
+      rejectedRecord = op.recordId;
+      await route.fulfill({ json: { protocol: 1, epoch: '019bdab0-0000-7000-8000-000000000040',
+        results: [{ opId: op.opId, status: 'rejected', reason: 'after_submission' }] } });
+    }, { times: 1 });
+    await btn('ثبت استخر ۴').click();
+    await btn('اصلاح استخر ۴').click();
+    await page.route('**/api/sync/push', async route => {
+      const { ops } = route.request().postDataJSON();
+      assert.equal(ops.length, 1);
+      assert.equal(ops[0].recordId, rejectedRecord);
+      await route.continue();
+    }, { times: 1 });
+    await btn('ثبت دوباره استخر ۴').click();
+    await btn('اصلاح استخر ۴').waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => [...document.querySelectorAll('[aria-label]')].some(el =>
+      el.getAttribute('aria-label')?.startsWith('استخر ۴،') && el.getAttribute('aria-label')?.endsWith('ثبت شد')));
     // A low, unusual reading must survive a restart and warn before asking for confirmation.
     const warning = await browser.newContext({ viewport: { width: 393, height: 852 } });
     try {
@@ -120,15 +148,15 @@ async function run(browserType, base, out) {
       await q.getByRole('textbox', { name: 'دمای آب، درجه سانتی‌گراد' }).fill('28.1');
       await action('ذخیره و استخر بعدی').click();
       await action('هواده روشن شد').waitFor();
-      assert.equal(await action('درست است').count(), 0);
+      assert.equal(await action('درست است، ذخیره').count(), 0);
       await q.reload();
       await farm.click();
       await action('هواده روشن شد').click();
-      await action('درست است').click();
+      await action('درست است، ذخیره').click();
       await q.getByText('استخر ۲', { exact: true }).waitFor();
       await q.getByRole('button', { name: /، انتخاب استخر$/ }).click();
       await action('بازبینی و ثبت دور').click();
-      await q.getByText(/بحرانی.*هواده روشن شد/).waitFor();
+      await q.getByText(/^هواده روشن شد /).waitFor();
     } finally {
       await warning.close();
     }

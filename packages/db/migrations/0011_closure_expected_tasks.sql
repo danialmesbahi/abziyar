@@ -1,0 +1,1 @@
+ALTER TABLE "farm_day_closures" ADD COLUMN "expected_tasks" jsonb;

@@ -5,7 +5,7 @@ const gallery = process.argv[2] || 'http://127.0.0.1:5199/';
 
 async function surfaceStyles(tablist) {
   return tablist.locator('../..').evaluate((root) =>
-    [...root.querySelectorAll('div')].map((node) => {
+    [root, ...root.querySelectorAll('div')].map((node) => {
       const css = getComputedStyle(node);
       return { filter: css.backdropFilter || css.webkitBackdropFilter, color: css.backgroundColor };
     }),
@@ -43,20 +43,17 @@ async function run(browserType) {
         await cdp.send('Emulation.setEmulatedMedia', {
           features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
         });
-        await page.waitForFunction(
-          () =>
-            !document
-              .querySelector('[role=tablist]')
-              .parentElement.parentElement.querySelector('[style*=backdrop]'),
-        );
+        const hasGlassFilter = (expected) => {
+          const root = document.querySelector('[role=tablist]').parentElement.parentElement;
+          return [root, ...root.querySelectorAll('div')].some(node => {
+            const css = getComputedStyle(node);
+            return (css.backdropFilter || css.webkitBackdropFilter || '').includes('blur(');
+          }) === expected;
+        };
+        await page.waitForFunction(hasGlassFilter, false);
         await verifyOpaque(tabs, theme);
         await cdp.send('Emulation.setEmulatedMedia', { features: [] });
-        await page.waitForFunction(
-          () =>
-            !!document
-              .querySelector('[role=tablist]')
-              .parentElement.parentElement.querySelector('[style*=backdrop]'),
-        );
+        await page.waitForFunction(hasGlassFilter, true);
       }
 
       await page.addInitScript(() => {

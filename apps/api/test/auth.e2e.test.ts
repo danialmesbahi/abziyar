@@ -93,6 +93,10 @@ describe('OTP login', () => {
     for (let i = 0; i < 5; i++) {
       const w = await http().post('/auth/otp/verify').send({ challengeId: r.body.challengeId, code: wrong }).expect(401);
       expect(w.body).toMatchObject({ code: 'otp_wrong', attemptsLeft: 4 - i });
+      if (i === 4) {
+        expect(w.body.retryAfter).toBeGreaterThan(0);
+        expect(w.body.retryAfter).toBeLessThanOrEqual(600);
+      }
     }
     const last = await http().post('/auth/otp/verify').send({ challengeId: r.body.challengeId, code: right }).expect(401);
     expect(last.body.code).toBe('otp_expired');
@@ -180,6 +184,26 @@ describe('sessions', () => {
     const t = await signIn('09120000014');
     await http().post('/auth/logout').set('authorization', `Bearer ${t.accessToken}`).expect(204);
     await http().post('/auth/refresh').send({ refreshToken: t.refreshToken }).expect(401);
+  });
+
+  it('lists only my active devices and ends the selected other session immediately', async () => {
+    const mobile = '09120000073';
+    const first = await signIn(mobile);
+    await owner.query("update otp_challenges set created_at=created_at-interval '2 minutes' where mobile=$1",[normal(mobile)]);
+    const challenge = await http().post('/auth/otp/request').send({mobile}).expect(200);
+    const second = await http().post('/auth/otp/verify').send({challengeId:challenge.body.challengeId,code:lastCode(normal(mobile)),deviceLabel:'Second phone'}).expect(200);
+    const stranger=await signIn('09120000074');
+    const bearer='Bearer '+first.accessToken;
+    const devices=await http().get('/auth/devices').set('Authorization',bearer).expect(200);
+    expect(devices.body).toHaveLength(2);
+    const target=devices.body.find((d:{current:boolean})=>!d.current);
+    expect(target.label).toBe('Second phone');
+    const revoke='/auth/devices/'+target.id+'/revoke';
+    await http().post(revoke).set('Authorization','Bearer '+stranger.accessToken).expect(404);
+    await http().post(revoke).set('Authorization',bearer).expect(204);
+    await http().get('/me').set('Authorization','Bearer '+second.body.accessToken).expect(401);
+    await http().post('/auth/refresh').send({refreshToken:second.body.refreshToken}).expect(401);
+    await http().get('/me').set('Authorization',bearer).expect(200);
   });
 
   it('refuses requests without a valid access token', async () => {

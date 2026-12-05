@@ -5,32 +5,66 @@ const path = require('node:path');
 const { once } = require('node:events');
 const { chromium } = require('playwright');
 const { preview } = require('./morning-preview.cjs');
+const { assessBoards, comparePixels, readVisibleValues } = require('./design-parity.cjs');
+const { useDesignFixtures } = require('./design-fixtures.cjs');
+const { captureRole, captureMeal } = require('./design-role-flows.cjs');
 
-const [dist, output, project = path.resolve(__dirname, '../../../..')] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const scoped = args[0] === '--scoped';
+if (scoped) args.shift();
+const [dist, output, project = path.resolve(__dirname, '../../../..')] = args;
 const reference = path.join(project, 'product/design/final-ui/all-flows/final-ui-all.html');
 const comparisons = [
-  ['k1', 2, 'phone-login'],
-  ['k1', 3, 'phone-otp'],
-  ['k1', 4, 'phone-farms'],
-  ['k1', 8, 'desktop-otp'],
-  ['base', 1, 'phone-today'],
-  ['base', 7, 'desktop-today'],
-  ['k2', 1, 'phone-entry'],
-  ['k2', 5, 'phone-skip'],
-  ['k2', 7, 'phone-ponds'],
-  ['k2', 8, 'phone-time'],
-  ['k2', 9, 'phone-review'],
-  ['base', 3, 'phone-pond-list'],
-  ['base', 6, 'phone-more'],
-  ['k2', 2, 'phone-unusual'],
-  ['k2', 3, 'phone-invalid'],
-  ['k2', 4, 'phone-critical'],
-  ['k2', 6, 'phone-other-reason'],
-  ['k2', 10, 'phone-partial'],
-  ['k2', 12, 'phone-edit'],
-  ['k2', 14, 'phone-resume'],
-  ['k2', 15, 'desktop-table'],
-  ['k2', 17, 'desktop-critical'],
+  ['ک۱-۲', 'phone-login'],
+  ['ک۱-۳', 'phone-otp'],
+  ['ک۱-۴', 'phone-farms'],
+  ['ک۱-۸', 'desktop-otp'],
+  ['پ-۱', 'phone-today'],
+  ['پ-۷', 'desktop-today'],
+  ['ک۲-۱', 'phone-entry'],
+  ['ک۲-۵', 'phone-skip'],
+  ['ک۲-۷', 'phone-ponds'],
+  ['ک۲-۸', 'phone-time'],
+  ['ک۲-۹', 'phone-review'],
+  ['پ-۳', 'phone-pond-list'],
+  ['پ-۴', 'phone-pond-detail'],
+  ['پ-۵', 'phone-stock'],
+  ['پ-۶', 'phone-more'],
+  ['ع۱-۱', 'phone-profile'],
+  ['ک۳-۱', 'phone-meal-entry'],
+  ['ک۳-۲', 'phone-meal-feed'],
+  ['ک۳-۳', 'phone-meal-negative'],
+  ['ک۳-۴', 'phone-meal-skip'],
+  ['ک۳-۵', 'phone-meal-review'],
+  ['ک۳-۶', 'desktop-meal'],
+  ['ب۱-۱', 'phone-storekeeper'],
+  ['ب۱-۲', 'phone-receive-bags'],
+  ['ب۱-۳', 'desktop-receive-bags'],
+  ['ب۲-۱', 'phone-store-count'],
+  ['ب۲-۲', 'desktop-store-count'],
+  ['م۱-۲', 'phone-owner-empty'],
+  ['م۲-۱', 'phone-owner-today'],
+  ['م۲-۲', 'desktop-owner-today'],
+  ['م۴-۱', 'desktop-owner-stock'],
+  ['م۴-۲', 'phone-owner-stock'],
+  ['م۳-۱', 'phone-owner-pond'],
+  ['م۳-۲', 'desktop-owner-pond'],
+  ['م۵-۱', 'phone-owner-staff'],
+  ['م۵-۴', 'desktop-owner-staff'],
+  ['م۹-۱', 'phone-owner-alerts'],
+  ['م۹-۲', 'desktop-owner-alerts'],
+  ['م۱۰-۱', 'desktop-owner-farm'],
+  ['م۱۰-۳', 'phone-owner-farm'],
+  ['ک۲-۲', 'phone-unusual'],
+  ['ک۲-۳', 'phone-invalid'],
+  ['ک۲-۴', 'phone-critical'],
+  ['ک۲-۶', 'phone-other-reason'],
+  ['ک۲-۱۰', 'phone-partial'],
+  ['ک۲-۱۲', 'phone-edit'],
+  ['ک۲-۱۳', 'phone-storage'],
+  ['ک۲-۱۷', 'phone-resume'],
+  ['ک۲-۱۴', 'desktop-table'],
+  ['ک۲-۱۶', 'desktop-critical'],
 ];
 // Each measurement pairs the rendered board element with the same live control.
 const landmarks = {
@@ -52,6 +86,17 @@ const landmarks = {
   ],
   'desktop-critical': [['پنجرهٔ هشدار', '.d-modal.crit', '[data-testid="critical-desktop-dialog"]', ['width']]],
 };
+// Only captures produced by this run count toward acceptance.
+const captures = new Map();
+const contentBounds = new Map();
+function record(scheme, name, side, png, values) {
+  const key = scheme + '/' + name;
+  const pair = captures.get(key) ?? {};
+  if (pair[side]) throw new Error('Duplicate screenshot: ' + key + '/' + side);
+  pair[side] = png.toString('base64');
+  pair[side + 'Values'] = values;
+  captures.set(key, pair);
+}
 const referenceMetrics = new Map();
 const measurements = [];
 async function measure(page, scheme, name, design) {
@@ -80,7 +125,18 @@ const escapeHtml = (s) =>
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
-async function referenceBoards(page, scheme, font) {
+async function readCatalog(page) {
+  await page.goto('file://' + reference);
+  return page.locator('.flow .board').evaluateAll((boards) =>
+    boards.map((b) => ({
+      flow: b.closest('.flow').id.slice(2),
+      id: b.querySelector('.board-head .id').textContent.trim(),
+      name: b.querySelector('.board-head .name').textContent.trim(),
+    })),
+  );
+}
+
+async function referenceBoards(page, scheme, font, catalog) {
   await page.route(/^https?:/, (r) => r.abort());
   await page.goto('file://' + reference);
   await page.addStyleTag({
@@ -93,58 +149,61 @@ async function referenceBoards(page, scheme, font) {
     .locator('[data-t="' + scheme + '"]')
     .first()
     .click();
-  const catalog = await page.locator('.flow .board').evaluateAll((boards) =>
-    boards.map((b) => ({
-      flow: b.closest('.flow').id.slice(2),
-      id: b.querySelector('.board-head .id').textContent.trim(),
-      name: b.querySelector('.board-head .name').textContent.trim(),
-    })),
-  );
-  for (const [flow, index, name] of comparisons) {
-    const wide = name.startsWith('desktop');
-    const width = wide ? 1440 : 393,
-      height = wide ? 860 : 798;
+  for (const [id, name] of comparisons) {
+    const metadata = catalog.find((board) => board.id === id);
+    assert.ok(metadata, 'Missing board ' + id);
+    const flow = metadata.flow;
     await page.evaluate((f) => {
       location.hash = f;
     }, flow);
-    const board = page.locator('#f-' + flow + ' .board').nth(index - 1);
-    await board.locator('.dev').evaluate(
-      (node, { width, height }) => {
-        const copy = node.cloneNode(true);
-        copy.id = 'reference-device';
-        copy.style.cssText =
-          'position:fixed!important;top:0!important;left:0!important;z-index:999999!important;border:none!important;border-radius:0!important;transform:none!important;zoom:1!important;width:' +
-          width +
-          'px!important;height:' +
-          height +
-          'px!important';
-        // Desktop browsers supply their own chrome and do not draw an iOS software keyboard.
-        copy
-          .querySelectorAll('.p-kb,.p-status,.hf-island,.hf-home,.d-chrome,.badge,.leader')
-          .forEach((x) => x.remove());
-        const host = document.createElement('div');
-        host.dir = 'rtl';
-        host.dataset.theme =
-          node.closest('[data-theme]')?.dataset.theme || document.documentElement.dataset.theme;
-        document.body.append(host);
-        host.append(copy);
-      },
-      { width, height },
-    );
+    const board = page.locator('#f-' + flow + ' .board').filter({
+      has: page.getByText(id, { exact: true }),
+    });
+    const bounds = await board.locator('.dev').evaluate((node) => {
+      const copy = node.cloneNode(true);
+      copy.id = 'reference-device';
+      copy.style.cssText =
+        'position:fixed!important;top:0!important;left:0!important;z-index:999999!important;' +
+        'border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;' +
+        'transform:none!important;zoom:1!important;';
+      const host = document.createElement('div');
+      host.dir = 'rtl';
+      host.dataset.theme =
+        node.closest('[data-theme]')?.dataset.theme || document.documentElement.dataset.theme;
+      document.body.append(host);
+      host.append(copy);
+      const device = copy.getBoundingClientRect();
+      const bar = copy.querySelector('.p-status,.d-chrome')?.getBoundingClientRect();
+      const keyboard = copy.querySelector('.p-kb')?.getBoundingClientRect();
+      const top = bar?.bottom ?? device.top;
+      const bottom = keyboard && keyboard.height > 0 ? Math.min(keyboard.top, device.bottom) : device.bottom;
+      const width = Math.round(device.width);
+      const height = Math.round(bottom - top);
+      if (width <= 0 || height <= 0) throw new Error('Empty board content viewport');
+      // The web viewport begins below OS/browser chrome and ends above the system keyboard.
+      // Board notes are siblings of .dev; numbered annotations and leader lines can also be inside it.
+      copy.querySelectorAll('.p-kb,.p-status,.hf-island,.hf-home,.d-chrome,.badge,.leader')
+        .forEach((element) => element.remove());
+      copy.style.setProperty('width', width + 'px', 'important');
+      copy.style.setProperty('height', height + 'px', 'important');
+      return { width, height };
+    });
+    contentBounds.set(scheme + '/' + name, bounds);
     await page.evaluate(() => document.fonts.ready);
     await measure(page, scheme, name, true);
-    await page
-      .locator('#reference-device')
-      .screenshot({ path: path.join(output, scheme + '-' + name + '-design.png') });
+    const png = await page.locator('#reference-device').screenshot({
+      path: path.join(output, scheme + '-' + name + '-design.png'),
+    });
+    record(scheme, name, 'reference', png, await page.locator('#reference-device').evaluate(readVisibleValues));
     await page.locator('#reference-device').evaluate((n) => n.parentElement.remove());
   }
-  return catalog;
 }
 
-async function appBoards(browser, base, scheme, wide) {
+async function appBoards(browser, base, scheme, wide, persona) {
   const context = await browser.newContext({
     viewport: wide ? { width: 1440, height: 860 } : { width: 393, height: 798 },
     colorScheme: scheme === 'day' ? 'light' : 'dark',
+    timezoneId: 'Asia/Tehran',
   });
   try {
     const p = await context.newPage(),
@@ -153,7 +212,23 @@ async function appBoards(browser, base, scheme, wide) {
     const button = (name) => p.getByRole('button', { name, exact: true });
     const field = (name) => p.getByRole('textbox', { name, exact: true });
     const shot = async (name) => {
-      await p.evaluate(() => document.fonts.ready);
+      const originalViewport = p.viewportSize();
+      const bounds = contentBounds.get(scheme + '/' + name);
+      if (bounds) await p.setViewportSize(bounds);
+      await p.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
+      if (name === 'phone-partial') {
+        await p.waitForFunction(() => {
+          const modal = [...document.querySelectorAll('[role="alert"]')].find((el) => el.textContent.includes('همین‌طور ثبت کن'));
+          if (!modal) return false;
+          for (let n = modal; n; n = n.parentElement) {
+            if (Number(getComputedStyle(n).opacity) < .99) return false;
+          }
+          return true;
+        });
+      }
       const sheetAction = {
         'phone-time': 'برگشت به الان',
         'phone-skip': 'ثبت دلیل',
@@ -180,16 +255,38 @@ async function appBoards(browser, base, scheme, wide) {
       }
       await p.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth + 1);
       await measure(p, scheme, name, false);
-      await p.screenshot({
-        path: path.join(output, scheme + '-' + name + '-app.png'),
-        animations: 'disabled',
-      });
+      // Expo navigation and RN Animated can still be drawing after the target exists in the DOM.
+      // Compare settled frames; a running animation cannot be used as a final-state baseline.
+      let png, previous, stable = 0;
+      const deadline = Date.now() + 5000;
+      while (Date.now() < deadline) {
+        png = await p.screenshot({ animations: 'disabled', caret: 'hide' });
+        stable = previous?.equals(png) ? stable + 1 : 0;
+        if (stable === 2) break;
+        previous = png;
+        await p.waitForTimeout(80);
+      }
+      assert.equal(stable, 2, 'Screen did not settle: ' + name);
+      await fs.writeFile(path.join(output, scheme + '-' + name + '-app.png'), png);
+      // React Native Web mounts dialogs in a sibling of #root.
+      record(scheme, name, 'actual', png, await p.locator('body').evaluate(readVisibleValues));
       assert.ok(
         await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
         name + ' overflow',
       );
+      if (bounds) await p.setViewportSize(originalViewport);
     };
+    await useDesignFixtures(p, persona);
     await p.goto(base);
+    if (persona !== 'expert') {
+      await field('شماره موبایل').fill('09123456789');
+      await button('دریافت کد').click();
+      await field('کد تأیید').fill('24680');
+      await p.getByText('مزرعه نمونه', { exact: true }).click();
+      await captureRole(p, persona, wide, shot);
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (wide) {
       await p.setViewportSize({ width: 1388, height: 990 });
       await button('دریافت کد').waitFor();
@@ -246,7 +343,10 @@ async function appBoards(browser, base, scheme, wide) {
       ]) {
         assert.equal(await button(label).isVisible(), true, label);
       }
-      assert.equal(await button('انبار').isDisabled(), true);
+      assert.equal(await button('انبار').isEnabled(), true);
+      await button('انبار').click();
+      await button('ورود خوراک').waitFor();
+      await button('امروز').click();
       assert.equal(await button('خروج از حساب').count(), 0);
       await button('شروع').click();
       const temp = p.getByRole('textbox', { name: /^دمای آب/ }).nth(1);
@@ -269,9 +369,38 @@ async function appBoards(browser, base, scheme, wide) {
       const tab = (name) => p.getByRole('tab', { name, exact: true });
       await tab('بیشتر').click();
       await shot('phone-more');
+      await p.getByText('علی رضایی', { exact: true }).click();
+      await p.getByText('نقش‌ها', { exact: true }).waitFor();
+      await shot('phone-profile');
+      await button('بیشتر').click();
       await tab('استخرها').click();
+      await p.getByText('استخر ۷', { exact: true }).waitFor();
       await shot('phone-pond-list');
+      await p.getByText('استخر ۷', { exact: true }).click();
+      await p.getByText('دوره باز ندارد', { exact: true }).waitFor();
+      await button('استخرها').click();
+      await p.getByText('استخر ۳', { exact: true }).click();
+      await p.getByText('وضعیت دوره', { exact: true }).waitFor();
+      await shot('phone-pond-detail');
+      await button('استخرها').click();
+      await tab('انبار').click();
+      await button('ورود خوراک').waitFor();
+      await p.getByText('خوراک آغازین', { exact: true }).waitFor();
+      await shot('phone-stock');
+      await button('ورود خوراک').click();
+      await field('تعداد کیسه').fill('۸۰');
+      await p.getByText(/جمع.*۲٬۰۰۰/).waitFor();
+      await button('انصراف').click();
+      await field('تعداد کیسه').waitFor({state:'hidden'});
       await tab('امروز').click();
+      await p.getByText('اکسیژن و دمای عصر', { exact: true }).click();
+      await p.getByText(/^اکسیژن و دمای عصر \|/).waitFor();
+      await field('اکسیژن محلول، میلی‌گرم در لیتر').fill('5.8');
+      await field('دمای آب، درجه سانتی‌گراد').fill('28');
+      await button('ذخیره و استخر بعدی').click();
+      await p.getByRole('button', { name: /استخر ۲،/ }).waitFor();
+      await button('امروز').click();
+      await button('شروع').waitFor();
       for (const width of [599, 600, 768, 839, 840]) {
         await p.setViewportSize({ width, height: 900 });
         if (width >= 840) {
@@ -299,17 +428,24 @@ async function appBoards(browser, base, scheme, wide) {
       const oxygen = field('اکسیژن محلول، میلی‌گرم در لیتر');
       const temp = field('دمای آب، درجه سانتی‌گراد');
       const save = button('ذخیره و استخر بعدی');
-      await oxygen.fill('24');
-      await shot('phone-invalid');
-      await oxygen.fill('9.4');
       await temp.fill('28.1');
       await save.click();
-      await button('درست است').waitFor();
-      await shot('phone-unusual');
-      await button('درست است').click();
       await p.getByText('استخر ۲', { exact: true }).waitFor();
+      await oxygen.fill('56');
+      await p.getByText('اکسیژن بیشتر از ۲۰ نمی‌شود. عدد را دوباره بزنید.').waitFor();
+      await shot('phone-invalid');
+      await save.click();
+      assert.equal(await oxygen.evaluate(el => document.activeElement === el), true);
+      await oxygen.fill('9.4');
+      await temp.fill('28.3');
+      await button('درست است، ذخیره').waitFor();
+      assert.equal(await save.isDisabled(), true);
+      await p.getByText(/این عدد با دیروز .* فرق دارد/).waitFor();
+      await shot('phone-unusual');
+      await button('درست است، ذخیره').click();
+      await p.getByText('استخر ۳', { exact: true }).waitFor();
       await oxygen.fill('2.8');
-      await temp.fill('28');
+      await temp.fill('28.4');
       await save.click();
       await button('هواده روشن شد').waitFor();
       await shot('phone-critical');
@@ -319,14 +455,17 @@ async function appBoards(browser, base, scheme, wide) {
       await shot('desktop-critical');
       await p.setViewportSize({ width: 393, height: 798 });
       await button('هواده روشن شد').click();
-      await p.getByText('استخر ۳', { exact: true }).waitFor();
+      await p.getByText('استخر ۴', { exact: true }).waitFor();
       await button('اندازه‌گیری نشد').click();
-      await p.getByText('چرا اندازه‌گیری نشد؟', { exact: true }).waitFor();
+      await p.getByText('دستگاه اندازه‌گیری خراب است', { exact: true }).click();
       await shot('phone-skip');
       await p.getByText('دلیل دیگر', { exact: true }).click();
       await field('یادداشت کوتاه').fill('پمپ');
       await shot('phone-other-reason');
-      await button('انصراف').click();
+      await p.getByText('دلیل دیگر', { exact: true }).click();
+      await p.getByText('دستگاه اندازه‌گیری خراب است', { exact: true }).click();
+      await button('ثبت دلیل').click();
+      await p.getByText('استخر ۵', { exact: true }).waitFor();
       await button('ساعت اندازه‌گیری').click();
       await button('برگشت به الان').waitFor();
       await shot('phone-time');
@@ -334,6 +473,31 @@ async function appBoards(browser, base, scheme, wide) {
       await p.getByRole('button', { name: /، انتخاب استخر$/ }).click();
       await button('بازبینی و ثبت دور').waitFor();
       await shot('phone-ponds');
+      await button('بستن').last().click();
+      await oxygen.fill('5.0');
+      await temp.fill('28.6');
+      await save.click();
+      await p.getByText('استخر ۶', { exact: true }).waitFor();
+      await oxygen.fill('5.3');
+      await temp.fill('28.2');
+      await p.evaluate(() => {
+        const original = IDBDatabase.prototype.transaction;
+        window.restoreRoundStorage = () => { IDBDatabase.prototype.transaction = original; };
+        IDBDatabase.prototype.transaction = function (...args) {
+          if (this.name === 'abziyar-morning' && args[1] === 'readwrite')
+            throw new DOMException('Quota exhausted by fixture', 'QuotaExceededError');
+          return original.apply(this, args);
+        };
+      });
+      await save.click();
+      await button('دوباره').waitFor();
+      assert.equal(await oxygen.inputValue(), '۵٫۳');
+      assert.equal(await temp.inputValue(), '۲۸٫۲');
+      await shot('phone-storage');
+      await p.evaluate(() => window.restoreRoundStorage());
+      await button('دوباره').click();
+      await p.getByText('استخر ۸', { exact: true }).waitFor();
+      await p.getByRole('button', { name: /، انتخاب استخر$/ }).click();
       await button('بازبینی و ثبت دور').click();
       await p.getByText('آخرین فرصت اصلاح').waitFor();
       await shot('phone-review');
@@ -343,13 +507,17 @@ async function appBoards(browser, base, scheme, wide) {
       await button('برگرد و وارد کن').click();
       await p.getByRole('button', { name: /، انتخاب استخر$/ }).click();
       await button('بازبینی و ثبت دور').click();
-      await p.getByRole('button', { name: /^استخر ۱،/ }).click();
+      await p.getByRole('button', { name: /^استخر ۲،/ }).click();
       await button('ذخیره و بازگشت').waitFor();
+      await oxygen.fill('5.4');
       await shot('phone-edit');
       await button('انصراف').first().click();
       await button('امروز').click();
       await button('ادامه').waitFor();
       await shot('phone-resume');
+    }
+    if (!wide) {
+      await captureMeal(p, shot);
     }
     assert.deepEqual(failures, []);
   } finally {
@@ -358,28 +526,51 @@ async function appBoards(browser, base, scheme, wide) {
 }
 async function main() {
   await fs.mkdir(output, { recursive: true });
+  const resultFile = path.join(output, scoped ? 'scoped-parity.json' : 'parity.json');
+  await fs.writeFile(resultFile, JSON.stringify({ status: 'incomplete' }));
   const font = (
     await fs.readFile(path.join(project, 'product/design/system/project/fonts/Vazirmatn-Variable.woff2'))
   ).toString('base64');
   const server = preview(path.resolve(dist), 0);
   await once(server, 'listening');
   const browser = await chromium.launch();
-  let catalog;
+  let catalog, parity;
+  const runtimeFailures = [];
   try {
+    const ref = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    catalog = await readCatalog(ref);
     for (const scheme of ['day', 'night']) {
-      const ref = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-      catalog = await referenceBoards(ref, scheme, font);
-      await ref.close();
-      for (const wide of [false, true])
-        await appBoards(browser, 'http://127.0.0.1:' + server.address().port, scheme, wide);
+      try {
+        await referenceBoards(ref, scheme, font, catalog);
+      } catch (error) {
+        runtimeFailures.push({ scheme, scope: 'reference', message: error.message });
+      }
+      for (const wide of [false, true]) {
+        for (const persona of wide ? ['expert', 'storekeeper', 'owner'] : ['expert', 'storekeeper', 'owner', 'owner-empty']) {
+          try {
+            await appBoards(browser, 'http://127.0.0.1:' + server.address().port, scheme, wide, persona);
+          } catch (error) {
+            runtimeFailures.push({ scheme, scope: persona + '-' + (wide ? 'desktop' : 'phone'), message: error.message });
+          }
+        }
+      }
     }
+    await ref.close();
+    const decoder = await browser.newPage();
+    parity = await assessBoards(catalog, comparisons, captures, (pair) => decoder.evaluate(comparePixels, pair), measurements);
+    parity.mode = scoped ? 'scoped' : 'full';
+    parity.runtimeFailures = runtimeFailures;
+    if (runtimeFailures.length) parity.status = 'blocked';
   } finally {
     await browser.close();
     server.close();
   }
-  const sources = new Map(
-    comparisons.map(([flow, i, key]) => [catalog.filter((b) => b.flow === flow)[i - 1].id, key]),
-  );
+  const sources = new Map(comparisons.filter(([, key]) =>
+    ['day', 'night'].every((scheme) => {
+      const shot = captures.get(scheme + '/' + key);
+      return shot?.actual && shot?.reference;
+    }),
+  ));
   const rel = path.relative(path.resolve(output), reference);
   const article = (b, key) =>
     '<article id="' +
@@ -421,7 +612,7 @@ async function main() {
     '</article>';
   const html =
     '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تطبیق طراحی آبزیار</title><style>body{font:16px/1.8 Tahoma,sans-serif;background:#f5f7fa;color:#101827;margin:auto;max-width:1280px;padding:16px}article,aside{background:white;padding:16px;border-radius:16px;margin-block:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0}img{display:block;max-width:100%;max-height:660px;margin:auto}summary,a{cursor:pointer;color:#005978}h1,h2{line-height:1.5}li{margin:5px 0}figcaption{text-align:center}</style><h1>تطبیق طراحی آبزیار</h1><p>' +
-    comparisons.length.toLocaleString('fa-IR') +
+    sources.size.toLocaleString('fa-IR') +
     ' قاب در دو حالت روز و شب کنار اجرای واقعی مرورگر آمده است. نوار سیستم و صفحه‌کلید گوشی از تصویر مرجع کنار گذاشته شده‌اند. تاریخ و داده‌های اجرا متعلق به مزرعه آزمایشی‌اند. وجود تصویر، تأیید تطابق کامل نیست.</p><aside><details><summary>فهرست ' +
     catalog.length.toLocaleString('fa-IR') +
     ' قاب سند</summary><ul>' +
@@ -465,11 +656,21 @@ async function main() {
     '<aside id="measurements"><h2>اندازه‌گیری از طرح و اجرا</h2><table><thead><tr><th>قاب</th><th>جزء</th><th>ویژگی</th><th>طرح (px)</th><th>اجرا (px)</th></tr></thead><tbody>' +
     rows +
     '</tbody></table></aside>';
-  await fs.writeFile(path.join(output, 'index.html'), html.replace('<aside>', figures + '<aside>'));
+  const statusText = scoped
+    ? 'دامنهٔ اجرا محدود به آزمون توسعه است.'
+    : parity.status === 'passed' ? 'آزمون تطابق وب پذیرفته شد.' : 'آزمون تطابق وب مسدود است.';
+  const summary =
+    '<p><strong>' + statusText + '</strong> ' + parity.matched.toLocaleString('fa-IR') +
+    ' از ' + parity.total.toLocaleString('fa-IR') + ' قاب در هر دو تم تطابق دارند. ' +
+    parity.missing.toLocaleString('fa-IR') + ' قاب تصویر کامل ندارند. ' +
+    '<a href="' + path.basename(resultFile) + '">نتیجهٔ هر قاب</a></p>';
+  await fs.writeFile(path.join(output, 'index.html'), html.replace('<aside>', summary + figures + '<aside>'));
   await fs.writeFile(path.join(output, 'geometry.json'), JSON.stringify(measurements, null, 2));
-  const differences = measurements.filter((m) => Math.abs(m.actual - m.expected) > 1);
-  assert.deepEqual(differences, [], 'Board geometry differs by more than one CSS pixel');
-  console.log(catalog.length + ' reference boards; ' + comparisons.length + ' screen pairs per theme');
+  await fs.writeFile(resultFile, JSON.stringify(parity, null, 2));
+  console.log(parity.matched + '/' + parity.total + ' boards match both themes; ' + parity.missing + ' lack complete captures');
+  assert.deepEqual(runtimeFailures, [], 'An interaction or reference capture failed');
+  assert.deepEqual(parity.geometryDifferences, [], 'Board geometry differs by more than one CSS pixel');
+  if (!scoped) assert.equal(parity.status, 'passed', 'Design acceptance blocked. See ' + resultFile);
 }
 main().catch((e) => {
   console.error(e);

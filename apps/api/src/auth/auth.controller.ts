@@ -1,4 +1,14 @@
-import { Body, Controller, HttpCode, Inject, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { z } from 'zod';
 import { ZodBody } from '../common/zod';
 import { AUTH } from '../config';
@@ -34,6 +44,19 @@ export class AuthController {
   @HttpCode(200)
   refresh(@Body(new ZodBody(Refresh)) body: z.infer<typeof Refresh>) {
     return this.auth.refresh(body.refreshToken);
+  }
+
+  @Get('devices')
+  @UseGuards(AuthGuard)
+  devices(@Auth() auth: AccessClaims) {
+    return this.auth.devices(auth.userId, auth.sessionId);
+  }
+
+  @Post('devices/:id/revoke')
+  @HttpCode(204)
+  @UseGuards(AuthGuard)
+  async revokeDevice(@Auth() auth: AccessClaims, @Param('id', ParseUUIDPipe) id: string) {
+    await this.auth.revokeOtherDevice(auth.userId, auth.sessionId, id);
   }
 
   @Post('logout')

@@ -116,7 +116,7 @@ export function TabBar<K extends string>({
     >
       <Glass
         radius={radius.pill}
-        style={{ width: '100%', maxWidth: items.length * 80 + 8 }}
+        style={{ width: '100%' }}
         contentStyle={{ height: size.tabbar, padding: 4 }}
       >
         <View accessibilityRole="tablist" style={{ flex: 1, flexDirection: 'row' }}>

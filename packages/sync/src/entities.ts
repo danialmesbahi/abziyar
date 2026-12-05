@@ -58,9 +58,10 @@ export const createData = {
     .refine((d) => d.closedOn == null || d.closedOn >= d.stockedOn, { message: 'closed_before_stocked' }),
   water_readings: z.union([legacy, measured, skipped]),
   feedings: z
-    .object({ ...pondDay, meal: z.int().min(1).max(12), ...feedingFields })
-    .strict(),
+    .object({ ...pondDay, meal: z.int().min(1).max(12), feedItemId: id.optional(), skipReason: z.string().trim().min(1).max(250).optional(), ...feedingFields })
+    .strict().refine(d => !d.skipReason || (d.feedKg === 0 && !d.feedItemId)),
   mortalities: z.object({ ...pondDay, ...mortalityFields }).strict(),
+  water_exchanges: z.object({ ...pondDay, percent: z.number().min(0).max(100) }).strict(),
   biometries: z.object({ ...pondDay, ...biometryFields }).strict(),
   survival_estimates: z.object({ ...pondDay, ...survivalFields }).strict(),
 } as const;
@@ -71,6 +72,7 @@ export const updateData = {
   water_readings: z.object(waterReadingFields).partial().strict(),
   feedings: z.object(feedingFields).partial().strict(),
   mortalities: z.object(mortalityFields).partial().strict(),
+  water_exchanges: z.object({percent:z.number().min(0).max(100)}).partial().strict(),
   biometries: z.object(biometryFields).partial().strict(),
   survival_estimates: z.object(survivalFields).partial().strict(),
 } as const;

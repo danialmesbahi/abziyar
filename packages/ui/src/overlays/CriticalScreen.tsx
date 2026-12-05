@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { WarningCircleIcon } from 'phosphor-react-native';
+import { WarningIcon } from 'phosphor-react-native';
 import { colors, radius, size } from '@abziyar/tokens/typed';
 import { AzText } from '../primitives/AzText';
 
@@ -24,6 +24,7 @@ export interface CriticalScreenProps {
   detail?: string;
   /** Numbered steps to take now. */
   steps?: string[];
+  status?: string;
   primary: { label: string; onPress: () => void };
   secondary?: { label: string; onPress: () => void };
   children?: ReactNode;
@@ -36,6 +37,7 @@ export function CriticalScreen({
   unit,
   detail,
   steps,
+  status,
   primary,
   secondary,
   children,
@@ -43,6 +45,7 @@ export function CriticalScreen({
 }: CriticalScreenProps) {
   const insets = useSafeAreaInsets();
   const { c, shadow } = useAz();
+  const reading = [[value, unit].filter(Boolean).join(' '), detail].filter(Boolean).join(' | ');
   if (dialog)
     return (
       <MotionModal visible maxWidth={560}>
@@ -71,22 +74,30 @@ export function CriticalScreen({
                 backgroundColor: c.critSolid,
               }}
             >
-              <WarningCircleIcon color={WHITE} size={26} weight="bold" />
+              <WarningIcon color={WHITE} size={26} weight="bold" />
             </View>
             <AzText variant="dTitle2" accessibilityRole="header" style={{ flex: 1 }}>
               {title}
             </AzText>
           </View>
           <AzText variant="subhead" color="text2">
-            {[value, unit].filter(Boolean).join(' ')} | {detail}
+            {reading}
           </AzText>
-          {!!steps?.length && (
+          {steps && (
             <View style={{ backgroundColor: c.fill1, borderRadius: 16, padding: 16, gap: 8 }}>
               <AzText variant="headline">کار فوری طبق دستورالعمل مزرعه</AzText>
+              {steps.length === 0 && <AzText variant="subhead" color="text2">دستورالعمل این مزرعه هنوز ثبت نشده است.</AzText>}
               {steps.map((step, i) => (
-                <AzText key={i}>{step}</AzText>
+                <AzText key={i} variant="subhead">
+                  {(i + 1).toLocaleString('fa-IR') + '. ' + step}
+                </AzText>
               ))}
             </View>
+          )}
+          {status && (
+            <AzText variant="footnote" color="text2">
+              {status}
+            </AzText>
           )}
           {children}
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
@@ -111,39 +122,33 @@ export function CriticalScreen({
           flexGrow: 1,
         }}
       >
-        <View
-          style={{
-            width: 56,
-            height: 56,
-            borderRadius: 28,
-            backgroundColor: 'rgba(255,255,255,0.18)',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <WarningCircleIcon size={32} color={WHITE} weight="bold" />
-        </View>
-        <AzText variant="dTitle1" style={{ color: WHITE, lineHeight: 40 }} accessibilityRole="header">
-          {title}
-        </AzText>
-        {value ? (
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-            <AzText variant="numHero" tabular style={{ color: WHITE, fontSize: 48, lineHeight: 56 }}>
-              {value}
-            </AzText>
-            {unit ? (
-              <AzText variant="body" style={{ color: 'rgba(255,255,255,0.92)' }}>
-                {unit}
-              </AzText>
-            ) : null}
+        <View style={{ gap: 10 }}>
+          <View
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: 28,
+              backgroundColor: 'rgba(255,255,255,0.18)',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <WarningIcon size={32} color={WHITE} weight="bold" />
           </View>
-        ) : null}
-        {detail ? (
-          <AzText variant="body" style={{ color: 'rgba(255,255,255,0.92)', lineHeight: 28 }}>
-            {detail}
+          <AzText
+            variant="title2"
+            style={{ color: WHITE, fontSize: 28, lineHeight: 40 }}
+            accessibilityRole="header"
+          >
+            {title}
           </AzText>
-        ) : null}
-        {steps?.length ? (
+          {!!reading && (
+            <AzText variant="body" style={{ color: WHITE, fontSize: 17, lineHeight: 28 }}>
+              {reading}
+            </AzText>
+          )}
+        </View>
+        {steps ? (
           <View
             style={{
               backgroundColor: 'rgba(11,18,32,0.18)',
@@ -152,6 +157,10 @@ export function CriticalScreen({
               gap: 6,
             }}
           >
+            <AzText variant="headline" style={{ color: WHITE }}>
+              کار فوری طبق دستورالعمل مزرعه
+            </AzText>
+            {steps.length === 0 && <AzText variant="subhead" style={{color: WHITE}}>دستورالعمل این مزرعه هنوز ثبت نشده است.</AzText>}
             {steps.map((s, i) => (
               <AzText
                 key={i}
@@ -161,6 +170,11 @@ export function CriticalScreen({
             ))}
           </View>
         ) : null}
+        {status && (
+          <AzText variant="footnote" style={{ color: WHITE }}>
+            {status}
+          </AzText>
+        )}
         {children}
         <View style={{ flex: 1 }} />
         <View style={{ gap: 8, paddingBottom: insets.bottom }}>

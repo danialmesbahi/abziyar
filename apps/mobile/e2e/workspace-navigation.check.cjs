@@ -55,11 +55,11 @@ async function run(engine, base) {
     await button('همین‌طور ثبت کن').waitFor({ state: 'hidden' });
     await page.goForward();
     await button('همین‌طور ثبت کن').click();
-    await text('رسید').first().waitFor();
+    await text('ثبت شد').first().waitFor();
     await page.goBack();
     await button('همین‌طور ثبت کن').waitFor({ state: 'hidden' });
     await page.goBack();
-    await page.getByText('رسید', { exact: true }).first().waitFor();
+    await page.getByText('ثبت شد', { exact: true }).first().waitFor();
     assert.equal(await oxygen.count(), 0);
     await page.setViewportSize({ width: 1440, height: 860 });
     await button('وضعیت ارسال').click();

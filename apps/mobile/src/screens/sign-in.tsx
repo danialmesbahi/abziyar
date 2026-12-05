@@ -1,11 +1,10 @@
 import { formatIranMobile, normalizeIranMobile, toPersianDigits } from '@abziyar/domain';
-import { AzText, Button, Switch, TextField, BackButton, TopBar } from '@abziyar/ui';
+import { AzText, Button, TextField } from '@abziyar/ui';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Platform, View, useWindowDimensions } from 'react-native';
-import { rememberBrowser } from '@/utils/token-store';
-import { AuthFrame } from '@/components/auth-frame';
-import { CodeStep, type Challenge } from './verify';
+import { AuthFrame, RememberBrowser } from '@/components/auth-frame';
+import { VerifyScreen, type Challenge } from './verify';
 import { api, errorMessage } from '@/utils/api';
 
 /** Board ک1-2: mobile number. Persian/Latin digits and 09…, 9…, +98… all accepted. */
@@ -13,20 +12,20 @@ export function SignInScreen() {
   const [mobile, setMobile] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [remember, setRemember] = useState(false);
+  const pending = useRef(false);
   const desktop = useWindowDimensions().width >= 840;
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const normal = normalizeIranMobile(mobile);
 
   async function submit() {
-    if (!normal || busy || challenge) return;
+    if (!normal || pending.current || challenge) return;
+    pending.current = true;
     setBusy(true);
     setError(null);
     try {
       const r = await api<{ challengeId: string; resendIn: number }>('/auth/otp/request', {
         body: { mobile: normal },
       });
-      if (Platform.OS === 'web') rememberBrowser(remember);
       if (desktop) setChallenge({ ...r, mobile: normal });
       else
         router.push({
@@ -36,6 +35,7 @@ export function SignInScreen() {
     } catch (e) {
       setError(errorMessage(e));
     } finally {
+      pending.current = false;
       setBusy(false);
     }
   }
@@ -44,12 +44,8 @@ export function SignInScreen() {
     setChallenge(null);
     setError(null);
   };
-  if (challenge && !desktop)
-    return (
-      <AuthFrame logo={false} top={<TopBar start={<BackButton label="شماره" onPress={changeNumber} />} />}>
-        <CodeStep {...challenge} desktop={false} onChangeNumber={changeNumber} />
-      </AuthFrame>
-    );
+  if (challenge) return <VerifyScreen {...challenge} onChangeNumber={changeNumber} />;
+  const displayMobile = normal ? formatIranMobile(normal) : toPersianDigits(mobile);
   return (
     <AuthFrame>
       <AzText variant="title2" align="center">
@@ -61,15 +57,12 @@ export function SignInScreen() {
         </AzText>
       )}
       <TextField
-        key={challenge ? 'confirmed' : 'editable'}
         label="شماره موبایل"
         desk={desktop}
-        confirmedNumber={!!challenge}
-        readOnly={!!challenge}
         helper={desktop ? 'همان شماره‌ای که مزرعه با آن دعوتتان کرده' : undefined}
-        {...(Platform.OS === 'web' || challenge
-          ? { value: challenge ? formatIranMobile(challenge.mobile) : toPersianDigits(mobile) }
-          : { defaultValue: '', displayValue: toPersianDigits(mobile) })}
+        {...(Platform.OS === 'web'
+          ? { value: displayMobile }
+          : { defaultValue: mobile, displayValue: displayMobile })}
         onChangeText={(v) => {
           setMobile(v);
           setError(null);
@@ -78,39 +71,22 @@ export function SignInScreen() {
         keyboardType="phone-pad"
         textContentType="telephoneNumber"
         autoComplete="tel"
-        autoFocus={!challenge}
+        autoFocus
         ltr
         error={error ?? undefined}
         onSubmitEditing={submit}
         returnKeyType="next"
       />
-      {desktop && challenge && (
-        <CodeStep key={challenge.challengeId} {...challenge} desktop onChangeNumber={changeNumber} />
-      )}
       {!desktop && <View style={{ flex: 1 }} />}
-      {!challenge && (
-        <Button
-          label="دریافت کد"
-          full
-          size={desktop ? 'desk' : 'lg'}
-          onPress={submit}
-          disabled={!normal}
-          loading={busy}
-        />
-      )}
-      {desktop && Platform.OS === 'web' && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Switch
-            label="این مرورگر را به خاطر بسپار"
-            value={remember}
-            onValueChange={(v) => {
-              setRemember(v);
-              rememberBrowser(v);
-            }}
-          />
-          <AzText>این مرورگر را به خاطر بسپار</AzText>
-        </View>
-      )}
+      <Button
+        label="دریافت کد"
+        full
+        size={desktop ? 'desk' : 'lg'}
+        onPress={submit}
+        disabled={!normal}
+        loading={busy}
+      />
+      {desktop && <RememberBrowser />}
     </AuthFrame>
   );
 }

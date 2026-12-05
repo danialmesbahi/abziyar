@@ -1,7 +1,7 @@
-import { HttpException, HttpStatus, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { type Db, mobileCanSignIn, otpChallenges, sessions, upsertUserByMobile } from '@abziyar/db';
 import { normalizeIranMobile, uuidv7 } from '@abziyar/domain';
-import { and, eq, gt, isNull, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, or, sql } from 'drizzle-orm';
 import { AUTH, CONFIG, type Config } from '../config';
 import { DB } from '../db/db.module';
 import { SMS, type SmsSender } from './sms';
@@ -84,6 +84,9 @@ export class AuthService {
     if (!safeEqualHex(ch.codeHash, hashOtp(this.config.OTP_PEPPER, ch.id, code))) {
       throw fail(HttpStatus.UNAUTHORIZED, 'otp_wrong', {
         attemptsLeft: Math.max(0, AUTH.otpMaxAttempts - ch.attempts),
+        ...(ch.attempts >= AUTH.otpMaxAttempts && {
+          retryAfter: Math.max(0, Math.ceil(AUTH.otpLockSec - (Date.now() - ch.createdAt.getTime()) / 1000)),
+        }),
       });
     }
     const consumed = await this.db
@@ -142,6 +145,20 @@ export class AuthService {
       .set({ refreshHash: next.hash, ...rotation, expiresAt, lastSeenAt: now })
       .where(eq(sessions.id, s.id));
     return this.pair(s.userId, s.id, next.token, expiresAt);
+  }
+
+  async devices(userId: string, current: string) {
+    const rows = await this.db.select({id: sessions.id, label: sessions.deviceLabel, lastSeenAt: sessions.lastSeenAt, createdAt: sessions.createdAt})
+      .from(sessions).where(and(eq(sessions.userId,userId), isNull(sessions.revokedAt), gt(sessions.expiresAt,new Date())))
+      .orderBy(desc(sessions.createdAt));
+    return rows.map(row => ({...row,current: row.id === current}));
+  }
+
+  async revokeOtherDevice(userId: string, current: string, target: string) {
+    if (current === target) throw new NotFoundException();
+    const affected = await this.db.update(sessions).set({revokedAt: new Date()})
+      .where(and(eq(sessions.userId,userId),eq(sessions.id,target))).returning({id:sessions.id});
+    if (!affected.length) throw new NotFoundException();
   }
 
   async logout(sessionId: string): Promise<void> {

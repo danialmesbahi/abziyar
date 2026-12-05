@@ -1,5 +1,7 @@
 import {
+  AlertDialog,
   AzText,
+  Banner,
   Button,
   faDigits,
   formatNumber,
@@ -10,6 +12,7 @@ import {
   NumberField,
   TextField,
   Sheet,
+  StatusPill,
   useAz,
 } from '@abziyar/ui';
 import { type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
@@ -37,16 +40,17 @@ type Props = {
   timeOpen: boolean;
   setTimeOpen: (open: boolean) => void;
   saveRef?: Ref<() => void>;
+  onSaveBlocked?: (blocked: boolean) => void;
   allowShortcut?: boolean;
   registerOxygen?: (node: React.ComponentRef<typeof TextInput> | null) => void;
   pond: Pond;
   context: Context;
-  storageFailed?: boolean;
+  storageFailed?: string;
   initial?: Form;
   saved?: Row;
   wide: boolean;
   active: boolean;
-  select: () => void;
+  select: (field?: Field | 'time') => void;
   onDraft: (f: Form) => void;
   onSave: (row: Row) => Promise<void>;
   onCancel: () => void;
@@ -59,6 +63,7 @@ export function PondEntry({
   timeOpen,
   setTimeOpen,
   saveRef,
+  onSaveBlocked,
   registerOxygen,
   allowShortcut,
   pond,
@@ -98,14 +103,25 @@ export function PondEntry({
     return () => window.removeEventListener('keydown', shortcut, true);
   }, [active, wide, allowShortcut]);
   const [checking, setChecking] = useState(!!initial?.oxygenAlert);
-  const [replacing, setReplacing] = useState(false);
+  const [approvedSkip, setApprovedSkip] = useState(false);
+  if (!skip && approvedSkip) setApprovedSkip(false);
+  const askBeforeSkip =
+    skip &&
+    !approvedSkip &&
+    !saved?.form.reason &&
+    !!(form.oxygen || form.temp || saved?.form.oxygen || saved?.form.temp);
+  function cancelSkip() {
+    setApprovedSkip(false);
+    if (wide) setSkip(false);
+    else closeSkip();
+  }
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const oxygenInput = useRef<import('react').ComponentRef<typeof TextInput>>(null);
   const tempInput = useRef<import('react').ComponentRef<typeof TextInput>>(null);
   const timeInput = useRef<import('react').ComponentRef<typeof TextInput>>(null);
   const focused = useRef<Field | 'time' | null>(null);
-  const [resumeField] = useState(() => active ? initial?.lastField : undefined);
+  const [resumeField] = useState(() => (active ? initial?.lastField : undefined));
   const layout = useRef(wide);
   useLayoutEffect(() => {
     const changed = layout.current !== wide;
@@ -124,6 +140,19 @@ export function PondEntry({
   const [failure, setFailure] = useState('');
   const threshold = pond.threshold ?? context.threshold;
   const fields = inspect(form, pond);
+  const pendingConfirmation =
+    !skip && checking && !criticalNeedsResponse(form) && !Object.keys(fields.errors).length && fields.needs.length > 0;
+  useLayoutEffect(() => {
+    onSaveBlocked?.(busy || pendingConfirmation);
+    return () => onSaveBlocked?.(false);
+  }, [busy, pendingConfirmation, onSaveBlocked]);
+  useEffect(() => {
+    if (!wide && pendingConfirmation) {
+      oxygenInput.current?.blur();
+      tempInput.current?.blur();
+      Keyboard.dismiss();
+    }
+  }, [wide, pendingConfirmation]);
   const now = () => farmClock(context.timeZone).time;
   const when = measuredAt(context.day, form.time || now(), context.timeZone);
   const noteValid = form.reason !== 'other' || form.note.trim().length >= 4;
@@ -144,8 +173,8 @@ export function PondEntry({
       !(saved?.action && reading(saved.form.oxygen) === oxygen && saved.form.time === value.time)
     );
   }
-  async function save(next: Form = form, replace = false) {
-    if (lock.current) return;
+  async function save(next: Form = form) {
+    if (lock.current || askBeforeSkip) return;
     setChecking(true);
     const at = measuredAt(context.day, next.time || now(), context.timeZone);
     const validation = inspect(next, pond);
@@ -164,11 +193,13 @@ export function PondEntry({
       !at ||
       (skip ? !next.reason || !noteValid : Object.keys(validation.errors).length || validation.needs.length)
     ) {
+      if (!skip) {
+        if (validation.errors.oxygen) oxygenInput.current?.focus();
+        else if (validation.errors.temp) tempInput.current?.focus();
+        else if (!at) timeInput.current?.focus();
+        else Keyboard.dismiss();
+      }
       signalFeedback('warning');
-      return;
-    }
-    if (skip && saved && !saved.form.reason && !replace) {
-      setReplacing(true);
       return;
     }
     lock.current = true;
@@ -218,9 +249,14 @@ export function PondEntry({
       days === 1
         ? 'دیروز' + (slot === 'morning' ? ' صبح' : slot === 'evening' ? ' عصر' : '')
         : faDigits(days) + ' روز پیش';
-    const help = previous == null ? 'قبلی ندارد' : age + '‌: ' + formatNumber(previous, { decimals: 1 });
+    const baseline = previous == null ? 'قبلی ندارد' : age + ': ' + formatNumber(previous, { decimals: 1 });
+    const savedValue = saved?.form[field];
+    const help = savedValue
+      ? 'واردشده: ' + formatNumber(reading(savedValue), { decimals: 1 }) + ' | ' + baseline
+      : baseline;
+    const value = reading(form[field]);
     const ref = oxygen ? oxygenInput : tempInput;
-    const needs = checking && !Object.keys(fields.errors).length && fields.needs[0] === field;
+    const needs = pendingConfirmation && fields.needs[0] === field;
     return (
       <View style={wide ? roundColumns[field] : undefined}>
         <NumberField
@@ -241,7 +277,7 @@ export function PondEntry({
           }
           onFocus={() => {
             focused.current = field;
-            select();
+            select(field);
           }}
           onBlur={() => {
             if (wide && oxygen && !skip && !lock.current && criticalNeedsResponse(form) && when)
@@ -266,6 +302,15 @@ export function PondEntry({
                     : 'هشدار زیر ' + formatNumber(threshold, { decimals: 1 })
                   : 'عادی ۲۰ تا ۳۵')
           }
+          trailing={
+            wide &&
+            !skip &&
+            (oxygen && threshold !== null && Number.isFinite(value) && value >= 0 && value < threshold ? (
+              <StatusPill tone="crit" label="بحرانی" />
+            ) : form.confirmed[field] ? (
+              <StatusPill tone="warn" label="غیرعادی" />
+            ) : null)
+          }
           error={
             checking || (form[field] && Number.isFinite(reading(form[field])))
               ? fields.errors[field]
@@ -279,7 +324,17 @@ export function PondEntry({
           ask={
             needs
               ? {
-                  question: 'این مقدار غیرعادی است. درست است؟',
+                  confirmLabel: fields.needs.length === 1 ? 'درست است، ذخیره' : 'درست است',
+                  question:
+                    !oxygen && (value < 20 || value > 35)
+                      ? 'این دما بیرون از ۲۰ تا ۳۵ است. درست است؟'
+                      : previous != null && Math.abs(previous - value) > 3.0000001
+                        ? 'این عدد با ' +
+                          (days === 1 ? 'دیروز' : 'اندازه قبلی') +
+                          ' ' +
+                          formatNumber(Math.abs(previous - value), { decimals: 1 }) +
+                          ' فرق دارد. درست است؟'
+                        : 'این اکسیژن بیشتر از ۱۵ است. درست است؟',
                   onFix: () => {
                     setChecking(false);
                     ref.current?.focus();
@@ -315,7 +370,7 @@ export function PondEntry({
       desk={wide}
       onFocus={() => {
         focused.current = 'time';
-        select();
+        select('time');
       }}
       value={faDigits(form.time || (active ? now() : ''))}
       maxLength={5}
@@ -395,7 +450,7 @@ export function PondEntry({
       >
         {wide ? (
           <AzText variant="dBody" style={roundColumns.pond}>
-            {'استخر ' + faDigits(pond.label)}
+            {faDigits(pond.label)}
           </AzText>
         ) : (
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -478,32 +533,36 @@ export function PondEntry({
           </Pressable>
         )}
       </View>
-      {wide && skip && active && skipFields}
+      <AlertDialog
+        visible={!!(askBeforeSkip && (!wide || active))}
+        title="عددهای این استخر کنار گذاشته می‌شوند"
+        message="با ثبت دلیل، این استخر «اندازه‌گیری نشد» شمرده می‌شود."
+        onDismiss={cancelSkip}
+        actions={[
+          { label: 'برگشت', onPress: cancelSkip },
+          { label: 'انتخاب دلیل', style: 'primary', onPress: () => setApprovedSkip(true) },
+        ]}
+      />
+      {wide && skip && active && !askBeforeSkip && skipFields}
       {!wide && (
         <Sheet
-          visible={skipOpen}
+          visible={skipOpen && !askBeforeSkip}
           title="چرا اندازه‌گیری نشد؟"
           height={form.reason === 'other' ? 440 : undefined}
           cancelLabel="انصراف"
           subtitle={'استخر ' + faDigits(pond.label)}
-          onClose={closeSkip}
+          onClose={cancelSkip}
         >
           {skipFields}
           <AzText variant="footnote" color="text2">
-            این استخر در دور اکسیژن صبح «اندازه‌گیری نشد» شمرده می‌شود و دلیلش در سابقه می‌ماند.
+            این استخر در دور اکسیژن {context.slot === 'evening' ? 'عصر' : 'صبح'} «اندازه‌گیری نشد» شمرده
+            می‌شود و دلیلش در سابقه می‌ماند.
           </AzText>
-          {replacing ? (
-            <>
-              <AzText>عددهای این استخر با دلیل اندازه‌گیری‌نشدن جایگزین می‌شوند.</AzText>
-              <Button label="تأیید جایگزینی" onPress={() => void save(form, true)} />
-            </>
-          ) : (
-            <Button
-              label={storageFailed ? 'دوباره' : 'ثبت دلیل'}
-              disabled={!form.reason || !noteValid}
-              onPress={() => void save()}
-            />
-          )}
+          <Button
+            label={storageFailed ? 'دوباره' : 'ثبت دلیل'}
+            disabled={!form.reason || !noteValid}
+            onPress={() => void save()}
+          />
           {failure && !storageFailed ? <InlineWarning kind="crit">{failure}</InlineWarning> : null}
         </Sheet>
       )}
@@ -545,48 +604,41 @@ export function PondEntry({
           />
         </Sheet>
       )}
+      {storageFailed && active && <Banner kind="crit" title="ذخیره روی دستگاه انجام نشد">{storageFailed}</Banner>}
       {failure && !storageFailed ? <InlineWarning kind="crit">{failure}</InlineWarning> : null}
-      {wide &&
-        active &&
-        (actionsOpen || skip || replacing || saved) &&
-        (replacing && wide ? (
-          <>
-            <AzText>عددهای این استخر با دلیل اندازه‌گیری‌نشدن جایگزین می‌شوند.</AzText>
-            <Button label="تأیید جایگزینی" onPress={() => void save(form, true)} />
-            <Button label="برگشت" kind="plain" onPress={() => setReplacing(false)} />
-          </>
-        ) : (
-          <View style={{ gap: 8, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}>
-            {wide && (
-              <Button
-                size="desk"
-                label={
-                  storageFailed
-                    ? 'دوباره'
-                    : skip && wide
-                      ? 'ثبت دلیل'
-                      : saved
-                        ? 'ذخیره و بازگشت'
-                        : 'ذخیره و استخر بعدی'
-                }
-                loading={busy}
-                onPress={() => void save()}
-              />
-            )}
-            {wide && (
-              <Button
-                kind="plain"
-                label={skip ? 'ورود عدد' : 'اندازه‌گیری نشد'}
-                onPress={() => {
-                  setSkip(!skip);
-                  setChecking(false);
-                  if (skip) update({ ...form, reason: undefined });
-                }}
-              />
-            )}
-            {saved && <Button kind="plain" label="انصراف" onPress={onCancel} />}
-          </View>
-        ))}
+      {wide && active && (actionsOpen || skip || saved) && (
+        <View style={{ gap: 8, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}>
+          {wide && (
+            <Button
+              size="desk"
+              label={
+                storageFailed
+                  ? 'دوباره'
+                  : skip && wide
+                    ? 'ثبت دلیل'
+                    : saved
+                      ? 'ذخیره و بازگشت'
+                      : 'ذخیره و استخر بعدی'
+              }
+              loading={busy}
+              disabled={pendingConfirmation || (skip && (!form.reason || !noteValid))}
+              onPress={() => void save()}
+            />
+          )}
+          {wide && (
+            <Button
+              kind="plain"
+              label={skip ? 'ورود عدد' : 'اندازه‌گیری نشد'}
+              onPress={() => {
+                setSkip(!skip);
+                setChecking(false);
+                if (skip) update({ ...form, reason: undefined });
+              }}
+            />
+          )}
+          {saved && <Button kind="plain" label="انصراف" onPress={onCancel} />}
+        </View>
+      )}
     </View>
   );
 }

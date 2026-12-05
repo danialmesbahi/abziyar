@@ -6,13 +6,12 @@ const path = require('node:path');
 const farm = '019bdab0-0000-7000-8000-000000000001';
 const second = '019bdab0-0000-7000-8000-000000000002';
 const user = '019bdab0-0000-7000-8000-000000000003';
-const receipts = new Map();
 const ids = (n) => '019bdab0-0000-7000-8000-' + String(n).padStart(12, '0');
 const json = (res, status, value) => {
   res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
   res.end(JSON.stringify(value));
 };
-async function fixture(req, res, url) {
+async function fixture(req, res, url, inventory) {
   let raw = '';
   for await (const chunk of req) raw += chunk;
   const body = raw ? JSON.parse(raw) : {};
@@ -23,11 +22,32 @@ async function fixture(req, res, url) {
     refreshExpiresAt: new Date(Date.now() + 86400000).toISOString(),
   };
   const dayAt = (ms) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tehran' }).format(ms);
+  const dayRoute=/^\/me\/farms\/([^/]+)\/days\/(\d{4}-\d{2}-\d{2})(\/closure)?$/.exec(url);
+  if (dayRoute) {
+    const [, farmId, day, closing]=dayRoute;
+    if (![farm,second].includes(farmId))return json(res,403,{});
+    const nums=farmId===farm?[1,2,3,4,5,6,8]:[];
+    const key=farmId+':'+day;
+    const entries=[...inventory.dayRecords.values()].filter(op=>op.farmId===farmId && op.data.localDate===day);
+    const ponds=nums.map(n=>{
+      const related=entries.filter(r=>r.data.pondId===ids(10+n));
+      const loss=related.filter(r=>r.entity==='mortalities');
+      const exchanges=related.filter(r=>r.entity==='water_exchanges');
+      return {id:ids(10+n),label:String(n),cycleId:ids(20+n),liveCount:100000,mortality:loss.length?loss.reduce((sum,r)=>sum+r.data.count,0):null,
+        previousLoss:null,previousExchange:exchanges.at(-1)?.data.percent??null};
+    });
+    if(closing && !inventory.closures.has(key))inventory.closures.set(key,{closedAt:body.closedAt,receivedAt:new Date().toISOString(),pendingIds:body.pendingIds});
+    const close=inventory.closures.get(key), done=new Set(entries.map(r=>(r.entity==='water_readings'?r.data.slot:r.entity==='feedings'?'meal-'+r.data.meal:r.entity==='mortalities'?'mortality':'')+':'+r.data.pondId));
+    const rows=['morning','meal-1','meal-2','meal-3','evening','meal-4','mortality'].map(task=>({task,missing:ponds.filter(p=>!done.has(task+':'+p.id)).map(p=>p.id)}));
+    return json(res,200,{day,timeZone:'Asia/Tehran',ponds,inactive:nums.length?['۷']:[],rows,mortalityThreshold:40,
+      closure:close?{closedAt:close.closedAt,receivedAt:close.receivedAt,waiting:close.pendingIds.filter(id=>!inventory.dayRecords.has(id)).length,rejected:0}:null});
+  }
   if (url === '/auth/otp/request') return json(res, 200, { challengeId: 'preview', resendIn: 45 });
   if (url === '/auth/otp/verify')
-    return body.code === '24680' ? json(res, 200, tokens) : json(res, 400, { code: 'invalid_code' });
+    return body.code === '24680' ? json(res, 200, tokens) : json(res, 400, { code: 'otp_wrong' });
   if (url === '/auth/refresh') return json(res, 200, tokens);
   if (url === '/auth/logout') return json(res, 200, {});
+  if (url === '/auth/devices') return json(res,200,[{id:ids(41),label:'وب',current:true,createdAt:new Date().toISOString(),lastSeenAt:null}]);
   if (url === '/me')
     return json(res, 200, {
       user: { id: user, mobile: '+989120000001', fullName: 'علی رضایی' },
@@ -36,12 +56,37 @@ async function fixture(req, res, url) {
         { id: second, name: 'مزرعه دوم', pondCount: 4, role: 'farm_expert' },
       ],
     });
-  if (url.startsWith('/me/farms/')) {
-    const sample = url === '/me/farms/' + farm + '/morning';
+  if (url==='/me/farms/'+farm+'/records') {
+    const day=dayAt(Date.now());
+    const rows=[...inventory.dayRecords.values()].filter(r=>r.farmId===farm && r.data.localDate===day).map(r=>({
+      id:r.recordId,kind:r.entity,pond:String(Number(r.data.pondId?.slice(-3))-10),at:r.occurredAt,
+      actor:'علی رضایی',receivedAt:r.occurredAt,version:1,data:r.data,
+    }));
+    for(const m of inventory.entries.values()) if(m.kind==='received'&&m.day===day)
+      rows.push({id:m.id,kind:'stock',pond:null,actor:m.actor,at:m.at,receivedAt:m.at,version:1,data:{name:m.name,kg:m.kg}});
+    return json(res,200,{day,rows});
+  }
+  const inventoryPath = '/me/farms/' + farm + '/inventory';
+  if (url === inventoryPath + '/entries') {
+    if (inventory.entries.has(body.id)) return json(res, 200, { id: body.id });
+    const item = inventory.items.find(i => i.id === body.item.id || i.name === body.item.name);
+    if (body.kind !== 'received' || !body.quantity) return json(res, 400, {});
+    const target = item ?? { id: body.id, name: body.item.name, bagKg: body.item.bagKg, dailyUse: 0, balance: 0 };
+    if (!item) inventory.items.push(target);
+    target.balance += body.quantity;
+    inventory.entries.set(body.id, { id: body.id, day: body.localDate, kind: 'received', at:new Date().toISOString(), name: target.name, kg: body.quantity, actor: 'علی رضایی' });
+    return json(res, 201, { id: body.id });
+  }
+  if (url === inventoryPath) return json(res, 200, {
+    asOf: new Date().toISOString(), day: dayAt(Date.now()), items: inventory.items, movements: Array.from(inventory.entries.values()).reverse(),
+  });
+  if (/^\/me\/farms\/[^/]+\/morning(?:\?|$)/.test(url)) {
+    const sample = url.split('?')[0] === '/me/farms/' + farm + '/morning';
     return json(res, 200, {
       day: dayAt(Date.now()),
       timeZone: 'Asia/Tehran',
       threshold: 4,
+      criticalSteps: sample ? ['هواده‌های این استخر را روشن کنید.', 'غذای وعده بعد را نگه دارید.', 'بعد از ۳۰ دقیقه دوباره اندازه بگیرید.'] : [],
       schedule: sample
         ? [
             { title: 'اکسیژن و دمای صبح', time: '06:00' },
@@ -53,6 +98,13 @@ async function fixture(req, res, url) {
             { title: 'تلفات و تعویض آب' },
           ]
         : [],
+      recentMeals: sample ? inventory.meals : [],
+      activityCount:sample ? inventory.receipts.size + Array.from(inventory.entries.values()).filter(e=>e.kind==='received').length : 0,
+      directory: (sample ? [1, 2, 3, 4, 5, 6, 7, 8] : []).map(n => ({
+        id: ids(10 + n), label: String(n), cycleId: n === 7 ? null : ids(20 + n),
+        stockedOn: n === 7 ? null : dayAt(Date.now() - 44 * 86400000), meals: 0,
+        mortalities: null, sample: null, morning: null,
+      })),
       ponds: (sample ? [1, 2, 3, 4, 5, 6, 8] : []).map((n) => ({
         id: ids(10 + n),
         cycleId: ids(20 + n),
@@ -70,11 +122,26 @@ async function fixture(req, res, url) {
       next: 0,
       hasMore: false,
     });
+  const notice = /^\/me\/farms\/([^/]+)\/oxygen-alerts\/([^/]+)$/.exec(url);
+  if (notice && notice[1] === farm) return json(res, 200, { id: notice[2], receivedAt: new Date().toISOString() });
   if (url === '/sync/push') {
+    const { receipts } = inventory;
     const results = body.ops.map((op) => {
       if (receipts.has(op.opId)) return { ...receipts.get(op.opId), repeated: true };
       const value = { opId: op.opId, status: 'applied', seq: receipts.size + 1, version: 1 };
+      if (body.farmId === farm && op.entity === 'feedings' && op.kind === 'create') {
+        const data = op.data;
+        const item = inventory.items.find(i => i.id === data.feedItemId);
+        if (item) {
+          item.balance -= data.feedKg;
+          inventory.entries.set(op.recordId, { id: op.recordId, day: data.localDate, kind: 'consumed',
+            name: item.name, kg: -data.feedKg, actor: 'علی رضایی' });
+        }
+        inventory.meals.push({ cycleId: data.cycleId, meal: data.meal, day: data.localDate, kg: data.feedKg,
+          itemId: data.feedItemId ?? null, skipReason: data.skipReason ?? null, occurredAt: op.occurredAt });
+      }
       receipts.set(op.opId, value);
+      if(op.kind==='create')inventory.dayRecords.set(op.opId,{...op,farmId:body.farmId});
       return value;
     });
     return json(res, 200, { protocol: 1, epoch: ids(40), results });
@@ -87,13 +154,21 @@ const mime = {
   '.js': 'application/javascript',
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf',
-  '.png': 'image/png',
+  '.svg': 'image/svg+xml', '.png': 'image/png',
   '.wasm': 'application/wasm',
   '.ico': 'image/x-icon',
   '.json': 'application/json',
 };
 function preview(dist, port) {
   const root = path.resolve(dist);
+  const inventory = {
+    closures:new Map(), dayRecords:new Map(),
+    items: [
+      { id: ids(200), name: 'خوراک پرورش، دانه ۲', bagKg: 25, balance: 1240, dailyUse: 205 },
+      { id: ids(201), name: 'خوراک پرورش، دانه ۳', bagKg: 25, balance: 2050, dailyUse: 185 },
+      { id: ids(202), name: 'خوراک آغازین', bagKg: 25, balance: -35, dailyUse: 0 },
+    ], entries: new Map(), receipts: new Map(), meals: [],
+  };
   if (!fs.existsSync(path.join(root, 'index.html')))
     throw new Error('Export the Expo web build before starting the preview');
   const server = http.createServer(async (req, res) => {
@@ -105,7 +180,7 @@ function preview(dist, port) {
       }
       const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
       if (name.startsWith('/api/')) {
-        await fixture(req, res, name.slice(4));
+        await fixture(req, res, name.slice(4), inventory);
         return;
       }
       let file = path.resolve(root, '.' + name);

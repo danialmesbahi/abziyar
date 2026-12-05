@@ -23,12 +23,34 @@ export type Pond = {
   } | null;
 };
 export type Context = {
+  activityCount?:number;
+  criticalSteps?: string[] | null;
+  province?: string | null;
+  county?: string | null;
+  slot?: 'morning' | 'evening';
   epoch?: string;
   day: string;
   timeZone: string;
   threshold: number | null;
   ponds: Pond[];
+  directory?: DirectoryPond[];
+  recentMeals?: {cycleId:string;meal:number;day:string;kg:number;itemId:string|null;skipReason:string|null;occurredAt:string}[];
   schedule?: { title: string; time?: string }[];
+};
+export type DirectoryPond = {
+  type?: 'earthen' | 'lined' | 'nursery' | 'reservoir';
+  areaM2?: number | null;
+  depthM?: number | null;
+  id: string;
+  label: string;
+  cycleId: string | null;
+  stockedOn: string | null;
+  threshold?: number | null;
+  meals: number | null;
+  feedKg?: number | null;
+  mortalities: number | null;
+  sample: { day: string; weight: number } | null;
+  morning: { oxygen: number | null; temp: number | null; skipped: string | null; actionAt: string | null; occurredAt?: string; submittedAt?: string | null; receivedAt?: string } | null;
 };
 export type Field = 'oxygen' | 'temp';
 export type Confirmation = { at: string; value: number; previous: number | null };
@@ -54,6 +76,9 @@ export type Row = {
   receiptEpoch?: string;
 };
 export type Round = {
+  notices?: import('./critical-delivery').CriticalNotice[];
+  rejectedHistory?: { pondId: string; row: Row }[];
+  slot?: 'morning' | 'evening';
   id: string;
   day: string;
   revision: number;
@@ -110,10 +135,11 @@ export function inspect(form: Form, pond: Pond) {
     const low = field === 'oxygen' ? 0 : 5;
     const high = field === 'oxygen' ? 20 : 45;
     if (!Number.isFinite(value) || value < low || value > high) {
-      errors[field] =
-        field === 'oxygen'
-          ? 'عدد ۰ تا ۲۰ با حداکثر یک رقم اعشار وارد کنید.'
-          : 'عدد ۵ تا ۴۵ با حداکثر یک رقم اعشار وارد کنید.';
+      const name = field === 'oxygen' ? 'اکسیژن' : 'دما';
+      if (!form[field].trim()) errors[field] = field === 'oxygen' ? 'اکسیژن محلول را بزنید.' : 'دمای آب را بزنید.';
+      else if (value < low) errors[field] = name + (field === 'oxygen' ? ' کمتر از ۰' : ' کمتر از ۵') + ' نمی‌شود. عدد را دوباره بزنید.';
+      else if (value > high) errors[field] = name + (field === 'oxygen' ? ' بیشتر از ۲۰' : ' بیشتر از ۴۵') + ' نمی‌شود. عدد را دوباره بزنید.';
+      else errors[field] = 'عدد را با حداکثر یک رقم اعشار وارد کنید.';
       continue;
     }
     const previous = pond.previous?.[field] ?? null;
@@ -154,7 +180,7 @@ export function operation(row: Row, pond: Pond, round: Round, now: string, id: (
       ...data,
       pondId: pond.id,
       cycleId: pond.cycleId,
-      slot: 'morning',
+      slot: round.slot ?? 'morning',
       localDate: round.day,
       roundId: round.id,
       submittedAt: now,

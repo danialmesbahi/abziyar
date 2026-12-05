@@ -1,5 +1,8 @@
 const KEY = 'abziyar.session';
 const LOCAL = 'abziyar.remember';
+export function browserRemembered() {
+  return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(LOCAL) === 'yes';
+}
 export function rememberBrowser(remember: boolean) {
   if (remember) sessionStorage.setItem(LOCAL, 'yes');
   else sessionStorage.removeItem(LOCAL);

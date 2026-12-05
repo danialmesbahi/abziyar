@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
-import { View, useWindowDimensions } from 'react-native';
-import { AzText, Card, Screen } from '@abziyar/ui';
+import { type ReactNode, useState } from 'react';
+import { browserRemembered, rememberBrowser } from '@/utils/token-store';
+import { Platform, View, useWindowDimensions } from 'react-native';
+import { AzText, Card, Screen, Switch, useAz } from '@abziyar/ui';
 import { Logo } from './logo';
 
 export function AuthFrame({
@@ -13,7 +14,12 @@ export function AuthFrame({
   top?: ReactNode;
 }) {
   const desktop = useWindowDimensions().width >= 840;
-  const mark = logo && <Logo size={desktop ? 64 : 72} />;
+  const { shadow } = useAz();
+  const mark = logo && (
+    <View style={{ alignSelf: 'center', borderRadius: desktop ? 16 : 18, boxShadow: shadow['2'] }}>
+      <Logo size={desktop ? 64 : 72} />
+    </View>
+  );
   return (
     <Screen
       gradientHeight={desktop ? 260 : 300}
@@ -39,5 +45,23 @@ export function AuthFrame({
         </View>
       )}
     </Screen>
+  );
+}
+
+export function RememberBrowser() {
+  const [remember, setRemember] = useState(browserRemembered);
+  if (Platform.OS !== 'web') return null;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <Switch
+        label="این مرورگر را به خاطر بسپار"
+        value={remember}
+        onValueChange={(choice) => {
+          rememberBrowser(choice);
+          setRemember(choice);
+        }}
+      />
+      <AzText>این مرورگر را به خاطر بسپار</AzText>
+    </View>
   );
 }

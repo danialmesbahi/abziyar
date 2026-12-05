@@ -1,16 +1,17 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { Blur, useGlassMode } from './Blur';
-import { shadowList, splitShadow } from './shadow';
+import { splitShadow } from './shadow';
+import { GlassRim } from './GlassRim';
 
 export interface GlassProps {
   children?: ReactNode;
   /** Corner radius; glass controls are capsules or circles. */
   radius: number;
-  /** `regular` = nav buttons, tab bar, rail (blur 14). `thick` = sheets, menus, toast (blur 30 / 24). */
-  material?: 'regular' | 'thick' | 'toast';
+  /** Regular controls use a 14px blur, sidebars and toasts 24px, sheets and menus 30px. */
+  material?: 'regular' | 'thick' | 'toast' | 'sidebar';
   /** Draws the light rim (iOS 26 refraction edge). Default true for regular glass. */
   rim?: boolean;
   /** Replaces the glass fill, e.g. a selected state. */
@@ -39,14 +40,35 @@ export function Glass({
   const { c, shadow, isNight } = useAz();
   const mode = useGlassMode();
   const thick = material !== 'regular';
-  const { drop, inset } = splitShadow(mode === 'opaque' ? shadow['2'] : thick ? shadow['3'] : shadow.glass);
+  const sidebarShadow = isNight
+    ? 'inset 0 1px 0 rgba(255,255,255,.16), inset 0 0 0 1px rgba(255,255,255,.08), 0 10px 30px rgba(0,0,0,.50)'
+    : 'inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.55), 0 10px 30px rgba(11,40,60,.16)';
+  const materialShadow = material === 'sidebar' ? sidebarShadow : thick ? shadow['3'] : shadow.glass;
+  const { drop, inset } = splitShadow(mode === 'opaque' ? shadow['2'] : materialShadow);
   const showRim = mode === 'blur' && (rim ?? !thick);
   const lift = mode === 'system' ? undefined : drop || undefined;
   const bg =
     mode === 'opaque'
       ? c.raised
       : (fill ?? (mode === 'system' ? 'transparent' : thick ? c.glassThick : c.glass));
-  const blurRadius = material === 'toast' ? 24 : thick ? 30 : size.glassBlur;
+  const blurRadius = material === 'toast' || material === 'sidebar' ? 24 : thick ? 30 : size.glassBlur;
+  if (Platform.OS === 'web') {
+    // The backdrop filter, fill and inset shadows share one compositing layer in the artboards.
+    const filter = mode === 'blur' ? `blur(${blurRadius}px) saturate(${blurRadius >= 24 ? 180 : 190}%)` : undefined;
+    const surface = {
+      borderRadius: radius,
+      backgroundColor: bg,
+      boxShadow: mode === 'opaque' ? shadow['2'] : materialShadow,
+      backdropFilter: filter,
+      WebkitBackdropFilter: filter,
+    };
+    return (
+      <View pointerEvents={pointerEvents} style={[surface, style]}>
+        <View style={[{ borderRadius: radius }, contentStyle]}>{children}</View>
+        {showRim && <GlassRim first={c.glassRim1} last={c.glassRim2} radius={radius} />}
+      </View>
+    );
+  }
   return (
     <View pointerEvents={pointerEvents} style={[{ borderRadius: radius, boxShadow: lift }, style]}>
       <View
@@ -63,14 +85,11 @@ export function Glass({
           StyleSheet.absoluteFill,
           {
             borderRadius: radius,
-            boxShadow: shadowList(
-              mode !== 'system' && inset,
-              showRim && `inset 1px 1px 0 0 ${c.glassRim1}`,
-              showRim && `inset -1px -1px 0 0 ${c.glassRim2}`,
-            ),
+            boxShadow: mode !== 'system' && inset ? inset : undefined,
           },
         ]}
       />
+      {showRim && <GlassRim first={c.glassRim1} last={c.glassRim2} radius={radius} />}
     </View>
   );
 }

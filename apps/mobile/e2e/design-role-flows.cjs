@@ -1,0 +1,111 @@
+const assert = require('node:assert/strict');
+
+async function captureRole(page, persona, wide, shot) {
+  const button = name => page.getByRole('button', { name, exact: true });
+  const tab = name => page.getByRole('tab', { name, exact: true });
+  const text = name => page.getByText(name, { exact: true });
+  if (persona === 'owner-empty') {
+    await text('هنوز ثبتی از امروز نرسیده است').waitFor();
+    await shot('phone-owner-empty');
+    return;
+  }
+  if (persona === 'owner') {
+    await text('استخر ۳').first().waitFor();
+    await shot(wide ? 'desktop-owner-today' : 'phone-owner-today');
+    await text('استخر ۳').first().click();
+    await text('وضعیت دوره').waitFor();
+    await shot(wide ? 'desktop-owner-pond' : 'phone-owner-pond');
+    await (wide ? button('انبار') : tab('انبار')).click();
+    await text('خوراک آغازین').first().waitFor();
+    await shot(wide ? 'desktop-owner-stock' : 'phone-owner-stock');
+    for (const [label, landmark, name] of [
+      ['کارکنان و گوشی‌ها', 'امیر نادری', 'owner-staff'],
+      ['هشدارها', 'استخر ۳ | اکسیژن بحرانی', 'owner-alerts'],
+      ['مزرعه و استخرها', 'استخرها | ۷ فعال از ۸', 'owner-farm'],
+    ]) {
+      if (!wide) await tab('بیشتر').click();
+      await (wide ? button(label) : text(label)).click();
+      await text(landmark).first().waitFor();
+      await shot((wide ? 'desktop-' : 'phone-') + name);
+    }
+    return;
+  }
+  await text('خوراک آغازین').first().waitFor();
+  if (!wide) {
+    assert.equal(await page.getByRole('tab').count(), 2);
+    await shot('phone-storekeeper');
+  }
+  await button('ورود خوراک').click();
+  await page.getByRole('radio', { name: /خوراک پرورش، دانه ۳/ }).click();
+  const bags = page.getByRole('textbox', { name: /تعداد کیسه/ });
+  await bags.fill('80');
+  await text('جمع | ۲٬۰۰۰ کیلوگرم').waitFor();
+  await shot(wide ? 'desktop-receive-bags' : 'phone-receive-bags');
+  // v19 includes a bag board and defines kg as an alternate unit in its interaction notes.
+  await tab('کیلوگرم').click();
+  const kilograms = page.getByRole('textbox', { name: /مقدار خوراک/ });
+  await kilograms.fill('2000');
+  await text('جمع | ۲٬۰۰۰ کیلوگرم').waitFor();
+  assert.equal(await bags.count(), 0);
+  await shot(wide ? 'desktop-receive-kg' : 'phone-receive-kg');
+  await button('انصراف').click();
+  await button('شمارش و اصلاح موجودی').click();
+  await page.getByRole('textbox', { name: /شمارش واقعی/ }).fill('1200');
+  await page.getByRole('textbox', { name: 'دلیل', exact: true }).fill('کیسه پاره');
+  await button('ثبت اصلاح').waitFor();
+  await shot(wide ? 'desktop-store-count' : 'phone-store-count');
+}
+
+async function captureMeal(page, shot) {
+  const text = name => page.getByText(name, { exact: true });
+  const button = name => page.getByRole('button', { name, exact: true });
+  const amount = page.getByRole('textbox', { name: /مقدار غذا/ });
+  const save = button('ذخیره و استخر بعدی');
+  const setTime = (minute) => page.clock.setSystemTime(new Date('2026-10-28T11:' + minute + ':00+03:30'));
+  const feed = () => page.getByRole('button', { name: /^خوراک / }).click();
+  await setTime('04');
+  await text('وعده ۲').click();
+  await amount.fill('6');
+  await shot('phone-meal-entry');
+  await save.click();
+  await text('استخر ۲').waitFor();
+  await setTime('06');
+  await amount.fill('6');
+  await feed();
+  await shot('phone-meal-feed');
+  await page.getByRole('radio', { name: /خوراک پرورش، دانه ۳/ }).click();
+  await amount.fill('6.5');
+  await save.click();
+  await text('استخر ۳').waitFor();
+  await setTime('08');
+  await amount.fill('6');
+  await button('غذا داده نشد').click();
+  await text('اکسیژن پایین است').click();
+  await shot('phone-meal-skip');
+  await button('ثبت دلیل').click();
+  for (const pond of ['۴', '۵']) {
+    await text('استخر ' + pond).waitFor();
+    await amount.fill('5');
+    await save.click();
+  }
+  await text('استخر ۶').waitFor();
+  await setTime('15');
+  await feed();
+  await page.getByRole('radio', { name: /خوراک آغازین/ }).click();
+  await amount.fill('7.5');
+  await shot('phone-meal-negative');
+  await page.setViewportSize({ width: 1440, height: 860 });
+  await page.getByRole('textbox', { name: /مقدار استخر ۶/ }).focus();
+  await shot('desktop-meal');
+  await page.setViewportSize({ width: 393, height: 798 });
+  await save.click();
+  await text('استخر ۸').waitFor();
+  await amount.fill('4.5');
+  await button('ذخیره و بازبینی').click();
+  await setTime('22');
+  await text('جمع این وعده').waitFor();
+  await page.getByText(/۳۴٫۵ کیلوگرم/).first().waitFor();
+  await shot('phone-meal-review');
+}
+
+module.exports = { captureRole, captureMeal };

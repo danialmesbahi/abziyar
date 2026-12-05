@@ -9,6 +9,7 @@ import { farmClock, type Context, type Form, type Round } from './model';
 import { readLegacy } from './legacy';
 import { importDraft } from './import-draft';
 import { needsReceipt, sendPending, withReceipts } from './delivery';
+import { applyNoticeReceipt, pendingNotices, type CriticalNotice } from './critical-delivery';
 import { keys, read, write } from './storage';
 
 export const newId = () =>
@@ -16,7 +17,7 @@ export const newId = () =>
     getRandomValues(b);
   });
 type Loaded = { key: string; liveEpoch?: string; context: Context; round: Round };
-export function useRound(user: string, farm: string, requestedDay: string | null) {
+export function useRound(user: string, farm: string, requestedDay: string | null, slot: 'morning' | 'evening' = 'morning') {
   const { authed } = useSession();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [problem, setProblem] = useState<{
@@ -42,7 +43,9 @@ export function useRound(user: string, farm: string, requestedDay: string | null
   const [otherDays, setOtherDays] = useState<string[]>([]);
   const [today, setToday] = useState('');
   const [unsaved, setUnsaved] = useState<Record<string, Form>>({});
-  const scope = 'round:' + user + ':' + farm;
+  const farmScope = 'round:' + user + ':' + farm;
+  const scope = slot === 'morning' ? farmScope : farmScope + ':evening';
+  const [otherSlotSaved, setOtherSlotSaved] = useState(false);
   useEffect(() => {
     let alive = true;
     current.current = null;
@@ -54,18 +57,21 @@ export function useRound(user: string, farm: string, requestedDay: string | null
     async function load() {
       let context: Context;
       try {
-        context = await authed<Context>('/me/farms/' + farm + '/morning');
+        const response = await authed<Context>('/me/farms/' + farm + '/morning' + (slot === 'evening' ? '?slot=evening' : ''));
+        context = { ...response, slot };
         await write(scope + ':context', context);
       } catch (e) {
         if (!(e instanceof ApiError && e.status === 0) || Platform.OS === 'web') throw e;
-        const cached = await read<Context>(scope + ':context');
+        const cached = await read<Context>(scope + ':context') ?? await read<Context>(farmScope + ':context');
         if (!cached) throw e;
         const day = farmClock(cached.timeZone).day;
-        context = { ...cached, day, schedule: cached.day === day ? cached.schedule : [] };
+        context = { ...cached, slot, day, schedule: cached.day === day ? cached.schedule : [], directory: cached.day === day ? cached.directory : undefined, activityCount: cached.day===day ? cached.activityCount : undefined };
       }
       const liveDay = context.day;
       const liveEpoch = context.epoch;
-      const dates = (await keys(scope + ':'))
+      const storedKeys = await keys(farmScope + ':');
+      const dates = storedKeys
+        .filter(k => k.startsWith(scope + ':'))
         .map((k) => k.slice(scope.length + 1))
         .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
       const day = requestedDay && dates.includes(requestedDay) ? requestedDay : liveDay;
@@ -73,6 +79,7 @@ export function useRound(user: string, farm: string, requestedDay: string | null
       const existing = await read<Round>(key);
       if (day !== liveDay && existing?.context) context = existing.context;
       const round: Round = existing ?? {
+        slot,
         id: newId(),
         day: context.day,
         current: context.ponds[0]?.id ?? null,
@@ -80,7 +87,7 @@ export function useRound(user: string, farm: string, requestedDay: string | null
         scratch: {},
         revision: 0,
       };
-      if (!existing) {
+      if (!existing && slot === 'morning') {
         const prior = await readLegacy(user, farm, context.day);
         if (prior) {
           importDraft(prior, context, round);
@@ -89,6 +96,7 @@ export function useRound(user: string, farm: string, requestedDay: string | null
         }
       }
       if (!alive) return;
+      setOtherSlotSaved(storedKeys.some(k => /:\d{4}-\d{2}-\d{2}$/.test(k) && k !== key));
       setToday(liveDay);
       setOtherDays(dates.filter((d) => d !== liveDay));
       current.current = { key, context, liveEpoch, round };
@@ -105,7 +113,7 @@ export function useRound(user: string, farm: string, requestedDay: string | null
       alive = false;
       current.current = null;
     };
-  }, [authed, user, farm, scope, attempt, requestedDay]);
+  }, [authed, user, farm, scope, farmScope, slot, attempt, requestedDay]);
 
   const timeZone = loaded?.context.timeZone;
   useEffect(() => {
@@ -142,15 +150,16 @@ export function useRound(user: string, farm: string, requestedDay: string | null
     queue.current = task.catch((e) => {
       if (current.current?.key === target)
         setProblem(
-          e.message === 'draft_changed'
+          e?.message === 'draft_changed'
             ? {
                 kind: 'conflict',
                 message: 'نسخه تازه‌تری در پنجره دیگر ذخیره شده است. دور را دوباره باز کنید.',
               }
             : {
                 kind: 'storage',
-                message:
-                  'ذخیره روی دستگاه انجام نشد. فضای دستگاه را بررسی کنید و دوباره بزنید. عددها در همین صفحه مانده‌اند.',
+                message: e?.name === 'QuotaExceededError' || /SQLITE_FULL|database or disk is full/i.test(String(e?.message))
+                  ? 'حافظه دستگاه پر است. فضا آزاد کنید و دوباره بزنید. عددها پاک نمی‌شوند.'
+                  : 'فضای دستگاه را بررسی کنید و دوباره بزنید. عددها در همین صفحه مانده‌اند.',
               },
         );
     });
@@ -181,15 +190,34 @@ export function useRound(user: string, farm: string, requestedDay: string | null
     setBusy(true);
     const push = (body: PushRequest) => authed<PushResponse>('/sync/push', { body });
     try {
+      const sendNotices = async (round: Round, update: (fn: (round: Round) => Round) => Promise<void>) => {
+        for (const notice of pendingNotices(round, base.liveEpoch)) {
+          const { id, pondId, occurredAt, oxygen, threshold, actionAt, closedAt }: CriticalNotice = notice;
+          const receipt = await authed<{ id: string; receivedAt: string }>('/me/farms/' + farm + '/oxygen-alerts/' + id,
+            { method: 'PUT', body: { pondId, occurredAt, oxygen, threshold, actionAt, closedAt } });
+          if (receipt.id !== id || !Number.isFinite(Date.parse(receipt.receivedAt))) throw new Error('missing_alert_receipt');
+          if (current.current?.key !== base.key) throw new Error('scope_changed');
+          await update(r => applyNoticeReceipt(r, notice, receipt.receivedAt, base.liveEpoch));
+        }
+      };
+      // An action may be persisted while its initial alert is in flight.
+      while (current.current?.key === base.key && pendingNotices(current.current.round, base.liveEpoch).length)
+        await sendNotices(current.current.round, change);
       await sendPending(farm, base.round, base.liveEpoch, push, async (results, epoch) => {
         if (current.current?.key !== base.key) throw new Error('scope_changed');
         await change((r) => withReceipts(r, results, epoch));
       });
       // Recover queued operations from earlier farm days after the device reconnects.
-      for (const key of await keys(scope + ':')) {
+      for (const key of await keys(farmScope + ':')) {
         if (key === base.key || !/:[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(key)) continue;
         let old = await read<Round>(key);
-        if (!old?.submitted) continue;
+        if (!old) continue;
+        await sendNotices(old, async (apply) => {
+          const next = { ...apply(old!), revision: old!.revision + 1 };
+          await write(key, next, old!.revision);
+          old = next;
+        });
+        if (!old.submitted) continue;
         await sendPending(farm, old, base.liveEpoch, push, async (results, epoch) => {
           const next = { ...withReceipts(old!, results, epoch), revision: old!.revision + 1 };
           await write(key, next, old!.revision);
@@ -206,12 +234,12 @@ export function useRound(user: string, farm: string, requestedDay: string | null
       sending.current = false;
       setBusy(false);
     }
-  }, [authed, change, farm, scope]);
+  }, [authed, change, farm, farmScope]);
   const waiting =
-    !!loaded && Object.values(loaded.round.rows).some((r) => needsReceipt(r, loaded.liveEpoch));
+    !!loaded && (pendingNotices(loaded.round, loaded.liveEpoch).length > 0 || Object.values(loaded.round.rows).some((r) => needsReceipt(r, loaded.liveEpoch)));
   const loadedKey = loaded?.key;
   useEffect(() => {
-    if (!connected || !loadedKey || (!waiting && !otherDays.length)) return;
+    if (!connected || !loadedKey || (!waiting && !otherSlotSaved)) return;
     void send();
     const timer = setInterval(() => void send(), 60_000);
     const sub = AppState.addEventListener('change', (state) => {
@@ -221,7 +249,7 @@ export function useRound(user: string, farm: string, requestedDay: string | null
       clearInterval(timer);
       sub.remove();
     };
-  }, [send, waiting, otherDays, loadedKey, connected]);
+  }, [send, waiting, otherSlotSaved, loadedKey, connected]);
   return {
     loaded,
     error: problem?.message,

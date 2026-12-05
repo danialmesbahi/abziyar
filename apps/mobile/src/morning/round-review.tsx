@@ -1,9 +1,11 @@
-import { AzText, StatusPill, faDigits, formatNumber, useAz } from '@abziyar/ui';
-import { Pressable, View, type ViewStyle } from 'react-native';
+import { AzText, Button, MotionModal, StatusPill, faDigits, formatNumber, useAz } from '@abziyar/ui';
+import type { ReactNode } from 'react';
+import { Pressable, ScrollView, View, type ViewStyle } from 'react-native';
 import { needsReceipt } from './delivery';
 import { reading, reasonLabel, type Pond, type Round } from './model';
 
 const rejection = {
+  day_closed: 'ثبت این روز بسته شده است.',
   invalid_data: 'اطلاعات ردیف معتبر نیست.',
   not_allowed: 'اجازه ثبت ندارید.',
   not_found: 'ثبت پیدا نشد.',
@@ -30,12 +32,14 @@ export function RoundReview({
   epoch,
   timeZone,
   onSelect,
+  allowLate = false,
 }: {
   ponds: Pond[];
   round: Round;
   epoch?: string;
   timeZone: string;
   onSelect: (pond: Pond) => void;
+  allowLate?: boolean;
 }) {
   const { c, shadow } = useAz();
   const time = (instant: string) =>
@@ -63,15 +67,17 @@ export function RoundReview({
       {ponds.map((pond) => {
         const row = round.rows[pond.id],
           form = row?.form;
-        const editable = !round.submitted || row?.receipt?.status === 'rejected';
+        const editable = !round.submitted || row?.receipt?.status === 'rejected' || (!row && allowLate);
         const status = !row
           ? 'مانده'
           : row.op
             ? needsReceipt(row, epoch)
               ? 'در انتظار رسید'
               : row.receipt?.status === 'applied'
-                ? 'رسید'
-                : 'نیاز به اصلاح'
+                ? form?.reason
+                  ? 'ثبت شد | اندازه‌گیری نشد'
+                  : 'ثبت شد'
+                : 'پذیرفته نشد'
             : form?.reason
               ? 'اندازه‌گیری نشد'
               : 'وارد شد';
@@ -109,7 +115,7 @@ export function RoundReview({
                 >
                   <AzText variant="subhead">{v}</AzText>
                   {i === 1 && row?.critical && <StatusPill tone="crit" label="بحرانی" />}
-                  {i === 1 && !!Object.keys(form?.confirmed ?? {}).length && (
+                  {((i === 1 && !!form?.confirmed.oxygen) || (i === 2 && !!form?.confirmed.temp)) && (
                     <StatusPill tone="warn" label="غیرعادی" />
                   )}
                 </View>
@@ -117,7 +123,7 @@ export function RoundReview({
             </View>
             {row?.critical && (
               <AzText variant="footnote" color="crit" weight={700}>
-                بحرانی{row.actionAt ? ' | هواده روشن شد ' + time(row.actionAt) : ''}
+                {row.actionAt ? 'هواده روشن شد ' + time(row.actionAt) : 'اقدام هنوز ثبت نشده'}
               </AzText>
             )}
             {form?.reason && (
@@ -127,13 +133,13 @@ export function RoundReview({
             )}
             {Object.entries(form?.confirmed ?? {}).map(([field, value]) => (
               <AzText key={field} variant="footnote" color="warn">
-                {'غیرعادی | تأیید ' +
-                  (field === 'oxygen' ? 'اکسیژن' : 'دما') +
-                  ' ' +
-                  formatNumber(value.value) +
-                  (value.previous == null ? '' : ' | قبلی ' + formatNumber(value.previous)) +
-                  ' | ' +
-                  time(value.at)}
+                {(Object.keys(form?.confirmed ?? {}).length > 1
+                  ? field === 'oxygen'
+                    ? 'اکسیژن | '
+                    : 'دما | '
+                  : '') +
+                  (value.previous == null ? '' : 'قبلی ' + formatNumber(value.previous) + ' | ') +
+                  'با «درست است» پذیرفته شد'}
               </AzText>
             ))}
             {row?.receipt?.status === 'rejected' && (
@@ -145,5 +151,37 @@ export function RoundReview({
         );
       })}
     </View>
+  );
+}
+
+export function ReviewFrame({
+  dialog,
+  title,
+  onClose,
+  children,
+}: {
+  dialog: boolean;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const { c, shadow } = useAz();
+  if (!dialog) return <>{children}</>;
+  return (
+    <MotionModal visible maxWidth={640} onClose={onClose}>
+      <ScrollView
+        testID="desktop-round-review"
+        style={{ backgroundColor: c.raised, borderRadius: 24, boxShadow: shadow['3'], flexShrink: 1 }}
+        contentContainerStyle={{ padding: 24, gap: 12 }}
+      >
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <AzText variant="dTitle2" accessibilityRole="header">
+            {title}
+          </AzText>
+          <Button size="desk" kind="plain" label="بستن" onPress={onClose} />
+        </View>
+        {children}
+      </ScrollView>
+    </MotionModal>
   );
 }

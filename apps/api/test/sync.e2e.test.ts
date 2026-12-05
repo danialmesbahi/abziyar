@@ -93,6 +93,16 @@ afterAll(async () => {
 });
 
 describe('push and pull', () => {
+  it('limits the farm staff directory and sync receipts to the active owner', async () => {
+    const path = '/me/farms/' + farmF + '/staff';
+    const result = await http().get(path).auth(ownerToken, { type: 'bearer' }).expect(200);
+    expect(result.body.map((m: { mobile: string }) => m.mobile).sort())
+      .toEqual(['+989123330001', '+989123330002']);
+    expect(result.body.every((m: { lastReceivedAt: string | null }) => m.lastReceivedAt === null)).toBe(true);
+    await http().get(path).auth(expertToken, { type: 'bearer' }).expect(403);
+    await http().get(path).auth(otherToken, { type: 'bearer' }).expect(403);
+  });
+
   it('the owner starts a cycle and the expert records the morning round', async () => {
     cycle1 = uuidv7();
     const c = await push(ownerToken, farmF, [
@@ -321,4 +331,86 @@ it('pins the accepted farm day, author and submission time for subsequent round 
   const c = await push(ownerToken,farmF,[{...row,opId:uuidv7(),recordId:uuidv7()}]).expect(200);
   expect(c.body.results[0]).toMatchObject({reason:'round_mismatch'});
   await http().get('/me/farms/' + farmF + '/morning').set('authorization','Bearer ' + otherToken).expect(403);
+});
+
+it('delivers an independent oxygen alert before submission, merging retries without undoing action or correction', async () => {
+  const path = '/me/farms/' + farmF;
+  const id = uuidv7();
+  const url = path + '/oxygen-alerts/' + id;
+  const entered = new Date(Date.now() - 60000).toISOString();
+  const acted = new Date(Date.now() - 30000).toISOString();
+  const closed = new Date().toISOString();
+  const body = { pondId: pond1, occurredAt: entered, oxygen: 2.8, threshold: 4 };
+  const write = (token: string, data: object) => http().put(url).auth(token, { type: 'bearer' }).send(data);
+  await http().put(path + '/critical-steps').auth(expertToken, { type: 'bearer' }).send({steps:['تست']}).expect(403);
+  await http().put(path + '/critical-steps').auth(ownerToken, { type: 'bearer' }).send({steps:['گام تأییدشده']}).expect(200);
+  const form = await http().get(path + '/morning').auth(expertToken, { type: 'bearer' }).expect(200);
+  expect(form.body.criticalSteps).toEqual(['گام تأییدشده']);
+  await write(otherToken, body).expect(403);
+  await write(expertToken, body).expect(200);
+  const first = await http().get(path + '/oxygen-alerts').auth(ownerToken, { type: 'bearer' }).expect(200);
+  expect(first.body.find((a: {id: string}) => a.id === id)).toMatchObject({ oxygen: 2.8, actionAt: null, closedAt: null });
+  await Promise.all([write(expertToken, {...body, actionAt: acted}).expect(200), write(expertToken, body).expect(200)]);
+  await write(expertToken, {...body, closedAt: closed}).expect(200);
+  await write(expertToken, body).expect(200);
+  await write(expertToken, {...body, oxygen: 2.5}).expect(409);
+  await http().get(path + '/oxygen-alerts').auth(otherToken, { type: 'bearer' }).expect(403);
+  const delivered = await http().get(path + '/oxygen-alerts').auth(ownerToken, { type: 'bearer' }).expect(200);
+  expect(delivered.body.filter((a: {id: string}) => a.id === id)).toEqual([expect.objectContaining({ actionAt: acted, closedAt: closed })]);
+});
+
+describe('feed store and recorded meals', () => {
+  it('counts a delivery or meal once, includes negative stock, and detects a stale recount', async () => {
+    const path='/me/farms/'+farmF+'/inventory';
+    const get=(token:string)=>http().get(path).set('Authorization','Bearer '+token);
+    const add=(token:string,body:object)=>http().post(path+'/entries').set('Authorization','Bearer '+token).send(body);
+    const {body:initial}=await get(expertToken).expect(200);
+    const delivery={id:uuidv7(),item:{name:'خوراک آزمایش',bagKg:25},kind:'received',quantity:20,localDate:initial.day};
+    await add(expertToken,delivery).expect(201);
+    await add(expertToken,delivery).expect(201);
+    await add(expertToken,{...delivery,quantity:21}).expect(409);
+    await get(otherToken).expect(403);
+    const {body:result}=await get(ownerToken).expect(200);
+    const item=result.items.find((i:{name:string})=>i.name===delivery.item.name);
+    expect(item.balance).toBe(20);
+    const op=create('feedings',{...day(),meal:12,feedKg:25,feedItemId:item.id});
+    expect((await push(expertToken,farmF,[op])).body.results[0].status).toBe('applied');
+    expect((await push(expertToken,farmF,[op])).body.results[0].repeated).toBe(true);
+    expect((await get(ownerToken)).body.items.find((i:{id:string})=>i.id===item.id).balance).toBe(-5);
+    const keeper=await upsertUserByMobile(db,'+989123330008');
+    await admin.query("insert into memberships(farm_id,user_id,role) values($1,$2,'storekeeper')",[farmF,keeper]);
+    const keeperToken=await signIn('+989123330008');
+    const count={id:uuidv7(),localDate:initial.day,item:{id:item.id},kind:'counted',quantity:10,reason:'شمارش واقعی',expectedBalance:0};
+    await add(expertToken,count).expect(403);
+    await add(keeperToken,count).expect(409);
+    await add(keeperToken,{...count,expectedBalance:-5}).expect(201);
+    expect((await get(keeperToken)).body.items.find((i:{id:string})=>i.id===item.id).balance).toBe(10);
+  });
+});
+
+it('closes the farm day once with omissions, accepts queued work, and locks new expert entries', async () => {
+  const now=new Date();
+  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tehran'}).format(now);
+  const url='/me/farms/'+farmF+'/days/'+day;
+  const before=await http().get(url).auth(expertToken,{type:'bearer'}).expect(200);
+  expect(before.body.closure).toBeNull();
+  expect(before.body.rows.find((r:{task:string})=>r.task==='mortality').missing).toContain(pond1);
+  await http().get(url).auth(otherToken,{type:'bearer'}).expect(403);
+  const at=now.toISOString();
+  const mortality={opId:uuidv7(),recordId:uuidv7(),kind:'create',entity:'mortalities',occurredAt:at,data:{pondId:pond1,cycleId:cycle1,localDate:day,count:0}};
+  const exchange={...mortality,opId:uuidv7(),recordId:uuidv7(),entity:'water_exchanges',data:{pondId:pond1,cycleId:cycle1,localDate:day,percent:15}};
+  const closure={closedAt:new Date().toISOString(),pendingIds:[mortality.opId]};
+  await http().put(url+'/closure').auth(ownerToken,{type:'bearer'}).send(closure).expect(403);
+  const close=()=>http().put(url+'/closure').auth(expertToken,{type:'bearer'}).send(closure).expect(200);
+  const [first,repeated]=await Promise.all([close(),close()]);
+  expect(first.body.closure).toMatchObject({closedAt:closure.closedAt,waiting:1});
+  expect(repeated.body.closure.receivedAt).toBe(first.body.closure.receivedAt);
+  const sent=await push(expertToken,farmF,[mortality,exchange]).expect(200);
+  expect(sent.body.results.map((r:{status:string})=>r.status)).toEqual(['applied','applied']);
+  const owner=await http().get(url).auth(ownerToken,{type:'bearer'}).expect(200);
+  expect(owner.body.closure).toMatchObject({waiting:0,rejected:0});
+  expect(owner.body.rows.find((r:{task:string})=>r.task==='mortality').missing).not.toContain(pond1);
+  expect(owner.body.ponds.find((p:{id:string})=>p.id===pond1)).toMatchObject({mortality:0,previousExchange:15});
+  const late=await push(expertToken,farmF,[{...mortality,opId:uuidv7(Date.now()+1000),recordId:uuidv7()}]).expect(200);
+  expect(late.body.results[0]).toMatchObject({status:'rejected',reason:'day_closed'});
 });

@@ -1,4 +1,4 @@
-import { ActivityIndicator, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Platform, View, type StyleProp, type ViewStyle } from 'react-native';
 import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText, type TypeVariant } from '../primitives/AzText';
@@ -120,7 +120,7 @@ export function Button({
         <Icon size={s.icon} color={fg} />
       ) : null}
       <View>
-        <AzText variant={s.text} weight={500} style={{ color: fg }} numberOfLines={1}>
+        <AzText variant={s.text} weight={500} style={[{ color: fg }, Platform.OS === 'web' && sz === 'md' && { lineHeight: 25 }]} numberOfLines={1}>
           {label}
         </AzText>
       </View>

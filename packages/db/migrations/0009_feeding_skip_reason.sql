@@ -1,0 +1,2 @@
+ALTER TABLE "feedings" ADD COLUMN "skip_reason" text;--> statement-breakpoint
+ALTER TABLE "feedings" ADD CONSTRAINT "feedings_skip_ck" CHECK ("feedings"."skip_reason" is null or ("feedings"."feed_kg" = 0 and "feedings"."feed_item_id" is null and length(trim("feedings"."skip_reason")) between 1 and 250));

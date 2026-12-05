@@ -6,6 +6,7 @@ import { AzText } from '../primitives/AzText';
 
 export interface FieldFrameProps {
   label?: string;
+  desk?: boolean;
   /** Small grey text after the label: «اختیاری»، «ساعت ۶:۱۵». */
   labelNote?: string;
   /** Grey line under the field, e.g. the previous value «دیروز ۶:۱۰: ۵٫۲». Several items sit on one line. */
@@ -20,14 +21,14 @@ export interface FieldFrameProps {
 }
 
 /** Label, control, then helper / warning / error, with the final UI spacing (8). */
-export function FieldFrame({ label, labelNote, helper, error, warning, children, after }: FieldFrameProps) {
+export function FieldFrame({ desk, label, labelNote, helper, error, warning, children, after }: FieldFrameProps) {
   const { c } = useAz();
   const helpers = helper === undefined ? [] : Array.isArray(helper) ? helper : [helper];
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: desk ? 6 : 8 }}>
       {label ? (
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-          <AzText variant="subhead" weight={600}>{label}</AzText>
+          <AzText variant={desk ? "dTable" : "subhead"} weight={600} style={{ lineHeight: desk ? 24 : 23 }}>{label}</AzText>
           {labelNote ? <AzText variant="footnote" color="text3">{labelNote}</AzText> : null}
         </View>
       ) : null}
@@ -45,7 +46,7 @@ export function FieldFrame({ label, labelNote, helper, error, warning, children,
       ) : null}
       {helpers.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 }}>
-          {helpers.map((h, i) => (typeof h === 'string' ? <AzText key={i} variant="footnote" color="text2">{h}</AzText> : <View key={i}>{h}</View>))}
+          {helpers.map((h, i) => (typeof h === 'string' ? <AzText key={i} variant="footnote" color="text2" style={desk ? { lineHeight: 24 } : undefined}>{h}</AzText> : <View key={i}>{h}</View>))}
         </View>
       ) : null}
       {after}

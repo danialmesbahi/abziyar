@@ -5,7 +5,13 @@ import type { Destination } from './desktop-nav';
 export const initialView = {
   farm: null as string | null,
   day: null as string | null,
+  slot: 'morning' as 'morning' | 'evening',
   destination: 'today' as Destination,
+  meal: null as number | null,
+  closing: false,
+  observation: null as { kind:'mortality'|'exchange'; pond:string } | null,
+  taskPond: null as string | null,
+  directoryPond: null as string | null,
   page: 'today' as 'today' | 'entry' | 'review',
   editing: null as string | null,
   chooser: false,
@@ -34,7 +40,7 @@ export function useWorkspaceNavigation() {
     (changes: Partial<View>) =>
       setView((old) => {
         const next = { ...old, ...changes };
-        if ((old.farm !== next.farm || old.day !== next.day) && !canLeave.current(next)) return old;
+        if ((old.farm !== next.farm || old.day !== next.day || old.slot !== next.slot) && !canLeave.current(next)) return old;
         return equal(old, next) ? old : next;
       }),
     [],

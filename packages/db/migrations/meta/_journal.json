@@ -50,6 +50,41 @@
       "when": 1796432210222,
       "tag": "0006_morning_water_round",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796441931252,
+      "tag": "0007_feed_inventory",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796441973235,
+      "tag": "0008_oxygen_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796442306185,
+      "tag": "0009_feeding_skip_reason",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796443006892,
+      "tag": "0010_farm_day_closure",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796443115884,
+      "tag": "0011_closure_expected_tasks",
+      "breakpoints": true
     }
   ]
 }

@@ -13,6 +13,9 @@ export async function clearSession(): Promise<void> {
   await SecureStore.deleteItemAsync(KEY);
 }
 
+export function browserRemembered() {
+  return false;
+}
 export function rememberBrowser(_remember: boolean) {}
 export async function saveProfile(value: string | null) {
   if (value === null) await SecureStore.deleteItemAsync('abziyar.profile');

@@ -9,6 +9,8 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "lint": "turbo run lint",
+    "design:gate": "node apps/mobile/e2e/design-reference.check.cjs",
+    "design:check": "node apps/mobile/e2e/design-reference.check.cjs --scoped",
     "dev:api": "pnpm --filter @abziyar/api dev",
     "dev:mobile": "pnpm --filter @abziyar/mobile start",
     "db:migrate": "pnpm --filter @abziyar/db migrate"

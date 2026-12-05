@@ -6,6 +6,8 @@ import {
   farms,
   feedings,
   memberships,
+  waterExchanges,
+  farmDayClosures,
   mortalities,
   nextSyncSeq,
   pgConstraint,
@@ -40,6 +42,7 @@ const TABLES = {
   pond_cycles: pondCycles,
   water_readings: waterReadings,
   feedings,
+  water_exchanges: waterExchanges,
   mortalities,
   biometries,
   survival_estimates: survivalEstimates,
@@ -167,6 +170,15 @@ export class SyncService {
     } else {
       try {
         result = await tx.transaction(async (sp) => {
+          if (role !== 'owner' && op.kind === 'create' && typeof data.localDate === 'string') {
+            const [closed] = await sp.select().from(farmDayClosures).where(and(eq(farmDayClosures.farmId,farmId), eq(farmDayClosures.day,data.localDate)));
+            if (closed && !(closed.closedBy===userId && closed.pendingIds.includes(op.opId))) {
+              // An offline phone may deliver a previously persisted operation after another device closes the day.
+              const idTime = op.opId[14] === '7' ? Number.parseInt(op.opId.replaceAll('-','').slice(0,12),16) : Infinity;
+              const recorded = typeof data.submittedAt === 'string' ? Date.parse(data.submittedAt) : Date.parse(op.occurredAt);
+              if (Math.max(idTime,recorded) > closed.closedAt.getTime()) throw new OpOutcome({opId:op.opId,status:'rejected',reason:'day_closed'});
+            }
+          }
           if (typeof data.roundId === 'string' && op.kind === 'create') {
             const reason = await this.roundProblem(sp, userId, farmId, op, data);
             if (reason) throw new OpOutcome({ opId: op.opId, status: 'rejected', reason });

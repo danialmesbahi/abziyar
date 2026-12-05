@@ -1,6 +1,6 @@
 import { PressFeedback } from './PressFeedback';
 import { View } from 'react-native';
-import { CaretRightIcon } from 'phosphor-react-native';
+import Svg, { Path } from 'react-native-svg';
 import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { Glass } from '../primitives/Glass';
@@ -79,5 +79,8 @@ export function BackButton({ onPress, label = 'برگشت' }: { onPress?: () => 
 }
 
 function BackChevron({ size: s = 22, color }: { size?: number; color?: string }) {
-  return <CaretRightIcon size={s} color={color} weight="bold" />;
+  return <Svg width={s} height={s} viewBox="0 0 24 24">
+    <Path d="M9.2 4.6 16.6 12l-7.4 7.4" fill="none" stroke={color}
+      strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>;
 }

@@ -11,10 +11,11 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(path: string, init: { method?: string; body?: unknown; token?: string } = {}): Promise<T> {
+export async function api<T>(path: string, init: { method?: string; body?: unknown; token?: string; signal?: AbortSignal } = {}): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, {
+      signal: init.signal,
       method: init.method ?? (init.body ? 'POST' : 'GET'),
       ...(typeof document !== 'undefined' && { cache: 'no-store' as const }),
       headers: {

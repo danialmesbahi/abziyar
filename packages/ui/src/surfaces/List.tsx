@@ -45,7 +45,7 @@ export function ListGroup({ children }: { children: ReactNode }) {
     >
       {rows.map((r, i) => (
         <Fragment key={r.key ?? i}>
-          {i > 0 ? <View style={{ height: 1, backgroundColor: c.border, marginStart: 16 }} /> : null}
+          {i > 0 ? <View style={{ height: 1, marginBottom: -1, zIndex: 1, pointerEvents: 'none', backgroundColor: c.border, marginStart: 16 }} /> : null}
           {r}
         </Fragment>
       ))}
@@ -99,7 +99,7 @@ export function ListRow({ title, subtitle, value, icon: Icon, lead, titleEnd, en
       {value ? <AzText variant="subhead" color={disabled ? 'textDisabled' : 'text2'} numberOfLines={1} style={{ flexShrink: 0, maxWidth: '50%' }}>{value}</AzText> : null}
       {end}
       {checked !== undefined ? <View style={{ width: 22, alignItems: 'center' }}>{checked ? <CheckIcon size={22} color={c.accentText} weight="bold" /> : null}</View> : null}
-      {showChevron ? <CaretLeftIcon size={16} color={c.text3} weight="bold" /> : null}
+      {showChevron ? <CaretLeftIcon size={16} color={c.text3} weight="regular" /> : null}
     </View>
   );
   if (!onPress) return body(false);

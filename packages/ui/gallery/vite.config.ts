@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 const ext = ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.mjs', '.js', '.jsx', '.json'];
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
+  publicDir: fileURLToPath(new URL('../../../apps/mobile/public', import.meta.url)),
   plugins: [react()],
   define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"', global: 'globalThis' },
   resolve: {

@@ -4,6 +4,7 @@ import {
   Get,
   Inject,
   Param,
+  Query,
   ParseUUIDPipe,
   UseGuards,
 } from '@nestjs/common';
@@ -11,14 +12,20 @@ import {
   type Db,
   farms,
   farmSync,
+  biometries,
+  feedings,
+  mortalities,
   memberships,
+  syncOps,
+  survivalEstimates,
   pondCycles,
   ponds,
   waterReadings,
+  waterExchanges,
   users,
   withUser,
 } from '@abziyar/db';
-import { and, between, desc, eq, isNull, lte, lt, sql } from 'drizzle-orm';
+import { and, between, desc, eq, isNull, lte, lt, or, sql } from 'drizzle-orm';
 import { Auth, AuthGuard } from '../auth/auth.guard';
 import type { AccessClaims } from '../auth/tokens';
 import { DB } from '../db/db.module';
@@ -29,14 +36,49 @@ import { DB } from '../db/db.module';
 export class MeController {
   constructor(@Inject(DB) private readonly db: Db) {}
 
+  @Get('farms/:farmId/records')
+  records(@Auth() auth:AccessClaims,@Param('farmId',ParseUUIDPipe) farmId:string) {
+    return withUser(this.db,auth.userId,async tx=>{
+      const [farm]=await tx.select({day:sql<string>`(now() at time zone ${farms.timeZone})::date::text`}).from(farms).where(eq(farms.id,farmId));
+      if(!farm)throw new ForbiddenException();
+      const sources=[
+        {table:waterReadings,kind:'water_readings',values:sql`jsonb_build_object('slot',slot,'oxygenMgL',oxygen_mg_l,'tempC',temp_c,'skipReason',skip_reason)`},
+        {table:feedings,kind:'feedings',values:sql`jsonb_build_object('meal',meal,'feedKg',feed_kg,'skipReason',skip_reason)`},
+        {table:mortalities,kind:'mortalities',values:sql`jsonb_build_object('count',count)`},
+        {table:waterExchanges,kind:'water_exchanges',values:sql`jsonb_build_object('percent',percent)`},
+        {table:biometries,kind:'biometries',values:sql`jsonb_build_object('sampleCount',sample_count,'avgWeightG',avg_weight_g)`},
+        {table:survivalEstimates,kind:'survival_estimates',values:sql`jsonb_build_object('survivalPct',survival_pct)`},
+      ];
+      const rows=await tx.execute(sql`
+        select * from (
+          ${sql.join(sources.map(({table,kind,values})=>sql`select ${table.id} as id,${kind}::text as kind,p.label as pond,
+            ${table.occurredAt} as at,${table.createdAt} as "receivedAt",${table.version} as version,u.full_name as actor,${values} as data
+            from ${table} join ponds p on p.id=${table.pondId} left join users u on u.id=${table.createdBy}
+            where ${table.farmId}=${farmId} and ${table.createdBy}=${auth.userId} and ${table.localDate}=${farm.day} and ${table.deletedAt} is null`),sql` union all `)}
+          union all select e.id,'stock',null,e.created_at,e.created_at,1,u.full_name,
+            jsonb_build_object('kg',e.delta_kg,'name',i.name,'counted',e.counted_kg is not null)
+            from feed_stock_entries e join feed_items i on i.id=e.item_id left join users u on u.id=e.actor_id
+            where e.farm_id=${farmId} and e.actor_id=${auth.userId} and e.local_date=${farm.day}
+        ) records order by at desc,id desc`);
+      return {day:farm.day,rows:rows.rows};
+    },{snapshot:true});
+  }
+
   @Get('farms/:farmId/morning')
-  morning(@Auth() auth: AccessClaims, @Param('farmId', ParseUUIDPipe) farmId: string) {
+  morning(
+    @Auth() auth: AccessClaims,
+    @Param('farmId', ParseUUIDPipe) farmId: string,
+    @Query('slot') slot?: string,
+  ) {
     return withUser(this.db, auth.userId, async (tx) => {
       const [farm] = await tx
         .select({
           epoch: farmSync.epoch,
           dailySchedule: farms.dailySchedule,
+          criticalSteps: farms.criticalSteps,
           timeZone: farms.timeZone,
+          province: farms.province,
+          county: farms.county,
           threshold: farms.oxygenThreshold,
           day: sql<string>`(now() at time zone ${farms.timeZone})::date::text`,
         })
@@ -44,24 +86,118 @@ export class MeController {
         .innerJoin(farmSync, eq(farmSync.farmId, farms.id))
         .where(eq(farms.id, farmId));
       if (!farm) throw new ForbiddenException();
-      const active = await tx
+      const directory = await tx
         .select({
           id: ponds.id,
           label: ponds.label,
+          type: ponds.type,
+          areaM2: ponds.areaM2,
+          depthM: ponds.depthM,
           threshold: ponds.oxygenThreshold,
           cycleId: pondCycles.id,
+          stockedOn: pondCycles.stockedOn,
         })
         .from(ponds)
-        .innerJoin(pondCycles, and(eq(pondCycles.pondId, ponds.id), eq(pondCycles.farmId, farmId)))
-        .where(
+        .leftJoin(
+          pondCycles,
           and(
-            eq(ponds.farmId, farmId),
+            eq(pondCycles.pondId, ponds.id),
+            eq(pondCycles.farmId, farmId),
             isNull(pondCycles.deletedAt),
             isNull(pondCycles.closedOn),
             lte(pondCycles.stockedOn, farm.day),
           ),
         )
+        .where(eq(ponds.farmId, farmId))
         .orderBy(ponds.sortOrder, ponds.label, ponds.id);
+      const active = directory.flatMap((p) => (p.cycleId ? [{ ...p, cycleId: p.cycleId }] : []));
+      const meals = await tx
+        .select({
+          id: feedings.cycleId,
+          count: sql<number>`count(*)::int`,
+          weight: sql<number>`sum(${feedings.feedKg})::float8`,
+        })
+        .from(feedings)
+        .where(and(eq(feedings.farmId, farmId), eq(feedings.localDate, farm.day), isNull(feedings.deletedAt)))
+        .groupBy(feedings.cycleId);
+      const losses = await tx
+        .select({ id: mortalities.cycleId, count: sql<number>`sum(${mortalities.count})::int` })
+        .from(mortalities)
+        .where(
+          and(
+            eq(mortalities.farmId, farmId),
+            eq(mortalities.localDate, farm.day),
+            isNull(mortalities.deletedAt),
+          ),
+        )
+        .groupBy(mortalities.cycleId);
+      const samples = await tx
+        .selectDistinctOn([biometries.cycleId], {
+          id: biometries.cycleId,
+          day: biometries.localDate,
+          weight: biometries.avgWeightG,
+        })
+        .from(biometries)
+        .where(
+          and(
+            eq(biometries.farmId, farmId),
+            lte(biometries.localDate, farm.day),
+            isNull(biometries.deletedAt),
+          ),
+        )
+        .orderBy(biometries.cycleId, desc(biometries.localDate));
+      const recentMeals = await tx
+        .select({
+          cycleId: feedings.cycleId,
+          meal: feedings.meal,
+          day: feedings.localDate,
+          kg: feedings.feedKg,
+          itemId: feedings.feedItemId,
+          skipReason: feedings.skipReason,
+          occurredAt: feedings.occurredAt,
+        })
+        .from(feedings)
+        .where(
+          and(
+            eq(feedings.farmId, farmId),
+            between(feedings.localDate, sql`(${farm.day}::date-1)`, farm.day),
+            isNull(feedings.deletedAt),
+          ),
+        )
+        .orderBy(feedings.localDate, feedings.meal);
+      const morning = await tx
+        .select({
+          id: waterReadings.cycleId,
+          oxygen: waterReadings.oxygenMgL,
+          temp: waterReadings.tempC,
+          skipped: waterReadings.skipReason,
+          actionAt: waterReadings.aeratorStartedAt,
+          occurredAt: waterReadings.occurredAt,
+          submittedAt: waterReadings.submittedAt,
+          receivedAt: waterReadings.createdAt,
+        })
+        .from(waterReadings)
+        .where(
+          and(
+            eq(waterReadings.farmId, farmId),
+            eq(waterReadings.localDate, farm.day),
+            eq(waterReadings.slot, 'morning'),
+            isNull(waterReadings.deletedAt),
+          ),
+        );
+      const recordTables = [waterReadings, waterExchanges, feedings, mortalities, biometries, survivalEstimates];
+      const byType = await tx.execute<{count:number}>(sql`
+        select coalesce(sum(n),0)::int as count from (
+          ${sql.join(recordTables.map(table => sql`select count(*) n from ${table}
+            where ${table.farmId}=${farmId} and ${table.localDate}=${farm.day}
+              and ${table.createdBy}=${auth.userId} and ${table.deletedAt} is null`),sql` union all `)}
+          union all select count(*) from feed_stock_entries
+          where farm_id=${farmId} and local_date=${farm.day} and actor_id=${auth.userId}
+        ) totals`);
+      const mealCount = new Map(meals.map((r) => [r.id, r]));
+      const lossCount = new Map(losses.map((r) => [r.id, r.count]));
+      const sampleByCycle = new Map(samples.map((r) => [r.id, { day: r.day, weight: r.weight }]));
+      const morningByCycle = new Map(morning.map(({ id, ...r }) => [id, r]));
       // Older standalone entries may contain only one metric. Select each metric's
       // latest usable value independently, including the previous evening.
       const latest = (
@@ -80,7 +216,12 @@ export class MeController {
           .where(
             and(
               eq(waterReadings.farmId, farmId),
-              lt(waterReadings.localDate, farm.day),
+              slot === 'evening'
+                ? or(
+                    lt(waterReadings.localDate, farm.day),
+                    and(eq(waterReadings.localDate, farm.day), eq(waterReadings.slot, 'morning')),
+                  )
+                : lt(waterReadings.localDate, farm.day),
               isNull(waterReadings.deletedAt),
               between(column, low, high),
             ),
@@ -104,6 +245,21 @@ export class MeController {
       return {
         ...context,
         schedule,
+        recentMeals,
+        activityCount:byType.rows[0]?.count ?? 0,
+        directory: directory.map(({ id, label, cycleId, stockedOn, threshold, type, areaM2, depthM }) => ({
+          type, areaM2, depthM,
+          id,
+          label,
+          cycleId,
+          stockedOn,
+          threshold,
+          meals: cycleId ? (mealCount.get(cycleId)?.count ?? 0) : 0,
+          feedKg: cycleId ? (mealCount.get(cycleId)?.weight ?? null) : null,
+          mortalities: cycleId ? (lossCount.get(cycleId) ?? null) : null,
+          sample: cycleId ? (sampleByCycle.get(cycleId) ?? null) : null,
+          morning: cycleId ? (morningByCycle.get(cycleId) ?? null) : null,
+        })),
         ponds: active.map((p) => {
           const o = oxygen.get(p.cycleId),
             t = temps.get(p.cycleId);
@@ -127,6 +283,26 @@ export class MeController {
     });
   }
 
+  @Get('farms/:farmId/staff')
+  staff(@Auth() auth: AccessClaims, @Param('farmId', ParseUUIDPipe) farmId: string) {
+    return withUser(this.db, auth.userId, async (tx) => {
+      const [owner] = await tx.select({ role: memberships.role }).from(memberships)
+        .where(and(eq(memberships.farmId, farmId), eq(memberships.userId, auth.userId),
+          isNull(memberships.revokedAt)));
+      if (owner?.role !== 'owner') throw new ForbiddenException();
+      const members = await tx.select({
+        id: memberships.userId, role: memberships.role, revokedAt: memberships.revokedAt,
+        name: users.fullName, mobile: users.mobile,
+      }).from(memberships).leftJoin(users, eq(users.id, memberships.userId))
+        .where(eq(memberships.farmId, farmId)).orderBy(memberships.revokedAt, users.fullName, memberships.userId);
+      const receipts = await tx.selectDistinctOn([syncOps.userId], {
+        id: syncOps.userId, receivedAt: syncOps.receivedAt,
+      }).from(syncOps).where(eq(syncOps.farmId, farmId)).orderBy(syncOps.userId, desc(syncOps.receivedAt));
+      const last = new Map(receipts.map((r) => [r.id, r.receivedAt]));
+      return members.map((m) => ({ ...m, lastReceivedAt: last.get(m.id) ?? null }));
+    });
+  }
+
   @Get()
   get(@Auth() auth: AccessClaims) {
     return withUser(this.db, auth.userId, async (tx) => {
@@ -139,6 +315,7 @@ export class MeController {
           id: farms.id,
           name: farms.name,
           role: memberships.role,
+          joinedAt: memberships.createdAt,
           pondCount: tx.$count(ponds, eq(ponds.farmId, farms.id)),
         })
         .from(memberships)

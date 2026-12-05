@@ -57,7 +57,7 @@ export function TextField({
           : ring(1, c.controlLine);
   const h = desk ? size.dField : size.field;
   return (
-    <FieldFrame label={label} labelNote={labelNote} helper={helper} error={error} warning={warning}>
+    <FieldFrame desk={desk} label={label} labelNote={labelNote} helper={helper} error={error} warning={warning}>
       <View
         style={{
           minHeight: multiline ? 112 : h,
