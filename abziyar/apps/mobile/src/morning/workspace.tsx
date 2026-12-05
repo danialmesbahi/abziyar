@@ -37,6 +37,7 @@ import {
   operation,
   reading,
   reasonLabel,
+  receiptLabel,
   type Form,
   type Pond,
   type Row,
@@ -444,7 +445,9 @@ export function MorningWorkspace({
             ? 'پیش‌نویس در انتظار ذخیره روی دستگاه'
             : anyDraft
               ? 'پیش‌نویس روی این دستگاه ذخیره شده'
-              : 'آنلاین | پیش‌نویسی نیست';
+              : !wide && context.lastReceivedAt
+                ? 'همه رسید | ' + receiptLabel(context.lastReceivedAt, context.timeZone, context.day)
+                : 'آنلاین | پیش‌نویسی نیست';
   const status = (
     <SyncBar
       state={!state.connected ? 'offline' : rejected ? 'failed' : waiting ? 'sending' : 'sent'}

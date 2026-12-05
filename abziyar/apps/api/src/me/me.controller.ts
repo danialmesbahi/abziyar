@@ -262,8 +262,12 @@ export class MeController {
             target && cycles.has(target.cycleId) && Number.isInteger(target.meal) && target.meal >= 1 &&
             target.meal <= 12 && Number.isFinite(target.kg) && target.kg > 0 && target.kg <= 5000)
         : [];
+      // The phone's «همه رسید | دیروز ۲۱:۴۰»: when this user's last record reached the server.
+      const [lastReceipt] = await tx.select({ at: sql<string | null>`max(${syncOps.receivedAt})` }).from(syncOps)
+        .where(and(eq(syncOps.farmId, farmId), eq(syncOps.userId, auth.userId)));
       return {
         ...context,
+        lastReceivedAt: lastReceipt?.at ? new Date(lastReceipt.at).toISOString() : null,
         schedule,
         feedTargets,
         recentMeals,

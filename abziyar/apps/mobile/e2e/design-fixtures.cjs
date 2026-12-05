@@ -94,6 +94,8 @@ async function useDesignFixtures(page, persona = 'expert', { realAnimationClock 
     }
     context.province = 'بوشهر';
     context.county = 'دیلم';
+    // v19 پ-۱ and ن۱-۱: «همه رسید | دیروز ۲۱:۴۰», the expert's last record of the previous evening.
+    context.lastReceivedAt = new Date(Date.parse(fixtureDay) - 86_400_000).toISOString().slice(0, 10) + 'T21:40:00+03:30';
     for (const pond of context.directory ?? []) {
       if (+pond.label <= 5) Object.assign(pond, { type: 'earthen', areaM2: 2500, depthM: 1.4 });
       if (!pond.cycleId || !(pond.label in oxygen) || persona === 'owner-empty') continue;

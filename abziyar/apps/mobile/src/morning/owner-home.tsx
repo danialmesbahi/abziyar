@@ -359,7 +359,7 @@ export function OwnerHome({
                   <>
                     {destination === 'today' && records && (
                       <SyncBar
-                        state="sent"
+                        state="sending"
                         text={
                           latest
                             ? 'تا این لحظه دریافت شده | آخرین دریافت اکسیژن و دما ' +

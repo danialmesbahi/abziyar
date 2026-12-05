@@ -25,6 +25,8 @@ export type Pond = {
 };
 export type Context = {
   activityCount?:number;
+  /** When this user's last record reached the server; the phone's sent line shows it. */
+  lastReceivedAt?: string | null;
   criticalSteps?: string[] | null;
   province?: string | null;
   county?: string | null;
@@ -98,6 +100,17 @@ export type Round = {
   submitted?: boolean;
   submittedAt?: string;
 };
+/** «۲۱:۴۰», «دیروز ۲۱:۴۰» or «۴ آبان ۲۱:۴۰» in the farm's clock, as in the SyncBar of frame پ-۱. */
+export function receiptLabel(at: string, timeZone: string, today: string) {
+  const when = farmClock(timeZone, new Date(at));
+  const time = new Intl.DateTimeFormat('fa-IR', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone }).format(new Date(at));
+  if (when.day === today) return time;
+  const yesterday = new Date(Date.parse(today + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
+  if (when.day === yesterday) return 'دیروز ' + time;
+  const date = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', timeZone }).format(new Date(at));
+  return date + ' ' + time;
+}
+
 export function farmClock(timeZone: string, date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone,

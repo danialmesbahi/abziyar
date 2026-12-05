@@ -390,6 +390,19 @@ it('projects the latest dated survival method and restricts corrections to the f
   expect(latest(await context())).toEqual({ day: '2026-11-21', percent: 73, method: 'harvest_count' });
 });
 
+it("reports the caller's own last receipt for the sent line of frame پ-۱", async () => {
+  const context = async (token: string) => (await http().get('/me/farms/' + farmF + '/morning')
+    .auth(token, { type: 'bearer' }).expect(200)).body;
+  const op = create('survival_estimates', { ...day('2026-11-22'), survivalPct: 71, method: 'cast_net' });
+  expect((await push(expertToken, farmF, [op])).body.results[0].status).toBe('applied');
+  const expert = (await admin.query('select max(received_at) as at from sync_ops where farm_id = $1 and user_id = ' +
+    '(select user_id from sync_ops where op_id = $2)', [farmF, op.opId])).rows[0].at;
+  expect((await context(expertToken)).lastReceivedAt).toBe(new Date(expert).toISOString());
+  const owner = (await context(ownerToken)).lastReceivedAt;
+  expect(owner === null || Date.parse(owner) <= Date.now()).toBe(true);
+  expect(owner).not.toBe(undefined);
+});
+
 describe('feed store and recorded meals', () => {
   it('counts a delivery or meal once, includes negative stock, and detects a stale recount', async () => {
     const path='/me/farms/'+farmF+'/inventory';
