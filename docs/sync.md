@@ -117,17 +117,19 @@ What a screen shows is `viewRecords`: the server's copy with the phone's own
 ops on top. A pending edit raises `version` by one, so the next edit carries
 the version the server will have by then.
 
-### Web
+### Morning rounds
 
-expo-sqlite runs SQLite as WebAssembly in a worker on web. It needs:
+The mobile and web screens start at `GET /me/farms/:farmId/morning`. The API reads membership through Row Level Security. It returns the farm-local date, timezone, epoch, active cycles in visiting order, oxygen threshold and previous usable value for each metric. A pond-level threshold takes precedence over the farm threshold. The daily schedule belongs to the selected farm and date.
 
-- `.wasm` in Metro's asset extensions (`metro.config.js`),
-- `Cross-Origin-Embedder-Policy: credentialless` and
-  `Cross-Origin-Opener-Policy: same-origin` on every page. Metro sends them in
-  development; the production web host must send them too (the `expo-router`
-  plugin in `app.json` sets them for EAS Hosting).
+Typing and reviewing update an account-, farm- and day-scoped draft. Native uses SQLite. Web verifies online membership on open and stores drafts in IndexedDB. A revision check prevents two tabs overwriting each other. Older scoped drafts can be read from the pilot IndexedDB store or the Expo SQLite database. The original draft is preserved.
 
-`e2e/sync.check.cjs` checks this on the exported web build.
+Only the explicit final submit creates operations. Web requires a connection to initiate it. Each submitted pond has a stable record ID, operation ID, round ID, measurement time and submission time. The app writes the operations before making the request. Failure to receive a response leaves the same operations available for retry when the farm is reopened. A server restore with a new epoch makes previously accepted operations eligible for replay.
+
+Use the existing protocol-1 push endpoint. A measured row contains `roundId`, `pondId`, `cycleId`, `localDate`, `slot`, `submittedAt`, both numeric measurements and, when recorded, `aeratorStartedAt`. A skipped row carries null measurements and a `skipReason`; `other` also needs a trimmed 4–250 character `skipNote`. The first accepted row fixes round author, farm-local day, slot and submission instant within that farm. An accepted measurement is timestamped at the pond.
+
+Match each result by `opId`. Only `applied` is a receipt of acceptance. A rejected pond can be corrected with its original record ID and a new operation ID. Its accepted siblings stay locked. Executable examples using PostgreSQL are in `apps/api/test/sync.e2e.test.ts`. The optional browser-to-database test is in `apps/api/test/morning-browser.e2e.test.ts`.
+
+For the local two-farm preview, export the mobile workspace with `EXPO_PUBLIC_API_URL=/api` and run `node apps/mobile/e2e/morning-preview.cjs <export-directory> 8475` from the repository root. Its local fixture accepts the sample mobile number 09120000001 and code 24680. The real API integration test uses the actual OTP and RLS services in a disposable database.
 
 ## Not done yet
 

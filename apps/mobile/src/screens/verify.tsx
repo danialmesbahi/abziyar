@@ -1,9 +1,10 @@
 import { formatIranMobile, toPersianDigits } from '@abziyar/domain';
-import { AzText, BackButton, Button, Screen } from '@abziyar/ui';
+import { AzText, BackButton, Button, TextField } from '@abziyar/ui';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import { useSession } from '@/auth/session';
+import { AuthFrame } from '@/components/auth-frame';
 import { OtpInput } from '@/components/otp-input';
 import { api, ApiError, errorMessage } from '@/utils/api';
 
@@ -11,6 +12,7 @@ const LENGTH = 5;
 
 /** Board ک1-3: checks the code automatically on the fifth digit; no separate button. */
 export function VerifyScreen(props: { challengeId: string; mobile: string; resendIn: number }) {
+  const desktop = useWindowDimensions().width >= 840;
   const { signIn } = useSession();
   const [challengeId, setChallengeId] = useState(props.challengeId);
   const [code, setCode] = useState('');
@@ -57,8 +59,7 @@ export function VerifyScreen(props: { challengeId: string; mobile: string; resen
   const mm = Math.floor(wait / 60);
   const ss = String(wait % 60).padStart(2, '0');
   return (
-    <Screen scroll={false} maxWidth={480}>
-      <View style={{ flex: 1, gap: 16 }}>
+    <AuthFrame logo={desktop}>
         <View style={{ flexDirection: 'row' }}>
           <BackButton label="شماره" onPress={() => router.back()} />
         </View>
@@ -66,6 +67,7 @@ export function VerifyScreen(props: { challengeId: string; mobile: string; resen
         <AzText variant="subhead" color="text2">
           کد {toPersianDigits(LENGTH)} رقمی به <AzText variant="subhead" color="text2" style={{ writingDirection: 'ltr' }}>{`\u2066${formatIranMobile(props.mobile)}\u2069`}</AzText> فرستاده شد.
         </AzText>
+        {desktop && <TextField label="شماره موبایل" readOnly value={formatIranMobile(props.mobile)} ltr />}
         <OtpInput
           length={LENGTH}
           value={code}
@@ -92,7 +94,6 @@ export function VerifyScreen(props: { challengeId: string; mobile: string; resen
           )}
           <Button kind="plain" size="sm" label="شماره را عوض کنید" onPress={() => router.back()} />
         </View>
-      </View>
-    </Screen>
+    </AuthFrame>
   );
 }

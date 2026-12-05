@@ -1,0 +1,156 @@
+import type { OpResult, SyncOp, skipReasons } from '@abziyar/sync';
+
+export type SkipReason = (typeof skipReasons)[number];
+export const reasonLabel: Record<SkipReason, string> = {
+  empty_pond: 'استخر خالی است',
+  equipment_failure: 'دستگاه خراب است',
+  inaccessible: 'دسترسی نشد',
+  other: 'دلیل دیگر',
+};
+export type Pond = {
+  id: string;
+  label: string;
+  cycleId: string;
+  threshold?: number | null;
+  previous: {
+    day: string;
+    oxygen: number | null;
+    temp: number | null;
+    oxygenDay?: string;
+    tempDay?: string;
+    oxygenSlot?: string;
+    tempSlot?: string;
+  } | null;
+};
+export type Context = {
+  epoch?: string;
+  day: string;
+  timeZone: string;
+  threshold: number | null;
+  ponds: Pond[];
+  schedule?: { title: string; time?: string }[];
+};
+export type Field = 'oxygen' | 'temp';
+export type Confirmation = { at: string; value: number; previous: number | null };
+export type Form = {
+  oxygen: string;
+  temp: string;
+  time: string;
+  reason?: SkipReason;
+  note: string;
+  confirmed: Partial<Record<Field, Confirmation>>;
+};
+export type Row = {
+  form: Form;
+  occurredAt: string;
+  critical: boolean;
+  threshold?: number | null;
+  action?: 'later' | 'started';
+  actionAt?: string;
+  op?: SyncOp;
+  receipt?: OpResult;
+  receiptEpoch?: string;
+};
+export type Round = {
+  id: string;
+  day: string;
+  revision: number;
+  context?: Context;
+  current: string | null;
+  rows: Record<string, Row>;
+  scratch: Record<string, Form>;
+  submitted?: boolean;
+  submittedAt?: string;
+};
+export function farmClock(timeZone: string, date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date);
+  const get = (key: string) => parts.find((p) => p.type === key)!.value;
+  return { day: [get('year'), get('month'), get('day')].join('-'), time: get('hour') + ':' + get('minute') };
+}
+export const emptyForm = (): Form => ({ oxygen: '', temp: '', time: '', note: '', confirmed: {} });
+
+export function measuredAt(day: string, time: string, zone: string, now = new Date()): string | null {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return null;
+  const target = Date.parse(day + 'T' + time + ':00Z');
+  if (!Number.isFinite(target)) return null;
+  const at = new Date(target);
+  for (let i = 0; i < 2; i++) {
+    const local = farmClock(zone, at);
+    at.setTime(at.getTime() + target - Date.parse(local.day + 'T' + local.time + ':00Z'));
+  }
+  const local = farmClock(zone, at);
+  return local.day === day && local.time === time && at <= now ? at.toISOString() : null;
+}
+export function reading(value: string): number {
+  const plain = String(value)
+    .replace(/[۰-۹]/g, (c) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c)))
+    .replace(/[٠-٩]/g, (c) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(c)))
+    .replace('٫', '.');
+  return /^-?\d+(\.\d)?$/.test(plain) ? Number(plain) : NaN;
+}
+export function inspect(form: Form, pond: Pond) {
+  const errors: Partial<Record<Field, string>> = {};
+  const needs: Field[] = [];
+  for (const field of ['oxygen', 'temp'] as const) {
+    const value = reading(form[field]);
+    const low = field === 'oxygen' ? 0 : 5;
+    const high = field === 'oxygen' ? 20 : 45;
+    if (!Number.isFinite(value) || value < low || value > high) {
+      errors[field] =
+        field === 'oxygen'
+          ? 'عدد ۰ تا ۲۰ با حداکثر یک رقم اعشار وارد کنید.'
+          : 'عدد ۵ تا ۴۵ با حداکثر یک رقم اعشار وارد کنید.';
+      continue;
+    }
+    const previous = pond.previous?.[field] ?? null;
+    const unusual =
+      (previous !== null && Math.abs(previous - value) > 3.0000001) ||
+      (field === 'oxygen' ? value > 15 : value < 20 || value > 35);
+    const consent = form.confirmed[field];
+    if (unusual && !(consent && consent.value === value && consent.previous === previous)) needs.push(field);
+  }
+  return { errors, needs };
+}
+export function nextPond(ponds: Pond[], rows: Round['rows'], from: string) {
+  const i = ponds.findIndex((p) => p.id === from);
+  return [...ponds.slice(i + 1), ...ponds.slice(0, i + 1)].find((p) => !rows[p.id])?.id ?? null;
+}
+export function operation(row: Row, pond: Pond, round: Round, now: string, id: () => string): SyncOp {
+  const form = row.form;
+  const data = form.reason
+    ? {
+        skipReason: form.reason,
+        ...(form.reason === 'other' && { skipNote: form.note.trim() }),
+        oxygenMgL: null,
+        tempC: null,
+      }
+    : {
+        oxygenMgL: reading(form.oxygen),
+        tempC: reading(form.temp),
+        ...(row.actionAt && { aeratorStartedAt: row.actionAt }),
+      };
+  return {
+    kind: 'create',
+    opId: id(),
+    recordId: row.op?.recordId ?? id(),
+    occurredAt: row.occurredAt,
+    entity: 'water_readings',
+    data: {
+      ...data,
+      pondId: pond.id,
+      cycleId: pond.cycleId,
+      slot: 'morning',
+      localDate: round.day,
+      roundId: round.id,
+      submittedAt: now,
+    },
+  };
+}

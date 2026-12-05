@@ -63,8 +63,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const farmList = useCallback(async (store: SqliteStore) => {
-    // Without the farm list (opened offline), sync the farms this phone already knows.
-    return ids.current ?? (await store.knownFarms());
+    // Only synchronize farms in this account’s current or verified offline profile.
+    return ids.current ?? [];
   }, []);
 
   const runOnce = useCallback(async () => {

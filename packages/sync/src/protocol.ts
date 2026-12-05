@@ -65,6 +65,8 @@ export const REJECT_REASONS = [
   'not_found',
   'already_exists',
   'duplicate_slot',
+  'after_submission',
+  'round_mismatch',
   'before_stocking',
   'cycle_closed',
   'edit_window_passed',

@@ -84,7 +84,7 @@ export function Button({ label, onPress, kind = 'primary', size: sz = 'md', icon
             alignSelf: full || sz === 'lg' ? 'stretch' : 'flex-start',
             opacity: pressed && kind === 'plain' ? 0.6 : 1,
             filter: pressed && kind === 'danger' ? 'brightness(0.9)' : undefined,
-            transform: pressed ? [{ scale: 0.97 }] : undefined,
+            transform: [{ scale: pressed ? 0.97 : 1 }],
           },
           style,
         ];

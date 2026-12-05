@@ -51,9 +51,11 @@ export function parseNumber(input: string): number {
  * shows them in Persian, and caps the fraction length.
  */
 export function cleanNumberInput(input: string, maxDecimals = 2): string {
-  const s = latinDigits(input).replace(/[^0-9.]/g, '');
+  const raw = latinDigits(input);
+  const sign = /^[-−]/.test(raw) ? '-' : '';
+  const s = raw.replace(/[^0-9.]/g, '');
   const [int = '', ...rest] = s.split('.');
   const hasDot = s.includes('.');
   const frac = rest.join('').slice(0, maxDecimals);
-  return faDigits(int + (hasDot && maxDecimals > 0 ? DECIMAL + frac : ''));
+  return faDigits(sign + int + (hasDot && maxDecimals > 0 ? DECIMAL + frac : ''));
 }

@@ -46,6 +46,8 @@ export const farms = pgTable('farms', {
     .notNull()
     .references(() => accounts.id),
   name: text('name').notNull(),
+  dailySchedule: jsonb('daily_schedule').$type<{ day: string; items: { title: string; time?: string }[] }>(),
+  oxygenThreshold: numeric('oxygen_threshold', { mode: 'number' }),
   province: text('province'),
   county: text('county'),
   /** «روز پرورش» is counted in this zone. */
@@ -88,6 +90,7 @@ export const ponds = pgTable(
       .references(() => farms.id),
     /** Farm's own label: «1», «4a», «نرسری 1». */
     label: text('label').notNull(),
+    oxygenThreshold: numeric('oxygen_threshold', { mode: 'number' }),
     sortOrder: integer('sort_order').notNull().default(0),
     areaM2: numeric('area_m2', { mode: 'number' }),
     depthM: numeric('depth_m', { mode: 'number' }),
@@ -166,7 +169,7 @@ export const syncOpStatus = pgEnum('sync_op_status', ['applied', 'rejected', 'co
 export const syncOps = pgTable(
   'sync_ops',
   {
-    opId: uuid('op_id').primaryKey(),
+    opId: uuid('op_id').notNull(),
     farmId: uuid('farm_id')
       .notNull()
       .references(() => farms.id),
@@ -188,7 +191,7 @@ export const syncOps = pgTable(
     proposed: jsonb('proposed'),
     receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index('sync_ops_farm_status_idx').on(t.farmId, t.status)],
+  (t) => [primaryKey({ columns: [t.farmId, t.userId, t.opId] }), index('sync_ops_farm_status_idx').on(t.farmId, t.status)],
 );
 
 /** Columns every synced farm record has. */
@@ -262,15 +265,35 @@ export const waterReadings = pgTable(
   {
     ...pondDayColumns(),
     slot: readingSlot('slot').notNull(),
+    roundId: uuid('round_id'),
+    submittedAt: timestamp('submitted_at', { withTimezone: true, mode: 'string' }),
+    skipReason: text('skip_reason'),
+    skipNote: text('skip_note'),
+    aeratorStartedAt: timestamp('aerator_started_at', { withTimezone: true, mode: 'string' }),
     oxygenMgL: numeric('oxygen_mg_l', { mode: 'number' }),
     tempC: numeric('temp_c', { mode: 'number' }),
   },
   (t) => [
     ...pondDayConstraints('water_readings', t),
+    index('water_readings_round_idx').on(t.farmId, t.roundId).where(sql`${t.roundId} is not null`),
     // One morning and one evening reading per pond and day; a second phone's
     // copy is rejected so the expert sees it, instead of two numbers.
     uniqueIndex('water_readings_slot_uq').on(t.cycleId, t.localDate, t.slot).where(sql`${t.deletedAt} is null`),
-    check('water_readings_any_ck', sql`${t.oxygenMgL} is not null or ${t.tempC} is not null`),
+    check('water_readings_any_ck', sql`
+      case when ${t.roundId} is null then
+        ${t.submittedAt} is null and ${t.skipReason} is null and ${t.skipNote} is null
+        and ${t.aeratorStartedAt} is null and (${t.oxygenMgL} is not null or ${t.tempC} is not null)
+      else
+        ${t.submittedAt} is not null and ${t.occurredAt} <= ${t.submittedAt}
+        and case when ${t.skipReason} is null then
+          ${t.oxygenMgL} is not null and ${t.oxygenMgL} between 0 and 20
+          and ${t.tempC} is not null and ${t.tempC} between 5 and 45 and ${t.skipNote} is null
+          and (${t.aeratorStartedAt} is null or ${t.aeratorStartedAt} between ${t.occurredAt} and ${t.submittedAt})
+        else ${t.oxygenMgL} is null and ${t.tempC} is null and ${t.aeratorStartedAt} is null
+          and ${t.skipReason} in ('empty_pond','equipment_failure','inaccessible','other')
+          and case when ${t.skipReason} = 'other' then ${t.skipNote} is not null and length(trim(${t.skipNote})) between 4 and 250 else ${t.skipNote} is null end
+        end
+      end`),
   ],
 );
 

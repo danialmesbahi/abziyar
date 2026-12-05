@@ -12,3 +12,12 @@ export async function loadSession(): Promise<string | null> {
 export async function clearSession(): Promise<void> {
   await SecureStore.deleteItemAsync(KEY);
 }
+
+export function rememberBrowser(_remember: boolean) {}
+export async function saveProfile(value: string | null) {
+  if (value === null) await SecureStore.deleteItemAsync('abziyar.profile');
+  else await SecureStore.setItemAsync('abziyar.profile', value);
+}
+export async function loadProfile(): Promise<string | null> {
+  return SecureStore.getItemAsync('abziyar.profile');
+}

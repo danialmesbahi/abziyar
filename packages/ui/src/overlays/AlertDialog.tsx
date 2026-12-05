@@ -46,7 +46,7 @@ export function AlertPanel({ title, message, actions }: { title: string; message
               key={a.label}
               onPress={a.onPress}
               accessibilityRole="button"
-              style={({ pressed }) => ({ height: 44, borderRadius: radius.pill, backgroundColor: pressed && st === 'primary' ? c.primaryPressed : pressed && !solid ? c.controlPressed : bg, boxShadow: solid ? undefined : ring(1, c.controlLine), alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, transform: pressed ? [{ scale: 0.97 }] : undefined })}
+              style={({ pressed }) => ({ height: 44, borderRadius: radius.pill, backgroundColor: pressed && st === 'primary' ? c.primaryPressed : pressed && !solid ? c.controlPressed : bg, boxShadow: solid ? undefined : ring(1, c.controlLine), alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, transform: [{ scale: pressed ? 0.97 : 1 }] })}
             >
               <AzText variant="callout" weight={500} align="center" style={{ color: fg, lineHeight: 22 }}>{a.label}</AzText>
             </Pressable>

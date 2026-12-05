@@ -1,6 +1,6 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError } from '@/utils/api';
-import { clearSession, loadSession, saveSession } from '@/utils/token-store';
+import { clearSession, loadProfile, saveProfile, loadSession, saveSession } from '@/utils/token-store';
 
 type Tokens = { accessToken: string; accessExpiresIn: number; refreshToken: string; refreshExpiresAt: string };
 export type Me = {
@@ -27,6 +27,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const access = useRef<{ token: string; until: number } | null>(null);
   const refresh = useRef<string | null>(null);
 
+  const generation = useRef(0);
   const store = useCallback(async (t: Tokens) => {
     access.current = { token: t.accessToken, until: Date.now() + (t.accessExpiresIn - 30) * 1000 };
     refresh.current = t.refreshToken;
@@ -43,9 +44,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (!refresh.current) return Promise.reject(new ApiError(401, 'session_invalid'));
     if (!refreshing.current) {
       const token = refresh.current;
+      const owner = generation.current;
       refreshing.current = (async () => {
         try {
           const t = await api<Tokens>('/auth/refresh', { body: { refreshToken: token } });
+          if (owner !== generation.current) throw new Error('session_changed');
           await store(t);
           return t.accessToken;
         } finally {
@@ -67,6 +70,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             return await api<T>(path, { ...init, token: await freshAccess() });
           } catch (e2) {
             if (e2 instanceof ApiError && e2.status === 401) {
+              generation.current++;
+              await saveProfile(null);
               await clearSession();
               refresh.current = null;
               setState({ status: 'signedOut' });
@@ -81,12 +86,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   );
 
   const loadMe = useCallback(async () => {
+    const owner = generation.current;
     try {
       const me = await authed<Me>('/me');
+      if (generation.current !== owner) return;
       setState({ status: 'signedIn', me });
+      await saveProfile(JSON.stringify({ me, until: Date.now() + 14 * 86400_000 })).catch(() => {});
     } catch (e) {
-      // Offline: stay signed in with what the phone has; a 401 already signed us out.
-      if (!(e instanceof ApiError && e.status === 401)) setState((s) => (s.status === 'signedOut' ? s : { status: 'signedIn', me: null }));
+      if (generation.current !== owner || !(e instanceof ApiError && e.status === 0)) return;
+      const raw = await loadProfile();
+      if (!raw || generation.current !== owner) return;
+      try {
+        const profile = JSON.parse(raw);
+        if (profile.until > Date.now()) setState({ status: 'signedIn', me: profile.me });
+      } catch { /* A damaged cache cannot identify a farm. */ }
     }
   }, [authed]);
 
@@ -101,6 +114,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(
     async (t: Tokens) => {
+      generation.current++;
+      await saveProfile(null);
       await store(t);
       setState({ status: 'signedIn', me: null });
       await loadMe();
@@ -112,6 +127,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     try {
       if (access.current || refresh.current) await authed('/auth/logout', { method: 'POST' });
     } catch {}
+    generation.current++;
+    await saveProfile(null);
     access.current = null;
     refresh.current = null;
     await clearSession();

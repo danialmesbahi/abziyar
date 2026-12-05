@@ -7,6 +7,7 @@ import { ring } from '../primitives/shadow';
 import { FieldFrame, INPUT_RESET, type FieldFrameProps } from './Field';
 
 export interface TextFieldProps extends Omit<TextInputProps, 'style' | 'editable'>, Omit<FieldFrameProps, 'children'> {
+  ref?: import('react').Ref<import('react').ComponentRef<typeof TextInput>>;
   disabled?: boolean;
   /** Read-only: shown, never edited (e.g. the farm name for an expert). */
   readOnly?: boolean;

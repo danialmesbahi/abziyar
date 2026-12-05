@@ -46,9 +46,7 @@ export default function RootLayout() {
         {/* «روز» and «شب» follow the phone setting until the settings screen stores a choice */}
         <AzThemeProvider scheme="system">
           <SessionProvider>
-            <SyncProvider>
-              <Routes />
-            </SyncProvider>
+            {Platform.OS === 'web' ? <Routes /> : <SyncProvider><Routes /></SyncProvider>}
           </SessionProvider>
         </AzThemeProvider>
       </SafeAreaProvider>

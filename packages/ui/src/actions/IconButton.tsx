@@ -38,7 +38,7 @@ export function GlassButton({ label, onPress, icon: Icon, showLabel, strong, dis
       accessibilityRole="button"
       accessibilityLabel={label}
       hitSlop={4}
-      style={({ pressed }) => ({ transform: pressed ? [{ scale: 0.94 }] : undefined })}
+      style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.94 : 1 }] })}
     >
       {strong ? (
         <View style={{ borderRadius: radius.pill, backgroundColor: c.primary }}>{inner}</View>

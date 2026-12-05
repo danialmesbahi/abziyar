@@ -35,16 +35,28 @@ export const survivalFields = { survivalPct: z.number().min(0).max(100) };
 const atLeastOneReading = (d: { oxygenMgL?: number | null; tempC?: number | null }) =>
   d.oxygenMgL != null || d.tempC != null;
 
+export const skipReasons = ['empty_pond', 'equipment_failure', 'inaccessible', 'other'] as const;
+const slot = z.enum(['morning', 'evening']);
+const roundBase = { ...pondDay, slot, roundId: id, submittedAt: z.iso.datetime({ offset: true }) };
+const measured = z.object({
+  ...roundBase,
+  oxygenMgL: z.number().min(0).max(20).multipleOf(0.1),
+  tempC: z.number().min(5).max(45).multipleOf(0.1),
+  aeratorStartedAt: z.iso.datetime({ offset: true }).optional(),
+}).strict();
+const skipped = z.object({
+  ...roundBase, oxygenMgL: z.null(), tempC: z.null(),
+  skipReason: z.enum(skipReasons), skipNote: z.string().trim().min(4).max(250).optional(),
+}).strict().refine(row => (row.skipReason === 'other') === (row.skipNote !== undefined));
+const legacy = z.object({ ...pondDay, slot, ...waterReadingFields }).strict().refine(atLeastOneReading);
+
 /** What a create op carries, per entity. */
 export const createData = {
   pond_cycles: z
     .object({ pondId: id, ...pondCycleFields })
     .strict()
     .refine((d) => d.closedOn == null || d.closedOn >= d.stockedOn, { message: 'closed_before_stocked' }),
-  water_readings: z
-    .object({ ...pondDay, slot: z.enum(['morning', 'evening']), ...waterReadingFields })
-    .strict()
-    .refine(atLeastOneReading, { message: 'empty_reading' }),
+  water_readings: z.union([legacy, measured, skipped]),
   feedings: z
     .object({ ...pondDay, meal: z.int().min(1).max(12), ...feedingFields })
     .strict(),

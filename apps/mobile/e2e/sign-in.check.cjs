@@ -27,13 +27,14 @@ const fail = (m) => { console.error('FAIL', m); process.exitCode = 1; };
     const ctx = await b.newContext({ viewport: { width: 393, height: 852 }, colorScheme: scheme, deviceScaleFactor: 2 });
     const p = await ctx.newPage();
     const errors = []; p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => m.type() === 'error' && !/localhost:3000|status of 400/.test(m.text()) && errors.push(m.text()));
-    await p.route('http://localhost:3000/**', async (route) => {
-      const u = new URL(route.request().url()); const body = route.request().postDataJSON?.() ?? {};
+    await p.route(url => url.origin === 'http://localhost:3000' || url.pathname.startsWith('/api/'), async (route) => {
+      const u = new URL(route.request().url()); u.pathname = u.pathname.replace(/^\/api\//, '/'); const body = route.request().postDataJSON?.() ?? {};
       const json = (status, o) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(o) });
       if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
       if (u.pathname === '/auth/otp/request') return json(200, { challengeId: 'c1', resendIn: 45 });
       if (u.pathname === '/auth/otp/verify') return body.code === '24680' ? json(200, { accessToken: 'a', accessExpiresIn: 900, refreshToken: 'r', refreshExpiresAt: '2026-12-16T00:00:00Z' }) : json(400, { code: 'otp_wrong' });
       if (u.pathname === '/me') return json(200, { user: { id: 'u', mobile: '09123456789', fullName: null }, farms: [{ id: '019a8f6e-0000-7000-8000-0000000000f1', name: 'مزرعه نویان', role: 'farm_expert' }] });
+      if (u.pathname.endsWith('/morning')) return json(200,{day:'2026-12-05',timeZone:'Asia/Tehran',threshold:4,ponds:[]});
       if (u.pathname === '/sync/pull') return json(200, { protocol: 1, epoch: '019a8f6e-0000-7000-8000-0000000000e1', epochChanged: false, changes: [], next: 0, hasMore: false });
       return json(404, {});
     });

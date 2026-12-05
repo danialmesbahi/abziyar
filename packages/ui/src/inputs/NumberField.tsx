@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type Ref } from 'react';
 import { TextInput, View } from 'react-native';
 import { WarningCircleIcon } from 'phosphor-react-native';
 import { radius, size } from '@abziyar/tokens/typed';
@@ -31,6 +31,9 @@ export interface NumberFieldProps extends Omit<FieldFrameProps, 'children' | 'wa
   /** Locked after «ثبت» (only the owner may correct it, with a reason, within the time limit). */
   locked?: boolean;
   autoFocus?: boolean;
+  inputRef?: Ref<import('react').ComponentRef<typeof TextInput>>;
+  onFocus?: () => void;
+  compact?: boolean;
   onSubmitEditing?: () => void;
   returnKeyType?: 'done' | 'next';
   trailing?: ReactNode;
@@ -41,13 +44,13 @@ export interface NumberFieldProps extends Omit<FieldFrameProps, 'children' | 'wa
  * Persian digits as you type, one decimal separator, capped fraction, previous value under the field,
  * a «درست است؟» check for unusual values and a red message for impossible ones.
  */
-export function NumberField({ label, labelNote, helper, error, value, onChangeValue, unit, decimals = 1, big = true, ask, locked, autoFocus, onSubmitEditing, returnKeyType, trailing }: NumberFieldProps) {
+export function NumberField({ label, labelNote, helper, error, value, onChangeValue, unit, decimals = 1, big = true, ask, locked, autoFocus, inputRef, onFocus, compact, onSubmitEditing, returnKeyType, trailing }: NumberFieldProps) {
   const { c } = useAz();
   const [focus, setFocus] = useState(false);
   const edge = error ? ring(2, c.crit) : focus ? ring(2, c.focus) : locked ? undefined : ring(1, c.controlLine);
   return (
     <FieldFrame
-      label={label}
+      label={compact ? undefined : label}
       labelNote={labelNote}
       helper={helper}
       error={error}
@@ -68,7 +71,7 @@ export function NumberField({ label, labelNote, helper, error, value, onChangeVa
     >
       <View
         style={{
-          height: big ? size.fieldNumber : size.field,
+          height: compact ? size.dField : big ? size.fieldNumber : size.field,
           borderRadius: radius.md,
           backgroundColor: locked ? c.fill1 : c.control,
           boxShadow: edge,
@@ -79,6 +82,7 @@ export function NumberField({ label, labelNote, helper, error, value, onChangeVa
         }}
       >
         <TextInput
+          ref={inputRef}
           value={value}
           onChangeText={(t) => {
             const clean = cleanNumberInput(t, decimals);
@@ -92,7 +96,7 @@ export function NumberField({ label, labelNote, helper, error, value, onChangeVa
           returnKeyType={returnKeyType}
           accessibilityLabel={label ? `${label}${unit ? `، ${unit}` : ''}` : unit}
           selectionColor={c.focus}
-          onFocus={() => setFocus(true)}
+          onFocus={() => { setFocus(true); onFocus?.(); }}
           onBlur={() => setFocus(false)}
           style={[
             big ? textStyle('numEntry') : textStyle('body'),
@@ -100,7 +104,7 @@ export function NumberField({ label, labelNote, helper, error, value, onChangeVa
             { color: c.text, padding: 0, minWidth: 24, maxWidth: '70%', textAlign: 'right' },
           ]}
         />
-        {unit ? <AzText variant="subhead" color="text2" numberOfLines={1} style={{ flexShrink: 1 }}>{unit}</AzText> : null}
+        {unit && !compact ? <AzText variant="subhead" color="text2" numberOfLines={1} style={{ flexShrink: 1 }}>{unit}</AzText> : null}
         <View style={{ flex: 1 }} />
         {trailing}
       </View>

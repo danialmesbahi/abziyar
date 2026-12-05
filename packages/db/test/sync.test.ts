@@ -283,3 +283,15 @@ describe('record rules', () => {
     );
   });
 });
+
+it('keeps skipped pond records and their round metadata within the writing farm', async () => {
+  const id = await uuid();
+  await withUser(db, hamid, async tx => tx.insert(waterReadings).values({
+    id, farmId:farmS, pondId:pondS, cycleId:cycleS, localDate:'2026-11-16',slot:'evening',
+    seq:await nextSyncSeq(tx,farmS),occurredAt:at,roundId:await uuid(),submittedAt:at.toISOString(),
+    skipReason:'inaccessible',
+  }));
+  expect(await withUser(db,nima,tx=>tx.select().from(waterReadings).where(eq(waterReadings.id,id)))).toEqual([]);
+  const own = await withUser(db,maryam,tx=>tx.select().from(waterReadings).where(eq(waterReadings.id,id)));
+  expect(own[0]).toMatchObject({skipReason:'inaccessible',oxygenMgL:null,tempC:null});
+});

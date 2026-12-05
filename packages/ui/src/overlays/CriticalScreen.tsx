@@ -50,7 +50,7 @@ export function CriticalScreen({ title, value, unit, detail, steps, primary, sec
         {children}
         <View style={{ flex: 1 }} />
         <View style={{ gap: 8, paddingBottom: insets.bottom }}>
-          <Pressable onPress={primary.onPress} accessibilityRole="button" style={({ pressed }) => ({ height: size.buttonLg, borderRadius: radius.pill, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center', transform: pressed ? [{ scale: 0.97 }] : undefined })}>
+          <Pressable onPress={primary.onPress} accessibilityRole="button" style={({ pressed }) => ({ height: size.buttonLg, borderRadius: radius.pill, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.97 : 1 }] })}>
             <AzText variant="headline" weight={600} style={{ color: RED }}>{primary.label}</AzText>
           </Pressable>
           {secondary ? (

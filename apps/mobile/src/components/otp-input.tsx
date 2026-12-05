@@ -1,8 +1,8 @@
 import { toAsciiDigits, toPersianDigits } from '@abziyar/domain';
 import { radius } from '@abziyar/tokens/typed';
 import { AzText, ring, useAz } from '@abziyar/ui';
-import { type ComponentRef, useRef, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
+import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import { noBrowserOutline } from '@/theme/web';
 
 type Props = {
@@ -20,12 +20,23 @@ type Props = {
  */
 export function OtpInput({ length, value, onChange, error, disabled }: Props) {
   const { c } = useAz();
-  const ref = useRef<ComponentRef<typeof TextInput>>(null);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const reported = useRef('');
+  useEffect(() => {
+    if (!value && reported.current) {
+      reported.current = '';
+      input.current?.clear();
+    }
+  }, [value]);
   const [focused, setFocused] = useState(true);
   const boxes = Array.from({ length }, (_, i) => value[i] ?? '');
   return (
-    <Pressable onPress={() => ref.current?.focus()} accessibilityLabel="کد پیامکی" style={styles.wrap}>
-      <View style={[styles.row, { gap: 8 }]}>
+    <View style={styles.wrap}>
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={[styles.row, { gap: 8 }]}
+      >
         {boxes.map((d, i) => {
           const active = focused && i === Math.min(value.length, length - 1);
           return (
@@ -47,9 +58,14 @@ export function OtpInput({ length, value, onChange, error, disabled }: Props) {
         })}
       </View>
       <TextInput
-        ref={ref}
-        value={value}
-        onChangeText={(s) => onChange(toAsciiDigits(s).replace(/\D/g, '').slice(0, length))}
+        accessibilityLabel="کد تأیید"
+        ref={input}
+        {...(Platform.OS === 'web' ? { value } : { defaultValue: '' })}
+        onChangeText={(s) => {
+          const code = toAsciiDigits(s).replace(/\D/g, '').slice(0, length);
+          reported.current = code;
+          onChange(code);
+        }}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         editable={!disabled}
@@ -61,7 +77,7 @@ export function OtpInput({ length, value, onChange, error, disabled }: Props) {
         caretHidden
         style={styles.hidden}
       />
-    </Pressable>
+    </View>
   );
 }
 
@@ -69,5 +85,14 @@ const styles = StyleSheet.create({
   wrap: { alignSelf: 'stretch' },
   row: { flexDirection: 'row', direction: 'ltr', justifyContent: 'center' },
   box: { width: 56, height: 64, alignItems: 'center', justifyContent: 'center' },
-  hidden: { position: 'absolute', opacity: 0, width: 1, height: 1, ...(noBrowserOutline as object) },
+  hidden: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    width: '100%',
+    height: '100%',
+    color: 'transparent',
+    backgroundColor: 'transparent',
+    ...(noBrowserOutline as object),
+  },
 });

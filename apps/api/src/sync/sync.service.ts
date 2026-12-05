@@ -3,6 +3,7 @@ import {
   biometries,
   type Db,
   farmSync,
+  farms,
   feedings,
   memberships,
   mortalities,
@@ -32,7 +33,7 @@ import {
   type RejectReason,
   type SyncOp,
 } from '@abziyar/sync';
-import { and, asc, eq, gt, isNull } from 'drizzle-orm';
+import { and, asc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { DB } from '../db/db.module';
 
 const TABLES = {
@@ -73,6 +74,8 @@ export class SyncService {
     return withUser(this.db, userId, async (tx) => {
       const epoch = await this.epoch(tx, req.farmId);
       const role = await this.role(tx, userId, req.farmId);
+      // Serialize retries before reading their receipts, including concurrent requests.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${req.farmId}, 0))`);
       const results: OpResult[] = [];
       for (const op of req.ops) results.push(await this.apply(tx, userId, role, req.farmId, op));
       return { protocol: PROTOCOL_VERSION, epoch, results };
@@ -147,16 +150,27 @@ export class SyncService {
 
   private async apply(tx: Tx, userId: string, role: string | null, farmId: string, op: SyncOp): Promise<OpResult> {
     // The same op sent again (the phone missed our answer) gets the same answer.
-    const [seen] = await tx.select().from(syncOps).where(eq(syncOps.opId, op.opId));
-    if (seen) return { ...this.stored(seen), repeated: true };
+    const [seen] = await tx.select().from(syncOps).where(and(eq(syncOps.farmId, farmId), eq(syncOps.userId, userId), eq(syncOps.opId, op.opId)));
+    if (seen) {
+      if (seen.entity !== op.entity || seen.kind !== op.kind || seen.recordId !== op.recordId) {
+        return { opId: op.opId, status: 'rejected', reason: 'invalid_data' };
+      }
+      return { ...this.stored(seen), repeated: true };
+    }
 
     let result: OpResult;
     const data = parseOpData(op);
     if (!data) {
       result = { opId: op.opId, status: 'rejected', reason: 'invalid_data' };
+    } else if (typeof data.submittedAt === 'string' && Date.parse(op.occurredAt) > Date.parse(data.submittedAt)) {
+      result = { opId: op.opId, status: 'rejected', reason: 'after_submission' };
     } else {
       try {
         result = await tx.transaction(async (sp) => {
+          if (typeof data.roundId === 'string' && op.kind === 'create') {
+            const reason = await this.roundProblem(sp, userId, farmId, op, data);
+            if (reason) throw new OpOutcome({ opId: op.opId, status: 'rejected', reason });
+          }
           const r = await this.write(sp, role, farmId, op, data);
           if (r.status !== 'applied') throw new OpOutcome(r); // undo the change number
           return r;
@@ -185,6 +199,20 @@ export class SyncService {
       proposed: result.status === 'conflict' ? (data ?? {}) : null,
     });
     return result;
+  }
+
+  private async roundProblem(tx: Tx, user: string, farm: string, op: SyncOp, data: Record<string, unknown>): Promise<RejectReason | null> {
+    const submitted = Date.parse(String(data.submittedAt));
+    const occurred = Date.parse(op.occurredAt);
+    if (!Number.isFinite(submitted) || !Number.isFinite(occurred) || submitted > Date.now()) return 'invalid_data';
+    const [settings] = await tx.select({ zone: farms.timeZone }).from(farms).where(eq(farms.id, farm));
+    if (!settings || new Intl.DateTimeFormat('sv-SE', {timeZone:settings.zone}).format(occurred) !== data.localDate) return 'invalid_data';
+    const [first] = await tx.select({ owner:waterReadings.createdBy, day:waterReadings.localDate,
+      slot:waterReadings.slot, submitted:waterReadings.submittedAt }).from(waterReadings)
+      .where(and(eq(waterReadings.farmId, farm), eq(waterReadings.roundId, String(data.roundId)))).limit(1);
+    if (first && (first.owner !== user || first.day !== data.localDate || first.slot !== data.slot ||
+        Date.parse(first.submitted!) !== submitted)) return 'round_mismatch';
+    return null;
   }
 
   private async write(

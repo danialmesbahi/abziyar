@@ -1,7 +1,5 @@
-// Check of the phone's local database on the web build, with the API mocked:
-// the page is cross-origin isolated (SQLite runs on WebAssembly), the first
-// sync pulls from the start, and after a reload the next pull starts from the
-// saved cursor and epoch, so the local database kept its data.
+// Pilot web verifies membership and loads live farm context on each open.
+// Opening a web session never replays the native SQLite outbox.
 //
 //   EXPO_OFFLINE=1 npx expo export --platform web --output-dir dist
 //   node e2e/sync.check.cjs [distDir]
@@ -32,13 +30,15 @@ const tokens = { accessToken: 'a', accessExpiresIn: 900, refreshToken: 'r', refr
   const p = await ctx.newPage();
   const errors = []; p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   const pulls = [];
-  await p.route('http://localhost:3000/**', async (route) => {
-    const u = new URL(route.request().url());
+  let loads = 0;
+  await p.route(url => url.origin === 'http://localhost:3000' || url.pathname.startsWith('/api/'), async (route) => {
+    const u = new URL(route.request().url()); u.pathname = u.pathname.replace(/^\/api\//, '/');
     const json = (status, o) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(o) });
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
     if (u.pathname === '/auth/otp/request') return json(200, { challengeId: 'c1', resendIn: 45 });
     if (u.pathname === '/auth/otp/verify' || u.pathname === '/auth/refresh') return json(200, tokens);
     if (u.pathname === '/me') return json(200, { user: { id: 'u', mobile: '09123456789', fullName: null }, farms: [{ id: farm, name: 'مزرعه نویان', role: 'farm_expert' }] });
+    if (u.pathname.endsWith('/morning')) { loads++; return json(200,{day:'2026-12-05',timeZone:'Asia/Tehran',threshold:4,ponds:[]}); }
     if (u.pathname === '/sync/pull') {
       const q = Object.fromEntries(u.searchParams);
       pulls.push(q);
@@ -57,17 +57,10 @@ const tokens = { accessToken: 'a', accessExpiresIn: 900, refreshToken: 'r', refr
   await p.keyboard.type('24680');
   await p.getByText('مزرعه نویان').waitFor({ timeout: 5000 }).catch(() => fail('home not shown'));
   await p.waitForTimeout(1500);
-  if (!pulls.length) fail('no pull after sign-in');
-  else if (pulls[0].after !== '0' || pulls[0].epoch !== undefined || pulls[0].farmId !== farm || pulls[0].protocol !== '1') fail('first pull: ' + JSON.stringify(pulls[0]));
-
-  const before = pulls.length;
-  await p.reload({ waitUntil: 'networkidle' });
-  await p.getByText('مزرعه نویان').waitFor({ timeout: 5000 }).catch(() => fail('home not shown after reload'));
-  await p.waitForTimeout(1500);
-  const later = pulls.slice(before);
-  if (!later.length) fail('no pull after reload');
-  for (const q of later) if (q.after !== '2' || q.epoch !== epoch) fail('pull after reload did not resume from the saved cursor: ' + JSON.stringify(q));
-
+  if (loads !== 1 || pulls.length) fail('initial live context: ' + JSON.stringify({loads,pulls}));
+  await p.reload();
+  await p.getByText('مزرعه نویان').waitFor({timeout:5000});
+  if (loads !== 2 || pulls.length) fail('web reload: ' + JSON.stringify({loads,pulls}));
   if (errors.length) fail('page errors: ' + errors.join(' | '));
   console.log('pulls', JSON.stringify(pulls));
   console.log(process.exitCode ? 'FAILED' : 'ok');

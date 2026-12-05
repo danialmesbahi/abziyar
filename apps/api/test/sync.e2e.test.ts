@@ -285,3 +285,40 @@ describe('two phones with the sync engine', () => {
     expect(phone.state.get(farmF)).toMatchObject({ epoch: server.body.epoch, after: server.body.next });
   });
 });
+
+describe('morning round submission', () => {
+  it('returns one receipt per pond operation, serializes retries and preserves measurement time', async () => {
+    const roundId = uuidv7();
+    const base = { ...day('2026-11-24'), roundId, slot: 'morning', submittedAt: '2026-11-24T06:31:00+03:30' };
+    const skip = { ...create('water_readings', { ...base, oxygenMgL: null, tempC: null, skipReason: 'other', skipNote: 'دستگاه در دسترس نبود' }),
+      occurredAt: '2026-11-24T06:20:00+03:30' };
+    const late = { ...create('water_readings', { ...base, oxygenMgL: 2.8, tempC: 28 }), occurredAt: '2026-11-24T07:00:00+03:30' };
+    const [a, b] = await Promise.all([push(expertToken, farmF, [skip, late]).expect(200), push(expertToken, farmF, [skip, late]).expect(200)]);
+    for (const response of [a,b]) expect(response.body.results).toMatchObject([
+      { opId: skip.opId, status: 'applied' }, { opId: late.opId, status: 'rejected', reason: 'after_submission' },
+    ]);
+    expect([a,b].filter(r => r.body.results[0].repeated)).toHaveLength(1);
+    const pulled = await pull(ownerToken, { farmId: farmF, after: 0 }).expect(200);
+    const row = pulled.body.changes.find((c: {record:{id:string}}) => c.record.id === skip.recordId);
+    expect(row.record).toMatchObject({ skipReason: 'other', roundId, occurredAt: '2026-11-24T02:50:00.000Z' });
+    await push(otherToken, farmF, [skip]).expect(403);
+    const unrelated = await push(otherToken, farmG, [skip]).expect(200);
+    expect(unrelated.body.results[0]).toMatchObject({ status: 'rejected' });
+    expect(unrelated.body.results[0].repeated).toBeUndefined();
+  });
+});
+
+it('pins the accepted farm day, author and submission time for subsequent round rows', async () => {
+  const submittedAt = '2026-11-25T07:00:00+03:30';
+  const data = {...day('2026-11-25'), roundId:uuidv7(), submittedAt, slot:'morning', oxygenMgL:5.5, tempC:28.5};
+  const row = { ...create('water_readings',data), occurredAt:'2026-11-25T06:42:00+03:30' };
+  const a = await push(expertToken,farmF,[row]).expect(200);
+  expect(a.body.results[0].status).toBe('applied');
+  const changed = {...row,opId:uuidv7(),recordId:uuidv7(),data:{...data,submittedAt:'2026-11-25T07:02:00+03:30'}};
+  const invalidDay = {...row,opId:uuidv7(),recordId:uuidv7(),data:{...data,localDate:'2026-11-24'}};
+  const b = await push(expertToken,farmF,[changed,invalidDay]).expect(200);
+  expect(b.body.results).toMatchObject([{reason:'round_mismatch'},{reason:'invalid_data'}]);
+  const c = await push(ownerToken,farmF,[{...row,opId:uuidv7(),recordId:uuidv7()}]).expect(200);
+  expect(c.body.results[0]).toMatchObject({reason:'round_mismatch'});
+  await http().get('/me/farms/' + farmF + '/morning').set('authorization','Bearer ' + otherToken).expect(403);
+});

@@ -79,3 +79,20 @@ describe('protocol window', () => {
     expect(protocolSupported(99)).toBe(false);
   });
 });
+
+describe('morning round rows', () => {
+  const key = '019bdab0-0000-7000-8000-000000000011';
+  const base = { roundId: key, submittedAt: '2026-12-05T07:00:00+03:30', localDate: '2026-12-05', slot: 'morning',
+    pondId: key, cycleId: key };
+  const parse = (data: Record<string, unknown>) => parseOpData({ kind: 'create', entity: 'water_readings', opId: key,
+    recordId: key, occurredAt: '2026-12-05T06:45:00+03:30', data: { ...base, ...data } });
+  it('accepts both boundary readings and a reason with no measurements', () => {
+    expect(parse({ oxygenMgL: 0, tempC: 45 })).not.toBeNull();
+    expect(parse({ oxygenMgL: null, tempC: null, skipReason: 'equipment_failure' })).not.toBeNull();
+  });
+  it('requires a valid whole row and an explanation for other', () => {
+    for (const row of [{ oxygenMgL: 21, tempC: 28 }, { oxygenMgL: 2, tempC: null },
+      { oxygenMgL: -1, tempC: 28 }, { oxygenMgL: null, tempC: null, skipReason: 'other' },
+      { oxygenMgL: 2, tempC: 28, skipReason: 'empty_pond' }]) expect(parse(row)).toBeNull();
+  });
+});
