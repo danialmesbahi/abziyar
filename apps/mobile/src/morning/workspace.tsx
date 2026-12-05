@@ -35,7 +35,7 @@ import {
   type Row,
 } from './model';
 import { needsReceipt } from './delivery';
-import { DesktopNav } from './desktop-nav';
+import { DesktopNav, destinationTitle, type Destination } from './desktop-nav';
 import { RoundReview } from './round-review';
 import { PondEntry } from './pond-entry';
 import { newId, useRound } from './use-round';
@@ -57,11 +57,13 @@ function rowSummary(row?: Row) {
 }
 export function MorningWorkspace({
   user,
+  person,
   farm,
   onBack,
   signOut,
 }: {
   user: string;
+  person: string;
   farm: Me['farms'][number];
   onBack?: () => void;
   signOut: () => void;
@@ -70,6 +72,7 @@ export function MorningWorkspace({
   const state = useRound(user, farm.id);
   const [formReset, resetForm] = useState(0);
   const [desktopFocus, focusPond] = useState<string | null>(null);
+  const [destination, setDestination] = useState<Destination>('today');
   const [page, setPage] = useState<Page>('today');
   const [editing, setEditing] = useState<string | null>(null);
   const [skipPond, setSkipPond] = useState<string | null>(null);
@@ -80,6 +83,7 @@ export function MorningWorkspace({
   const submitLock = useRef(false);
   const wide = useWindowDimensions().width >= 840;
   const home = () => {
+    setDestination('today');
     focusPond(null);
     setSkipPond(null);
     setPage('today');
@@ -104,6 +108,10 @@ export function MorningWorkspace({
   const remaining = ponds.filter((p) => !round.rows[p.id]);
   const anyDraft =
     completed > 0 || Object.keys(round.scratch).length > 0 || Object.keys(state.unsaved).length > 0;
+  const morningItem = context.schedule?.find((s) => s.title === 'اکسیژن و دمای صبح');
+  const morningTime = morningItem?.time;
+  const laterTasks = context.schedule?.filter((s) => s !== morningItem) ?? [];
+  const TaskPanel = wide ? Card : View;
   const count = faDigits(completed) + ' از ' + faDigits(ponds.length) + ' استخر';
   const pond =
     ponds.find((p) => p.id === (editing ?? desktopFocus ?? round.current)) ?? remaining[0] ?? ponds[0];
@@ -352,334 +360,471 @@ export function MorningWorkspace({
       {wide && (
         <DesktopNav
           farm={farm.name}
-          page={page}
-          today={home}
-          enter={() => {
-            setEditing(null);
-            setPage(round.submitted ? 'review' : 'entry');
+          person={person}
+          active={destination}
+          open={(d) => {
+            home();
+            setDestination(d);
           }}
-          review={() => setPage('review')}
           farms={onBack}
-          logout={signOut}
-          hasPonds={ponds.length > 0}
         />
       )}
-      <Screen
-        top={header}
-        footer={
-          entryPhone &&
-          pond && (
-            <Button
-              size="lg"
-              label={round.rows[pond.id] ? 'ذخیره و بازگشت' : 'ذخیره و استخر بعدی'}
-              onPress={() => saveEntry.current?.()}
-            />
-          )
-        }
-        gradientHeight={wide ? 260 : 300}
-        maxWidth={wide ? undefined : 560}
-        contentStyle={{ flexGrow: 1, paddingHorizontal: wide ? 32 : 16, paddingTop: wide ? 26 : 8 }}
-      >
-        {wide && (
-          <View
-            style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}
-          >
-            <View>
-              <AzText variant="dTitle1" accessibilityRole="header">
-                {page === 'entry' ? 'دور اکسیژن و دمای صبح' : title}
-              </AzText>
-              <AzText variant="subhead" color="text2">
-                {date} | {farm.name}
-              </AzText>
-            </View>
-            {page === 'today' && status}
-          </View>
-        )}
-        {!state.connected && page !== 'today' && <InlineWarning>{syncText}</InlineWarning>}
-        {error}
-        {state.error && (
-          <Button
-            kind="plain"
-            size="sm"
-            label="بازخوانی آخرین نسخه"
-            onPress={() => {
-              resetForm((n) => n + 1);
-              state.reload();
-            }}
-          />
-        )}
-        {page === 'today' && state.otherDays.length > 0 && (
-          <ListGroup>
-            {Array.from(new Set([state.today, ...state.otherDays]))
-              .filter((d) => d !== context.day)
-              .map((d) => (
-                <ListRow
-                  key={d}
-                  title={
-                    'دور ' +
-                    new Intl.DateTimeFormat('fa-IR', {
-                      month: 'long',
-                      day: 'numeric',
-                      timeZone: 'UTC',
-                    }).format(new Date(d + 'T12:00:00Z'))
-                  }
-                  onPress={() => {
-                    home();
-                    state.openDay(d);
+      {destination !== 'today' ? (
+        <Screen gradientHeight={260} contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: 26 }}>
+          {!wide && <BackButton label="امروز" onPress={home} />}
+          <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header">
+            {destinationTitle[destination]}
+          </AzText>
+          <AzText variant="subhead" color="text2">
+            {date + ' | ' + farm.name}
+          </AzText>
+          {destination === 'ponds' && (
+            <Card title={'استخرهای دوره‌دار | ' + faDigits(ponds.length)}>
+              <ListGroup>
+                {ponds.map((p) => (
+                  <ListRow
+                    key={p.id}
+                    title={'استخر ' + faDigits(p.label)}
+                    subtitle={round.rows[p.id] ? rowSummary(round.rows[p.id]) : 'دور صبح وارد نشده'}
+                    onPress={() => {
+                      home();
+                      if (round.submitted) setPage('review');
+                      else select(p);
+                    }}
+                  />
+                ))}
+              </ListGroup>
+            </Card>
+          )}
+          {destination === 'records' && (
+            <Card title="اکسیژن و دمای صبح">
+              <AzText>{count + ' | ' + (round.submitted ? 'دور ثبت شده' : 'پیش از ثبت دور')}</AzText>
+              <Button
+                label="بازبینی دور"
+                size="desk"
+                onPress={() => {
+                  home();
+                  setPage('review');
+                }}
+              />
+            </Card>
+          )}
+          {destination === 'sync' && (
+            <Card title="وضعیت ارسال دور صبح">
+              {status}
+              {round.submitted && (
+                <RoundReview
+                  ponds={ponds}
+                  round={round}
+                  epoch={loaded.liveEpoch}
+                  timeZone={context.timeZone}
+                  onSelect={(p) => {
+                    setDestination('today');
+                    setEditing(p.id);
+                    setPage('entry');
                   }}
                 />
-              ))}
-          </ListGroup>
-        )}
-        {page === 'today' && (
-          <>
-            {!wide && status}
+              )}
+              {waiting > 0 && (
+                <Button
+                  label="تلاش دوباره برای ارسال"
+                  onPress={() => void state.send()}
+                  loading={state.busy}
+                />
+              )}
+            </Card>
+          )}
+          {destination === 'settings' && (
+            <Card title={farm.name}>
+              <ListGroup>
+                <ListRow title="منطقه زمانی" value={context.timeZone} />
+                <ListRow
+                  title="آستانه اکسیژن مزرعه"
+                  value={
+                    context.threshold == null
+                      ? 'تعیین نشده'
+                      : formatNumber(context.threshold, { decimals: 1 }) + ' میلی‌گرم در لیتر'
+                  }
+                />
+              </ListGroup>
+            </Card>
+          )}
+          {destination === 'guide' && (
+            <Card title="ثبت اکسیژن و دمای صبح">
+              <AzText>
+                از «امروز» دور را شروع کنید. برای هر استخر اکسیژن و دما را وارد کنید. برای تغییر ساعت روی
+                ساعت بزنید.
+              </AzText>
+              <AzText>
+                اگر اندازه‌گیری ممکن نیست، «اندازه‌گیری نشد» را بزنید و دلیل را انتخاب کنید. در پایان،
+                ردیف‌ها را بازبینی کنید و «ثبت دور» را بزنید.
+              </AzText>
+            </Card>
+          )}
+          {destination === 'account' && (
+            <Card title={person}>
+              <AzText>کارشناس مزرعه | {farm.name}</AzText>
+              {onBack && <Button label="تغییر مزرعه" kind="secondary" onPress={onBack} />}
+              <Button label="خروج از حساب" kind="plain" onPress={signOut} />
+            </Card>
+          )}
+          {destination === 'alerts' && (
+            <Card title="هشدارهای دور صبح">
+              {ponds.some((p) => round.rows[p.id]?.critical) ? (
+                ponds
+                  .filter((p) => round.rows[p.id]?.critical)
+                  .map((p) => (
+                    <ListRow
+                      key={p.id}
+                      title={'اکسیژن استخر ' + faDigits(p.label) + ' بحرانی است'}
+                      subtitle={rowSummary(round.rows[p.id])}
+                    />
+                  ))
+              ) : (
+                <AzText color="text2">برای دور صبح این دستگاه هشدار اکسیژن ثبت نشده است.</AzText>
+              )}
+            </Card>
+          )}
+        </Screen>
+      ) : (
+        <Screen
+          top={header}
+          footer={
+            entryPhone &&
+            pond && (
+              <Button
+                size="lg"
+                label={round.rows[pond.id] ? 'ذخیره و بازگشت' : 'ذخیره و استخر بعدی'}
+                onPress={() => saveEntry.current?.()}
+              />
+            )
+          }
+          gradientHeight={wide ? 260 : 300}
+          maxWidth={wide ? undefined : 560}
+          contentStyle={{
+            flexGrow: 1,
+            gap: wide ? 20 : 16,
+            paddingHorizontal: wide ? 32 : 16,
+            paddingTop: wide ? 26 : 8,
+          }}
+        >
+          {wide && (
             <View
               style={{
-                flexDirection: wide ? 'row' : 'column',
-                alignItems: wide ? 'flex-start' : 'stretch',
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'flex-start',
                 gap: 16,
               }}
             >
-              <Card variant="hero" style={wide ? { flex: 1 } : undefined}>
-                <AzText variant="caption" color="text2">
-                  {anyDraft ? 'دور صبح' : 'کار بعدی'}
+              <View style={{ gap: 4 }}>
+                <AzText variant="dTitle1" accessibilityRole="header">
+                  {page === 'entry' ? 'دور اکسیژن و دمای صبح' : title}
                 </AzText>
-                <AzText variant={wide ? 'dTitle2' : 'title3'}>اکسیژن و دمای صبح</AzText>
                 <AzText variant="subhead" color="text2">
-                  {ponds.length
-                    ? anyDraft
-                      ? count
-                      : faDigits(ponds.length) + ' استخر'
-                    : 'استخری با دوره فعال وجود ندارد.'}
+                  {date} | {farm.name}
                 </AzText>
-                {ponds.length > 0 && (
-                  <Button
-                    label={
-                      round.submitted || completed === ponds.length
-                        ? 'مشاهده دور'
-                        : anyDraft
-                          ? 'ادامه دور'
-                          : 'شروع'
-                    }
-                    size={wide ? 'desk' : 'lg'}
-                    style={wide ? { alignSelf: 'flex-start' } : undefined}
-                    onPress={() =>
-                      setPage(round.submitted || completed === ponds.length ? 'review' : 'entry')
-                    }
-                  />
-                )}
-              </Card>
-              {context.schedule?.length ? (
-                <View
-                  style={
-                    wide
-                      ? { flex: 1, backgroundColor: c.surface, padding: 16, borderRadius: 18, gap: 12 }
-                      : { gap: 8 }
-                  }
-                >
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <AzText variant={wide ? 'headline' : 'footnote'} weight={600}>
-                      بقیه کارهای امروز
-                    </AzText>
-                    {!wide && (
-                      <AzText variant="footnote" color="text2">
-                        به ترتیب ساعت
-                      </AzText>
-                    )}
-                  </View>
-                  <ListGroup>
-                    {context.schedule.map((s, i) => (
-                      <ListRow key={i} title={s.title} value={s.time ? faDigits(s.time) : 'هر وقت'} />
-                    ))}
-                  </ListGroup>
-                </View>
-              ) : (
-                <AzText variant="footnote" color="text2">
-                  برنامه دیگری برای امروز ثبت نشده است.
-                </AzText>
-              )}
-            </View>
-            {!wide && onBack && <Button kind="plain" label="تغییر مزرعه" onPress={onBack} />}
-            {!wide && <Button kind="plain" label="خروج از حساب" onPress={signOut} />}
-          </>
-        )}
-        {page === 'entry' && pond && (
-          <>
-            <Progress
-              label={
-                (wide ? '' : 'اکسیژن و دمای صبح | ') +
-                faDigits(completed) +
-                ' از ' +
-                faDigits(ponds.length) +
-                ' وارد شد'
-              }
-              value={completed / ponds.length}
-            />
-            {wide && (
-              <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-                <Button
-                  kind="secondary"
-                  size="sm"
-                  label="انتخاب استخر"
-                  onPress={() => setShowPonds(!showPonds)}
-                />
-                <Button
-                  kind="secondary"
-                  size="sm"
-                  label="بازبینی دور"
-                  onPress={() => {
-                    setEditing(null);
-                    setPage('review');
-                  }}
-                />
               </View>
-            )}
-            {wide && showPonds && pondList()}
-            {!wide && (
-              <Sheet title="انتخاب استخر" visible={showPonds} onClose={() => setShowPonds(false)}>
-                <ScrollView style={{ maxHeight: 350 }}>{pondList()}</ScrollView>
-                <Button
-                  kind="secondary"
-                  label="بازبینی دور"
-                  onPress={() => {
-                    setShowPonds(false);
-                    setEditing(null);
-                    setPage('review');
-                  }}
-                />
-              </Sheet>
-            )}
-            <View
-              style={
-                wide
-                  ? { padding: 16, gap: 10, borderRadius: 18, backgroundColor: c.surface }
-                  : { flexGrow: 1 }
-              }
-            >
-              {wide && (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <AzText variant="footnote" style={{ width: 85 }}>
-                    استخر
-                  </AzText>
-                  <AzText variant="footnote" style={{ flex: 1 }}>
-                    اکسیژن (میلی‌گرم در لیتر)
-                  </AzText>
-                  <AzText variant="footnote" style={{ flex: 1 }}>
-                    دما (سانتی‌گراد)
-                  </AzText>
-                  <AzText variant="footnote" style={{ width: 110 }}>
-                    ساعت
-                  </AzText>
-                  <AzText variant="footnote" style={{ width: 88 }}>
-                    وضعیت
-                  </AzText>
-                </View>
-              )}
-              {ponds.map((p) => {
-                const row = round.rows[p.id];
-                const visible = (wide && !editing && !round.submitted) || p.id === pond.id;
-                if (!visible) return null;
-                return (
-                  <PondEntry
-                    saveRef={!wide ? saveEntry : undefined}
-                    key={p.id + ':' + formReset}
-                    pond={p}
-                    context={context}
-                    wide={wide}
-                    active={p.id === (desktopFocus ?? pond.id)}
-                    select={() => focusPond(p.id)}
-                    initial={state.unsaved[p.id] ?? round.scratch[p.id]}
-                    saved={row}
-                    skipOpen={skipPond === p.id}
-                    closeSkip={() => setSkipPond(null)}
-                    choosePond={openPonds}
-                    onCritical={(form, threshold, resumeSave) =>
-                      change((base) => {
-                        if (
-                          base.pendingCritical ||
-                          (base.submitted && base.rows[p.id]?.receipt?.status !== 'rejected')
-                        )
-                          return base;
-                        return {
-                          ...base,
-                          current: p.id,
-                          pendingCritical: { pondId: p.id, form, threshold, resumeSave },
-                        };
-                      })
+              {page === 'today' && status}
+            </View>
+          )}
+          {!state.connected && page !== 'today' && <InlineWarning>{syncText}</InlineWarning>}
+          {error}
+          {state.error && (
+            <Button
+              kind="plain"
+              size="sm"
+              label="بازخوانی آخرین نسخه"
+              onPress={() => {
+                resetForm((n) => n + 1);
+                state.reload();
+              }}
+            />
+          )}
+          {page === 'today' && state.otherDays.length > 0 && (
+            <ListGroup>
+              {Array.from(new Set([state.today, ...state.otherDays]))
+                .filter((d) => d !== context.day)
+                .map((d) => (
+                  <ListRow
+                    key={d}
+                    title={
+                      'دور ' +
+                      new Intl.DateTimeFormat('fa-IR', {
+                        month: 'long',
+                        day: 'numeric',
+                        timeZone: 'UTC',
+                      }).format(new Date(d + 'T12:00:00Z'))
                     }
-                    onDraft={(form) => {
-                      if (!row) state.saveScratch(p.id, form);
+                    onPress={() => {
+                      home();
+                      state.openDay(d);
                     }}
-                    onSave={(value) => save(p, value)}
-                    onCancel={() => {
+                  />
+                ))}
+            </ListGroup>
+          )}
+          {page === 'today' && (
+            <>
+              {!wide && status}
+              <View
+                style={{
+                  flexDirection: wide ? 'row' : 'column',
+                  alignItems: wide ? 'flex-start' : 'stretch',
+                  gap: 16,
+                }}
+              >
+                <Card
+                  variant="hero"
+                  gap={wide ? 12 : 10}
+                  style={wide ? { flex: 1, paddingHorizontal: 18, borderRadius: 20 } : undefined}
+                >
+                  <AzText variant="caption" color="text2">
+                    {anyDraft ? 'دور صبح' : 'کار بعدی'}
+                  </AzText>
+                  <AzText variant={wide ? 'dTitle2' : 'title3'}>اکسیژن و دمای صبح</AzText>
+                  <AzText variant="footnote" color="text2">
+                    {ponds.length
+                      ? anyDraft
+                        ? count
+                        : faDigits(ponds.length) +
+                          ' استخر' +
+                          (morningTime ? ' | از ' + faDigits(morningTime.replace(/^0/, '')) : '') +
+                          (wide ? ' | جدول ورود برای همه استخرها' : '')
+                      : 'استخری با دوره فعال وجود ندارد.'}
+                  </AzText>
+                  {ponds.length > 0 && (
+                    <Button
+                      label={
+                        round.submitted || completed === ponds.length
+                          ? 'مشاهده دور'
+                          : anyDraft
+                            ? 'ادامه دور'
+                            : 'شروع'
+                      }
+                      size={wide ? 'desk' : 'lg'}
+                      style={wide ? { alignSelf: 'flex-start' } : undefined}
+                      onPress={() =>
+                        setPage(round.submitted || completed === ponds.length ? 'review' : 'entry')
+                      }
+                    />
+                  )}
+                </Card>
+                {laterTasks.length ? (
+                  <TaskPanel
+                    style={
+                      wide
+                        ? { flex: 1, paddingHorizontal: 18, paddingVertical: 16, borderRadius: 20, gap: 12 }
+                        : { gap: 8 }
+                    }
+                  >
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                      <AzText variant={wide ? 'dBodyStrong' : 'footnote'} weight={600}>
+                        بقیه کارهای امروز
+                      </AzText>
+                      {!wide && (
+                        <AzText variant="footnote" color="text2">
+                          به ترتیب ساعت
+                        </AzText>
+                      )}
+                    </View>
+                    <ListGroup>
+                      {laterTasks.map((s, i) => (
+                        <ListRow
+                          key={i}
+                          title={s.title}
+                          value={s.time ? faDigits(s.time.replace(/^0/, '')) : 'هر وقت'}
+                        />
+                      ))}
+                    </ListGroup>
+                  </TaskPanel>
+                ) : (
+                  <AzText variant="footnote" color="text2">
+                    برنامه دیگری برای امروز ثبت نشده است.
+                  </AzText>
+                )}
+              </View>
+              {!wide && onBack && <Button kind="plain" label="تغییر مزرعه" onPress={onBack} />}
+              {!wide && <Button kind="plain" label="خروج از حساب" onPress={signOut} />}
+            </>
+          )}
+          {page === 'entry' && pond && (
+            <>
+              <Progress
+                label={
+                  (wide ? '' : 'اکسیژن و دمای صبح | ') +
+                  faDigits(completed) +
+                  ' از ' +
+                  faDigits(ponds.length) +
+                  ' وارد شد'
+                }
+                value={completed / ponds.length}
+              />
+              {wide && (
+                <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+                  <Button
+                    kind="secondary"
+                    size="sm"
+                    label="انتخاب استخر"
+                    onPress={() => setShowPonds(!showPonds)}
+                  />
+                  <Button
+                    kind="secondary"
+                    size="sm"
+                    label="بازبینی دور"
+                    onPress={() => {
                       setEditing(null);
-                      resetForm((n) => n + 1);
                       setPage('review');
                     }}
                   />
-                );
-              })}
-            </View>
-          </>
-        )}
-        {page === 'review' && (
-          <>
-            {!round.submitted && (
-              <Banner title="آخرین فرصت اصلاح">
-                عددها را یک بار نگاه کنید. بعد از ثبت، فقط صاحب مزرعه می‌تواند اصلاح کند.
-              </Banner>
-            )}
-            <AzText variant="caption" color="text2">
-              اکسیژن: میلی‌گرم در لیتر | دما: درجه سانتی‌گراد
-            </AzText>
-            <RoundReview
-              ponds={ponds}
-              round={round}
-              epoch={loaded.liveEpoch}
-              timeZone={context.timeZone}
-              onSelect={select}
-            />
-            {!round.submitted && (
-              <AzText variant="footnote" color="text2">
-                برای اصلاح، ردیف را لمس کنید.
+                </View>
+              )}
+              {wide && showPonds && pondList()}
+              {!wide && (
+                <Sheet title="انتخاب استخر" visible={showPonds} onClose={() => setShowPonds(false)}>
+                  <ScrollView style={{ maxHeight: 350 }}>{pondList()}</ScrollView>
+                  <Button
+                    kind="secondary"
+                    label="بازبینی دور"
+                    onPress={() => {
+                      setShowPonds(false);
+                      setEditing(null);
+                      setPage('review');
+                    }}
+                  />
+                </Sheet>
+              )}
+              <View
+                style={
+                  wide
+                    ? { padding: 16, gap: 10, borderRadius: 18, backgroundColor: c.surface }
+                    : { flexGrow: 1 }
+                }
+              >
+                {wide && (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                    <AzText variant="footnote" style={{ width: 85 }}>
+                      استخر
+                    </AzText>
+                    <AzText variant="footnote" style={{ flex: 1 }}>
+                      اکسیژن (میلی‌گرم در لیتر)
+                    </AzText>
+                    <AzText variant="footnote" style={{ flex: 1 }}>
+                      دما (سانتی‌گراد)
+                    </AzText>
+                    <AzText variant="footnote" style={{ width: 110 }}>
+                      ساعت
+                    </AzText>
+                    <AzText variant="footnote" style={{ width: 88 }}>
+                      وضعیت
+                    </AzText>
+                  </View>
+                )}
+                {ponds.map((p) => {
+                  const row = round.rows[p.id];
+                  const visible = (wide && !editing && !round.submitted) || p.id === pond.id;
+                  if (!visible) return null;
+                  return (
+                    <PondEntry
+                      saveRef={!wide ? saveEntry : undefined}
+                      key={p.id + ':' + formReset}
+                      pond={p}
+                      context={context}
+                      wide={wide}
+                      active={p.id === (desktopFocus ?? pond.id)}
+                      select={() => focusPond(p.id)}
+                      initial={state.unsaved[p.id] ?? round.scratch[p.id]}
+                      saved={row}
+                      skipOpen={skipPond === p.id}
+                      closeSkip={() => setSkipPond(null)}
+                      choosePond={openPonds}
+                      onCritical={(form, threshold, resumeSave) =>
+                        change((base) => {
+                          if (
+                            base.pendingCritical ||
+                            (base.submitted && base.rows[p.id]?.receipt?.status !== 'rejected')
+                          )
+                            return base;
+                          return {
+                            ...base,
+                            current: p.id,
+                            pendingCritical: { pondId: p.id, form, threshold, resumeSave },
+                          };
+                        })
+                      }
+                      onDraft={(form) => {
+                        if (!row) state.saveScratch(p.id, form);
+                      }}
+                      onSave={(value) => save(p, value)}
+                      onCancel={() => {
+                        setEditing(null);
+                        resetForm((n) => n + 1);
+                        setPage('review');
+                      }}
+                    />
+                  );
+                })}
+              </View>
+            </>
+          )}
+          {page === 'review' && (
+            <>
+              {!round.submitted && (
+                <Banner title="آخرین فرصت اصلاح">
+                  عددها را یک بار نگاه کنید. بعد از ثبت، فقط صاحب مزرعه می‌تواند اصلاح کند.
+                </Banner>
+              )}
+              <AzText variant="caption" color="text2">
+                اکسیژن: میلی‌گرم در لیتر | دما: درجه سانتی‌گراد
               </AzText>
-            )}
-            {!round.submitted && (
-              <Button
-                disabled={!completed || !state.connected}
-                label={'ثبت دور | ' + faDigits(completed) + ' از ' + faDigits(ponds.length)}
-                size={wide ? 'desk' : 'lg'}
-                onPress={() => void submit()}
+              <RoundReview
+                ponds={ponds}
+                round={round}
+                epoch={loaded.liveEpoch}
+                timeZone={context.timeZone}
+                onSelect={select}
               />
-            )}
-            <AlertDialog
-              visible={confirmPartial}
-              title="استخر مانده است"
-              message={'استخرهای مانده: ' + remaining.map((p) => faDigits(p.label)).join('، ')}
-              onDismiss={() => setConfirmPartial(false)}
-              actions={[
-                {
-                  label: 'برگرد و وارد کن',
-                  style: 'primary',
-                  onPress: () => {
-                    setConfirmPartial(false);
-                    if (remaining[0]) select(remaining[0]);
+              {!round.submitted && (
+                <AzText variant="footnote" color="text2">
+                  برای اصلاح، ردیف را لمس کنید.
+                </AzText>
+              )}
+              {!round.submitted && (
+                <Button
+                  disabled={!completed || !state.connected}
+                  label={'ثبت دور | ' + faDigits(completed) + ' از ' + faDigits(ponds.length)}
+                  size={wide ? 'desk' : 'lg'}
+                  onPress={() => void submit()}
+                />
+              )}
+              <AlertDialog
+                visible={confirmPartial}
+                title="استخر مانده است"
+                message={'استخرهای مانده: ' + remaining.map((p) => faDigits(p.label)).join('، ')}
+                onDismiss={() => setConfirmPartial(false)}
+                actions={[
+                  {
+                    label: 'برگرد و وارد کن',
+                    style: 'primary',
+                    onPress: () => {
+                      setConfirmPartial(false);
+                      if (remaining[0]) select(remaining[0]);
+                    },
                   },
-                },
-                { label: 'همین‌طور ثبت کن', onPress: () => void submit() },
-              ]}
-            />
-            {waiting > 0 && (
-              <Button
-                label="تلاش دوباره برای ارسال"
-                loading={state.busy}
-                onPress={() => void state.send()}
+                  { label: 'همین‌طور ثبت کن', onPress: () => void submit() },
+                ]}
               />
-            )}
-          </>
-        )}
-      </Screen>
+              {waiting > 0 && (
+                <Button
+                  label="تلاش دوباره برای ارسال"
+                  loading={state.busy}
+                  onPress={() => void state.send()}
+                />
+              )}
+            </>
+          )}
+        </Screen>
+      )}
       {desktopAlert}
     </View>
   );

@@ -44,6 +44,7 @@ async function fixture(req, res, url) {
       threshold: 4,
       schedule: sample
         ? [
+            { title: 'اکسیژن و دمای صبح', time: '06:00' },
             { title: 'وعده ۱', time: '07:00' },
             { title: 'وعده ۲', time: '11:00' },
             { title: 'وعده ۳', time: '15:00' },

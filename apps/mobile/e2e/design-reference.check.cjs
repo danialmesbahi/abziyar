@@ -161,8 +161,37 @@ async function appBoards(browser, base, scheme, wide) {
     await farm.click();
     await button('شروع').waitFor();
     await shot(wide ? 'desktop-today' : 'phone-today');
-    if (!wide) {
+    if (wide) {
+      await p.setViewportSize({ width: 1728, height: 962 });
+      for (const label of [
+        'امروز',
+        'استخرها',
+        'ثبت‌های امروز',
+        'وضعیت ارسال',
+        'تنظیم مزرعه',
+        'راهنما',
+        'اعلان‌ها',
+      ]) {
+        assert.equal(await button(label).isVisible(), true, label);
+      }
+      assert.equal(await button('انبار').isDisabled(), true);
+      assert.equal(await button('خروج از حساب').count(), 0);
+      await button('ثبت‌های امروز').click();
+      await button('بازبینی دور').waitFor();
+      await button('حساب کاربری').click();
+      await button('خروج از حساب').waitFor();
+      await button('امروز').click();
+      await button('شروع').waitFor();
+    } else {
+      await p.setViewportSize({ width: 520, height: 990 });
       await button('شروع').click();
+      await p.getByRole('button', { name: /، انتخاب استخر$/ }).waitFor();
+      assert.equal(await field('ساعت اندازه‌گیری').count(), 0);
+      await button('ساعت اندازه‌گیری').click();
+      await button('برگشت به الان').waitFor();
+      await button('انصراف').click();
+      await button('برگشت به الان').waitFor({ state: 'hidden' });
+      await p.setViewportSize({ width: 393, height: 798 });
       await field('اکسیژن محلول، میلی‌گرم در لیتر').fill('5.6');
       await shot('phone-entry');
       await field('دمای آب، درجه سانتی‌گراد').fill('28.1');

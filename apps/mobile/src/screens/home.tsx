@@ -19,6 +19,7 @@ export function HomeScreen() {
       <MorningWorkspace
         key={me.user.id + farm.id}
         user={me.user.id}
+        person={me.user.fullName?.trim() || formatIranMobile(me.user.mobile)}
         farm={farm}
         signOut={s.signOut}
         onBack={me.farms.length > 1 ? () => choose(null) : undefined}
