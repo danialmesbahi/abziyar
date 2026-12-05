@@ -1,17 +1,29 @@
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { createServerReads } from '@/utils/server-reads';
 import { api, ApiError } from '@/utils/api';
 import { clearSession, loadProfile, saveProfile, loadSession, saveSession } from '@/utils/token-store';
 
-type Tokens = { accessToken: string; accessExpiresIn: number; refreshToken: string; refreshExpiresAt: string };
+type Tokens = {
+  accessToken: string;
+  accessExpiresIn: number;
+  refreshToken: string;
+  refreshExpiresAt: string;
+};
 export type Me = {
   user: { id: string; mobile: string; fullName: string | null };
-  farms: { id: string; name: string; pondCount?:number; role: 'owner' | 'farm_expert' | 'storekeeper' }[];
+  farms: { id: string; name: string; pondCount?: number; role: 'owner' | 'farm_expert' | 'storekeeper' }[];
 };
 
-type State =
-  | { status: 'loading' }
-  | { status: 'signedOut' }
-  | { status: 'signedIn'; me: Me | null };
+type State = { status: 'loading' } | { status: 'signedOut' } | { status: 'signedIn'; me: Me | null };
 
 type Session = State & {
   signIn: (tokens: Tokens) => Promise<void>;
@@ -28,6 +40,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const refresh = useRef<string | null>(null);
 
   const generation = useRef(0);
+  const [queryServer] = useState(createServerReads);
   const store = useCallback(async (t: Tokens) => {
     access.current = { token: t.accessToken, until: Date.now() + (t.accessExpiresIn - 30) * 1000 };
     refresh.current = t.refreshToken;
@@ -61,28 +74,32 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const authed = useCallback(
     async <T,>(path: string, init: { method?: string; body?: unknown } = {}) => {
-      try {
-        return await api<T>(path, { ...init, token: await freshAccess() });
-      } catch (e) {
-        if (e instanceof ApiError && e.status === 401) {
-          access.current = null;
-          try {
-            return await api<T>(path, { ...init, token: await freshAccess() });
-          } catch (e2) {
-            if (e2 instanceof ApiError && e2.status === 401) {
-              generation.current++;
-              await saveProfile(null);
-              await clearSession();
-              refresh.current = null;
-              setState({ status: 'signedOut' });
+      const owner = generation.current;
+      const request = async () => {
+        try {
+          return await api<T>(path, { ...init, token: await freshAccess() });
+        } catch (e) {
+          if (owner === generation.current && e instanceof ApiError && e.status === 401) {
+            access.current = null;
+            try {
+              return await api<T>(path, { ...init, token: await freshAccess() });
+            } catch (e2) {
+              if (owner === generation.current && e2 instanceof ApiError && e2.status === 401) {
+                generation.current++;
+                await saveProfile(null);
+                await clearSession();
+                refresh.current = null;
+                setState({ status: 'signedOut' });
+              }
+              throw e2;
             }
-            throw e2;
           }
+          throw e;
         }
-        throw e;
-      }
+      };
+      return !init.body && (init.method ?? 'GET') === 'GET' ? queryServer(owner, path, request) : request();
     },
-    [freshAccess],
+    [freshAccess, queryServer],
   );
 
   const loadMe = useCallback(async () => {
@@ -99,7 +116,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       try {
         const profile = JSON.parse(raw);
         if (profile.until > Date.now()) setState({ status: 'signedIn', me: profile.me });
-      } catch { /* A damaged cache cannot identify a farm. */ }
+      } catch {
+        /* A damaged cache cannot identify a farm. */
+      }
     }
   }, [authed]);
 

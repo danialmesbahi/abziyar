@@ -76,6 +76,7 @@ export function MorningWorkspace({
   const [showPonds, setShowPonds] = useState(false);
   const [confirmPartial, setConfirmPartial] = useState(false);
   const responseLock = useRef(false);
+  const saveEntry = useRef<(() => void) | null>(null);
   const submitLock = useRef(false);
   const wide = useWindowDimensions().width >= 840;
   const home = () => {
@@ -365,6 +366,16 @@ export function MorningWorkspace({
       )}
       <Screen
         top={header}
+        footer={
+          entryPhone &&
+          pond && (
+            <Button
+              size="lg"
+              label={round.rows[pond.id] ? 'ذخیره و بازگشت' : 'ذخیره و استخر بعدی'}
+              onPress={() => saveEntry.current?.()}
+            />
+          )
+        }
         gradientHeight={wide ? 260 : 300}
         maxWidth={wide ? undefined : 560}
         contentStyle={{ flexGrow: 1, paddingHorizontal: wide ? 32 : 16, paddingTop: wide ? 26 : 8 }}
@@ -571,6 +582,7 @@ export function MorningWorkspace({
                 if (!visible) return null;
                 return (
                   <PondEntry
+                    saveRef={!wide ? saveEntry : undefined}
                     key={p.id + ':' + formReset}
                     pond={p}
                     context={context}

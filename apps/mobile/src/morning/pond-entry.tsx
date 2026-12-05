@@ -12,7 +12,7 @@ import {
   Sheet,
   useAz,
 } from '@abziyar/ui';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { type Ref, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { Keyboard, Pressable, TextInput, View } from 'react-native';
 import { TimeWheel } from './time-wheel';
 import { CaretDownIcon, ClockIcon } from 'phosphor-react-native';
@@ -32,6 +32,7 @@ import {
 } from './model';
 
 type Props = {
+  saveRef?: Ref<() => void>;
   pond: Pond;
   context: Context;
   initial?: Form;
@@ -48,6 +49,7 @@ type Props = {
   closeSkip: () => void;
 };
 export function PondEntry({
+  saveRef,
   pond,
   context,
   initial,
@@ -174,6 +176,9 @@ export function PondEntry({
       setBusy(false);
     }
   }
+  useImperativeHandle(saveRef, () => () => {
+    void save();
+  });
   function number(field: Field) {
     const oxygen = field === 'oxygen';
     const previous = pond.previous?.[field];
@@ -472,12 +477,14 @@ export function PondEntry({
           <View
             style={{ gap: 8, marginTop: wide ? 0 : 'auto', alignItems: wide ? 'flex-start' : 'stretch' }}
           >
-            <Button
-              size={wide ? 'desk' : 'lg'}
-              label={skip && wide ? 'ثبت دلیل' : saved ? 'ذخیره و بازگشت' : 'ذخیره و استخر بعدی'}
-              loading={busy}
-              onPress={() => void save()}
-            />
+            {wide && (
+              <Button
+                size="desk"
+                label={skip && wide ? 'ثبت دلیل' : saved ? 'ذخیره و بازگشت' : 'ذخیره و استخر بعدی'}
+                loading={busy}
+                onPress={() => void save()}
+              />
+            )}
             {wide && (
               <Button
                 kind="plain"

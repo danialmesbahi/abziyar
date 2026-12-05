@@ -19,6 +19,7 @@ import { useAz } from '../theme/ThemeProvider';
 export function Screen({
   children,
   top,
+  footer,
   scroll = true,
   grey,
   gradientHeight = 300,
@@ -28,6 +29,7 @@ export function Screen({
 }: {
   children: ReactNode;
   top?: ReactNode;
+  footer?: ReactNode;
   scroll?: boolean;
   grey?: boolean;
   gradientHeight?: number;
@@ -46,19 +48,38 @@ export function Screen({
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, backgroundImage: bg, paddingTop: insets.top }}>
       {top}
-      {scroll ? (
-        <ScrollView
-          contentContainerStyle={pad}
-          keyboardShouldPersistTaps="handled"
-          automaticallyAdjustKeyboardInsets
-        >
-          {children}
-        </ScrollView>
-      ) : (
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <KeyboardAvoidingView
+        enabled={!scroll || !!footer}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={{ flex: 1 }}
+      >
+        {scroll ? (
+          <ScrollView
+            contentContainerStyle={pad}
+            keyboardShouldPersistTaps="handled"
+            automaticallyAdjustKeyboardInsets={!footer}
+          >
+            {children}
+          </ScrollView>
+        ) : (
           <View style={[{ flex: 1 }, pad]}>{children}</View>
-        </KeyboardAvoidingView>
-      )}
+        )}
+        {footer && (
+          <View
+            style={{
+              width: '100%',
+              maxWidth,
+              alignSelf: 'center',
+              paddingHorizontal: 16,
+              paddingTop: 8,
+              paddingBottom: Math.max(12, insets.bottom),
+              backgroundColor: c.bg,
+            }}
+          >
+            {footer}
+          </View>
+        )}
+      </KeyboardAvoidingView>
     </View>
   );
 }

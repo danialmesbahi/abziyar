@@ -9,6 +9,7 @@
     "@abziyar/ui": "workspace:*",
     "@expo-google-fonts/vazirmatn": "^0.4.1",
     "@expo/ui": "~58.0.28",
+    "@tanstack/react-query": "^5.108.4",
     "expo": "~58.0.25",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.8",
