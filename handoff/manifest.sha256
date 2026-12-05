@@ -65,6 +65,7 @@ a25120386890476f7ade72603f54fb3f6f0f12594b57df69900e4ed65f32acf4  abziyar/apps/m
 b25f397ae552f9283444599e2595d31e4da9712723ccea8c745d6c0fe4812bd1  abziyar/apps/mobile/e2e/sign-in.check.cjs
 b167418bdc351ac7c84fbec543241bcc08c7e94cf665b7fef107bf62ea1b075b  abziyar/apps/mobile/e2e/sync.check.cjs
 3b59739868eb57961c91ad954394f1da6530a94508ba4759faca4176a74c8352  abziyar/apps/mobile/e2e/workspace-navigation.check.cjs
+6fc02634da46d3edc5a88eec9173ba6bf709726be3cba83c73ebd8e859d5c147  abziyar/apps/mobile/expo-env.d.ts
 6eec0a14e01c1eacddc60a7f0cfd026a0673443616573763f6795c0f0e7df57c  abziyar/apps/mobile/metro.config.js
 32a29365d8cf6f0226e8f33a567bffad5cd2b5af7bafbad134820f0ee79ff298  abziyar/apps/mobile/package.json
 f803ae725498cd20bce564e63bb95805364c56e8050c93b8d2d1d4b9d689a36e  abziyar/apps/mobile/public/brand/abziyar.svg
