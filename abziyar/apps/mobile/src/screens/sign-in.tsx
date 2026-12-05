@@ -19,7 +19,9 @@ export function SignInScreen() {
   const phoneId = useId();
   const { c } = useAz();
   usePhoneCaret(phoneId, !desktop && !challenge, c.focus);
-  const normal = normalizeIranMobile(mobile);
+  // The check reads what the field shows (at most 11 digits), so an extra digit never disables the button.
+  const displayMobile = typeIranMobile(mobile);
+  const normal = normalizeIranMobile(displayMobile);
   // Motion: the button nods once when the number becomes valid; a refused number shakes the field.
   const ready = usePop(!!normal);
   const { shake, style: shaking } = useShake();
@@ -53,7 +55,6 @@ export function SignInScreen() {
     setError(null);
   };
   if (challenge) return <VerifyScreen {...challenge} onChangeNumber={changeNumber} />;
-  const displayMobile = typeIranMobile(mobile);
   return (
     <AuthFrame>
       <Reveal delay={90}>
@@ -81,9 +82,8 @@ export function SignInScreen() {
         onChangeText={(v) => {
           // Backspace on one of the spaces the grouping put in removes the digit before it, not nothing.
           const digits = (t: string) => t.replace(/\s/g, '');
-          if (v.length < displayMobile.length && digits(v) === digits(displayMobile)) v = digits(v).slice(0, -1);
-          // Keep only what the field shows, so a digit past the 11th never reaches the check behind the button.
-          setMobile(typeIranMobile(v));
+          if (Platform.OS === 'web' && v.length < displayMobile.length && digits(v) === digits(displayMobile)) v = digits(v).slice(0, -1);
+          setMobile(v);
           setError(null);
         }}
         placeholder={toPersianDigits('0912 345 6789')}

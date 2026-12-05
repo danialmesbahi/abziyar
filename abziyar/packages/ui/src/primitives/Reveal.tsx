@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Easing, Platform, type StyleProp, type ViewStyle } from 'react-native';
 import { duration } from '@abziyar/tokens/typed';
 import { enterEase, useReducedMotion } from '../theme/Motion';
 
@@ -46,7 +46,10 @@ export function Reveal({
         { translateY: t.interpolate({ inputRange: [0, 1], outputRange: [offset, 0] }) },
         ...(scale !== 1 ? [{ scale: t.interpolate({ inputRange: [0, 1], outputRange: [scale, 1] }) }] : []),
       ];
-  return <Animated.View style={[style, !settled && { opacity: t, transform: move }]}>{children}</Animated.View>;
+  // Native Animated sends a dropped `transform` as null, which iOS rejects (processTransform forEach of null),
+  // so there the settled view keeps an empty transform instead of none.
+  const rest = Platform.OS === 'web' ? null : { transform: [] };
+  return <Animated.View style={[style, settled ? rest : { opacity: t, transform: move }]}>{children}</Animated.View>;
 }
 
 /** A short horizontal shake (wrong code, refused number). Call the returned `shake()`; Reduce Motion skips it. */

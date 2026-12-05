@@ -107,7 +107,7 @@ export function OtpInput({ length, value, onChange, error, disabled, checking }:
                   backgroundColor: c.control,
                   // inset ring like every field of the design system: 2px red on a wrong code, 2px focus on the next box
                   boxShadow: error ? ring(2, c.crit) : checking ? ring(2, c.focus) : active ? ring(2, c.focus) : ring(1, c.controlLine),
-                  transform: moving > 0 ? [{ scale: scales[i]! }] : undefined,
+                  transform: moving > 0 ? [{ scale: scales[i]! }] : Platform.OS === 'web' ? undefined : [],
                 },
               ]}
             >
