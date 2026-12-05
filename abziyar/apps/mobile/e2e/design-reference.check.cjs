@@ -555,11 +555,12 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await button('برگشت به الان').waitFor();
       await shot('phone-time');
       await button('انصراف').click();
+      // Board ک۲-۷ lists pond 5 as «پیش‌نویس»: its oxygen is typed before the list opens.
+      await oxygen.fill('5.0');
       await p.getByRole('button', { name: /، انتخاب استخر$/ }).click();
       await button('بازبینی و ثبت دور').waitFor();
       await shot('phone-ponds');
       await button('بستن').last().click();
-      await oxygen.fill('5.0');
       await shot('tablet-entry');
       await temp.fill('28.6');
       await save.click();

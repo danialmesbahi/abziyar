@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Platform, View, type TextStyle } from 'react-native';
-import { WarningCircleIcon, WarningIcon } from 'phosphor-react-native';
+import { WarningIcon } from 'phosphor-react-native';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText } from '../primitives/AzText';
 
@@ -35,7 +35,7 @@ export function FieldFrame({ desk, label, labelNote, helper, error, warning, chi
       {children}
       {error ? (
         <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }} accessibilityLiveRegion="polite">
-          <WarningCircleIcon size={16} color={c.crit} weight="bold" style={{ marginTop: 2 }} />
+          <WarningIcon size={16} color={c.crit} style={{ marginTop: 1 }} />
           <AzText variant="footnote" weight={600} color="crit" style={{ flex: 1 }}>{error}</AzText>
         </View>
       ) : warning ? (

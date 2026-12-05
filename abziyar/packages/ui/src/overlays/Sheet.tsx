@@ -168,7 +168,8 @@ export function SheetNote({ children }: { children: string }) {
     <AzText
       variant="footnote"
       color="text2"
-      style={{ paddingHorizontal: 16, marginTop: -8, lineHeight: 19 }}
+      // Board `.sh-foot`: inset 16, pulled up 8 under the group, 13 before the action.
+      style={{ paddingHorizontal: 16, marginTop: -8, marginBottom: 13, lineHeight: 19 }}
     >
       {children}
     </AzText>

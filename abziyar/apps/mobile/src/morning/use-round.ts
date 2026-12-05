@@ -157,7 +157,7 @@ export function useRound(user: string, farm: string, requestedDay: string | null
             : {
                 kind: 'storage',
                 message: e?.name === 'QuotaExceededError' || /SQLITE_FULL|database or disk is full/i.test(String(e?.message))
-                  ? 'حافظه دستگاه پر است. فضا آزاد کنید و دوباره بزنید. عددها پاک نمی‌شوند.'
+                  ? 'حافظه گوشی پر است. چند عکس یا فایل را پاک کنید و دوباره بزنید. عددها پاک نمی‌شوند.'
                   : 'فضای دستگاه را بررسی کنید و دوباره بزنید. عددها در همین صفحه مانده‌اند.',
               },
         );

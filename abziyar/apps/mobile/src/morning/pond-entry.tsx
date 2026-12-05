@@ -1,5 +1,6 @@
 import {
   Chip,
+  SheetNote,
   AlertDialog,
   AzText,
   Banner,
@@ -213,7 +214,8 @@ export function PondEntry({
     lock.current = true;
     setBusy(true);
     const value = skip
-      ? { ...next, time: next.time || now(), oxygen: '', temp: '', confirmed: {} }
+      ? // The short note belongs to «دلیل دیگر» only (board ک۲-۹ shows the bare reason otherwise).
+        { ...next, time: next.time || now(), oxygen: '', temp: '', confirmed: {}, note: next.reason === 'other' ? next.note : '' }
       : { ...next, time: next.time || now(), reason: undefined, note: '' };
     const critical = !skip && threshold !== null && reading(value.oxygen) < threshold;
     const sameAlert =
@@ -554,15 +556,21 @@ export function PondEntry({
           onClose={cancelSkip}
         >
           {skipFields}
-          <AzText variant="footnote" color="text2">
-            این استخر در دور اکسیژن {context.slot === 'evening' ? 'عصر' : 'صبح'} «اندازه‌گیری نشد» شمرده
-            می‌شود و دلیلش در سابقه می‌ماند.
-          </AzText>
-          <Button
-            label={storageFailed ? 'دوباره' : 'ثبت دلیل'}
-            disabled={!form.reason || !noteValid}
-            onPress={() => void save()}
-          />
+          <SheetNote>
+            {'این استخر در دور اکسیژن ' +
+              (context.slot === 'evening' ? 'عصر' : 'صبح') +
+              ' «اندازه‌گیری نشد» شمرده می‌شود و دلیلش در سابقه می‌ماند.'}
+          </SheetNote>
+          {/* Board `.p-cta`: 8 above the action. */}
+          <View style={{ paddingTop: 8 }}>
+            <Button
+              full
+              size="lg"
+              label={storageFailed ? 'دوباره' : 'ثبت دلیل'}
+              disabled={!form.reason || !noteValid}
+              onPress={() => void save()}
+            />
+          </View>
           {failure && !storageFailed ? <InlineWarning kind="crit">{failure}</InlineWarning> : null}
         </Sheet>
       )}
@@ -604,7 +612,7 @@ export function PondEntry({
           />
         </Sheet>
       )}
-      {storageFailed && active && <Banner kind="crit" title="ذخیره روی دستگاه انجام نشد">{storageFailed}</Banner>}
+      {storageFailed && active && <Banner kind="crit" title="ذخیره روی گوشی نشد">{storageFailed}</Banner>}
       {failure && !storageFailed ? <InlineWarning kind="crit">{failure}</InlineWarning> : null}
       {wide && <Disclosure open={active && (actionsOpen || skip || !!saved)}>
         <View style={{ gap: 8, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}>

@@ -14,7 +14,6 @@ import {
   type TabItem,
   LargeTitle,
   SyncBar,
-  StatusPill,
   Sheet,
   AlertDialog,
   faDigits,
@@ -58,7 +57,7 @@ import { PondObservation } from './observation';
 import type { DayTask } from '@abziyar/sync';
 import { PondDirectory } from './pond-directory';
 import { ReviewFrame, RoundReview } from './round-review';
-import { latestNotice, openNotice, updateNotice } from './critical-delivery';
+import { openNotice, updateNotice } from './critical-delivery';
 import { PondEntry } from './pond-entry';
 import { newId, useRound } from './use-round';
 import type { WorkspaceNavigation } from './use-workspace-navigation';
@@ -380,12 +379,11 @@ export function MorningWorkspace({
         unit="میلی‌گرم در لیتر"
         detail={
           'زیر آستانه ' + formatNumber(row.threshold ?? context.threshold ?? NaN, { decimals: 1 }) +
-          ' | ساعت ' + faDigits(row.form.time)
+          ' | ساعت ' + faDigits(row.form.time.replace(/^0(?=\d:)/, ''))
         }
-        steps={context.criticalSteps ?? []}
-        status={latestNotice(round, alertPond.id)?.receivedAt
-          ? 'عدد در پیش‌نویس ذخیره شد | خبر هشدار به صندوق صاحب مزرعه رسید.'
-          : 'عدد در پیش‌نویس ذخیره شد | خبر هشدار در صف ارسال به صاحب مزرعه است.'}
+        // The farm's steps say «این استخر»; board ک۲-۴ names the pond.
+        steps={(context.criticalSteps ?? []).map((step) => step.replaceAll('این استخر', 'استخر ' + faDigits(alertPond.label)))}
+        status="خبر این هشدار جدا از دور برای صاحب مزرعه فرستاده می‌شود؛ بی‌اینترنت، در صف می‌ماند و با برگشت اینترنت اول از همه می‌رود."
         primary={{ label: 'هواده روشن شد', onPress: () => respond('started') }}
         secondary={{ label: 'بعداً، ادامه دور', onPress: () => respond('later') }}
       >
@@ -395,6 +393,8 @@ export function MorningWorkspace({
     if (wide) desktopAlert = alert;
     else return alert;
   }
+  // Board ک۲-۷ shortens the skip reason in the pond list.
+  const listReason: Partial<Record<keyof typeof reasonLabel, string>> = { equipment_failure: 'دستگاه خراب است' };
   function pondList() {
     return (
       <ListGroup>
@@ -415,11 +415,12 @@ export function MorningWorkspace({
               subtitle={
                 row
                   ? row.form.reason
-                    ? 'اندازه‌گیری نشد | ' + reasonLabel[row.form.reason]
+                    ? 'اندازه‌گیری نشد | ' + (listReason[row.form.reason] ?? reasonLabel[row.form.reason])
                     : 'وارد شد | ' +
                       formatNumber(reading(row.form.oxygen)) +
                       ' و ' +
-                      formatNumber(reading(row.form.temp))
+                      formatNumber(reading(row.form.temp)) +
+                      (row.critical ? ' | بحرانی' : '')
                   : p.id === pond?.id
                     ? 'الان این‌جا هستید | ' + status
                     : status
@@ -427,7 +428,6 @@ export function MorningWorkspace({
               selected={p.id === pond?.id}
               strong={p.id === pond?.id}
               done={!!row && !row.form.reason}
-              titleEnd={row?.critical ? <StatusPill label="بحرانی" tone="crit" /> : undefined}
               onPress={() => select(p)}
             />
           );
@@ -679,7 +679,8 @@ export function MorningWorkspace({
             maxWidth={wide ? undefined : 560}
             contentStyle={{
               flexGrow: 1,
-              gap: wide ? 20 : 16,
+              // Board ک۲-۹ packs the review page at 12.
+              gap: wide ? 20 : page === 'review' ? 12 : 16,
               paddingHorizontal: wide ? 32 : 16,
               paddingTop: wide ? 26 : 8,
             }}
@@ -908,6 +909,7 @@ export function MorningWorkspace({
                 {!wide && (
                   <Sheet
                     title="استخرهای این دور"
+                    cancelLabel={null}
                     height={700}
                     visible={showPonds}
                     onClose={() => setShowPonds(false)}
@@ -1079,7 +1081,7 @@ export function MorningWorkspace({
                     عددها را یک بار نگاه کنید. بعد از ثبت، فقط صاحب مزرعه می‌تواند اصلاح کند.
                   </Banner>
                 )}
-                <AzText variant="caption" color="text2">
+                <AzText variant="caption" weight={400} color="text3">
                   اکسیژن: میلی‌گرم در لیتر | دما: درجه سانتی‌گراد
                 </AzText>
                 {round.submitted && rejected > 0 && <Banner kind="warn" title={faDigits(Object.values(round.rows).filter(r => r.receipt?.status === 'applied').length) + ' ثبت رسید، ' + faDigits(rejected) + ' ثبت پذیرفته نشد'}>

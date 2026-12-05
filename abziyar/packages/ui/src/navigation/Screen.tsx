@@ -19,6 +19,11 @@ import { useAz } from '../theme/ThemeProvider';
  * does, on a full-height screen; a short one means the keyboard has the bottom. No change on blur, so a button
  * never jumps under the finger.
  */
+/** Bottom safe area; phone-width web reserves the 34 home-indicator band the board draws (no real inset there). */
+export function homeIndicatorBand(insetBottom: number, width: number, height: number) {
+  return Platform.OS === 'web' && width < 600 && height >= 640 ? Math.max(insetBottom, 34) : insetBottom;
+}
+
 function useFooterBottom(insetBottom: number, width: number, height: number) {
   const [keyboard, setKeyboard] = useState(false);
   useEffect(() => {
@@ -30,7 +35,7 @@ function useFooterBottom(insetBottom: number, width: number, height: number) {
       hide.remove();
     };
   }, []);
-  if (Platform.OS === 'web') return 16 + (width < 600 && height >= 640 ? Math.max(insetBottom, 34) : insetBottom);
+  if (Platform.OS === 'web') return 16 + homeIndicatorBand(insetBottom, width, height);
   return 16 + (keyboard ? 0 : insetBottom);
 }
 

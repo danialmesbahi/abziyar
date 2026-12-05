@@ -2,7 +2,16 @@ import { AzText, Button, MotionModal, StatusPill, faDigits, formatNumber, useAz 
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, View, type ViewStyle } from 'react-native';
 import { needsReceipt } from './delivery';
-import { reading, reasonLabel, type Pond, type Round } from './model';
+import { reading, reasonLabel, type Field, type Pond, type Round } from './model';
+
+/** Board `.p-table .trsub`: 12 / 18, text-3, 4 under the cells. */
+const trsub = { lineHeight: 18 };
+
+/** «دیروز» when the earlier reading is from the day before, as in board ک۲-۹. */
+function previousAge(pond: Pond, field: Field, day: string) {
+  const from = pond.previous?.[field === 'oxygen' ? 'oxygenDay' : 'tempDay'] ?? pond.previous?.day;
+  return from && Math.round((Date.parse(day) - Date.parse(from)) / 86400000) === 1 ? 'دیروز' : 'قبلی';
+}
 
 const rejection = {
   day_closed: 'ثبت این روز بسته شده است.',
@@ -43,7 +52,7 @@ export function RoundReview({
 }) {
   const { c, shadow } = useAz();
   const time = (instant: string) =>
-    new Intl.DateTimeFormat('fa-IR', { timeZone, hour: '2-digit', minute: '2-digit' }).format(
+    new Intl.DateTimeFormat('fa-IR', { timeZone, hour: 'numeric', minute: '2-digit' }).format(
       new Date(instant),
     );
   return (
@@ -85,7 +94,8 @@ export function RoundReview({
           faDigits(pond.label),
           form?.oxygen ? formatNumber(reading(form.oxygen), { decimals: 1 }) : '—',
           form?.temp ? formatNumber(reading(form.temp), { decimals: 1 }) : '—',
-          form?.time ? faDigits(form.time) : '—',
+          // Board ک۲-۹ writes «۶:۱۰», without the leading zero.
+          form?.time ? faDigits(form.time.replace(/^0(?=\d:)/, '')) : '—',
           status,
         ];
         return (
@@ -104,46 +114,48 @@ export function RoundReview({
               minHeight: 44,
             }}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            {/* The board's «بحرانی» pill carries an icon, which raises its text line to 26.5. */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: row?.critical ? 26.5 : undefined }}>
               {values.map((v, i) => (
                 <View
                   key={columns[i]}
                   style={[
                     cellStyles[i],
-                    { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4 },
+                    // Board `.cells span`: the value and its pill share one text line (baseline), 15 / 22.5.
+                    { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 4 },
                   ]}
                 >
-                  <AzText variant="subhead">{v}</AzText>
+                  <AzText variant="subhead" style={{ lineHeight: 22.5 }}>{v}</AzText>
                   {i === 1 && row?.critical && <StatusPill tone="crit" label="بحرانی" />}
                   {((i === 1 && !!form?.confirmed.oxygen) || (i === 2 && !!form?.confirmed.temp)) && (
-                    <StatusPill tone="warn" label="غیرعادی" />
+                    <StatusPill tone="warn" label="غیرعادی" icon={null} />
                   )}
                 </View>
               ))}
             </View>
             {row?.critical && (
-              <AzText variant="footnote" color="crit" weight={700}>
+              <AzText variant="caption" weight={400} color="text3" style={trsub}>
                 {row.actionAt ? 'هواده روشن شد ' + time(row.actionAt) : 'اقدام هنوز ثبت نشده'}
               </AzText>
             )}
             {form?.reason && (
-              <AzText variant="footnote" color="text2">
+              <AzText variant="caption" weight={400} color="text3" style={trsub}>
                 {reasonLabel[form.reason] + (form.note ? ' | ' + form.note : '')}
               </AzText>
             )}
             {Object.entries(form?.confirmed ?? {}).map(([field, value]) => (
-              <AzText key={field} variant="footnote" color="warn">
+              <AzText key={field} variant="caption" weight={400} color="text3" style={trsub}>
                 {(Object.keys(form?.confirmed ?? {}).length > 1
                   ? field === 'oxygen'
                     ? 'اکسیژن | '
                     : 'دما | '
                   : '') +
-                  (value.previous == null ? '' : 'قبلی ' + formatNumber(value.previous) + ' | ') +
+                  (value.previous == null ? '' : previousAge(pond, field as Field, round.day) + ' ' + formatNumber(value.previous, { decimals: 1 }) + ' | ') +
                   'با «درست است» پذیرفته شد'}
               </AzText>
             ))}
             {row?.receipt?.status === 'rejected' && (
-              <AzText variant="footnote" color="crit">
+              <AzText variant="caption" weight={400} color="crit" style={trsub}>
                 {rejection[row.receipt.reason]}
               </AzText>
             )}
