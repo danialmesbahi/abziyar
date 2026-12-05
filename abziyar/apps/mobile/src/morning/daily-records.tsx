@@ -79,6 +79,7 @@ function title(row: RecordData) {
     row.kind === 'feedings' ? 'وعده ' + faDigits(Number(row.data.meal)) : (names[row.kind] ?? row.kind);
   return name + (row.pond ? '، استخر ' + faDigits(row.pond) : '');
 }
+const seenRows = new Map<string, RecordData[]>();
 export function DailyRecords({
   farm,
   user,
@@ -94,9 +95,15 @@ export function DailyRecords({
   onDetailChange?: (open: boolean) => void;
 }) {
   const { authed } = useSession();
-  const [rows, setRows] = useState<RecordData[]>([]);
+  // Rows seen earlier this session show at once on return; the fetch below then refreshes them.
+  const memoKey = user + ':' + farm + ':' + context.day;
+  const [rows, setRowsState] = useState<RecordData[]>(() => seenRows.get(memoKey) ?? []);
+  const setRows = (next: RecordData[]) => {
+    seenRows.set(memoKey, next);
+    setRowsState(next);
+  };
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !seenRows.has(memoKey));
   const [filter, setFilter] = useState<Filter>('all');
   const [selected, select] = useState<string | null>(null);
   const [reload, refresh] = useState(0);

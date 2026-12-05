@@ -22,7 +22,7 @@ import { ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from 'phosphor-rea
 import { useEffect, useState } from 'react';
 import { AppState, Pressable, View, useWindowDimensions } from 'react-native';
 import { type Me, useSession } from '@/auth/session';
-import { Inventory } from '@/inventory/inventory';
+import { Inventory, useWarmInventory } from '@/inventory/inventory';
 import { ApiError } from '@/utils/api';
 import { OwnerClosedDay } from './day-close';
 import { DesktopNav, destinationTitle, type Destination } from './desktop-nav';
@@ -158,6 +158,7 @@ export function OwnerHome({
 }) {
   const { authed } = useSession();
   const { c } = useAz();
+  useWarmInventory(user, farm.id);
   const width = useWindowDimensions().width;
   const wide = width >= 840,
     medium = !wide && width >= 600;

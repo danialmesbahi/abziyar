@@ -79,11 +79,34 @@ function when(m: Movement, data: InventoryData) {
 /** «خوراک پرورش، دانه ۳» reads «دانه ۳» in a movement line. */
 const shortName = (name: string) => name.split('، ').pop() ?? name;
 
+/** Last stock seen this session, per user and farm: coming back to the tab shows it at once while it refreshes. */
+const seen = new Map<string, InventoryData>();
+
+/** Reads the stock once in the background after sign-in, so the first visit to «انبار» is already filled. */
+export function useWarmInventory(user: string, farmId: string) {
+  const { authed } = useSession();
+  useEffect(() => {
+    const scope = 'inventory:' + user + ':' + farmId;
+    if (seen.has(scope)) return;
+    const timer = setTimeout(() => {
+      authed<InventoryData>('/me/farms/' + farmId + '/inventory')
+        .then((data) => { if (!seen.has(scope)) seen.set(scope, data); })
+        .catch(() => {});
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [authed, user, farmId]);
+}
+
 export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; user: string; wide: boolean }) {
   const { authed } = useSession();
   const endpoint = '/me/farms/' + farm.id + '/inventory';
   const scope = 'inventory:' + user + ':' + farm.id;
-  const [data, setData] = useState<InventoryData | null>(null);
+  const [data, setStock] = useState<InventoryData | null>(() => seen.get('inventory:' + user + ':' + farm.id) ?? null);
+  const setData = useCallback((next: InventoryData | null) => {
+    if (next) seen.set(scope, next);
+    else seen.delete(scope);
+    setStock(next);
+  }, [scope]);
   const [error, setError] = useState('');
   const [pendingCount, setPendingCount] = useState(0);
   const [mode, setMode] = useState<Mode | null>(null);
@@ -158,7 +181,7 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
       if (mounted.current) setError('خواندن اطلاعات این دستگاه ممکن نشد.');
     });
     return queue.current;
-  }, [authed, endpoint, scope, writable, canCount]);
+  }, [authed, endpoint, scope, writable, canCount, setData]);
   useEffect(() => {
     mounted.current = true;
     void refresh();

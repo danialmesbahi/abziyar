@@ -48,7 +48,7 @@ import { signalFeedback } from './feedback';
 import { needsReceipt } from './delivery';
 import { DesktopNav, destinationTitle, type Destination } from './desktop-nav';
 import { MealRound, useMealReceipts } from '@/inventory/meal-round';
-import { Inventory } from '@/inventory/inventory';
+import { Inventory, useWarmInventory } from '@/inventory/inventory';
 import { DailyRecords } from './daily-records';
 import { AccountMenu, AccountProfile, appVersion, Support } from './account';
 import { useDayReport } from './use-day-report';
@@ -71,6 +71,9 @@ const expertTabs: TabItem<ExpertTab>[] = [
 ];
 
 type Page = 'today' | 'entry' | 'review';
+/** Top-level screens: the phone tab bar, and on desktop every sidebar destination. */
+const PHONE_PEERS = ['today', 'ponds', 'stock', 'account'] as const;
+const DESK_PEERS = ['today', ...Object.keys(destinationTitle)];
 function rowSummary(row?: Row) {
   if (!row) return 'مانده';
   if (row.form.reason)
@@ -115,6 +118,7 @@ export function MorningWorkspace({
   const [desktopFocus, focusPond] = useState<string | null>(null);
   const { destination, skipPond, chooser: showPonds, partial: confirmPartial } = view;
   const meals = useMealReceipts(user, farm.id, state.loaded?.context.day);
+  useWarmInventory(user, farm.id);
   const roundState = state.loaded?.round;
   const editing =
     view.editing && state.loaded?.context.ponds.some((p) => p.id === view.editing) ? view.editing : null;
@@ -549,7 +553,7 @@ export function MorningWorkspace({
         />
       )}
       <GlassScene overlay={!medium && tabs}>
-        <RouteTransition enterInitially={false} screen={
+        <RouteTransition enterInitially={false} peers={wide ? DESK_PEERS : PHONE_PEERS} screen={
           destination !== 'today' ? destination : view.closing ? 'day-close' : view.meal != null
             ? 'meal-' + view.meal : reviewDialog ? 'entry' : page
         }>
