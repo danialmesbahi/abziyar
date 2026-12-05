@@ -8,8 +8,13 @@ import {
   ChoiceList,
   faDigits,
   formatNumber,
+  Chip,
+  Facts,
   InlineWarning,
   latinDigits,
+  MotionModal,
+  StatTile,
+  useAz,
   ListGroup,
   ListRow,
   parseNumber,
@@ -51,6 +56,11 @@ type Entry = {
 type Mode = Entry['kind'];
 const movementName = { received: 'ورود خوراک', counted: 'اصلاح موجودی', consumed: 'مصرف وعده' };
 const weight = (n: number) => (n < 0 ? 'منفی ' : '') + formatNumber(Math.abs(n));
+/** A typed amount as the board shows it while typing: Persian digits with «٬» thousands («۱٬۲۰۰»). */
+const grouped = (typed: string) => {
+  const [int = '', frac] = typed.split('.');
+  return faDigits(int.replace(/\B(?=(\d{3})+(?!\d))/g, '٬') + (frac === undefined ? '' : '٫' + frac));
+};
 const coverage = (item: Item) =>
   item.dailyUse > 0 ? Math.max(0, Math.floor(item.balance / item.dailyUse)) : null;
 const asDate = (date: string) =>
@@ -341,6 +351,7 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
                 }
               }}
               submit={submit}
+              wide={wide}
             />
           )}
         </>
@@ -349,6 +360,14 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
   );
 }
 
+const REASONS = ['کیسه پاره', 'خطای ثبت قبلی', 'ریخت‌وپاش'];
+
+/**
+ * Receive (ب۱-۲, ب۱-۳) and count (ب۲-۱, ب۲-۲). Phone: a sheet with «خوراک» and «تاریخ رسیدن» rows that open their
+ * choices in place, the field with its unit note, and the amount on the action. Desktop: the same content in a
+ * .d-modal window with the actions at its foot.
+ * Not built: the optional waybill photo (needs file upload on the server).
+ */
 function StockForm({
   original,
   mode,
@@ -357,6 +376,7 @@ function StockForm({
   error,
   close,
   submit,
+  wide,
 }: {
   original: Entry | null;
   mode: Mode;
@@ -365,7 +385,9 @@ function StockForm({
   error: string;
   close: () => void;
   submit: (entry: Entry) => Promise<void>;
+  wide: boolean;
 }) {
+  const { c, shadow } = useAz();
   const [selected, pick] = useState(
     original ? ('id' in original.item ? original.item.id : 'new') : (data.items[0]?.id ?? 'new'),
   );
@@ -375,6 +397,7 @@ function StockForm({
   const [amount, setAmount] = useState(original ? faDigits(original.quantity) : '');
   const [reason, setReason] = useState(original?.reason ?? '');
   const [day, setDay] = useState(original?.kind === 'received' ? original.localDate : data.day);
+  const [picker, setPicker] = useState<'item' | 'day' | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
   const last = useRef<{ fingerprint: string; id: string } | null>(null);
   const item = data.items.find((i) => i.id === selected);
@@ -382,6 +405,7 @@ function StockForm({
   const bagKg = item?.bagKg ?? parseNumber(bag);
   const input = parseNumber(amount);
   const total = Number((bags ? input * bagKg : input).toFixed(3));
+  const typed = amount.trim() !== '' && Number.isFinite(total);
   const differs =
     mode === 'counted' && !!item && Math.abs(total - item.balance) > 0.05 * Math.abs(item.balance);
   const entry = {
@@ -412,79 +436,170 @@ function StockForm({
     if (last.current?.fingerprint !== fingerprint) last.current = { fingerprint, id: newId() };
     void submit({ ...entry, id: last.current.id });
   }
-  return (
-    <Sheet visible title={movementName[mode]} onClose={close} cancelLabel="انصراف">
-      {error && <InlineWarning>{error}</InlineWarning>}
+  // The last week, newest first: «امروز، ۶ آبان», «دیروز، ۵ آبان», «۴ آبان»…
+  const days = Array.from({ length: 7 }, (_, i) => new Date(Date.parse(data.day + 'T12:00:00Z') - i * 86400000).toISOString().slice(0, 10));
+  const dayLabel = (d: string) => (d === days[0] ? 'امروز، ' : d === days[1] ? 'دیروز، ' : '') + asDate(d);
+  const itemName = item?.name ?? (name.trim() || 'خوراک تازه');
+  const diff = total - (item?.balance ?? 0);
+  const title = mode === 'received' ? movementName.received : wide ? 'شمارش و اصلاح موجودی' : movementName.counted;
+  const action =
+    confirm === fingerprint && differs
+      ? 'درست است'
+      : mode === 'received'
+        ? 'ثبت ورود' + (typed && total > 0 ? ' ' + weight(total) + ' کیلوگرم' : '')
+        : 'ثبت اصلاح' + (typed ? ' به ' + weight(total) + ' کیلو' : '');
+  const rows = (
+    <ListGroup>
+      <ListRow title="خوراک" value={itemName} onPress={() => setPicker(picker === 'item' ? null : 'item')} />
+      {mode === 'received' && (
+        <ListRow title="تاریخ رسیدن" value={dateValid ? dayLabel(day) : 'انتخاب کنید'} onPress={() => setPicker(picker === 'day' ? null : 'day')} />
+      )}
+    </ListGroup>
+  );
+  const choices =
+    picker === 'item' ? (
       <ChoiceList
         options={[
           ...data.items.map((i) => ({ key: i.id, label: i.name })),
           ...(mode === 'received' ? [{ key: 'new', label: 'خوراک تازه' }] : []),
         ]}
         value={selected}
-        onChange={pick}
+        onChange={(k) => {
+          pick(k);
+          setPicker(null);
+        }}
       />
-      {!item && (
-        <>
-          <TextField label="نام خوراک" value={name} onChangeText={setName} maxLength={100} />
-          <TextField
-            label="وزن هر کیسه"
-            unit="کیلوگرم"
-            keyboardType="decimal-pad"
-            value={bag}
-            onChangeText={setBag}
-          />
-        </>
-      )}
-      {mode === 'received' ? (
-        <>
-          <TextField
-            label="تاریخ رسیدن"
-            helper={dateValid ? asDate(day) : undefined}
-            value={faDigits(day)}
-            ltr
-            onChangeText={(v) => setDay(latinDigits(v))}
-          />
-          <SegmentedControl
-            segments={[
-              { key: 'bags', label: 'کیسه' },
-              { key: 'kg', label: 'کیلوگرم' },
-            ]}
-            value={unit}
-            onChange={setUnit}
-          />
-        </>
-      ) : (
-        <AzText color="text2">{'در سیستم | ' + weight(item?.balance ?? 0) + ' کیلوگرم'}</AzText>
-      )}
+    ) : picker === 'day' ? (
+      <ChoiceList
+        options={days.map((d) => ({ key: d, label: dayLabel(d) }))}
+        value={day}
+        onChange={(d) => {
+          setDay(d);
+          setPicker(null);
+        }}
+      />
+    ) : null;
+  const newItem = !item && (
+    <>
+      <TextField label="نام خوراک" desk={wide} value={name} onChangeText={setName} maxLength={100} />
       <TextField
-        label={mode === 'counted' ? 'شمارش واقعی' : bags ? 'تعداد کیسه' : 'مقدار خوراک'}
-        unit={bags ? 'کیسه' : 'کیلوگرم'}
+        label="وزن هر کیسه"
+        labelNote="کیلوگرم"
+        desk={wide}
         keyboardType="decimal-pad"
-        value={amount}
-        onChangeText={setAmount}
+        value={faDigits(bag)}
+        onChangeText={(v) => setBag(latinDigits(v))}
       />
-      {Number.isFinite(total) && (
-        <AzText>
-          {mode === 'counted'
-            ? 'اختلاف | ' + weight(total - (item?.balance ?? 0)) + ' کیلوگرم'
-            : 'جمع | ' + weight(total) + ' کیلوگرم'}
-        </AzText>
-      )}
-      {mode === 'counted' && (
-        <TextField label="دلیل" value={reason} maxLength={250} onChangeText={setReason} />
-      )}
-      {confirm === fingerprint && differs && (
-        <InlineWarning>شمارش بیش از ۵٪ با موجودی سیستم فرق دارد. درست است؟</InlineWarning>
-      )}
-      <Button
-        full
-        disabled={!valid || busy}
-        loading={busy}
-        label={
-          confirm === fingerprint && differs ? 'درست است' : mode === 'received' ? 'ثبت ورود' : 'ثبت اصلاح'
-        }
-        onPress={save}
+    </>
+  );
+  const sum = typed && total > 0 ? 'جمع: ' + weight(total) + ' کیلوگرم' : undefined;
+  const bagNote = bagKg > 0 ? 'کیسه ' + formatNumber(bagKg) + ' کیلویی' : undefined;
+  const amountField = (
+    <TextField
+      label={mode === 'counted' ? (wide ? 'شمارش واقعی، کیلوگرم' : 'شمارش واقعی') : bags ? 'تعداد کیسه' : 'مقدار خوراک'}
+      labelNote={wide ? undefined : mode === 'counted' || !bags ? 'کیلوگرم' : bagNote}
+      helper={mode === 'counted' ? undefined : wide ? [bags ? bagNote : undefined, sum].filter(Boolean).join(' | ') || undefined : sum}
+      desk={wide}
+      keyboardType="decimal-pad"
+      value={grouped(amount)}
+      onChangeText={(v) => setAmount(latinDigits(v))}
+    />
+  );
+  const unitControl = mode === 'received' && (
+    <View style={wide ? { gap: 8 } : undefined}>
+      {wide && <AzText variant="headline">واحد</AzText>}
+      <View style={wide ? { width: 260 } : undefined}>
+        <SegmentedControl
+          segments={[
+            { key: 'bags', label: 'کیسه' },
+            { key: 'kg', label: 'کیلوگرم' },
+          ]}
+          value={unit}
+          onChange={setUnit}
+        />
+      </View>
+    </View>
+  );
+  const countFacts = mode === 'counted' && item && (
+    wide ? (
+      <Facts
+        columns={3}
+        items={[
+          { label: 'در سیستم', value: weight(item.balance), unit: 'کیلو' },
+          { label: 'شمارش واقعی', value: typed ? weight(total) : '—', unit: typed ? 'کیلو' : undefined },
+          {
+            label: 'اختلاف',
+            value: typed ? weight(diff) : '—',
+            unit: typed
+              ? 'کیلو' + (item.balance && diff ? '، ' + formatNumber(Math.abs(diff / item.balance) * 100, { decimals: 1 }) + '٪ ' + (diff < 0 ? 'کمتر' : 'بیشتر') : '')
+              : undefined,
+            tone: typed && diff !== 0 ? 'warn' : 'default',
+          },
+        ]}
       />
+    ) : (
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <StatTile label="در سیستم" value={weight(item.balance) + ' کیلو'} />
+        <StatTile label="اختلاف" value={typed ? weight(diff) + ' کیلو' : '—'} />
+      </View>
+    )
+  );
+  const reasonBlock = mode === 'counted' && (
+    <View style={{ gap: 10 }}>
+      <TextField label="دلیل" desk={wide} placeholder="یکی را بزنید یا بنویسید" value={reason} maxLength={250} onChangeText={setReason} />
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+        {REASONS.map((r) => (
+          <Chip key={r} label={r} selected={reason.trim() === r} onPress={() => setReason(r)} />
+        ))}
+      </View>
+    </View>
+  );
+  const warn = confirm === fingerprint && differs && (
+    <InlineWarning>شمارش بیش از ۵٪ با موجودی سیستم فرق دارد. درست است؟</InlineWarning>
+  );
+  const hint = mode === 'counted' && !reason.trim() && typed ? 'یک دلیل بزنید یا بنویسید.' : null;
+  if (wide)
+    return (
+      <MotionModal visible maxWidth={600} onClose={close}>
+        <View accessibilityRole="none" style={{ backgroundColor: c.surface, borderRadius: 28, boxShadow: shadow['3'], overflow: 'hidden' }}>
+          <AzText variant="headline" accessibilityRole="header" style={{ fontSize: 19, lineHeight: 28, paddingTop: 22, paddingHorizontal: 24, paddingBottom: 8 }}>
+            {title}
+          </AzText>
+          <View style={{ paddingTop: 8, paddingHorizontal: 24, paddingBottom: 16, gap: 14 }}>
+            {error ? <InlineWarning>{error}</InlineWarning> : null}
+            {rows}
+            {choices}
+            {newItem}
+            {unitControl}
+            {amountField}
+            {countFacts}
+            {reasonBlock}
+            {warn}
+          </View>
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', paddingTop: 14, paddingHorizontal: 24, paddingBottom: 20 }}>
+            <Button size="desk" disabled={!valid || busy} loading={busy} label={action} onPress={save} />
+            <Button size="desk" kind="secondary" label="انصراف" onPress={close} />
+          </View>
+        </View>
+      </MotionModal>
+    );
+  return (
+    // ب۱-۲ / ب۲-۱ draw the form as a full-height page sheet; the height is capped at the screen.
+    <Sheet visible title={title} onClose={close} cancelLabel="انصراف" height={2000}>
+      {error ? <InlineWarning>{error}</InlineWarning> : null}
+      {rows}
+      {choices}
+      {newItem}
+      {unitControl}
+      {countFacts}
+      {amountField}
+      {reasonBlock}
+      {warn}
+      <View style={{ flexGrow: 1 }} />
+      <View style={{ gap: 6, paddingTop: 8 }}>
+        {hint && <AzText variant="footnote" color="text2" align="center">{hint}</AzText>}
+        <Button full size="lg" disabled={!valid || busy} loading={busy} label={action} onPress={save} />
+      </View>
     </Sheet>
   );
 }

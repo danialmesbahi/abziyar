@@ -30,8 +30,8 @@ async function run(engine, dist) {
     await tab('انبار').click();
     await btn('ورود خوراک').click();
     await page.getByLabel('تعداد کیسه', { exact: true }).fill('2');
-    await page.getByText('جمع | ۵۰ کیلوگرم', { exact: true }).waitFor();
-    await btn('ثبت ورود').click();
+    await page.getByText('جمع: ۵۰ کیلوگرم', { exact: true }).waitFor();
+    await btn('ثبت ورود ۵۰ کیلوگرم').click();
     await page.getByText('۱٬۲۹۰ کیلوگرم', { exact: true }).waitFor();
     await tab('امروز').click();
     await page.getByText('وعده ۱', { exact: true }).click();

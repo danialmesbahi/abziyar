@@ -49,23 +49,24 @@ async function captureRole(page, persona, wide, shot, verify) {
     await shot('phone-storekeeper');
   }
   await button('ورود خوراک').click();
+  await text('خوراک').last().click();
   await page.getByRole('radio', { name: /خوراک پرورش، دانه ۳/ }).click();
   const bags = page.getByRole('textbox', { name: /تعداد کیسه/ });
   await bags.fill('80');
-  await text('جمع | ۲٬۰۰۰ کیلوگرم').waitFor();
+  await page.getByText(/جمع: ۲٬۰۰۰ کیلوگرم/).waitFor();
   await shot(wide ? 'desktop-receive-bags' : 'phone-receive-bags');
   // v19 includes a bag board and defines kg as an alternate unit in its interaction notes.
   await tab('کیلوگرم').click();
   const kilograms = page.getByRole('textbox', { name: /مقدار خوراک/ });
   await kilograms.fill('2000');
-  await text('جمع | ۲٬۰۰۰ کیلوگرم').waitFor();
+  await page.getByText(/جمع: ۲٬۰۰۰ کیلوگرم/).waitFor();
   assert.equal(await bags.count(), 0);
   await shot(wide ? 'desktop-receive-kg' : 'phone-receive-kg');
   await button('انصراف').click();
   await button('شمارش و اصلاح موجودی').click();
   await page.getByRole('textbox', { name: /شمارش واقعی/ }).fill('1200');
   await page.getByRole('textbox', { name: 'دلیل', exact: true }).fill('کیسه پاره');
-  await button('ثبت اصلاح').waitFor();
+  await page.getByRole('button', { name: 'ثبت اصلاح به ۱٬۲۰۰ کیلو' }).waitFor();
   await shot(wide ? 'desktop-store-count' : 'phone-store-count');
 }
 
@@ -89,6 +90,7 @@ async function captureMeal(page, shot) {
   assert.equal(await amount.inputValue(), '۶٫۵');
   await feed();
   await shot('phone-meal-feed');
+  await text('خوراک').click();
   await page.getByRole('radio', { name: /خوراک پرورش، دانه ۳/ }).click();
   await button('تأیید').click();
   await save.click();
