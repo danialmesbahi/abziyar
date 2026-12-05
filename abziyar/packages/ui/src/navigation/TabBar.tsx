@@ -1,7 +1,9 @@
-import { Pressable, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
+import { useReducedMotion } from '../theme/Motion';
 import { Glass } from '../primitives/Glass';
 import { AzText } from '../primitives/AzText';
 import type { AzIcon } from '../primitives/icon';
@@ -15,6 +17,9 @@ export interface TabItem<K extends string> {
   badge?: number;
   disabled?: boolean;
 }
+
+// Web only: hover tints fade instead of snapping (react-native-web passes these through to CSS).
+const hoverFade = { transitionProperty: 'background-color', transitionDuration: '150ms' } as object;
 
 /** Bottom distance of the floating tab bar: 21 above the screen edge on phones with a home indicator. */
 export function tabBarBottom(insetBottom: number): number {
@@ -43,8 +48,41 @@ export function TabBar<K extends string>({
   onChange: (key: K) => void;
   rail?: boolean;
 }) {
-  const { c } = useAz();
+  const { c, isNight } = useAz();
   const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
+  const hoverFill = isNight ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.04)';
+  // One lozenge slides from the old tab to the new one. Its two edges are separate springs and the
+  // leading edge is stiffer, so it stretches toward the new tab and settles (Telegram-style).
+  const [frames, setFrames] = useState<Record<string, { x: number; width: number }>>({});
+  const [track, setTrack] = useState(0);
+  const a = useRef(new Animated.Value(0)).current;
+  const b = useRef(new Animated.Value(0)).current;
+  const at = useRef<{ a: number; b: number } | null>(null);
+  // iOS and Android read `left` from the start edge in RTL while layout x is physical: read RTL from the
+  // layout (first tab on the right) and mirror there. Web keeps the physical x.
+  const first = items[0] && frames[items[0].key];
+  const last = items.length > 1 ? frames[items[items.length - 1]!.key] : undefined;
+  const swap = Platform.OS !== 'web' && !!first && !!last && first.x > last.x;
+  const frame = rail ? undefined : frames[value];
+  const target = frame && (!swap || track) ? (swap ? { a: track - frame.x - frame.width, b: track - frame.x } : { a: frame.x, b: frame.x + frame.width }) : undefined;
+  useEffect(() => {
+    if (!target) return;
+    const from = at.current;
+    at.current = target;
+    if (!from || reduced) {
+      a.setValue(target.a);
+      b.setValue(target.b);
+      return;
+    }
+    const forward = target.a > from.a;
+    const edge = (v: Animated.Value, toValue: number, lead: boolean) =>
+      Animated.spring(v, { toValue, useNativeDriver: false, mass: 1, stiffness: lead ? 380 : 190, damping: lead ? 30 : 22 });
+    const anim = Animated.parallel([edge(a, target.a, !forward), edge(b, target.b, forward)]);
+    anim.start();
+    return () => anim.stop();
+  }, [target?.a, target?.b, reduced, a, b]);
+  const sliding = !!target;
   const tabs = items.map(({ key, label, icon: Icon, badge, disabled }) => {
     const selected = key === value;
     const color = disabled ? c.textDisabled : selected ? c.accentText : c.text;
@@ -56,17 +94,24 @@ export function TabBar<K extends string>({
         accessibilityRole="tab"
         accessibilityState={{ selected, disabled: !!disabled }}
         accessibilityLabel={badge ? `${label}، ${badge} هشدار` : label}
-        style={{
+        onLayout={
+          rail
+            ? undefined
+            : ({ nativeEvent: { layout } }) =>
+                setFrames((f) => (f[key]?.x === layout.x && f[key]?.width === layout.width ? f : { ...f, [key]: { x: layout.x, width: layout.width } }))
+        }
+        style={({ hovered, pressed }: { hovered?: boolean; pressed?: boolean }) => ({
+          ...hoverFade,
           flex: rail ? undefined : 1,
           minWidth: 0,
           borderRadius: rail ? 18 : radius.pill,
           width: rail ? 72 : undefined,
           paddingVertical: rail ? 10 : undefined,
-          backgroundColor: selected ? c.glassSel : 'transparent',
+          backgroundColor: selected && !sliding ? c.glassSel : !selected && !disabled && (hovered || pressed) ? hoverFill : 'transparent',
           alignItems: 'center',
           justifyContent: 'center',
           gap: rail ? 3 : 2,
-        }}
+        })}
       >
         <View>
           {/* Tablet rail (.t-rail span): icon 26 and a 15 label line; tab bar: 24 and 14. */}
@@ -112,7 +157,13 @@ export function TabBar<K extends string>({
         style={{ width: '100%' }}
         contentStyle={{ height: size.tabbar, padding: 4 }}
       >
-        <View accessibilityRole="tablist" style={{ flex: 1, flexDirection: 'row' }}>
+        <View accessibilityRole="tablist" onLayout={(e) => setTrack(e.nativeEvent.layout.width)} style={{ flex: 1, flexDirection: 'row' }}>
+          {sliding ? (
+            <Animated.View
+              pointerEvents="none"
+              style={{ position: 'absolute', top: 0, bottom: 0, left: a, width: Animated.subtract(b, a), borderRadius: radius.pill, backgroundColor: c.glassSel }}
+            />
+          ) : null}
           {tabs}
         </View>
       </Glass>
