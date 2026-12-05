@@ -32,7 +32,7 @@ type Device = {
   createdAt: string;
 };
 
-function Avatar({ large = false }: { large?: boolean }) {
+export function Avatar({ large = false }: { large?: boolean }) {
   const { c } = useAz();
   const size = large ? 64 : 40;
   return (

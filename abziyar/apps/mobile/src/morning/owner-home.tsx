@@ -18,6 +18,7 @@ import {
   useAz,
   type TabItem,
 } from '@abziyar/ui';
+import { formatIranMobile } from '@abziyar/domain';
 import { ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
 import { AppState, Pressable, View, useWindowDimensions } from 'react-native';
@@ -28,7 +29,7 @@ import { OwnerClosedDay } from './day-close';
 import { DesktopNav, destinationTitle, type Destination } from './desktop-nav';
 import { type Context, type DirectoryPond } from './model';
 import { OwnerCriticalAlerts, OwnerCriticalProtocol } from './owner-critical-alerts';
-import { AccountProfile, Support } from './account';
+import { AccountProfile, Avatar, Support, appVersion } from './account';
 import { FarmOverview, FarmTeam } from './owner-farm';
 import { PondDirectory } from './pond-directory';
 import { PageSkeleton } from '@/components/page-skeleton';
@@ -164,7 +165,9 @@ export function OwnerHome({
   onFarms?: () => void;
   signOut: () => void;
 }) {
-  const { authed } = useSession();
+  const session = useSession();
+  const { authed } = session;
+  const mobile = session.status === 'signedIn' && session.me ? formatIranMobile(session.me.user.mobile) : '';
   const { c } = useAz();
   useWarmInventory(user, farm.id);
   const width = useWindowDimensions().width;
@@ -251,7 +254,7 @@ export function OwnerHome({
     alerts: 'هشدارها',
   };
   const title = ownerTitles[destination] ?? destinationTitle[destination];
-  const accountPage = ['profile', 'support', 'staff', 'alerts', 'settings'].includes(destination);
+  const accountPage = ['profile', 'support', 'staff', 'alerts', 'settings', 'about'].includes(destination);
   const subtitle =
     context &&
     new Intl.DateTimeFormat('fa-IR', {
@@ -312,6 +315,10 @@ export function OwnerHome({
         >
           {destination === 'stock' ? (
             <Inventory farm={farm} user={user} wide={wide} />
+          ) : destination === 'about' ? (
+            <ListGroup>
+              <ListRow title="آبزیار" value={'نسخه ' + appVersion} />
+            </ListGroup>
           ) : destination === 'profile' || destination === 'support' ? (
             <>
               {wide && (
@@ -326,19 +333,28 @@ export function OwnerHome({
               <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header">
                 بیشتر
               </AzText>
-              <ListGroup>
-                <ListRow
-                  title={person}
-                  subtitle={'صاحب مزرعه | ' + farm.name}
-                  onPress={() => open('profile')}
-                />
-                <ListRow title="کارکنان و گوشی‌ها" onPress={() => open('staff')} />
-                <ListRow title="مزرعه و استخرها" onPress={() => open('settings')} />
-                <ListRow title="هشدارها" onPress={() => open('alerts')} />
-                {onFarms && <ListRow title="انتخاب مزرعه" onPress={onFarms} />}
-                <ListRow title="تماس با پشتیبانی" onPress={() => open('support')} />
-                <ListRow title="خروج از حساب" onPress={signOut} />
-              </ListGroup>
+              {/* ع۱-۱ «همین صفحه برای همه نقش‌ها»: the same grouped page as the expert's «بیشتر» (پ-۶), with the owner's rows. */}
+              <View style={{ gap: 16 }}>
+                <ListGroup>
+                  <ListRow
+                    title={person}
+                    subtitle={'صاحب مزرعه | ⁦' + mobile + '⁩'}
+                    lead={<Avatar />}
+                    onPress={() => open('profile')}
+                  />
+                </ListGroup>
+                <ListGroup>
+                  <ListRow title="مزرعه" value={farm.name} onPress={onFarms} />
+                  <ListRow title="مزرعه و استخرها" onPress={() => open('settings')} />
+                  <ListRow title="کارکنان و گوشی‌ها" onPress={() => open('staff')} />
+                  <ListRow title="هشدارها" onPress={() => open('alerts')} />
+                </ListGroup>
+                <ListGroup>
+                  <ListRow title="تماس با پشتیبانی" onPress={() => open('support')} />
+                  <ListRow title="درباره" value={'نسخه ' + appVersion} onPress={() => open('about')} />
+                </ListGroup>
+                <Button label="خروج از حساب" kind="plain" danger full onPress={signOut} />
+              </View>
             </>
           ) : (
             <>
