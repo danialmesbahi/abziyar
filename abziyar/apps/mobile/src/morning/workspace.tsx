@@ -66,6 +66,9 @@ import { ReviewFrame, RoundReview } from './round-review';
 import { nextRecheck, openAlerts, openNotice, updateNotice, addRecheck } from './critical-delivery';
 import { RecheckForm } from './recheck';
 import { PondEntry } from './pond-entry';
+import { PhoneCard, SyncStatusPage, SystemBanners } from './sync-status';
+import { Intro, Onboarding, useOnboarding } from './onboarding';
+import { useNet } from '@/sync/net';
 import { newId, useRound } from './use-round';
 import type { WorkspaceNavigation } from './use-workspace-navigation';
 
@@ -126,6 +129,8 @@ export function MorningWorkspace({
   const { destination, skipPond, chooser: showPonds, partial: confirmPartial } = view;
   const meals = useMealReceipts(user, farm.id, state.loaded?.context.day);
   useWarmInventory(user, farm.id);
+  const onboarding = useOnboarding(user, farm.id);
+  const net = useNet();
   const roundState = state.loaded?.round;
   const editing =
     view.editing && state.loaded?.context.ponds.some((p) => p.id === view.editing) ? view.editing : null;
@@ -199,6 +204,13 @@ export function MorningWorkspace({
       clearInterval(timer);
     };
   }, [state.connected, user, farm.id, view.day]);
+  // ک۱-۵ to ک۱-۷: a phone's first open of this farm downloads what offline work needs, then the intro and notifications.
+  if (onboarding.loading) return null;
+  if (onboarding.step)
+    return <Onboarding step={onboarding.step} user={user} farm={farm.id} farmName={farm.name} finish={(step) => {
+      onboarding.finish(step);
+      if (step === 'prepare') state.reload();
+    }} />;
   if (!loaded)
     return (
       <Screen maxWidth={640}>
@@ -510,7 +522,9 @@ export function MorningWorkspace({
   // پ-۲: offline with records still on this device shows how many wait and «ارسال» (opens the sync status page).
   const offlineCount = Math.max(waiting, queued);
   const offlineQueue = !state.connected && offlineCount > 0;
-  const syncText = offlineQueue
+  const syncText = net.updateRequired
+    ? 'ارسال متوقف است تا اپ به‌روز شود'
+    : offlineQueue
     ? 'آفلاین' + (offlineAt ? ' از ' + clockOf(offlineAt) : '') + ' | ' + faDigits(offlineCount) + ' ثبت در صف ارسال'
     : !state.connected
     ? 'اتصال قطع است. پیش‌نویس در این مرورگر می‌ماند.'
@@ -529,7 +543,7 @@ export function MorningWorkspace({
                 : 'آنلاین | پیش‌نویسی نیست';
   const status = (
     <SyncBar
-      state={!state.connected ? 'offline' : rejected ? 'failed' : waiting ? 'sending' : 'sent'}
+      state={!state.connected ? 'offline' : rejected || net.updateRequired ? 'failed' : waiting ? 'sending' : 'sent'}
       text={syncText}
       {...(offlineQueue && destination !== 'sync' ? { action: 'ارسال', onAction: () => setDestination('sync') } : {})}
     />
@@ -590,6 +604,8 @@ export function MorningWorkspace({
       }}
     />
   );
+  // ک۱-۶ note 1: on the phone «بیشتر، راهنما» opens the intro again.
+  if (destination === 'guide' && !wide) return <Intro close={() => openDestination('account')} />;
   return (
     // The page arrives with a short fade once the farm plan is in, instead of popping over the empty frame.
     <Reveal offset={0} time={duration.base} style={{ flex: 1 }}>
@@ -627,13 +643,13 @@ export function MorningWorkspace({
             maxWidth={wide ? undefined : 560}
             contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: wide ? 26 : 2 }}
           >
-            {!wide && !recordOpen && destination !== 'account' && destination !== 'ponds' && destination !== 'stock' && destination !== 'settings' && (
+            {!wide && !recordOpen && destination !== 'account' && destination !== 'ponds' && destination !== 'stock' && destination !== 'settings' && destination !== 'sync' && (
               <BackButton label="بیشتر" onPress={() => openDestination('account')} />
             )}
             {destination === 'stock' ? <Inventory farm={farm} user={user} wide={wide}/> : destination === 'ponds' ? (
               <PondDirectory biometry={{user,farm:farm.id,canRecord:!closed && !!dayReport.report,enqueue:dayReport.enqueue}} observe={closed || !dayReport.report ? undefined : (kind,pond)=>patch({observation:{kind,pond}})} recheck={closed || view.day ? undefined : setRecheckPond} context={context} round={round} wide={wide} selected={view.directoryPond}
                 open={(directoryPond) => patch({ directoryPond })} reload={state.reload} />
-            ) : (destination === 'records' && recordOpen) || destination === 'settings' ? null : (
+            ) : (destination === 'records' && recordOpen) || destination === 'settings' || (destination === 'sync' && !wide) ? null : (
             // Phone: final UI .p-large (title, 2 to the grey line, 10 + 8 to the content); desktop keeps the 16 gap.
             <View style={{ gap: wide ? 16 : 2, marginBottom: wide ? 0 : 2 }}>
             <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header" style={wide ? undefined : { letterSpacing: -0.2 }}>
@@ -647,33 +663,32 @@ export function MorningWorkspace({
               {!round.submitted && !recordOpen && <Button kind="plain" label="بازبینی دور" onPress={()=>{home();setPage('review');}}/>}
             </>}
             {destination === 'sync' && (
-              <Card title="وضعیت ارسال دور صبح">
-                {status}
-                {round.submitted && (
-                  <RoundReview
-                    ponds={ponds}
-                    round={round}
-                    epoch={loaded.liveEpoch}
-                    timeZone={context.timeZone}
-                    onSelect={(p) => {
-                      setDestination('today');
-                      setEditing(p.id);
-                      setPage('entry');
-                    }}
-                  />
-                )}
-                {waiting > 0 && (
-                  <Button
-                    label="تلاش دوباره برای ارسال"
-                    onPress={() => void state.send()}
-                    loading={state.busy}
-                  />
-                )}
-              </Card>
+              <SyncStatusPage user={user} farm={farm.id} context={context} wide={wide} label={pondLabel} revision={meals.finished.length}
+                back={() => openDestination('account')}
+                sendNow={() => {
+                  void state.send();
+                  meals.refresh();
+                  dayReport.refresh();
+                }}
+                fix={(item) => {
+                  const o = item.open;
+                  if (!o) return;
+                  if (o.kind === 'pond') {
+                    openDestination('ponds');
+                    patch({ directoryPond: o.pond });
+                  } else if (o.kind === 'meal') {
+                    openDestination('today');
+                    patch({ meal: o.meal });
+                  } else {
+                    setDestination('today');
+                    setEditing(o.pond);
+                    setPage('entry');
+                  }
+                }} />
             )}
             {destination === 'settings' && <Thresholds farm={farm.id} farmName={farm.name} wide={wide} timeZone={context.timeZone}
               back={() => openDestination('account')} onSaved={state.reload} />}
-            {destination === 'guide' && (
+            {destination === 'guide' && wide && (
               <Card title="ثبت اکسیژن و دمای صبح">
                 <AzText>
                   از «امروز» دور را شروع کنید. برای هر استخر اکسیژن و دما را وارد کنید. برای تغییر ساعت روی
@@ -766,7 +781,16 @@ export function MorningWorkspace({
                 {page === 'today' && status}
               </View>
             )}
-            {!state.connected && page !== 'today' && <InlineWarning>{syncText}</InlineWarning>}
+            {page === 'today' && <SystemBanners />}
+            {!state.connected && page !== 'today' && (wide && page === 'entry' ? (
+              // ک۸-۴: the web keeps no queue; it says where the draft stays and offers a retry.
+              <Banner kind="warn" title="اتصال قطع شد"
+                actions={<Button kind="secondary" size="sm" label="دوباره امتحان کنید" onPress={() => {
+                  if (Platform.OS !== 'web' || navigator.onLine) state.reload();
+                }} />}>
+                عددهای واردشده در همین مرورگر نگه داشته شده‌اند. با برگشت اتصال، «بازبینی و ثبت دور» دوباره فعال می‌شود.
+              </Banner>
+            ) : <InlineWarning>{syncText}</InlineWarning>)}
             {(page !== 'entry' || state.errorKind !== 'storage') && error}
             {state.errorKind === 'conflict' && (
               <Button
@@ -1137,7 +1161,7 @@ export function MorningWorkspace({
                     );
                   })}
                 </View>
-                {wide && (
+                {wide && state.connected && (
                   <View style={{ flexDirection: 'row', gap: 24, alignItems: 'center', flexWrap: 'wrap',
                     backgroundColor: c.fill1, borderRadius: 16, padding: 16 }}>
                     <AzText variant="headline">{'خانه فعال: ' + (desktopField === 'oxygen' ? 'اکسیژن' : desktopField === 'temp' ? 'دما' : 'ساعت') + ' استخر ' + faDigits(pond.label)}</AzText>
@@ -1154,16 +1178,20 @@ export function MorningWorkspace({
                     <Button
                       label="بازبینی و ثبت دور"
                       size="desk"
+                      disabled={!state.connected}
                       onPress={() => {
                         setEditing(null);
                         setPage('review');
                       }}
                     />
                     <AzText variant="footnote" color="text2">
-                      {faDigits(completed) + ' استخر وارد شده، ' + faDigits(remaining.length) + ' مانده. پیش از ثبت، بازبینی همه ردیف‌ها باز می‌شود.'}
+                      {state.connected
+                        ? faDigits(completed) + ' استخر وارد شده، ' + faDigits(remaining.length) + ' مانده. پیش از ثبت، بازبینی همه ردیف‌ها باز می‌شود.'
+                        : 'بدون اتصال ثبت نمی‌شود. اگر در مزرعه‌اید، با اپ گوشی ادامه دهید.'}
                     </AzText>
                   </View>
                 )}
+                {wide && !state.connected && <PhoneCard phone={context.phone} context={context} />}
               </>
             )}
             {page === 'review' && (

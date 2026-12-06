@@ -1,3 +1,5 @@
+import { noteResponse } from '@/sync/net';
+
 /** Thin client for the Abziyar API. Errors carry the server's stable code. */
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
 
@@ -25,8 +27,10 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
       body: init.body ? JSON.stringify(init.body) : undefined,
     });
   } catch {
+    if (!init.signal?.aborted) noteResponse(path, 0);
     throw new ApiError(0, 'network');
   }
+  noteResponse(path, res.status);
   if (res.status === 204) return undefined as T;
   const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) throw new ApiError(res.status, typeof body.code === 'string' ? body.code : 'server_error', body);

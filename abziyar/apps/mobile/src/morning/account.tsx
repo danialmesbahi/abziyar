@@ -21,6 +21,7 @@ import { keys, read } from './storage';
 import { needsReceipt } from './delivery';
 import type { Context, Round } from './model';
 import type { Destination } from './desktop-nav';
+import { NotifyReminder } from './onboarding';
 
 export const appVersion = faDigits(Constants.expoConfig?.version ?? '').replaceAll('.', '٫');
 const dayLabel = (s: string) =>
@@ -147,6 +148,7 @@ export function AccountMenu({
           onPress={() => open('profile')}
         />
       </ListGroup>
+      <NotifyReminder user={user} />
       <ListGroup>
         <ListRow
           title="ثبت‌های امروز"

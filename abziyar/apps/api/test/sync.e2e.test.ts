@@ -516,7 +516,7 @@ describe('cycles, harvests and thresholds (boards ک۹, ک۱۱)', () => {
     const owner = (await admin.query("select user_id from memberships where farm_id = $1 and role = 'owner'", [farmF])).rows[0].user_id;
     const [nursery, a, b] = await withUser(db, owner, async (tx) =>
       (await tx.insert(ponds).values([{ farmId: farmF, label: 'N1', type: 'nursery' }, { farmId: farmF, label: 'T1' }, { farmId: farmF, label: 'T2' }])
-        .returning({ id: ponds.id })).map((p) => p.id));
+        .returning({ id: ponds.id })).map((p) => p.id)) as [string, string, string];
     const source = uuidv7();
     expect((await push(expertToken, farmF, [create('pond_cycles', { pondId: nursery, stockedOn: '2026-10-01', stockedCount: 1000000,
       targetHarvestG: null, closedOn: null, hatchery: 'تکثیر جنوب' }, source)])).body.results[0].status).toBe('applied');

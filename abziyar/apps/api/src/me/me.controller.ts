@@ -311,9 +311,15 @@ export class MeController {
       // The phone's «همه رسید | دیروز ۲۱:۴۰»: when this user's last record reached the server.
       const [lastReceipt] = await tx.select({ at: sql<string | null>`max(${syncOps.receivedAt})` }).from(syncOps)
         .where(and(eq(syncOps.farmId, farmId), eq(syncOps.userId, auth.userId)));
+      // ک۸-۴ «گوشی شما»: this person's most recently seen phone (a web sign-in is labelled «وب») and its last push.
+      const [phone] = await tx.select({ label: sessions.deviceLabel, sentAt: sessions.queuedAt }).from(sessions)
+        .where(and(eq(sessions.userId, auth.userId), isNull(sessions.revokedAt), sql`coalesce(${sessions.deviceLabel}, '') <> 'وب'`))
+        .orderBy(sql`${sessions.lastSeenAt} desc nulls last`).limit(1);
       return {
         ...context,
         lastReceivedAt: lastReceipt?.at ? new Date(lastReceipt.at).toISOString() : null,
+        phone: phone ? { label: phone.label && phone.label !== 'abziyar-app' ? phone.label : null,
+          sentAt: phone.sentAt ? new Date(phone.sentAt).toISOString() : null } : null,
         schedule,
         feedTargets,
         recentMeals,

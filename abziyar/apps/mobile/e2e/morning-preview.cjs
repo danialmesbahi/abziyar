@@ -266,6 +266,8 @@ async function fixture(req, res, url, inventory) {
     return json(res, 200, {
       day: dayAt(Date.now()),
       timeZone: 'Asia/Tehran',
+      lastReceivedAt: inventory.lastPush ?? null,
+      phone: { label: 'iPhone 13', sentAt: (() => { const d = new Date(Date.now() - 86_400_000); d.setUTCHours(18, 10, 0, 0); return d.toISOString(); })() },
       threshold: inventory.thresholds.oxygen,
       mortalityThreshold: inventory.thresholds.mortality,
       hatcheries: sample ? ['تکثیر نمونه، بوشهر', 'میگوی جنوب، بندر عباس'] : [],
@@ -336,6 +338,8 @@ async function fixture(req, res, url, inventory) {
     return json(res, 200, { id: notice[2], receivedAt });
   }
   if (url === '/sync/push') {
+    // ک۸-۳: PREVIEW_OUTDATED=1 refuses every push the way the server refuses an old app.
+    if (process.env.PREVIEW_OUTDATED) return json(res, 426, { code: 'update_required', protocol: 2 });
     const { receipts } = inventory;
     const results = body.ops.map((op) => {
       if (receipts.has(op.opId)) return { ...receipts.get(op.opId), repeated: true };

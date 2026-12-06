@@ -63,11 +63,11 @@ async function run(engine, base) {
     assert.equal(await oxygen.count(), 0);
     await page.setViewportSize({ width: 1440, height: 860 });
     await button('وضعیت ارسال').click();
-    await text('وضعیت ارسال دور صبح').waitFor();
+    await text('آخرین ارسال موفق').waitFor();
     await button('راهنما').click();
     await text('ثبت اکسیژن و دمای صبح').waitFor();
     await page.goBack();
-    await text('وضعیت ارسال دور صبح').waitFor();
+    await text('آخرین ارسال موفق').waitFor();
     await page.goForward();
     await text('ثبت اکسیژن و دمای صبح').waitFor();
     await button('مزرعه نمونه').click();

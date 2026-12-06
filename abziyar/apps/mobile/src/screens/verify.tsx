@@ -3,12 +3,23 @@ import { duration } from '@abziyar/tokens/typed';
 import { AzText, BackButton, Button, Reveal, TopBar, TextField, useAz } from '@abziyar/ui';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Platform, View, useWindowDimensions } from 'react-native';
 import { CheckCircleIcon } from 'phosphor-react-native';
 import { useSession } from '@/auth/session';
 import { AuthFrame, RememberBrowser } from '@/components/auth-frame';
 import { OtpInput } from '@/components/otp-input';
 import { api, ApiError, errorMessage } from '@/utils/api';
+
+/** «وب» or the phone's model («iPhone 13»), which ک۸-۴ «گوشی شما» and the devices list show. */
+function deviceLabel() {
+  if (Platform.OS === 'web') return 'وب';
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return (require('expo-device') as typeof import('expo-device')).modelName ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 const LENGTH = 5;
 
@@ -53,7 +64,7 @@ export function VerifyScreen(props: Challenge & { onChangeNumber?: () => void })
     try {
       const tokens = await api<Parameters<typeof signIn>[0]>('/auth/otp/verify', {
         signal: request.signal,
-        body: { challengeId, code: value, deviceLabel: 'abziyar-app' },
+        body: { challengeId, code: value, deviceLabel: deviceLabel() },
       });
       if (request.signal.aborted) return;
       // A short beat of «ورود موفق بود» before the app opens, so the person sees the code was right.

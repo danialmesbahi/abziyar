@@ -30,6 +30,8 @@ export type Context = {
   activityCount?:number;
   /** When this user's last record reached the server; the phone's sent line shows it. */
   lastReceivedAt?: string | null;
+  /** ک۸-۴ «گوشی شما»: this person's most recently seen phone and when it last sent. */
+  phone?: { label: string | null; sentAt: string | null } | null;
   criticalSteps?: string[] | null;
   province?: string | null;
   county?: string | null;
