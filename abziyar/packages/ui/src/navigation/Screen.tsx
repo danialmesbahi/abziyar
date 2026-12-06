@@ -30,11 +30,12 @@ export function homeIndicatorBand(insetBottom: number, width: number, height: nu
 }
 
 /**
- * Top band on phone-width web. The board draws the iPhone status bar there (54); a browser has its own bar instead,
- * so 16 is kept, which puts a large title 24 from the top (space-24) instead of tight under the browser bar.
+ * Top band on phone- and tablet-width web. The board draws the device status bar there (54 on the phone, the tablet's
+ * on ن۱); a browser has its own bar instead, so 16 is kept, which puts a large title 24 from the top (space-24)
+ * instead of tight under the browser bar. The tablet rail starts 4 under the same band.
  */
 export function statusBand(insetTop: number, width: number, height: number) {
-  return Platform.OS === 'web' && width < 600 && height >= 640 ? Math.max(insetTop, 16) : insetTop;
+  return Platform.OS === 'web' && width < 840 && height >= 640 ? Math.max(insetTop, 16) : insetTop;
 }
 
 function useFooterBottom(insetBottom: number, width: number, height: number) {

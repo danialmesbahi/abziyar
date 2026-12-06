@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { useReducedMotion } from '../theme/Motion';
-import { homeIndicatorBand } from './Screen';
+import { homeIndicatorBand, statusBand } from './Screen';
 import { Glass } from '../primitives/Glass';
 import { AzText } from '../primitives/AzText';
 import type { AzIcon } from '../primitives/icon';
@@ -135,7 +135,7 @@ export function TabBar<K extends string>({
   });
   if (rail)
     return (
-      <Glass radius={26} style={{ width: 92, marginStart: 12, marginTop: 4 + insets.top, marginBottom: 12 + homeIndicatorBand(insets.bottom, win.width, win.height) }}>
+      <Glass radius={26} style={{ width: 92, marginStart: 12, marginTop: 4 + statusBand(insets.top, win.width, win.height), marginBottom: 12 + homeIndicatorBand(insets.bottom, win.width, win.height) }}>
         <View accessibilityRole="tablist" style={{ alignItems: 'center', gap: 6, paddingTop: 12 }}>
           {tabs}
         </View>
