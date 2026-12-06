@@ -372,8 +372,9 @@ function InviteForm({
         error={mobileError}
       />
       <TextField label="نام" desk={wide} value={name} onChangeText={setName} maxLength={80} />
-      <View style={{ gap: 8 }}>
-        <SectionHeader title="نقش" />
+      <View style={{ gap: wide ? 6 : 8 }}>
+        {/* The same label as «شماره موبایل» and «نام» above, so the three fields read as one form. */}
+        <AzText variant={wide ? 'dTable' : 'subhead'} weight={600} style={{ lineHeight: wide ? 24 : 23 }}>نقش</AzText>
         <MultiChoiceList
           options={[
             { key: 'farm_expert', label: 'کارشناس مزرعه', subtitle: 'ثبت روزانه، صفحه استخرها، انبار' },
