@@ -379,12 +379,12 @@ function InviteForm({
         autoFocus
         keyboardType="phone-pad"
         textContentType="telephoneNumber"
-        {...(Platform.OS === 'web' ? { value: shown } : { defaultValue: mobile, displayValue: shown })}
+        value={shown}
         placeholder={toPersianDigits('0912 345 6789')}
         onChangeText={(v) => {
           // As on sign-in: backspace on a grouping space removes the digit before it.
           const digits = (t: string) => t.replace(/\s/g, '');
-          if (Platform.OS === 'web' && v.length < shown.length && digits(v) === digits(shown)) v = digits(v).slice(0, -1);
+          if (v.length < shown.length && digits(v) === digits(shown)) v = digits(v).slice(0, -1);
           setMobile(v);
         }}
         error={mobileError}

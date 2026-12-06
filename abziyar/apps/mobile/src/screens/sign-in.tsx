@@ -76,13 +76,13 @@ export function SignInScreen() {
         label="شماره موبایل"
         desk={desktop}
         helper={desktop ? 'همان شماره‌ای که مزرعه با آن دعوتتان کرده' : undefined}
-        {...(Platform.OS === 'web'
-          ? { value: displayMobile }
-          : { defaultValue: mobile, displayValue: displayMobile })}
+        // The field holds the grouped number itself (no hidden raw text under a drawn copy), so the caret sits after the
+        // last digit shown and a twelfth digit is dropped. No maxLength: a pasted «+98 912 345 6789» is longer than that.
+        value={displayMobile}
         onChangeText={(v) => {
           // Backspace on one of the spaces the grouping put in removes the digit before it, not nothing.
           const digits = (t: string) => t.replace(/\s/g, '');
-          if (Platform.OS === 'web' && v.length < displayMobile.length && digits(v) === digits(displayMobile)) v = digits(v).slice(0, -1);
+          if (v.length < displayMobile.length && digits(v) === digits(displayMobile)) v = digits(v).slice(0, -1);
           setMobile(v);
           setError(null);
         }}
