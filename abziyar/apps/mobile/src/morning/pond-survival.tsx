@@ -356,7 +356,7 @@ export function PondSurvival({
       )}
       {open && (!controlled || (!!access?.canRecord && !taken)) &&
         (wide ? (
-          <MotionModal visible maxWidth={560} onClose={cancel}>
+          <MotionModal visible maxWidth={560} onClose={cancel} keepOpen={value.trim() !== ''}>
             <View style={{ gap: 16, padding: 20, borderRadius: 22, backgroundColor: c.surface }}>
               <AzText variant="title2">{'برآورد ' + title}</AzText>
               <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, zIndex: 2 }}>

@@ -17,11 +17,16 @@ type Props = {
   onClose?: () => void;
   sheet?: boolean;
   maxWidth?: number;
+  /**
+   * Unsaved input inside: a click outside or Escape gives the panel a small nudge instead of throwing the input
+   * away. The panel's own cancel still closes it.
+   */
+  keepOpen?: boolean;
   children: ReactNode;
 };
 
 /** The OS presents phone sheets. Web keeps the portal and its focus trap alive until the exit finishes. */
-export function MotionModal({ visible, onClose, sheet = false, maxWidth, children }: Props) {
+export function MotionModal({ visible, onClose, sheet = false, maxWidth, keepOpen = false, children }: Props) {
   const { c } = useAz();
   const reduced = useReducedMotion();
   const wide = useWindowDimensions().width >= 840;
@@ -30,6 +35,17 @@ export function MotionModal({ visible, onClose, sheet = false, maxWidth, childre
   const slide = bottom && !reduced;
   const progress = useRef(new Animated.Value(0)).current;
   const [presented, setPresented] = useState(false);
+  const nudge = useRef(new Animated.Value(1)).current;
+  // Every window with a way to close also closes from outside, like a web dialog; one holding input stays.
+  const outside = () => {
+    if (!onClose) return;
+    if (!keepOpen) return onClose();
+    if (reduced) return;
+    Animated.sequence([
+      Animated.timing(nudge, { toValue: 1.015, duration: duration.fast, easing: enterEase, useNativeDriver: false }),
+      Animated.timing(nudge, { toValue: 1, duration: duration.base, easing: exitEase, useNativeDriver: false }),
+    ]).start();
+  };
   const lastVisiblePanel = useRef<ReactNode>(null);
   useLayoutEffect(() => {
     if (visible) lastVisiblePanel.current = children;
@@ -58,7 +74,7 @@ export function MotionModal({ visible, onClose, sheet = false, maxWidth, childre
       visible={visible || (web && presented)}
       transparent
       animationType={web ? 'none' : slide ? 'slide' : 'fade'}
-      onRequestClose={onClose}
+      onRequestClose={outside}
       statusBarTranslucent
     >
       <KeyboardAvoidingView
@@ -77,8 +93,13 @@ export function MotionModal({ visible, onClose, sheet = false, maxWidth, childre
         <Animated.View
           style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim, opacity: web ? progress : 1 }]}
         >
-          {sheet && (
-            <Pressable disabled={!visible} accessibilityLabel="بستن" onPress={onClose} style={StyleSheet.absoluteFill} />
+          {onClose && (
+            <Pressable
+              disabled={!visible}
+              accessibilityLabel="بستن"
+              onPress={outside}
+              style={[StyleSheet.absoluteFill, Platform.OS === 'web' && ({ cursor: 'default' } as object)]}
+            />
           )}
         </Animated.View>
         <Animated.View
@@ -95,7 +116,7 @@ export function MotionModal({ visible, onClose, sheet = false, maxWidth, childre
                       translateY: progress.interpolate({ inputRange: [0, 1], outputRange: ['100%', '0%'] }),
                     },
                   ]
-                : undefined,
+                : [{ scale: nudge }],
           }}
         >
           {visible ? children : lastVisiblePanel.current}

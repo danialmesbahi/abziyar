@@ -173,7 +173,7 @@ export function PondObservation({ kind, pond, report, onSave, onClose }: Props) 
   return (
     <>
       {wide ? (
-        <MotionModal visible={showForm} maxWidth={520} onClose={cancel}>
+        <MotionModal visible={showForm} maxWidth={520} onClose={cancel} keepOpen={value.trim() !== ''}>
           <View
             style={{
               backgroundColor: c.raised,
@@ -194,6 +194,7 @@ export function PondObservation({ kind, pond, report, onSave, onClose }: Props) 
           cancelLabel="انصراف"
           height={loss ? 400 : 380}
           onClose={cancel}
+          keepOpen={value.trim() !== ''}
         >
           {content}
         </Sheet>

@@ -93,14 +93,14 @@ export function RecheckForm({
     </>
   );
   return wide ? (
-    <MotionModal visible maxWidth={520} onClose={onClose}>
+    <MotionModal visible maxWidth={520} onClose={onClose} keepOpen={value.trim() !== ''}>
       <View style={{ backgroundColor: c.raised, borderRadius: 22, padding: 24, gap: 16, boxShadow: shadow['3'] }}>
         <AzText variant="dTitle2">{title}</AzText>
         {content}
       </View>
     </MotionModal>
   ) : (
-    <Sheet visible title={title} cancelLabel="انصراف" height={380} onClose={onClose}>
+    <Sheet visible title={title} cancelLabel="انصراف" height={380} onClose={onClose} keepOpen={value.trim() !== ''}>
       {content}
     </Sheet>
   );

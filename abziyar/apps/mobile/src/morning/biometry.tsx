@@ -268,7 +268,7 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue, 
         />
       )}
       {wide ? (
-        <MotionModal visible={form && (!controlled || (canRecord && !dayTaken))} maxWidth={560} onClose={dismiss}>
+        <MotionModal visible={form && (!controlled || (canRecord && !dayTaken))} maxWidth={560} onClose={dismiss} keepOpen={!!(sampleCount.trim() || sampleGrams.trim())}>
           {panel}
         </MotionModal>
       ) : (

@@ -327,6 +327,7 @@ function InviteForm({
   const normal = normalizeIranMobile(shown);
   const mobileError = mobile.replace(/\s/g, '').length >= 11 && !normal ? 'این شماره موبایل ایران نیست.' : undefined;
   const valid = !!normal && roles.length > 0 && !busy;
+  const dirty = mobile.trim() !== '' || name.trim() !== '';
   async function send() {
     if (!valid) return;
     setBusy(true);
@@ -391,7 +392,7 @@ function InviteForm({
     <Button label="فرستادن پیامک دعوت" full={!wide} size={wide ? 'desk' : 'lg'} disabled={!valid} loading={busy} onPress={() => void send()} />
   );
   return wide ? (
-    <MotionModal visible={visible} maxWidth={520} onClose={onClose}>
+    <MotionModal visible={visible} maxWidth={520} onClose={onClose} keepOpen={dirty}>
       <View style={{ backgroundColor: c.raised, borderRadius: 22, padding: 24, gap: 16, boxShadow: shadow['3'] }}>
         <AzText variant="dTitle2">دعوت همکار</AzText>
         {fields}
@@ -402,7 +403,7 @@ function InviteForm({
       </View>
     </MotionModal>
   ) : (
-    <Sheet visible={visible} title="دعوت همکار" cancelLabel="انصراف" height={640} onClose={onClose}>
+    <Sheet visible={visible} title="دعوت همکار" cancelLabel="انصراف" height={640} onClose={onClose} keepOpen={dirty}>
       {fields}
       <View style={{ flexGrow: 1 }} />
       {submit}

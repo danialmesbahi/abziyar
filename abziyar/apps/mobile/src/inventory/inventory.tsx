@@ -479,6 +479,7 @@ function StockForm({
   const input = parseNumber(amount);
   const total = Number((bags ? input * bagKg : input).toFixed(3));
   const typed = amount.trim() !== '' && Number.isFinite(total);
+  const dirty = amount !== (original ? faDigits(original.quantity) : '') || reason !== (original?.reason ?? '');
   const differs =
     mode === 'counted' && !!item && Math.abs(total - item.balance) > 0.05 * Math.abs(item.balance);
   const entry = {
@@ -633,7 +634,7 @@ function StockForm({
   const hint = mode === 'counted' && !reason.trim() && typed ? 'یک دلیل بزنید یا بنویسید.' : null;
   if (wide)
     return (
-      <MotionModal visible maxWidth={600} onClose={close}>
+      <MotionModal visible maxWidth={600} onClose={close} keepOpen={dirty}>
         <View accessibilityRole="none" style={{ backgroundColor: c.surface, borderRadius: 28, boxShadow: shadow['3'], overflow: 'hidden' }}>
           <AzText variant="headline" accessibilityRole="header" style={{ fontSize: 19, lineHeight: 28, paddingTop: 22, paddingHorizontal: 24, paddingBottom: 8 }}>
             {title}
@@ -658,7 +659,7 @@ function StockForm({
     );
   return (
     // ب۱-۲ / ب۲-۱ draw the form as a full-height page sheet; the height is capped at the screen.
-    <Sheet visible title={title} onClose={close} cancelLabel="انصراف" height={2000}>
+    <Sheet visible title={title} onClose={close} keepOpen={dirty} cancelLabel="انصراف" height={2000}>
       {error ? <InlineWarning>{error}</InlineWarning> : null}
       {rows}
       {choices}

@@ -26,6 +26,8 @@ export interface SheetProps {
   doneDisabled?: boolean;
   /** Grey footnote under the body. */
   footnote?: string;
+  /** Unsaved input: a tap outside nudges the sheet instead of closing it (MotionModal). */
+  keepOpen?: boolean;
   children: ReactNode;
 }
 
@@ -33,9 +35,9 @@ export interface SheetProps {
  * Floating bottom sheet on thick Liquid Glass: 8 from the screen edges, radius 40 (concentric with the phone),
  * grab handle, centered title with an optional second line. Content inside keeps solid surfaces.
  */
-export function Sheet({ visible, onClose, ...panel }: SheetProps) {
+export function Sheet({ visible, onClose, keepOpen, ...panel }: SheetProps) {
   return (
-    <SheetPresenter visible={visible} onClose={onClose} height={panel.height}>
+    <SheetPresenter visible={visible} onClose={onClose} keepOpen={keepOpen} height={panel.height}>
       <SheetPanel onClose={onClose} {...panel} />
     </SheetPresenter>
   );
