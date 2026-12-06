@@ -30,6 +30,12 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
   const nav = new Set(['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown']);
   document.addEventListener('keydown', (e) => nav.has(e.key) && root.setAttribute('data-keyboard-nav', ''), true);
   document.addEventListener('pointerdown', () => root.removeAttribute('data-keyboard-nav'), true);
+  // Square focus targets get the rounded inset ring of focus.css.
+  document.addEventListener('focusin', (e) => {
+    const el = e.target;
+    if (el instanceof HTMLElement && !el.matches('input, textarea') && getComputedStyle(el).borderTopLeftRadius === '0px')
+      el.setAttribute('data-focus-round', '');
+  }, true);
 }
 function Routes() {
   const s = useSession();
