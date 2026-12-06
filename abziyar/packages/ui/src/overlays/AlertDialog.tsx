@@ -66,11 +66,12 @@ export function AlertPanel({
     >
       {wide ? (
         <>
-          <AzText variant="headline" style={{ fontSize: 19, lineHeight: 28, paddingTop: 22, paddingHorizontal: 24, paddingBottom: 8 }}>
+          {/* Mahdi, 2026-12-06: desktop text and buttons are centred too, like the phone window. */}
+          <AzText variant="headline" align="center" style={{ fontSize: 19, lineHeight: 28, paddingTop: 22, paddingHorizontal: 24, paddingBottom: 8 }}>
             {title}
           </AzText>
           {message ? (
-            <AzText variant="subhead" color="text2" style={{ lineHeight: 25.5, paddingTop: 8, paddingHorizontal: 24, paddingBottom: 16 }}>
+            <AzText variant="subhead" color="text2" align="center" style={{ lineHeight: 25.5, paddingTop: 8, paddingHorizontal: 24, paddingBottom: 16 }}>
               {message}
             </AzText>
           ) : null}
@@ -90,7 +91,7 @@ export function AlertPanel({
       <View
         style={
           wide
-            ? { gap: 8, flexDirection: 'row', flexWrap: 'wrap', paddingTop: 14, paddingHorizontal: 24, paddingBottom: 20 }
+            ? { gap: 8, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', paddingTop: 14, paddingHorizontal: 24, paddingBottom: 20 }
             : { gap: 8 }
         }
       >
