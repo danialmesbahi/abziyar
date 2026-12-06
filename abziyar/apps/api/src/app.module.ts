@@ -6,6 +6,7 @@ import { HealthController } from './health/health.controller';
 import { DayCloseController } from './me/day-close.controller';
 import { OxygenAlertsController } from './me/oxygen-alerts.controller';
 import { PondSummaryController } from './me/pond-summary.controller';
+import { ThresholdsController } from './me/thresholds.controller';
 import { InventoryController } from './me/inventory.controller';
 import { MeController } from './me/me.controller';
 import { StaffController } from './me/staff.controller';
@@ -18,7 +19,7 @@ export class AppModule {
       module: AppModule,
       global: true,
       imports: [DbModule, AuthModule, SyncModule],
-      controllers: [HealthController, DayCloseController, MeController, InventoryController, OxygenAlertsController, PondSummaryController, StaffController],
+      controllers: [HealthController, DayCloseController, MeController, InventoryController, OxygenAlertsController, PondSummaryController, StaffController, ThresholdsController],
       providers: [{ provide: CONFIG, useValue: config }],
       exports: [CONFIG],
     };

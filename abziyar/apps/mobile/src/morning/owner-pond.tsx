@@ -164,6 +164,10 @@ export function OwnerPond({
         return { name: 'تعویض آب', value: faDigits(Number(d.percent)) + '٪', phone: 'تعویض آب: ' + faDigits(Number(d.percent)) + '٪' };
       case 'biometries':
         return { name: 'زیست‌سنجی', value: n(d.avgWeightG) + ' گرم', phone: 'زیست‌سنجی: ' + n(d.avgWeightG) + ' گرم' };
+      case 'harvests': {
+        const name = d.kind === 'final' ? 'برداشت نهایی' : 'برداشت جزئی';
+        return { name, value: n(d.weightKg) + ' کیلو', phone: name + ': ' + n(d.weightKg) + ' کیلو' };
+      }
       default:
         return { name: 'بازماندگی', value: faDigits(Number(d.survivalPct)) + '٪', phone: 'بازماندگی: ' + faDigits(Number(d.survivalPct)) + '٪' };
     }

@@ -102,6 +102,8 @@ export const ponds = pgTable(
     /** Farm's own label: «1», «4a», «نرسری 1». */
     label: text('label').notNull(),
     oxygenThreshold: numeric('oxygen_threshold', { mode: 'number' }),
+    /** ک۱۱-۳: a pond's own daily loss limit; null follows the farm's. */
+    mortalityThreshold: integer('mortality_threshold'),
     sortOrder: integer('sort_order').notNull().default(0),
     areaM2: numeric('area_m2', { mode: 'number' }),
     depthM: numeric('depth_m', { mode: 'number' }),
@@ -357,8 +359,14 @@ export const pondCycles = pgTable(
     /** Weight the owner wants to harvest at, grams. */
     targetHarvestG: numeric('target_harvest_g', { mode: 'number' }),
     closedOn: date('closed_on', { mode: 'string' }),
+    /** ک۹-۲: where the post-larvae came from («تکثیر نمونه، بوشهر»), the batch number and the first weight, all optional. */
+    hatchery: text('hatchery'),
+    batch: text('batch'),
+    initialWeightMg: numeric('initial_weight_mg', { mode: 'number' }),
   },
   (t) => [
+    // One open cycle per pond: a second start is refused until the first is closed by a final harvest.
+    uniqueIndex('pond_cycles_open_uq').on(t.pondId).where(sql`${t.closedOn} is null and ${t.deletedAt} is null`),
     foreignKey({ columns: [t.farmId, t.pondId], foreignColumns: [ponds.farmId, ponds.id] }),
     unique('pond_cycles_farm_pond_id_uq').on(t.farmId, t.pondId, t.id),
     index('pond_cycles_farm_seq_idx').on(t.farmId, t.seq),
@@ -514,6 +522,45 @@ export const biometries = pgTable(
 );
 
 /** The expert's or owner's estimate of survival since stocking, percent. */
+/** ک۱۱: every change of an alert threshold, with who made it; the newest is «آخرین تغییر». */
+export const thresholdChanges = pgTable(
+  'threshold_changes',
+  {
+    id: uuid('id').primaryKey().default(sql`uuidv7()`),
+    farmId: uuid('farm_id')
+      .notNull()
+      .references(() => farms.id),
+    /** Null for the farm's own value. */
+    pondId: uuid('pond_id').references(() => ponds.id),
+    field: text('field', { enum: ['oxygen', 'mortality'] }).notNull(),
+    /** Null when a pond goes back to the farm's value. */
+    value: numeric('value', { mode: 'number' }),
+    actorId: uuid('actor_id').notNull().references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index('threshold_changes_farm_idx').on(t.farmId, t.createdAt)],
+);
+
+/** ک۹-۳: a partial harvest keeps the cycle open, a final one closes it on its day (trigger in the migration). */
+export const harvests = pgTable(
+  'harvests',
+  {
+    ...pondDayColumns(),
+    kind: text('kind', { enum: ['partial', 'final'] }).notNull(),
+    weightKg: numeric('weight_kg', { mode: 'number' }).notNull(),
+    avgWeightG: numeric('avg_weight_g', { mode: 'number' }),
+    countPerKg: numeric('count_per_kg', { mode: 'number' }),
+    buyer: text('buyer'),
+    pricePerKg: numeric('price_per_kg', { mode: 'number' }),
+  },
+  (t) => [
+    ...pondDayConstraints('harvests', t),
+    check('harvests_kind_ck', sql`${t.kind} in ('partial','final')`),
+    check('harvests_weight_ck', sql`${t.weightKg} > 0`),
+    check('harvests_size_ck', sql`${t.avgWeightG} is not null or ${t.countPerKg} is not null`),
+  ],
+);
+
 export const survivalEstimates = pgTable(
   'survival_estimates',
   {

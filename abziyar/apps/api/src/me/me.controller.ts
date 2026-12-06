@@ -81,6 +81,7 @@ export class MeController {
           province: farms.province,
           county: farms.county,
           threshold: farms.oxygenThreshold,
+          mortalityThreshold: farms.mortalityThreshold,
           day: sql<string>`(now() at time zone ${farms.timeZone})::date::text`,
         })
         .from(farms)
@@ -95,6 +96,7 @@ export class MeController {
           areaM2: ponds.areaM2,
           depthM: ponds.depthM,
           threshold: ponds.oxygenThreshold,
+          mortalityThreshold: ponds.mortalityThreshold,
           cycleId: pondCycles.id,
           stockedOn: pondCycles.stockedOn,
         })
@@ -250,6 +252,24 @@ export class MeController {
           .orderBy(waterReadings.cycleId, desc(waterReadings.localDate), desc(waterReadings.slot));
       const oxygen = new Map((await latest(waterReadings.oxygenMgL, 0, 20)).map((v) => [v.cycleId, v]));
       const temps = new Map((await latest(waterReadings.tempC, 5, 45)).map((v) => [v.cycleId, v]));
+      // ک۹-۱: «آخرین دوره: برداشت نهایی ۲۸ مرداد»; ک۹-۴: the latest harvest of an open cycle; ک۹-۲: the farm's hatcheries.
+      const cycleFacts = (
+        await tx.execute<{ pondId: string; lastClosedOn: string | null; harvest: { day: string; kg: number; kind: string } | null }>(sql`
+          select p.id as "pondId",
+            (select max(c.closed_on)::text from pond_cycles c where c.pond_id = p.id and c.farm_id = ${farmId}
+              and c.deleted_at is null and c.closed_on is not null) as "lastClosedOn",
+            (select jsonb_build_object('day', h.local_date::text, 'kg', h.weight_kg::float8, 'kind', h.kind)
+              from harvests h join pond_cycles c on c.id = h.cycle_id
+              where h.pond_id = p.id and h.farm_id = ${farmId} and h.deleted_at is null and c.closed_on is null and c.deleted_at is null
+              order by h.local_date desc, h.occurred_at desc limit 1) as harvest
+          from ponds p where p.farm_id = ${farmId}`)
+      ).rows;
+      const factsByPond = new Map(cycleFacts.map((r) => [r.pondId, r]));
+      const hatcheries = (
+        await tx.execute<{ name: string }>(sql`
+          select hatchery as name from pond_cycles where farm_id = ${farmId} and hatchery is not null and deleted_at is null
+          group by hatchery order by max(created_at) desc limit 20`)
+      ).rows.map((r) => r.name);
       const { dailySchedule, ...context } = farm;
       const schedule =
         dailySchedule?.day === farm.day && Array.isArray(dailySchedule.items)
@@ -279,8 +299,11 @@ export class MeController {
         feedTargets,
         recentMeals,
         activityCount:byType.rows[0]?.count ?? 0,
-        directory: directory.map(({ id, label, cycleId, stockedOn, threshold, type, areaM2, depthM }) => ({
-          type, areaM2, depthM,
+        hatcheries,
+        directory: directory.map(({ id, label, cycleId, stockedOn, threshold, mortalityThreshold, type, areaM2, depthM }) => ({
+          type, areaM2, depthM, mortalityThreshold,
+          lastClosedOn: factsByPond.get(id)?.lastClosedOn ?? null,
+          harvest: cycleId ? (factsByPond.get(id)?.harvest ?? null) : null,
           id,
           label,
           cycleId,

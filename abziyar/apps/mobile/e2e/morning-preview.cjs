@@ -233,12 +233,31 @@ async function fixture(req, res, url, inventory) {
   });
   // Other farms of the sample people: an empty store, so their stock page opens instead of failing.
   if (/^\/me\/farms\/[^/]+\/inventory$/.test(url) && req.method === 'GET') return json(res, 200, { asOf: new Date().toISOString(), day: dayAt(Date.now()), items: [], movements: [] });
+  if (url === '/me/farms/' + farm + '/thresholds') {
+    const t = inventory.thresholds;
+    if (req.method === 'PUT') {
+      const { pondId, field, value } = body;
+      const n = pondId ? Number(pondId.slice(-3)) - 10 : null;
+      if (value != null && (field === 'oxygen' ? value < 2 || value > 8 : value < 1)) return json(res, 400, { code: 'out_of_range' });
+      if (n == null) t[field] = value; else t.ponds[n] = { oxygen: null, mortality: null, ...t.ponds[n], [field]: value };
+      t.changes.push({ pondId: pondId ?? null, field, by: 'علی رضایی', at: new Date().toISOString() });
+      return json(res, 200, { ok: true });
+    }
+    const latest = (p, f) => t.changes.filter((c) => c.pondId === p && c.field === f).at(-1);
+    const changes = t.changes.filter((c, i) => latest(c.pondId, c.field) === c);
+    return json(res, 200, { oxygen: t.oxygen, mortality: t.mortality,
+      ponds: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ id: ids(10 + n), label: String(n), oxygen: t.ponds[n]?.oxygen ?? null, mortality: t.ponds[n]?.mortality ?? null })),
+      changes, last: [...t.changes].sort((a, b) => (a.at < b.at ? 1 : -1))[0] ?? null });
+  }
   if (/^\/me\/farms\/[^/]+\/morning(?:\?|$)/.test(url)) {
     const sample = url.split('?')[0] === '/me/farms/' + farm + '/morning';
+    const open = (n) => { const c = inventory.cycles.get(n); return c && !c.closedOn ? c : null; };
     return json(res, 200, {
       day: dayAt(Date.now()),
       timeZone: 'Asia/Tehran',
-      threshold: 4,
+      threshold: inventory.thresholds.oxygen,
+      mortalityThreshold: inventory.thresholds.mortality,
+      hatcheries: sample ? ['تکثیر نمونه، بوشهر', 'میگوی جنوب، بندر عباس'] : [],
       criticalSteps: sample ? ['هواده‌های این استخر را روشن کنید.', 'غذای وعده بعد را نگه دارید.', 'بعد از ۳۰ دقیقه دوباره اندازه بگیرید.'] : [],
       schedule: sample
         ? [
@@ -259,17 +278,21 @@ async function fixture(req, res, url, inventory) {
         const water = today.filter(r => r.entity === 'water_readings' && r.data.slot === 'morning').at(-1);
         const feeds = today.filter(r => r.entity === 'feedings'), loss = today.filter(r => r.entity === 'mortalities');
         return {
-          id: ids(10 + n), label: String(n), cycleId: n === 7 ? null : ids(20 + n), threshold: 4,
-          stockedOn: n === 7 ? null : dayAt(Date.now() - 44 * 86400000), meals: feeds.length || null,
+          id: ids(10 + n), label: String(n), cycleId: open(n)?.id ?? null, threshold: inventory.thresholds.ponds[n]?.oxygen ?? null,
+          mortalityThreshold: inventory.thresholds.ponds[n]?.mortality ?? null, areaM2: n === 7 ? 3000 : 2500,
+          lastClosedOn: n === 7 && !open(n) ? '2026-08-19' : null,
+          harvest: (() => { const h = inventory.harvests.filter((x) => x.cycleId === open(n)?.id).at(-1); return h ? { day: h.localDate, kg: h.weightKg, kind: h.kind } : null; })(),
+          stockedOn: open(n) ? open(n).stockedOn ?? dayAt(Date.now() - 44 * 86400000) : null, meals: feeds.length || null,
           feedKg: feeds.length ? feeds.reduce((sum, r) => sum + (r.data.feedKg ?? 0), 0) : null,
-          mortalities: loss.length ? loss.reduce((sum, r) => sum + r.data.count, 0) : null, sample: null,
+          mortalities: loss.length ? loss.reduce((sum, r) => sum + r.data.count, 0) : null,
+          sample: n === 5 && open(n)?.id === ids(25) ? { day: dayAt(Date.now() - 3 * 86400000), weight: 12.4 } : null,
           morning: water ? { oxygen: water.data.oxygenMgL ?? null, temp: water.data.tempC ?? null, skipped: water.data.skipReason ?? null,
             actionAt: water.data.aeratorStartedAt ?? null, occurredAt: water.occurredAt, receivedAt: water.receivedAt } : null,
         };
       }),
-      ponds: (sample ? [1, 2, 3, 4, 5, 6, 8] : []).map((n) => ({
+      ponds: (sample ? [1, 2, 3, 4, 5, 6, 7, 8] : []).filter((n) => open(n)).map((n) => ({
         id: ids(10 + n),
-        cycleId: ids(20 + n),
+        cycleId: open(n).id,
         label: String(n),
         // v19 ک۲ boards: yesterday morning per pond (۲: ۵٫۶ و ۲۸٫۰، ۶: ۵٫۰ و ۲۸٫۰، the rest ۵٫۲ و ۲۸٫۱).
         previous: { day: dayAt(Date.now() - 86400000), oxygen: { 2: 5.6, 6: 5.0 }[n] ?? 5.2,
@@ -304,6 +327,17 @@ async function fixture(req, res, url, inventory) {
     const results = body.ops.map((op) => {
       if (receipts.has(op.opId)) return { ...receipts.get(op.opId), repeated: true };
       const value = { opId: op.opId, status: 'applied', seq: receipts.size + 1, version: 1 };
+      if (body.farmId === farm && op.kind === 'create' && op.entity === 'pond_cycles') {
+        const n = Number(op.data.pondId.slice(-3)) - 10, c = inventory.cycles.get(n);
+        if (c && !c.closedOn) { const r = { opId: op.opId, status: 'rejected', reason: 'cycle_open' }; receipts.set(op.opId, r); return r; }
+        inventory.cycles.set(n, { id: op.recordId, stockedOn: op.data.stockedOn, closedOn: null });
+      }
+      if (body.farmId === farm && op.kind === 'create' && op.entity === 'harvests') {
+        const n = Number(op.data.pondId.slice(-3)) - 10, c = inventory.cycles.get(n);
+        if (!c || c.closedOn || c.id !== op.data.cycleId) { const r = { opId: op.opId, status: 'rejected', reason: 'cycle_closed' }; receipts.set(op.opId, r); return r; }
+        inventory.harvests.push(op.data);
+        if (op.data.kind === 'final') c.closedOn = op.data.localDate;
+      }
       if (body.farmId === farm && op.entity === 'feedings' && op.kind === 'create') {
         const data = op.data;
         const item = inventory.items.find(i => i.id === data.feedItemId);
@@ -352,6 +386,11 @@ function preview(dist, port) {
   const root = path.resolve(dist);
   const inventory = {
     closures:new Map(), dayRecords:new Map(), fixed: fixedRecords(), reports: [],
+    // ک۹: pond 7 has no cycle (its last one closed by a final harvest on 28 مرداد); ک۱۱: pond 6 keeps its own oxygen.
+    cycles: new Map([1, 2, 3, 4, 5, 6, 8].map((n) => [n, { id: ids(20 + n), stockedOn: null, closedOn: null }])), harvests: [],
+    thresholds: { oxygen: 4, mortality: 40, ponds: { 6: { oxygen: 4.5, mortality: null } },
+      changes: [{ pondId: null, field: 'oxygen', by: 'حسین کریمی', at: '2026-10-24T09:30:00+03:30' },
+        { pondId: ids(16), field: 'oxygen', by: 'حسین کریمی', at: '2026-10-24T09:32:00+03:30' }] },
     items: [
       { id: ids(200), name: 'خوراک پرورش، دانه ۲', bagKg: 25, balance: 1240, dailyUse: 205 },
       { id: ids(201), name: 'خوراک پرورش، دانه ۳', bagKg: 25, balance: 2050, dailyUse: 185 },

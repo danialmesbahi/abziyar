@@ -5,6 +5,7 @@ import {
   farmSync,
   farms,
   feedings,
+  harvests,
   heldOps,
   memberships,
   waterExchanges,
@@ -48,6 +49,7 @@ export const TABLES = {
   mortalities,
   biometries,
   survival_estimates: survivalEstimates,
+  harvests,
 } as const;
 type SyncTable = (typeof TABLES)[Entity];
 
@@ -66,7 +68,8 @@ function reasonFor(e: unknown): RejectReason | null {
   if (code === '22023' && (msg === 'before_stocking' || msg === 'cycle_closed')) return msg;
   if (code === '23503') return 'unknown_pond_or_cycle';
   if (code === '23514') return 'invalid_data';
-  if (code === '23505') return pgConstraint(e)?.endsWith('_pkey') ? 'already_exists' : 'duplicate_slot';
+  if (code === '23505')
+    return pgConstraint(e)?.endsWith('_pkey') ? 'already_exists' : pgConstraint(e) === 'pond_cycles_open_uq' ? 'cycle_open' : 'duplicate_slot';
   return null;
 }
 

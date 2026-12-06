@@ -74,6 +74,8 @@ export const REJECT_REASONS = [
   'cycle_closed',
   'edit_window_passed',
   'unknown_pond_or_cycle',
+  /** ک۹: the pond already has an open cycle (started on another phone). */
+  'cycle_open',
 ] as const;
 export type RejectReason = (typeof REJECT_REASONS)[number];
 

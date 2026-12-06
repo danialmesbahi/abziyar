@@ -14,6 +14,7 @@ import {
   StatusPill,
   ActionTiles,
   Button,
+  InlineWarning,
 } from '@abziyar/ui';
 import { BasketIcon, CameraIcon, CheckIcon, DropHalfIcon, HeartBreakIcon, PercentIcon, ScalesIcon } from 'phosphor-react-native';
 import { PondSurvival } from './pond-survival';
@@ -23,6 +24,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { BIOMETRY_DUE_DAYS, cycleDay, reading, type Context, type DirectoryPond, type Round } from './model';
 import { latestNotice, nextRecheck } from './critical-delivery';
+import { Harvest, harvestStale, NoCycle, StaleBanner, StartCycle, rejectionText, useOpResult, type Queued } from './cycle-forms';
 
 type Filter = 'all' | 'attention' | 'inactive';
 const filters = [
@@ -53,6 +55,7 @@ export function PondDirectory({
   recheck: openRecheck,
   biometry,
   open,
+  reload,
   wide,
 }: {
   context: Context;
@@ -62,12 +65,24 @@ export function PondDirectory({
   observe?: (kind: 'mortality' | 'exchange', pond:string) => void;
   recheck?: (pond: string) => void;
   open: (id: string | null) => void;
+  /** Reloads the farm context once a cycle start or a harvest reached the server. */
+  reload?: () => void;
   wide: boolean;
 }) {
   const [history, setHistory] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   // «ثبت تازه» tiles open these forms; the survival form remounts on each open so it starts empty.
-  const [form, setForm] = useState<{ kind: 'biometry' | 'survival'; n: number } | null>(null);
+  const [form, setForm] = useState<{ kind: 'biometry' | 'survival' | 'start' | 'harvest'; n: number } | null>(null);
+  // ک۹: a cycle start or harvest waits here until the server answers it, then the context reloads.
+  const [queued, setQueued] = useState<Queued | null>(null);
+  const [opError, setOpError] = useState<{ pond: string; text: string } | null>(null);
+  useOpResult(queued?.key ?? null, (r) => {
+    const q = queued!;
+    setQueued(null);
+    if (r.status === 'applied') reload?.();
+    else setOpError({ pond: q.pond, text: rejectionText(r) });
+  });
+  const queue = (q: Queued) => { setOpError(null); setQueued(q); };
   const directory: DirectoryPond[] =
     context.directory ??
     context.ponds.map((p) => ({
@@ -109,6 +124,17 @@ export function PondDirectory({
     return { morning, critical, age, oxygen, mealCount, held, biometryDue, alert, recheck, line: line.filter(Boolean).join(' | ') };
   }
   const selectedPond = directory.find((p) => selected === p.id);
+  if (selectedPond && !selectedPond.cycleId && history !== selectedPond.id) {
+    const p = selectedPond;
+    return <>
+      <NoCycle pond={p} wide={wide} back={() => open(null)} canStart={!!biometry?.canRecord}
+        pending={queued?.pond === p.id} error={opError?.pond === p.id ? opError.text : undefined}
+        onStart={() => setForm({ kind: 'start', n: (form?.n ?? 0) + 1 })} />
+      {form?.kind === 'start' && biometry && (
+        <StartCycle key={form.n} pond={p} context={context} wide={wide} access={biometry} onClose={() => setForm(null)} onQueued={queue} />
+      )}
+    </>;
+  }
   if (selectedPond) {
     const p = selectedPond;
     const { age, critical, oxygen, morning, mealCount, held, alert, recheck } = details(p);
@@ -120,6 +146,19 @@ export function PondDirectory({
         onPress={openRecheck && !alert.resolvedAt ? () => openRecheck(p.id) : undefined}
       />
     );
+    const harvested = p.harvest?.kind === 'partial' && p.harvest;
+    const harvestFact = harvested &&
+      'برداشت جزئی ' + (harvested.day === context.day ? 'امروز' : new Intl.DateTimeFormat('fa-IR', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(harvested.day))) +
+      ' ' + formatNumber(harvested.kg, { decimals: 1 }).replace(/٫۰$/, '') + ' کیلوگرم';
+    const stale = harvestStale(p);
+    const harvestForm = form?.kind === 'harvest' && biometry && (
+      <Harvest key={form.n} pond={p} day={context.day} wide={wide} access={biometry} onClose={() => setForm(null)} onQueued={queue} />
+    );
+    const opNote = <>
+      {queued?.pond === p.id && <AzText variant="footnote" color="text2">برداشت در صف ارسال است.</AzText>}
+      {opError?.pond === p.id && <InlineWarning>{opError.text}</InlineWarning>}
+    </>;
+    const banner = stale && <StaleBanner onBiometry={biometry?.canRecord ? () => setForm({ kind: 'biometry', n: (form?.n ?? 0) + 1 }) : undefined} />;
     const stocked =
       p.stockedOn &&
       new Intl.DateTimeFormat('fa-IR', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(
@@ -134,10 +173,15 @@ export function PondDirectory({
           end={<GlassButton label="سابقه" showLabel onPress={() => setHistory(p.id)} />} />
       </View>
       <AzText variant="footnote" color="text2">
-        {[age && age + ' دوره', stocked && 'ذخیره‌سازی ' + stocked].filter(Boolean).join(' | ')}
+        {[age && age + ' دوره', harvestFact || (stocked && 'ذخیره‌سازی ' + stocked)].filter(Boolean).join(' | ')}
       </AzText>
       <SectionHeader title="وضعیت دوره" />
       <PondSurvival key={p.cycleId + context.day} pond={p} day={context.day} access={biometry} wide={false} summary/>
+      {banner}
+      {opNote}
+      {harvestForm}
+      {form?.kind === 'biometry' && biometry && <PondBiometry key={p.cycleId} pond={p} day={context.day} wide={false} {...biometry}
+        renderSummary={() => null} open onOpenChange={(v) => { if (!v) setForm(null); }} />}
     </>;
     const reading = morning && (morning.oxygen != null || morning.temp != null);
     // Frame پ-۴: the page of an open cycle. «سابقه» shows the detailed list below it.
@@ -147,13 +191,13 @@ export function PondDirectory({
       const actions = [
         { label: 'تلفات', icon: HeartBreakIcon, onPress: observe && (() => observe('mortality', p.id)), disabled: !observe },
         { label: 'تعویض آب', icon: DropHalfIcon, onPress: observe && (() => observe('exchange', p.id)), disabled: !observe },
-        // Not built yet: notes and photos (ک۹), harvest (ک۱۰).
+        // Not built yet: notes and photos.
         { label: 'یادداشت و عکس', icon: CameraIcon, disabled: true },
         { label: 'زیست‌سنجی', icon: ScalesIcon, onPress: () => setForm({ kind: 'biometry', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord },
         { label: 'بازماندگی', icon: PercentIcon, onPress: () => setForm({ kind: 'survival', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord },
-        { label: 'برداشت', icon: BasketIcon, disabled: true },
+        { label: 'برداشت', icon: BasketIcon, onPress: () => setForm({ kind: 'harvest', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord },
       ];
-      const facts = [age && age + ' دوره', stocked && 'ذخیره‌سازی ' + stocked].filter(Boolean).join(' | ');
+      const facts = [age && age + ' دوره', harvestFact || (stocked && 'ذخیره‌سازی ' + stocked)].filter(Boolean).join(' | ');
       const pills = (morning?.oxygen != null || !!recheck) && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <StatusPill tone={critical ? 'crit' : 'neutral'} icon={critical ? undefined : null}
@@ -221,8 +265,11 @@ export function PondDirectory({
           <View style={{ flex: 1, minWidth: 320, gap: 16 }}>
             <SectionHeader title="وضعیت دوره" />
             {cycle}
+            {banner}
+            {opNote}
           </View>
         </View>
+        {harvestForm}
       </>;
       return <>
         <View style={{ marginHorizontal: -16, marginTop: -2, marginBottom: -8 }}>
@@ -243,6 +290,9 @@ export function PondDirectory({
         </>}
         <SectionHeader title="وضعیت دوره" />
         {cycle}
+        {banner}
+        {opNote}
+        {harvestForm}
       </>;
     }
     return (

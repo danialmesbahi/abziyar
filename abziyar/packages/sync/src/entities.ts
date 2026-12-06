@@ -17,6 +17,20 @@ export const pondCycleFields = {
   stockedCount: z.int().min(1).max(10_000_000),
   targetHarvestG: z.number().min(1).max(80).nullable(),
   closedOn: day.nullable(),
+  // ک۹-۲: where the post-larvae came from, optional batch and first weight.
+  hatchery: z.string().trim().min(2).max(80).nullable().optional(),
+  batch: z.string().trim().min(1).max(40).nullable().optional(),
+  initialWeightMg: z.number().positive().max(5000).nullable().optional(),
+};
+
+/** ک۹-۳: total weight and one of mean weight or count per kilo; buyer and price may come later from the owner. */
+export const harvestKinds = ['partial', 'final'] as const;
+export const harvestFields = {
+  weightKg: z.number().positive().max(200_000),
+  avgWeightG: z.number().positive().max(80).nullable().optional(),
+  countPerKg: z.number().positive().max(100_000).nullable().optional(),
+  buyer: z.string().trim().min(1).max(80).nullable().optional(),
+  pricePerKg: z.number().positive().max(100_000_000).nullable().optional(),
 };
 
 export const waterReadingFields = {
@@ -70,6 +84,10 @@ export const createData = {
   water_exchanges: z.object({ ...pondDay, percent: z.number().min(0).max(100) }).strict(),
   biometries: z.object({ ...pondDay, ...biometryFields }).strict(),
   survival_estimates: z.object({ ...pondDay, ...survivalFields }).strict(),
+  harvests: z
+    .object({ ...pondDay, kind: z.enum(harvestKinds), ...harvestFields })
+    .strict()
+    .refine((d) => d.avgWeightG != null || d.countPerKg != null, { message: 'size_required' }),
 } as const;
 
 /** What an update op may change, per entity: values only, never the pond, cycle or day. */
@@ -81,11 +99,12 @@ export const updateData = {
   water_exchanges: z.object({percent:z.number().min(0).max(100)}).partial().strict(),
   biometries: z.object(biometryFields).partial().strict(),
   survival_estimates: z.object(survivalFields).partial().strict(),
+  harvests: z.object(harvestFields).partial().strict(),
 } as const;
 
 export type Entity = keyof typeof createData;
 export const ENTITIES = Object.keys(createData) as Entity[];
 export const entity = z.enum(ENTITIES as [Entity, ...Entity[]]);
 
-/** Entities only the farm owner may create (the expert records daily data only). */
-export const OWNER_ONLY_CREATE: ReadonlySet<Entity> = new Set(['pond_cycles']);
+/** Entities only the farm owner may create: none since the expert starts cycles too (ک۹-۱). */
+export const OWNER_ONLY_CREATE: ReadonlySet<Entity> = new Set([]);

@@ -38,6 +38,9 @@ export type Context = {
   day: string;
   timeZone: string;
   threshold: number | null;
+  mortalityThreshold?: number | null;
+  /** ک۹-۲: hatcheries this farm stocked from, newest first. */
+  hatcheries?: string[];
   ponds: Pond[];
   directory?: DirectoryPond[];
   feedTargets?: { cycleId: string; meal: number; kg: number }[];
@@ -53,6 +56,11 @@ export type DirectoryPond = {
   cycleId: string | null;
   stockedOn: string | null;
   threshold?: number | null;
+  mortalityThreshold?: number | null;
+  /** ک۹-۱: when the pond's last cycle was closed by its final harvest. */
+  lastClosedOn?: string | null;
+  /** ک۹-۴: the latest harvest of the open cycle. */
+  harvest?: { day: string; kg: number; kind: 'partial' | 'final' } | null;
   meals: number | null;
   feedKg?: number | null;
   mortalities: number | null;

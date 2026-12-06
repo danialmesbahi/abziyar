@@ -13,7 +13,7 @@ function previousAge(pond: Pond, field: Field, day: string) {
   return from && Math.round((Date.parse(day) - Date.parse(from)) / 86400000) === 1 ? 'دیروز' : 'قبلی';
 }
 
-const rejection = {
+export const rejection = {
   day_closed: 'ثبت این روز بسته شده است.',
   invalid_data: 'اطلاعات ردیف معتبر نیست.',
   not_allowed: 'اجازه ثبت ندارید.',
@@ -26,6 +26,7 @@ const rejection = {
   cycle_closed: 'دوره بسته شده است.',
   edit_window_passed: 'مهلت اصلاح گذشته است.',
   unknown_pond_or_cycle: 'استخر یا دوره در دسترس نیست.',
+  cycle_open: 'این استخر دورهٔ باز دارد.',
 } satisfies Record<import('@abziyar/sync').RejectReason, string>;
 const columns = ['استخر', 'اکسیژن', 'دما', 'ساعت', 'وضعیت'];
 const cellStyles: ViewStyle[] = [40, 100, 44, 40].map((width) => ({

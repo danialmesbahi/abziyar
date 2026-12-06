@@ -95,7 +95,13 @@ export class PondSummaryController {
           { table: 'water_exchanges', values: sql`jsonb_build_object('percent',percent)` },
           { table: 'biometries', values: sql`jsonb_build_object('sampleCount',sample_count,'avgWeightG',avg_weight_g)` },
           { table: 'survival_estimates', values: sql`jsonb_build_object('survivalPct',survival_pct,'method',method)` },
+          { table: 'harvests', values: sql`jsonb_build_object('kind',kind,'weightKg',weight_kg,'avgWeightG',avg_weight_g,'countPerKg',count_per_kg)` },
         ];
+        const [harvested] = (
+          await tx.execute<{ kg: number }>(sql`
+            select coalesce(sum(weight_kg), 0)::float8 as kg from harvests
+            where cycle_id = ${cycle.id} and farm_id = ${farmId} and deleted_at is null`)
+        ).rows;
         const records = (
           await tx.execute(sql`
             select id, kind, to_json(at)#>>'{}' as at, to_json("receivedAt")#>>'{}' as "receivedAt",
@@ -128,8 +134,8 @@ export class PondSummaryController {
           biometry: biometry ?? null,
           survival: survival ?? null,
           feedTotalKg: feed?.kg ?? 0,
-          // No harvest records yet (board ک۱۰): «برداشت تا امروز ۰».
-          harvestKg: 0,
+          // Biomass is what stands in the pond: the harvests of this cycle come off it (م۳-۳).
+          harvestKg: harvested?.kg ?? 0,
           days,
           records,
         };

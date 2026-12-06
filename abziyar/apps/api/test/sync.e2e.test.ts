@@ -151,7 +151,7 @@ describe('push and pull', () => {
       'invalid_data',
       'duplicate_slot',
       'before_stocking',
-      'not_allowed',
+      'cycle_open',
       before + 1,
     ]);
   });
@@ -456,6 +456,47 @@ describe('reports and corrections (boards ک۶-۳, ک۶-۴, م۸)', () => {
     const keepMe = { ...report, id: uuidv7() };
     await http().post(base + '/reports').set(as(expertToken)).send(keepMe).expect(200);
     expect((await http().post(base + '/reports/' + keepMe.id + '/keep').set(as(ownerToken)).expect(200)).body).toEqual({ id: keepMe.id, resolution: 'kept' });
+  });
+});
+
+describe('cycles, harvests and thresholds (boards ک۹, ک۱۱)', () => {
+  it('the expert starts a cycle, a partial harvest keeps it open and a final one closes it', async () => {
+    const pond = await withUser(db, (await admin.query("select user_id from memberships where farm_id = $1 and role = 'owner'", [farmF])).rows[0].user_id,
+      async (tx) => (await tx.insert(ponds).values({ farmId: farmF, label: '7', areaM2: 3000 }).returning({ id: ponds.id }))[0]!.id);
+    const cycle = uuidv7();
+    const start = create('pond_cycles', { pondId: pond, stockedOn: '2026-11-01', stockedCount: 180000, targetHarvestG: null, closedOn: null,
+      hatchery: 'تکثیر نمونه، بوشهر', batch: null, initialWeightMg: null }, cycle);
+    expect((await push(expertToken, farmF, [start])).body.results[0].status).toBe('applied');
+    const again = create('pond_cycles', { pondId: pond, stockedOn: '2026-11-02', stockedCount: 5, targetHarvestG: null, closedOn: null });
+    expect((await push(ownerToken, farmF, [again])).body.results[0]).toMatchObject({ status: 'rejected', reason: 'cycle_open' });
+    const on = (localDate: string) => ({ pondId: pond, cycleId: cycle, localDate });
+    const r = await push(expertToken, farmF, [
+      create('harvests', { ...on('2026-11-20'), kind: 'partial', weightKg: 450, avgWeightG: 13.5 }),
+      create('harvests', { ...on('2026-11-21'), kind: 'partial', weightKg: 450 }),
+      create('harvests', { ...on('2026-11-22'), kind: 'final', weightKg: 1200, countPerKg: 70, buyer: 'خریدار', pricePerKg: 350000 }),
+      create('mortalities', { ...on('2026-11-23'), count: 3 }),
+    ]);
+    expect(r.body.results.map((x: { status: string; reason?: string }) => x.reason ?? x.status)).toEqual(['applied', 'invalid_data', 'applied', 'cycle_closed']);
+    expect((await admin.query('select closed_on::text from pond_cycles where id = $1', [cycle])).rows[0].closed_on).toBe('2026-11-22');
+    const context = (await http().get('/me/farms/' + farmF + '/morning').auth(expertToken, { type: 'bearer' }).expect(200)).body;
+    expect(context.hatcheries).toContain('تکثیر نمونه، بوشهر');
+    expect(context.directory.find((p: { id: string }) => p.id === pond)).toMatchObject({ cycleId: null, lastClosedOn: '2026-11-22', harvest: null });
+  });
+
+  it('the owner and the expert set thresholds within range, and the last change is named', async () => {
+    const base = '/me/farms/' + farmF + '/thresholds';
+    await http().put(base).auth(expertToken, { type: 'bearer' }).send({ pondId: null, field: 'oxygen', value: 4 }).expect(200);
+    await http().put(base).auth(ownerToken, { type: 'bearer' }).send({ pondId: null, field: 'mortality', value: 40 }).expect(200);
+    await http().put(base).auth(ownerToken, { type: 'bearer' }).send({ pondId: pond1, field: 'oxygen', value: 4.5 }).expect(200);
+    await http().put(base).auth(ownerToken, { type: 'bearer' }).send({ pondId: pond1, field: 'oxygen', value: 9 }).expect(400);
+    await http().put(base).auth(ownerToken, { type: 'bearer' }).send({ pondId: null, field: 'oxygen', value: null }).expect(400);
+    await http().put('/me/farms/' + farmG + '/thresholds').auth(expertToken, { type: 'bearer' }).send({ pondId: null, field: 'oxygen', value: 4 }).expect(403);
+    const t = (await http().get(base).auth(expertToken, { type: 'bearer' }).expect(200)).body;
+    expect(t).toMatchObject({ oxygen: 4, mortality: 40 });
+    expect(t.ponds.find((p: { id: string }) => p.id === pond1)).toMatchObject({ oxygen: 4.5, mortality: null });
+    expect(t.last).toMatchObject({ pondId: pond1, field: 'oxygen', at: expect.any(String) });
+    await http().put(base).auth(ownerToken, { type: 'bearer' }).send({ pondId: pond1, field: 'oxygen', value: null }).expect(200);
+    expect((await http().get(base).auth(ownerToken, { type: 'bearer' }).expect(200)).body.ponds.find((p: { id: string }) => p.id === pond1).oxygen).toBeNull();
   });
 });
 

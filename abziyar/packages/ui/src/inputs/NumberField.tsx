@@ -36,6 +36,8 @@ export interface NumberFieldProps extends Omit<FieldFrameProps, 'children' | 'wa
     confirmLabel?: string;
     fixLabel?: string;
   };
+  /** Show the whole part in thousands groups while typing («۱۸۰٬۰۰۰»): counts, weights in kilograms, prices. */
+  grouped?: boolean;
   /** Locked after «ثبت» (only the owner may correct it, with a reason, within the time limit). */
   locked?: boolean;
   autoFocus?: boolean;
@@ -48,6 +50,8 @@ export interface NumberFieldProps extends Omit<FieldFrameProps, 'children' | 'wa
   returnKeyType?: 'done' | 'next';
   unitInLabel?: boolean;
   trailing?: ReactNode;
+  /** Grey text in the empty field, e.g. «اختیاری» (ک۹-۲). */
+  placeholder?: string;
 }
 
 /**
@@ -63,6 +67,7 @@ export function NumberField({
   value,
   onChangeValue,
   unit,
+  placeholder,
   decimals = 1,
   validateInteger,
   big = true,
@@ -74,6 +79,7 @@ export function NumberField({
   onFocus,
   onBlur,
   compact,
+  grouped,
   onSubmitEditing,
   returnKeyType,
   trailing,
@@ -139,8 +145,10 @@ export function NumberField({
         <TextInput
           ref={inputRef}
           value={value}
+          placeholder={placeholder}
+          placeholderTextColor={c.text3}
           onChangeText={(t) => {
-            const clean = cleanNumberInput(t, validateInteger ? Math.max(decimals, 2) : decimals);
+            const clean = cleanNumberInput(t, validateInteger ? Math.max(decimals, 2) : decimals, grouped);
             onChangeValue(clean, parseNumber(clean));
           }}
           editable={!locked}

@@ -27,6 +27,7 @@ import { survivalMethods, type OpResult, type SurvivalMethod, type SyncOp } from
 import { createOp } from '@/sync/record';
 import type { DirectoryPond } from './model';
 import { keys, read } from './storage';
+import { harvestStale } from './cycle-forms';
 
 export const survivalMethodName = {
   cast_net: 'تور پرتابی',
@@ -308,7 +309,9 @@ export function PondSurvival({
             value={pond.sample ? formatNumber(pond.sample.weight, { decimals: 1 }) + ' گرم' : 'قابل محاسبه نیست'}
             unavailable={!pond.sample}
             sub={
-              pond.sample
+              pond.sample && harvestStale(pond)
+                ? 'پیش از برداشت'
+                : pond.sample
                 ? 'زیست‌سنجی ' +
                   (pond.sample.day === day
                     ? 'امروز'
@@ -316,7 +319,11 @@ export function PondSurvival({
                 : 'زیست‌سنجی ثبت نشده'
             }
           />
-          <StatTile label="زی‌توده" value="قابل محاسبه نیست" sub={reason} unavailable />
+          {harvestStale(pond) ? (
+            <StatTile label="زی‌توده" value="نیاز به زیست‌سنجی تازه" unavailable />
+          ) : (
+            <StatTile label="زی‌توده" value="قابل محاسبه نیست" sub={reason} unavailable />
+          )}
         </View>
       ) : (
         <StatTile label="زی‌توده" value="قابل محاسبه نیست" sub={reason} unavailable desk={wide} />

@@ -60,6 +60,7 @@ import { ClosedDay, DayCloseScreen } from './day-close';
 import { PondObservation } from './observation';
 import type { DayTask } from '@abziyar/sync';
 import { PondDirectory } from './pond-directory';
+import { Thresholds } from './thresholds';
 import { ReviewFrame, RoundReview } from './round-review';
 import { nextRecheck, openAlerts, openNotice, updateNotice, addRecheck } from './critical-delivery';
 import { RecheckForm } from './recheck';
@@ -148,7 +149,8 @@ export function MorningWorkspace({
   const { width } = useWindowDimensions();
   const wide = width >= 840;
   const medium = !wide && width >= 600;
-  const showTabs = !wide && (medium || (page === 'today' && view.meal == null && !view.closing));
+  // ک۱۱-۱: the threshold page is a sub-page of «بیشتر» without the tab bar, like the board.
+  const showTabs = !wide && (medium || (page === 'today' && view.meal == null && !view.closing && destination !== 'settings'));
   const bottomSpace = showTabs && !medium ? TAB_BAR_SPACE + 16 : 16;
   const home = () => {
     setDestination('today');
@@ -624,13 +626,13 @@ export function MorningWorkspace({
             maxWidth={wide ? undefined : 560}
             contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: wide ? 26 : 2 }}
           >
-            {!wide && !recordOpen && destination !== 'account' && destination !== 'ponds' && destination !== 'stock' && (
+            {!wide && !recordOpen && destination !== 'account' && destination !== 'ponds' && destination !== 'stock' && destination !== 'settings' && (
               <BackButton label="بیشتر" onPress={() => openDestination('account')} />
             )}
             {destination === 'stock' ? <Inventory farm={farm} user={user} wide={wide}/> : destination === 'ponds' ? (
               <PondDirectory biometry={{user,farm:farm.id,canRecord:!closed && !!dayReport.report,enqueue:dayReport.enqueue}} observe={closed || !dayReport.report ? undefined : (kind,pond)=>patch({observation:{kind,pond}})} recheck={closed || view.day ? undefined : setRecheckPond} context={context} round={round} wide={wide} selected={view.directoryPond}
-                open={(directoryPond) => patch({ directoryPond })} />
-            ) : destination === 'records' && recordOpen ? null : (
+                open={(directoryPond) => patch({ directoryPond })} reload={state.reload} />
+            ) : (destination === 'records' && recordOpen) || destination === 'settings' ? null : (
             // Phone: final UI .p-large (title, 2 to the grey line, 10 + 8 to the content); desktop keeps the 16 gap.
             <View style={{ gap: wide ? 16 : 2, marginBottom: wide ? 0 : 2 }}>
             <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header" style={wide ? undefined : { letterSpacing: -0.2 }}>
@@ -668,21 +670,8 @@ export function MorningWorkspace({
                 )}
               </Card>
             )}
-            {destination === 'settings' && (
-              <Card title={farm.name}>
-                <ListGroup>
-                  <ListRow title="منطقه زمانی" value={context.timeZone} />
-                  <ListRow
-                    title="آستانه اکسیژن مزرعه"
-                    value={
-                      context.threshold == null
-                        ? 'تعیین نشده'
-                        : formatNumber(context.threshold, { decimals: 1 }) + ' میلی‌گرم در لیتر'
-                    }
-                  />
-                </ListGroup>
-              </Card>
-            )}
+            {destination === 'settings' && <Thresholds farm={farm.id} farmName={farm.name} wide={wide} timeZone={context.timeZone}
+              back={() => openDestination('account')} onSaved={state.reload} />}
             {destination === 'guide' && (
               <Card title="ثبت اکسیژن و دمای صبح">
                 <AzText>
