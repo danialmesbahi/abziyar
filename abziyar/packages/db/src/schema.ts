@@ -173,6 +173,9 @@ export const sessions = pgTable(
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   revokedAt: timestamp('revoked_at', { withTimezone: true }),
   lastSeenAt: timestamp('last_seen_at', { withTimezone: true }),
+  /** What the device last said it still had to send, and when (board م۲-۲ «در صف»). */
+  queued: integer('queued'),
+  queuedAt: timestamp('queued_at', { withTimezone: true }),
   createdAt: createdAt(),
   },
   (t) => [index('sessions_prev_refresh_hash_idx').on(t.prevRefreshHash), index('sessions_user_idx').on(t.userId)],

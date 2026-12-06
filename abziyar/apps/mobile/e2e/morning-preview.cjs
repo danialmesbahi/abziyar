@@ -57,8 +57,22 @@ async function fixture(req, res, url, inventory) {
       user: { id: user, mobile: '+989120000002', fullName: 'حسین کریمی' },
       farms: [{ id: farm, name: 'مزرعه نمونه', pondCount: 8, role: 'owner' }],
     });
+  if (url === '/me/farms/' + farm + '/staff' && req.method === 'POST') {
+    if (inventory.invited.some((m) => m.mobile === body.mobile && !m.revokedAt)) return json(res, 409, { code: 'already_member' });
+    const id = 'invited-' + (inventory.invited.length + 1);
+    inventory.invited.push({ id, name: body.name ?? null, role: body.role, hasStorekeeperRole: !!body.storekeeper, mobile: body.mobile,
+      revokedAt: null, lastReceivedAt: null, device: null, queued: null, signedIn: false });
+    return json(res, 201, { id, status: 'invited', sms: true });
+  }
+  const staffAct = /^\/me\/farms\/[^/]+\/staff\/([^/]+)\/(invite|revoke)$/.exec(url);
+  if (staffAct) {
+    const m = inventory.invited.find((x) => x.id === staffAct[1]);
+    if (!m) return json(res, 404, {});
+    if (staffAct[2] === 'revoke') m.revokedAt = new Date().toISOString();
+    return json(res, 200, staffAct[2] === 'revoke' ? { revokedAt: m.revokedAt } : { sms: true });
+  }
   if (url === '/me/farms/' + farm + '/staff')
-    return json(res, 200, [{ id: user, name: 'علی رضایی', role: 'farm_expert', mobile: null, revokedAt: null, lastReceivedAt: inventory.lastPush ?? null, device: 'وب' }]);
+    return json(res, 200, [{ id: user, name: 'علی رضایی', role: 'farm_expert', mobile: null, revokedAt: null, lastReceivedAt: inventory.lastPush ?? null, device: 'وب', queued: inventory.queued ?? null, signedIn: true }, ...inventory.invited]);
   if (url === '/me/farms/' + farm + '/oxygen-alerts' && req.method === 'GET')
     return json(res, 200, [...inventory.alerts.values()].sort((a, b) => (a.occurredAt < b.occurredAt ? 1 : -1)));
   if (url === '/me')
@@ -179,6 +193,7 @@ async function fixture(req, res, url, inventory) {
       }
       receipts.set(op.opId, value);
       inventory.lastPush = new Date().toISOString();
+      if (body.queued != null) inventory.queued = body.queued;
       if(op.kind==='create')inventory.dayRecords.set(op.opId,{...op,farmId:body.farmId,receivedAt:inventory.lastPush});
       return value;
     });
@@ -205,7 +220,7 @@ function preview(dist, port) {
       { id: ids(200), name: 'خوراک پرورش، دانه ۲', bagKg: 25, balance: 1240, dailyUse: 205 },
       { id: ids(201), name: 'خوراک پرورش، دانه ۳', bagKg: 25, balance: 2050, dailyUse: 185 },
       { id: ids(202), name: 'خوراک آغازین', bagKg: 25, balance: -35, dailyUse: 0 },
-    ], entries: new Map(), receipts: new Map(), meals: [], alerts: new Map(), owner: false, lastPush: null,
+    ], entries: new Map(), receipts: new Map(), meals: [], alerts: new Map(), owner: false, lastPush: null, invited: [],
   };
   if (!fs.existsSync(path.join(root, 'index.html')))
     throw new Error('Export the Expo web build before starting the preview');

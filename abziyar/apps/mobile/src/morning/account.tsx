@@ -53,6 +53,14 @@ export function Avatar({ large = false }: { large?: boolean }) {
   );
 }
 
+/** What stays on this phone once a push of `sending` operations lands: the owner's «در صف» (م۲-۲). */
+export async function queuedAfter(user: string, farm: string, sending: number) {
+  try {
+    return Math.max(0, (await pendingCounts(user, farm, '')).total - sending);
+  } catch {
+    return undefined;
+  }
+}
 export async function pendingCounts(user: string, farm: string, day: string) {
   const result = { total: 0, today: 0 };
   for (const key of await keys('round:' + user + ':' + farm + ':')) {

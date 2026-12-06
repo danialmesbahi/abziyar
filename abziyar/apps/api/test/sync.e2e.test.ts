@@ -486,3 +486,51 @@ it('closes the farm day once with omissions, accepts queued work, and locks new 
   const late=await push(expertToken,farmF,[{...mortality,opId:uuidv7(Date.now()+1000),recordId:uuidv7()}]).expect(200);
   expect(late.body.results[0]).toMatchObject({status:'rejected',reason:'day_closed'});
 });
+
+describe('staff invitations (م۵-۱ to م۵-۴)', () => {
+  it('the owner invites, the colleague signs in, and revoking ends access', async () => {
+    const path = '/me/farms/' + farmF + '/staff';
+    const r = await http().post(path).auth(ownerToken, { type: 'bearer' })
+      .send({ mobile: '۰۹۳۵ ۲۲۲ ۴۴۵۵', name: 'رضا موسوی', role: 'farm_expert', storekeeper: true }).expect(201);
+    expect(r.body).toMatchObject({ status: 'invited', sms: true });
+    expect(sms.invites.at(-1)).toEqual({ mobile: '+989352224455', farm: 'مزرعه ف', role: 'کارشناس مزرعه و انباردار' });
+    await http().post(path).auth(ownerToken, { type: 'bearer' })
+      .send({ mobile: '09352224455', role: 'storekeeper' }).expect(409);
+    await http().post(path).auth(expertToken, { type: 'bearer' })
+      .send({ mobile: '09352224466', role: 'storekeeper' }).expect(403);
+    let list = (await http().get(path).auth(ownerToken, { type: 'bearer' }).expect(200)).body as
+      { id: string; name: string; signedIn: boolean; hasStorekeeperRole: boolean; revokedAt: string | null }[];
+    const reza = list.find((m) => m.id === r.body.id)!;
+    expect(reza).toMatchObject({ name: 'رضا موسوی', signedIn: false, hasStorekeeperRole: true, revokedAt: null });
+    await http().post(path + '/' + reza.id + '/invite').auth(ownerToken, { type: 'bearer' }).expect(200, { sms: true });
+
+    const rezaToken = await signIn('+989352224455');
+    list = (await http().get(path).auth(ownerToken, { type: 'bearer' }).expect(200)).body;
+    expect(list.find((m) => m.id === reza.id)!.signedIn).toBe(true);
+
+    await http().post(path + '/' + reza.id + '/revoke').auth(ownerToken, { type: 'bearer' }).expect(200);
+    await http().post(path + '/' + reza.id + '/revoke').auth(ownerToken, { type: 'bearer' }).expect(404);
+    await http().get('/me/farms/' + farmF + '/morning').auth(rezaToken, { type: 'bearer' }).expect((res) => {
+      expect(res.status).toBeGreaterThanOrEqual(403);
+    });
+    // The owner's own access cannot be revoked here.
+    const ownerId = list.find((m) => (m as { role?: string }).role === 'owner')!.id;
+    await http().post(path + '/' + ownerId + '/revoke').auth(ownerToken, { type: 'bearer' }).expect(404);
+    // Inviting a revoked colleague again restores access.
+    await http().post(path).auth(ownerToken, { type: 'bearer' })
+      .send({ mobile: '09352224455', role: 'storekeeper' }).expect(201);
+  });
+
+  it('a push reports what the phone still holds for the owner\'s «در صف»', async () => {
+    const path = '/me/farms/' + farmF + '/staff';
+    await http().post('/sync/push').auth(expertToken, { type: 'bearer' })
+      .send({ protocol: 1, farmId: farmF, ops: [], queued: 3 }).expect(400);
+    let list = (await http().get(path).auth(ownerToken, { type: 'bearer' }).expect(200)).body as { mobile: string; queued: number | null }[];
+    expect(list.find((m) => m.mobile === '+989123330002')!.queued).toBeNull();
+    const op = create('mortalities', { ...day('2026-11-18'), count: 2 });
+    await http().post('/sync/push').auth(expertToken, { type: 'bearer' })
+      .send({ protocol: 1, farmId: farmF, ops: [op], queued: 3 }).expect(200);
+    list = (await http().get(path).auth(ownerToken, { type: 'bearer' }).expect(200)).body;
+    expect(list.find((m) => m.mobile === '+989123330002')!.queued).toBe(3);
+  });
+});

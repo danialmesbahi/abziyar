@@ -4,6 +4,7 @@ import { AppState, Platform } from 'react-native';
 import { useSession } from '@/auth/session';
 import { ApiError } from '@/utils/api';
 import { keys, read, write } from './storage';
+import { queuedAfter } from './account';
 import type { Round } from './model';
 
 type LocalOp={op:SyncOp; result?:OpResult};
@@ -52,7 +53,7 @@ export function useDayReport(user:string,farm:string,day?:string) {
         for(const key of await keys(opPrefix)){
           const r=await read<LocalOp>(key);if(!alive)return;if(!r||r.result)continue;
           try {
-            const res=await authed<PushResponse>('/sync/push',{body:{protocol:1,farmId:farm,ops:[r.op]}});
+            const res=await authed<PushResponse>('/sync/push',{body:{protocol:1,farmId:farm,ops:[r.op],queued:await queuedAfter(user,farm,1)}});
             const result=res.results.find(x=>x.opId===r.op.opId);
             if(result)await write(key,{...r,result});
           } catch { break; }

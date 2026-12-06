@@ -40,6 +40,7 @@ import { farmClock, measuredAt, type Context, type Pond } from '@/morning/model'
 import { ReviewFrame } from '@/morning/round-review';
 import { newId } from '@/morning/use-round';
 import { keys, read, write } from '@/morning/storage';
+import { queuedAfter } from '@/morning/account';
 import type { InventoryData } from './inventory';
 
 type Row = {
@@ -70,7 +71,7 @@ async function deliver(key: string, farm: string, send: Send) {
   for (let i = 0; i < pending.length; i += MAX_OPS_PER_PUSH) {
     const ops = pending.slice(i, i + MAX_OPS_PER_PUSH);
     const result = await send<PushResponse>('/sync/push', {
-      body: { protocol: 1, farmId: farm, ops } satisfies PushRequest,
+      body: { protocol: 1, farmId: farm, ops, queued: await queuedAfter(key.split(':')[1]!, farm, ops.length) } satisfies PushRequest,
     });
     const byId = new Map(result.results.map((r) => [r.opId, r]));
     const rows = { ...meal.rows };

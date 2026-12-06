@@ -23,7 +23,7 @@ export class SyncController {
   @Post('push')
   @HttpCode(200)
   push(@Auth() auth: AccessClaims, @Body(new ZodBody(pushRequest)) body: PushRequest) {
-    return this.sync.push(auth.userId, body);
+    return this.sync.push(auth.userId, body, auth.sessionId);
   }
 
   @Get('pull')

@@ -12,6 +12,7 @@ const schema = z.object({
   SMS_PROVIDER: z.enum(['dev', 'kavenegar']).default('dev'),
   KAVENEGAR_API_KEY: z.string().optional(),
   KAVENEGAR_TEMPLATE: z.string().default('abziyar-login'),
+  KAVENEGAR_INVITE_TEMPLATE: z.string().default('abziyar-invite'),
 });
 
 export type Config = z.infer<typeof schema>;

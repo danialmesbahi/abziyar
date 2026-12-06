@@ -54,10 +54,13 @@ async function useDesignFixtures(page, persona = 'expert', { realAnimationClock 
   }
   if (owner) {
     const staff = [
-      { id: 'sample-expert', name: 'علی رضایی', role: 'farm_expert', lastReceivedAt: at('06:32'), device: 'iPhone 13' },
-      { name: 'مریم احمدی', role: 'storekeeper', lastReceivedAt: daysBefore(1) + 'T18:05:00+03:30', device: 'Galaxy A54' },
-      { name: 'امیر نادری', role: 'farm_expert', revokedAt: daysBefore(5) },
-    ].map((member, i) => ({ id: 'sample-staff-' + i, mobile: null, lastReceivedAt: null, revokedAt: null, ...member }));
+      { id: 'sample-expert', name: 'علی رضایی', role: 'farm_expert', mobile: '+989123456789', lastReceivedAt: at('06:32'), device: 'iPhone 13', queued: 0 },
+      { name: 'مریم احمدی', role: 'storekeeper', mobile: '+989157773301', lastReceivedAt: daysBefore(1) + 'T18:05:00+03:30', device: 'Galaxy A54' },
+      // م۵-۱/م۵-۴: an invitation not used yet, and access revoked on ۱ آبان.
+      { name: 'رضا موسوی', role: 'farm_expert', mobile: '+989352224455', signedIn: false },
+      { name: 'امیر نادری', role: 'farm_expert', mobile: '+989135551020', device: 'Galaxy A12',
+        lastReceivedAt: daysBefore(6) + 'T19:05:00+03:30', revokedAt: daysBefore(5) + 'T09:00:00+03:30' },
+    ].map((member, i) => ({ id: 'sample-staff-' + i, mobile: null, lastReceivedAt: null, revokedAt: null, signedIn: true, ...member }));
     await page.route('**/api/me/farms/*/staff', route => route.fulfill({ json: staff }));
     await page.route('**/api/me/farms/*/oxygen-alerts', route => route.fulfill({ json: persona === 'owner-empty' ? [] : [{
       id: 'sample-oxygen-3', authorId: 'sample-expert', pond: '3', oxygen: 2.8, threshold: 4,

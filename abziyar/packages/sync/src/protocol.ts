@@ -52,6 +52,8 @@ export const pushRequest = z.object({
   protocol: z.int(),
   farmId: z.uuid(),
   ops: z.array(syncOp).min(1).max(MAX_OPS_PER_PUSH),
+  /** Operations still waiting on this device after this push; the owner's «در صف» column (م۲-۲). */
+  queued: z.int().min(0).max(100_000).optional(),
 });
 export type PushRequest = z.infer<typeof pushRequest>;
 

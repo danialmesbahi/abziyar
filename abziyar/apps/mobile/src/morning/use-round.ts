@@ -11,6 +11,7 @@ import { importDraft } from './import-draft';
 import { needsReceipt, sendPending, withReceipts } from './delivery';
 import { applyNoticeReceipt, pendingNotices, type CriticalNotice } from './critical-delivery';
 import { keys, read, write } from './storage';
+import { queuedAfter } from './account';
 
 export const newId = () =>
   uuidv7(Date.now(), (b) => {
@@ -187,7 +188,8 @@ export function useRound(user: string, farm: string, requestedDay: string | null
     if (!base || sending.current) return;
     sending.current = true;
     setBusy(true);
-    const push = (body: PushRequest) => authed<PushResponse>('/sync/push', { body });
+    const push = async (body: PushRequest) =>
+      authed<PushResponse>('/sync/push', { body: { ...body, queued: await queuedAfter(user, farm, body.ops.length) } });
     try {
       const sendNotices = async (round: Round, update: (fn: (round: Round) => Round) => Promise<void>) => {
         for (const notice of pendingNotices(round, base.liveEpoch)) {

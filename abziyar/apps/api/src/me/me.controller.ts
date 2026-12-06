@@ -322,7 +322,7 @@ export class MeController {
           isNull(memberships.revokedAt)));
       if (owner?.role !== 'owner') throw new ForbiddenException();
       const members = await tx.select({
-        id: memberships.userId, role: memberships.role, hasStorekeeperRole: memberships.hasStorekeeperRole, revokedAt: memberships.revokedAt,
+        id: memberships.userId, role: memberships.role, hasStorekeeperRole: memberships.hasStorekeeperRole, revokedAt: memberships.revokedAt, createdAt: memberships.createdAt,
         name: users.fullName, mobile: users.mobile,
       }).from(memberships).leftJoin(users, eq(users.id, memberships.userId))
         .where(eq(memberships.farmId, farmId)).orderBy(memberships.revokedAt, users.fullName, memberships.userId);
@@ -333,13 +333,20 @@ export class MeController {
       // Board م۲-۲ «گوشی‌ها»: the label of each member's most recently seen signed-in device.
       const devices = members.length
         ? await tx
-            .selectDistinctOn([sessions.userId], { id: sessions.userId, label: sessions.deviceLabel })
+            .selectDistinctOn([sessions.userId], { id: sessions.userId, label: sessions.deviceLabel, queued: sessions.queued, queuedAt: sessions.queuedAt })
             .from(sessions)
             .where(and(inArray(sessions.userId, members.map((m) => m.id)), isNull(sessions.revokedAt)))
             .orderBy(sessions.userId, sql`${sessions.lastSeenAt} desc nulls last`)
         : [];
-      const device = new Map(devices.map((d) => [d.id, d.label]));
-      return members.map((m) => ({ ...m, lastReceivedAt: last.get(m.id) ?? null, device: device.get(m.id) ?? null }));
+      const device = new Map(devices.map((d) => [d.id, d]));
+      // م۵-۱ «در انتظار ورود»: invited, never signed in on any device.
+      const seen = members.length
+        ? new Set((await tx.selectDistinct({ id: sessions.userId }).from(sessions)
+            .where(inArray(sessions.userId, members.map((m) => m.id)))).map((r) => r.id))
+        : new Set<string>();
+      return members.map((m) => ({ ...m, lastReceivedAt: last.get(m.id) ?? null, device: device.get(m.id)?.label ?? null,
+        queued: device.get(m.id)?.queued ?? null, queuedAt: device.get(m.id)?.queuedAt ?? null,
+        signedIn: seen.has(m.id) }));
     });
   }
 

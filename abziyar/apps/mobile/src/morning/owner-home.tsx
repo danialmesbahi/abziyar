@@ -31,7 +31,8 @@ import { DesktopNav, destinationTitle, type Destination } from './desktop-nav';
 import { type Context, type DirectoryPond } from './model';
 import { OwnerCriticalAlerts, OwnerCriticalProtocol } from './owner-critical-alerts';
 import { AccountProfile, Avatar, Support, appVersion } from './account';
-import { FarmOverview, FarmTeam } from './owner-farm';
+import { FarmOverview } from './owner-farm';
+import { FarmTeam } from './owner-staff';
 import { PondDirectory } from './pond-directory';
 import { PageSkeleton } from '@/components/page-skeleton';
 import { DeskTable } from '@/components/desk-table';
@@ -185,6 +186,7 @@ export function OwnerHome({
   const [context, setContext] = useState<Context | null>(null);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
+  const [inviting, setInviting] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const [staff, setStaff] = useState<
     {
@@ -194,6 +196,7 @@ export function OwnerHome({
       revokedAt: string | null;
       lastReceivedAt: string | null;
       device?: string | null;
+      queued?: number | null;
     }[]
   >([]);
   useEffect(() => {
@@ -272,7 +275,8 @@ export function OwnerHome({
     settings: 'مزرعه و استخرها',
     alerts: 'هشدارها',
   };
-  const title = ownerTitles[destination] ?? destinationTitle[destination];
+  // م۵-۱ titles the phone page «کارکنان»; the desktop nav keeps «کارکنان و گوشی‌ها» (م۵-۴).
+  const title = !wide && destination === 'staff' ? 'کارکنان' : ownerTitles[destination] ?? destinationTitle[destination];
   const accountPage = ['profile', 'support', 'staff', 'alerts', 'settings', 'about'].includes(destination);
   const subtitle =
     context &&
@@ -323,7 +327,11 @@ export function OwnerHome({
             (destination === 'today' ? (
               <LargeTitle title={title} subtitle={subtitle || farm.name} />
             ) : accountPage ? (
-              <TopBar title={title} start={<BackButton label="بیشتر" onPress={() => open('account')} />} />
+              <TopBar
+                title={title}
+                start={<BackButton label="بیشتر" onPress={() => open('account')} />}
+                end={destination === 'staff' ? <Button label="دعوت" onPress={() => setInviting(true)} /> : undefined}
+              />
             ) : undefined)
           }
           contentStyle={{
@@ -377,7 +385,7 @@ export function OwnerHome({
             </>
           ) : (
             <>
-              {destination !== 'ponds' && wide && (
+              {destination !== 'ponds' && destination !== 'staff' && wide && (
                 <View style={{ gap: 4 }}>
                   <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header">
                     {title}
@@ -402,7 +410,7 @@ export function OwnerHome({
               )}
               {context &&
                 (destination === 'staff' ? (
-                  <FarmTeam farmId={farm.id} zone={context.timeZone} wide={wide} />
+                  <FarmTeam farmId={farm.id} zone={context.timeZone} day={context.day} wide={wide} inviting={inviting} setInviting={setInviting} />
                 ) : destination === 'settings' ? (
                   <>
                     <FarmOverview context={context} farm={farm} person={person} openPond={openPond} wide={wide} />
@@ -511,8 +519,10 @@ export function OwnerHome({
                               <AzText key="d" variant="dBody">{m.device ? faDigits(m.device) : 'نامشخص'}</AzText>,
                               <AzText key="n" variant="dBody">{m.name ?? 'بی‌نام'}</AzText>,
                               <AzText key="t" variant="dBody">{sentAt(m.lastReceivedAt!, context)}</AzText>,
-                              // The server cannot see what is still waiting on a phone.
-                              <AzText key="q" variant="dBody" color="text2">نامعلوم</AzText>,
+                              // م۲-۲ note 5: «نامعلوم» when the phone has not said what it still holds.
+                              m.queued == null
+                                ? <AzText key="q" variant="dBody" color="text2">نامعلوم</AzText>
+                                : <AzText key="q" variant="dBody">{faDigits(m.queued)}</AzText>,
                             ],
                           }))}
                         />

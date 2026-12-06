@@ -15,6 +15,7 @@ import {
   pgErrorMessage,
   pondCycles,
   survivalEstimates,
+  sessions,
   syncOps,
   type Tx,
   waterReadings,
@@ -72,9 +73,9 @@ function reasonFor(e: unknown): RejectReason | null {
 export class SyncService {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  async push(userId: string, req: PushRequest): Promise<PushResponse> {
+  async push(userId: string, req: PushRequest, sessionId?: string): Promise<PushResponse> {
     this.checkProtocol(req.protocol);
-    return withUser(this.db, userId, async (tx) => {
+    const response = await withUser(this.db, userId, async (tx) => {
       const epoch = await this.epoch(tx, req.farmId);
       const role = await this.role(tx, userId, req.farmId);
       // Serialize retries before reading their receipts, including concurrent requests.
@@ -83,6 +84,10 @@ export class SyncService {
       for (const op of req.ops) results.push(await this.apply(tx, userId, role, req.farmId, op));
       return { protocol: PROTOCOL_VERSION, epoch, results };
     });
+    if (sessionId && req.queued != null)
+      await this.db.update(sessions).set({ queued: req.queued, queuedAt: new Date() })
+        .where(and(eq(sessions.id, sessionId), eq(sessions.userId, userId)));
+    return response;
   }
 
   async pull(
