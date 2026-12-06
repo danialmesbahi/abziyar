@@ -23,6 +23,14 @@ function WebRoute({ children }: { children: ReactNode }) {
 
 const webLayout = ({ children }: { children: ReactNode }) => <WebRoute>{children}</WebRoute>;
 
+// Web: keyboard rings only after Tab or arrow keys, cleared by the next pointer press (theme/focus.css).
+if (Platform.OS === 'web' && typeof document !== 'undefined') {
+  require('../theme/focus.css');
+  const root = document.documentElement;
+  const nav = new Set(['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown']);
+  document.addEventListener('keydown', (e) => nav.has(e.key) && root.setAttribute('data-keyboard-nav', ''), true);
+  document.addEventListener('pointerdown', () => root.removeAttribute('data-keyboard-nav'), true);
+}
 function Routes() {
   const s = useSession();
   const { c } = useAz();
@@ -30,6 +38,10 @@ function Routes() {
   useEffect(() => {
     if (s.status !== 'loading') SplashScreen.hideAsync();
   }, [s.status]);
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    document.documentElement.style.setProperty('--az-focus', c.accent);
+  }, [c.accent]);
   if (s.status === 'loading') return null;
   const signedIn = s.status === 'signedIn';
   return (

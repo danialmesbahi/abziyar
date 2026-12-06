@@ -1,0 +1,12 @@
+/*
+ * Focus rings for keyboard users only. A row, tile or button clicked with the mouse gets no ring, even when a closing
+ * window hands focus back to it (Escape is not navigation). Tab or the arrow keys turn rings on until the next pointer
+ * press. Text fields draw their own ring (Field.tsx).
+ */
+html:not([data-keyboard-nav]) :focus:not(input):not(textarea) {
+  outline: none;
+}
+html[data-keyboard-nav] :focus-visible:not(input):not(textarea) {
+  outline: 2px solid var(--az-focus, currentColor);
+  outline-offset: -2px;
+}
