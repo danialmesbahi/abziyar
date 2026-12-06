@@ -390,6 +390,29 @@ it('projects the latest dated survival method and restricts corrections to the f
   expect(latest(await context())).toEqual({ day: '2026-11-21', percent: 73, method: 'harvest_count' });
 });
 
+it('summarises a pond over a chosen span for the owner (boards م۳-۱ to م۳-۳)', async () => {
+  const path = '/me/farms/' + farmF + '/ponds/' + pond1 + '/summary';
+  const get = (query: Record<string, string>, token = ownerToken) => http().get(path).query(query).auth(token, { type: 'bearer' });
+  const { body } = await get({ from: '2026-11-15', to: '2026-11-21' }).expect(200);
+  expect(body).toMatchObject({ range: 'custom', cycle: { id: cycle1, stockedOn: '2026-05-01', stockedCount: 400000 }, harvestKg: 0 });
+  expect(body.survival).toMatchObject({ day: '2026-11-21', pct: 73 });
+  expect(body.days.map((d: { day: string }) => d.day)).toEqual(['2026-11-15', '2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21']);
+  expect(body.days[1]).toMatchObject({ morning: 4.2, evening: null });
+  expect(body.days[1].feedKg).toBeGreaterThanOrEqual(12.5);
+  expect(body.feedTotalKg).toBeGreaterThanOrEqual(12.5);
+  const reading = body.records.find((r: { kind: string; data: { oxygenMgL?: number } }) => r.kind === 'water_readings' && r.data.oxygenMgL === 4.2);
+  expect(reading).toMatchObject({ data: { slot: 'morning' }, version: expect.any(Number) });
+  expect(reading).toHaveProperty('actor');
+  expect(reading.receivedAt).toEqual(expect.any(String));
+  // The default span is the last seven farm days, here after the records above.
+  const week = (await get({}).expect(200)).body;
+  expect(week.range).toBe('7');
+  expect(week.days).toHaveLength(7);
+  expect(week.records.filter((r: { kind: string }) => r.kind === 'water_readings')).toEqual([]);
+  expect(reading.at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  await get({}, otherToken).expect(403);
+});
+
 it("reports the caller's own last receipt for the sent line of frame پ-۱", async () => {
   const context = async (token: string) => (await http().get('/me/farms/' + farmF + '/morning')
     .auth(token, { type: 'bearer' }).expect(200)).body;

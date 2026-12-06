@@ -21,7 +21,7 @@ async function captureRole(page, persona, wide, shot, verify) {
     await shot(wide ? 'desktop-owner-morning' : 'phone-owner-alert');
     if (!wide) await shot('tablet-owner-today');
     await text('استخر ۳').first().click();
-    await text('وضعیت دوره').waitFor();
+    await text('غذای روزانه، کیلوگرم').waitFor();
     await shot(wide ? 'desktop-owner-pond' : 'phone-owner-pond');
     await (wide ? button('انبار') : tab('انبار')).click();
     await text('خوراک آغازین').first().waitFor();

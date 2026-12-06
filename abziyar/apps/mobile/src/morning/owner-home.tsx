@@ -2,6 +2,7 @@ import { SignOutButton } from '@/components/sign-out-button';
 import {
   AzText,
   BackButton,
+  GlassButton,
   TopBar,
   Button,
   Card,
@@ -35,6 +36,7 @@ import { AccountProfile, Avatar, Support, appVersion } from './account';
 import { FarmOverview } from './owner-farm';
 import { FarmTeam } from './owner-staff';
 import { ReviewQueue } from './owner-review';
+import { OwnerPond as OwnerPondPage } from './owner-pond';
 import { PondDirectory } from './pond-directory';
 import { PageSkeleton } from '@/components/page-skeleton';
 import { DeskTable } from '@/components/desk-table';
@@ -276,9 +278,15 @@ export function OwnerHome({
     };
   }, [authed, farm.id, revision]);
   const open = (destination: Destination) => navigation.patch({ destination, directoryPond: null });
-  const openPond = (directoryPond: string | null) =>
-    navigation.patch({ destination: 'ponds', directoryPond });
   const { destination, directoryPond } = navigation.view;
+  // م۳-۱ goes back to where the pond was opened: «امروز» from today's cards, «استخرها» from the list.
+  const [pondFrom, setPondFrom] = useState<Destination>('ponds');
+  // The phone's «بازه» sits in the top bar (م۳-۱); each press asks the pond page to open its range sheet.
+  const [rangeAsk, setRangeAsk] = useState(0);
+  const openPond = (pond: string | null) => {
+    if (pond) setPondFrom(destination === 'ponds' ? 'ponds' : destination);
+    navigation.patch({ destination: 'ponds', directoryPond: pond });
+  };
   const directory = context?.directory;
   const closedDay = useOwnerDay(farm.id, context?.day);
   // م۲-۳: once the day is closed, each pond's unfinished tasks; a pond with gaps comes first.
@@ -309,6 +317,10 @@ export function OwnerHome({
     review: 'در انتظار بررسی',
   };
   // م۵-۱ titles the phone page «کارکنان»; the desktop nav keeps «کارکنان و گوشی‌ها» (م۵-۴).
+  const pondBack =
+    pondFrom === 'ponds'
+      ? { label: 'استخرها', onPress: () => openPond(null) }
+      : { label: ownerTitles[pondFrom] ?? destinationTitle[pondFrom], onPress: () => open(pondFrom) };
   const title = !wide && destination === 'staff' ? 'کارکنان' : ownerTitles[destination] ?? destinationTitle[destination];
   const accountPage = ['profile', 'support', 'staff', 'alerts', 'settings', 'about', 'review'].includes(destination);
   const subtitle =
@@ -360,6 +372,12 @@ export function OwnerHome({
             !wide &&
             (destination === 'today' ? (
               <LargeTitle title={title} subtitle={subtitle || farm.name} />
+            ) : destination === 'ponds' && directoryPond ? (
+              <TopBar
+                title={'استخر ' + faDigits(directory?.find((p) => p.id === directoryPond)?.label ?? '')}
+                start={<BackButton label={pondBack.label} onPress={pondBack.onPress} />}
+                end={<GlassButton label="بازه" showLabel onPress={() => setRangeAsk((n) => n + 1)} />}
+              />
             ) : accountPage ? (
               <TopBar
                 title={title}
@@ -462,6 +480,15 @@ export function OwnerHome({
                       initialSteps={context.criticalSteps}
                     />
                   </>
+                ) : destination === 'ponds' && directoryPond ? (
+                  <OwnerPondPage
+                    key={directoryPond}
+                    farmId={farm.id}
+                    pondId={directoryPond}
+                    zone={context.timeZone}
+                    wide={wide}
+                    rangeAsk={rangeAsk}
+                  />
                 ) : destination === 'ponds' ? (
                   <PondDirectory context={context} wide={wide} selected={directoryPond} open={openPond} />
                 ) : (

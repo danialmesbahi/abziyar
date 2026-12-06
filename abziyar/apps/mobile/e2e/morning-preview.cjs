@@ -98,6 +98,55 @@ async function fixture(req, res, url, inventory) {
         { id: second, name: 'مزرعه دوم', pondCount: 4, role: 'farm_expert' },
       ],
     });
+  // Boards م۳-۱ to م۳-۳: one pond over a span. Stocked 44 days ago, 200,000 shrimp, the sample numbers of the boards.
+  const summary = /^\/me\/farms\/([^/]+)\/ponds\/([^/?]+)\/summary(?:\?(.*))?$/.exec(url);
+  if (summary) {
+    if (summary[1] !== farm) return json(res, 403, {});
+    const q = new URL(req.url, 'http://localhost').searchParams, pondId = summary[2], n = Number(pondId.slice(-3)) - 10;
+    const today = dayAt(Date.now()), stockedOn = dayAt(Date.now() - 44 * 86400000);
+    const shift = (d, k) => new Date(Date.parse(d) + k * 86400000).toISOString().slice(0, 10);
+    const pond = { label: String(n), areaM2: 2500, threshold: 4 };
+    if (n === 7 || n < 1 || n > 8) return json(res, 200, { day: today, range: '7', pond, cycle: null, biometry: null, survival: null, feedTotalKg: 0, harvestKg: 0, days: [], records: [] });
+    const custom = /^\d{4}-\d{2}-\d{2}$/.test(q.get('from') ?? '') && /^\d{4}-\d{2}-\d{2}$/.test(q.get('to') ?? '') && q.get('from') <= q.get('to');
+    const range = custom ? 'custom' : ['30', 'cycle'].includes(q.get('range')) ? q.get('range') : '7';
+    const clamp = (d) => (d < stockedOn ? stockedOn : d > today ? today : d);
+    const from = custom ? clamp(q.get('from')) : range === 'cycle' ? stockedOn : clamp(shift(today, range === '30' ? -29 : -6));
+    const to = custom ? clamp(q.get('to')) : today;
+    const live = [...inventory.dayRecords.values()].filter((r) => r.farmId === farm && r.data.pondId === pondId);
+    const wave = (i, a, b) => Math.round((a + b * Math.sin(i * 1.7) ) * 10) / 10;
+    const days = [], records = [];
+    for (let d = from, i = 0; d <= to; d = shift(d, 1), i++) {
+      const own = live.filter((r) => r.data.localDate === d);
+      const sample = d !== today;
+      const water = (slot) => own.filter((r) => r.entity === 'water_readings' && r.data.slot === slot).at(-1)?.data.oxygenMgL ?? (sample ? wave(i, slot === 'morning' ? 5.1 : 5.6, 0.2) : null);
+      const fed = own.filter((r) => r.entity === 'feedings').reduce((t, r) => t + (r.data.feedKg ?? 0), 0);
+      days.push({ day: d, morning: water('morning'), evening: water('evening'), feedKg: sample ? 22 + (i % 5) * 0.6 : fed });
+      for (const r of own) records.push({ id: r.recordId, kind: r.entity, at: r.occurredAt, receivedAt: r.receivedAt ?? r.occurredAt, version: 1, actor: 'علی رضایی', data: r.data });
+      const at = (h, m) => new Date(d + 'T' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':00+03:30').toISOString();
+      // Pond 3 of the boards this morning: oxygen 2.8 at 6:15, the aerator on at 6:18 and a re-measure of 3.6 at 6:48.
+      if (!sample && n === 3 && !own.length) {
+        days.at(-1).morning = 2.8;
+        days.at(-1).feedKg = 12;
+        records.push(
+          { id: 'w' + d, kind: 'water_readings', at: at(6, 15), receivedAt: at(6, 32), version: 1, actor: 'علی رضایی', data: { slot: 'morning', oxygenMgL: 2.8, tempC: 28.4 } },
+          { id: 'a' + d, kind: 'aerator', at: at(6, 18), receivedAt: null, version: 1, actor: 'علی رضایی', data: {} },
+          { id: 'r' + d, kind: 'recheck', at: at(6, 48), receivedAt: null, version: 1, actor: 'علی رضایی', data: { oxygenMgL: 3.6 } },
+        );
+      }
+      if (!sample) continue;
+      records.push({ id: 'w' + d, kind: 'water_readings', at: at(6, 15), receivedAt: at(6, 32), version: 1, actor: 'علی رضایی', data: { slot: 'morning', oxygenMgL: days.at(-1).morning, tempC: 28.2 } });
+      [[1, 7, 4], [2, 11, 4], [3, 15, 2], [4, 19, 6]].forEach(([meal, h, m]) => {
+        const late = meal === 2 && d === shift(today, -1);
+        records.push({ id: 'f' + meal + d, kind: 'feedings', at: at(h, m), receivedAt: late ? new Date(today + 'T08:02:00+03:30').toISOString() : at(h, m + 3), version: 1, actor: 'علی رضایی', data: { meal, feedKg: 6 } });
+      });
+    }
+    records.sort((a, b) => (a.at < b.at ? 1 : -1));
+    return json(res, 200, {
+      day: today, range, pond, cycle: { id: ids(20 + n), stockedOn, stockedCount: 200000 },
+      biometry: { day: shift(today, -3), avgWeightG: 12.4 }, survival: { day: shift(today, -10), pct: 75, method: 'cast_net' },
+      feedTotalKg: 2455, harvestKg: 0, days, records: records.slice(0, 300),
+    });
+  }
   if (url==='/me/farms/'+farm+'/records') {
     const day=dayAt(Date.now());
     const rows=[...inventory.dayRecords.values()].filter(r=>r.farmId===farm && r.data.localDate===day).map(r=>({
