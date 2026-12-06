@@ -62,6 +62,14 @@ async function useDesignFixtures(page, persona = 'expert', { realAnimationClock 
         lastReceivedAt: daysBefore(6) + 'T19:05:00+03:30', revokedAt: daysBefore(5) + 'T09:00:00+03:30' },
     ].map((member, i) => ({ id: 'sample-staff-' + i, mobile: null, lastReceivedAt: null, revokedAt: null, signedIn: true, ...member }));
     await page.route('**/api/me/farms/*/staff', route => route.fulfill({ json: staff }));
+    // م۶-۱/م۶-۲: three records from امیر نادری's phone arrived on ۲ آبان, after his access was revoked on ۱ آبان.
+    const held = [
+      ['mortalities', { count: 40 }, '17:20'],
+      ['feedings', { meal: 4, feedKg: 5 }, '19:05'],
+      ['water_readings', { slot: 'morning', oxygenMgL: 5.1, tempC: 28 }, '06:05'],
+    ].map(([entity, data, time], i) => ({ userId: 'sample-staff-3', opId: 'sample-held-' + i, name: 'امیر نادری', entity, data, pond: '2',
+      occurredAt: daysBefore(6) + 'T' + time + ':00+03:30', receivedAt: daysBefore(4) + 'T09:10:00+03:30' }));
+    await page.route('**/api/me/farms/*/review', route => route.fulfill({ json: held }));
     await page.route('**/api/me/farms/*/oxygen-alerts', route => route.fulfill({ json: persona === 'owner-empty' ? [] : [{
       id: 'sample-oxygen-3', authorId: 'sample-expert', pond: '3', oxygen: 2.8, threshold: 4,
       occurredAt: at('06:15'), actionAt: at('06:18'), closedAt: null,

@@ -5,6 +5,7 @@ import {
   farmSync,
   farms,
   feedings,
+  heldOps,
   memberships,
   waterExchanges,
   farmDayClosures,
@@ -76,6 +77,8 @@ export class SyncService {
   async push(userId: string, req: PushRequest, sessionId?: string): Promise<PushResponse> {
     this.checkProtocol(req.protocol);
     const response = await withUser(this.db, userId, async (tx) => {
+      const held = await this.revokedEpoch(tx, req.farmId);
+      if (held) return { protocol: PROTOCOL_VERSION, epoch: held, results: await this.hold(tx, req) };
       const epoch = await this.epoch(tx, req.farmId);
       const role = await this.role(tx, userId, req.farmId);
       // Serialize retries before reading their receipts, including concurrent requests.
@@ -148,6 +151,71 @@ export class SyncService {
     return s.epoch;
   }
 
+  /** The farm's epoch when this user's access to it was revoked; null for members and strangers. */
+  private async revokedEpoch(tx: Tx, farmId: string): Promise<string | null> {
+    const res = await tx.execute<{ epoch: string | null }>(sql`select app.revoked_farm_epoch(${farmId}) as epoch`);
+    return res.rows[0]?.epoch ?? null;
+  }
+
+  /**
+   * Board م۶ and the offline decision of 27 Oct: what a phone still sends after its user was revoked is received but
+   * changes nothing until the owner approves it. Only new records are kept; an edit was never the expert's to make.
+   */
+  private async hold(tx: Tx, req: PushRequest): Promise<OpResult[]> {
+    const results: OpResult[] = [];
+    for (const op of req.ops) {
+      const data = op.kind === 'create' ? parseOpData(op) : null;
+      if (op.kind !== 'create') results.push({ opId: op.opId, status: 'rejected', reason: 'not_allowed' });
+      else if (!data) results.push({ opId: op.opId, status: 'rejected', reason: 'invalid_data' });
+      else {
+        const res = await tx.execute<{ status: string }>(
+          sql`select app.hold_op(${req.farmId}, ${op.opId}, ${op.entity}, ${op.recordId}, ${JSON.stringify(data)}::jsonb, ${op.occurredAt}) as status`,
+        );
+        const status = res.rows[0]?.status;
+        results.push(
+          status === 'mismatch'
+            ? { opId: op.opId, status: 'rejected', reason: 'invalid_data' }
+            : { opId: op.opId, status: 'held', ...(status === 'repeat' && { repeated: true }) },
+        );
+      }
+    }
+    return results;
+  }
+
+  /**
+   * The owner approves a held record (م۶): it is checked as the expert's own entry would have been, then written under
+   * the expert's name with the farm's next change number. Returns why it could not be written, if so.
+   */
+  async approveHeld(ownerId: string, farmId: string, held: { userId: string; opId: string }): Promise<RejectReason | 'gone' | null> {
+    return withUser(this.db, ownerId, async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${farmId}, 0))`);
+      try {
+        return await tx.transaction(async (sp) => {
+          const [row] = await sp.update(heldOps)
+            .set({ decision: 'approved', decidedBy: ownerId, decidedAt: new Date() })
+            .where(and(eq(heldOps.farmId, farmId), eq(heldOps.userId, held.userId), eq(heldOps.opId, held.opId), isNull(heldOps.decision)))
+            .returning();
+          if (!row) return 'gone' as const;
+          const op = { opId: row.opId, kind: 'create', entity: row.entity, recordId: row.recordId, occurredAt: row.occurredAt.toISOString(), data: row.data } as SyncOp;
+          const data = parseOpData(op);
+          if (!data) throw new OpOutcome({ opId: op.opId, status: 'rejected', reason: 'invalid_data' });
+          if (typeof data.roundId === 'string') {
+            const reason = await this.roundProblem(sp, row.userId, farmId, op, data);
+            if (reason) throw new OpOutcome({ opId: op.opId, status: 'rejected', reason });
+          }
+          const r = await this.write(sp, 'owner', farmId, op, { ...data, createdBy: row.userId });
+          if (r.status !== 'applied') throw new OpOutcome(r);
+          return null;
+        });
+      } catch (e) {
+        if (e instanceof OpOutcome) return e.result.status === 'rejected' ? e.result.reason : 'invalid_data';
+        const reason = reasonFor(e);
+        if (!reason) throw e;
+        return reason;
+      }
+    });
+  }
+
   private async role(tx: Tx, userId: string, farmId: string) {
     const [m] = await tx
       .select({ role: memberships.role })
@@ -208,7 +276,8 @@ export class SyncService {
       entity: op.entity,
       recordId: op.recordId,
       kind: op.kind,
-      status: result.status,
+      // A member's op is applied, rejected or in conflict; «held» is only answered to a revoked user (hold()).
+      status: result.status as Exclude<OpResult['status'], 'held'>,
       reason: result.status === 'rejected' ? result.reason : null,
       seq: result.status === 'applied' ? result.seq : null,
       version: result.status === 'applied' ? result.version : result.status === 'conflict' ? result.currentVersion : null,

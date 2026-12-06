@@ -155,7 +155,7 @@ export function DailyRecords({
           at: op.occurredAt,
           data: op.data,
           pond: (context.directory ?? context.ponds).find((p) => p.id === op.data.pondId)?.label ?? null,
-          status: !result ? 'waiting' : result.status === 'applied' ? 'received' : 'rejected',
+          status: !result ? 'waiting' : result.status === 'applied' || result.status === 'held' ? 'received' : 'rejected',
         });
       }
       if (active) {

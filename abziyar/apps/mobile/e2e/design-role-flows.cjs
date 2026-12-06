@@ -36,6 +36,12 @@ async function captureRole(page, persona, wide, shot, verify) {
       await text(landmark).first().waitFor();
       await shot((wide ? 'desktop-' : 'phone-') + name);
     }
+    // م۶: the revoked colleague's row leads to the records waiting for review.
+    if (!wide) await tab('بیشتر').click();
+    await (wide ? button('کارکنان و گوشی‌ها') : text('کارکنان و گوشی‌ها')).click();
+    await (wide ? page.getByRole('link', { name: '۳ ثبت در انتظار بررسی' }) : text('امیر نادری')).click();
+    await text('تأیید همه (۳)').waitFor();
+    await shot(wide ? 'desktop-owner-review' : 'phone-owner-review');
     if (wide) {
       await button('حساب کاربری').click();
       await text('حسین کریمی').last().click();

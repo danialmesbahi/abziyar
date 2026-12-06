@@ -23,6 +23,7 @@ import { type Me, useSession } from '@/auth/session';
 import { farmRoleNames } from '@/auth/farm-roles';
 import { DeskTable } from '@/components/desk-table';
 import { ApiError } from '@/utils/api';
+import { useHeld } from './owner-review';
 
 type Member = {
   id: string;
@@ -60,6 +61,7 @@ export function FarmTeam({
   wide,
   inviting,
   setInviting,
+  openReview,
 }: {
   farmId: string;
   zone: string;
@@ -67,8 +69,14 @@ export function FarmTeam({
   wide: boolean;
   inviting: boolean;
   setInviting: (v: boolean) => void;
+  /** م۵-۱ note 3 / م۵-۴ note 3: a revoked person's records waiting in «در انتظار بررسی» (م۶). */
+  openReview: () => void;
 }) {
   const { authed } = useSession();
+  const { c } = useAz();
+  const held = useHeld(farmId).rows ?? [];
+  const waitingFor = (m: Member) => held.filter((h) => h.userId === m.id).length;
+  const waitingText = (m: Member) => faDigits(waitingFor(m)) + ' ثبت در انتظار بررسی';
   const [rows, setRows] = useState<Member[] | null>(null);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -135,7 +143,7 @@ export function FarmTeam({
   const roles = (m: Member) => farmRoleNames(m).join(' و ');
   const subtitle = (m: Member) =>
     m.revokedAt
-      ? revokedOn(m.revokedAt, zone)
+      ? revokedOn(m.revokedAt, zone) + (waitingFor(m) ? ' | ' + waitingText(m) : '')
       : pending(m)
         ? roles(m) + ' | دعوت شد، هنوز وارد نشده'
         : [roles(m), m.device && faDigits(m.device), m.lastReceivedAt ? 'آخرین ارسال ' + when(m.lastReceivedAt, zone, day, false) : 'هنوز ارسالی نرسیده']
@@ -209,13 +217,22 @@ export function FarmTeam({
               <AzText key="d" variant="dBody" color={dim(m)}>{m.device ? faDigits(m.device) : '—'}</AzText>,
               <AzText key="t" variant="dBody" color={dim(m)}>{m.lastReceivedAt ? when(m.lastReceivedAt, zone, day, true) : '—'}</AzText>,
               m.revokedAt ? (
-                <AzText key="s" variant="dBody" color="text3">{revokedOn(m.revokedAt, zone)}</AzText>
+                <View key="s" style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', width: '200%' }}>
+                  <AzText variant="dBody" color="text3" numberOfLines={1}>
+                    {revokedOn(m.revokedAt, zone) + (waitingFor(m) ? ' | ' : '')}
+                  </AzText>
+                  {waitingFor(m) > 0 && (
+                    <AzText variant="dBody" weight={700} numberOfLines={1} accessibilityRole="link" onPress={openReview} style={{ color: c.primary }}>
+                      {waitingText(m)}
+                    </AzText>
+                  )}
+                </View>
               ) : pending(m) ? (
                 <View key="s" style={{ alignItems: 'flex-start' }}><StatusPill tone="neutral" icon={null} label="در انتظار ورود" /></View>
               ) : (
                 <AzText key="s" variant="dBody">فعال</AzText>
               ),
-              <AzText key="x" variant="dBody" color="text2" weight={600} style={{ textAlign: 'left' }}>…</AzText>,
+              m.revokedAt && waitingFor(m) ? null : <AzText key="x" variant="dBody" color="text2" weight={600} style={{ textAlign: 'left' }}>…</AzText>,
             ],
           }))}
         />
@@ -231,7 +248,7 @@ export function FarmTeam({
       title={label(m)}
       titleEnd={pending(m) ? <StatusPill tone="neutral" icon={null} label="در انتظار ورود" /> : undefined}
       subtitle={subtitle(m)}
-      onPress={() => setOpen(m)}
+      onPress={() => (m.revokedAt && waitingFor(m) ? openReview() : setOpen(m))}
     />
   );
   return (

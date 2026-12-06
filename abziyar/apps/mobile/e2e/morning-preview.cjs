@@ -64,6 +64,21 @@ async function fixture(req, res, url, inventory) {
       revokedAt: null, lastReceivedAt: null, device: null, queued: null, signedIn: false });
     return json(res, 201, { id, status: 'invited', sms: true });
   }
+  // م۶: three records from امیر نادری's phone reached the server two days after his access was revoked.
+  if (url === '/me/farms/' + farm + '/review') return json(res, 200, inventory.held.filter((h) => !h.decision));
+  if (url === '/me/farms/' + farm + '/review/approve-all') {
+    const waiting = inventory.held.filter((h) => !h.decision);
+    for (const h of waiting) h.decision = 'approved';
+    return json(res, 201, { approved: waiting.length, failed: [] });
+  }
+  const reviewAct = /^\/me\/farms\/[^/]+\/review\/([^/]+)\/([^/]+)\/(approve|dismiss)$/.exec(url);
+  if (reviewAct) {
+    const h = inventory.held.find((x) => x.userId === reviewAct[1] && x.opId === reviewAct[2] && !x.decision);
+    if (!h) return json(res, 404, { code: 'not_found' });
+    h.decision = reviewAct[3];
+    res.writeHead(204);
+    return res.end();
+  }
   const staffAct = /^\/me\/farms\/[^/]+\/staff\/([^/]+)\/(invite|revoke)$/.exec(url);
   if (staffAct) {
     const m = inventory.invited.find((x) => x.id === staffAct[1]);
@@ -220,7 +235,17 @@ function preview(dist, port) {
       { id: ids(200), name: 'خوراک پرورش، دانه ۲', bagKg: 25, balance: 1240, dailyUse: 205 },
       { id: ids(201), name: 'خوراک پرورش، دانه ۳', bagKg: 25, balance: 2050, dailyUse: 185 },
       { id: ids(202), name: 'خوراک آغازین', bagKg: 25, balance: -35, dailyUse: 0 },
-    ], entries: new Map(), receipts: new Map(), meals: [], alerts: new Map(), owner: false, lastPush: null, invited: [],
+    ], entries: new Map(), receipts: new Map(), meals: [], alerts: new Map(), owner: false, lastPush: null, invited: [{ id: ids(60), name: 'امیر نادری', role: 'farm_expert', mobile: '+989135551020', device: 'Galaxy A12', queued: null, signedIn: true,
+      lastReceivedAt: new Date(Date.now() - 6 * 86_400_000).toISOString(), revokedAt: new Date(Date.now() - 5 * 86_400_000).toISOString() }],
+    held: [
+      ['mortalities', { pondId: ids(12), count: 40 }, 6, '17:20'],
+      ['feedings', { pondId: ids(12), meal: 4, feedKg: 5 }, 6, '19:05'],
+      ['water_readings', { pondId: ids(12), slot: 'morning', oxygenMgL: 5.1, tempC: 28 }, 6, '06:05'],
+    ].map(([entity, data, days, time], n) => {
+      const day = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+      return { userId: ids(60), opId: ids(61 + n), name: 'امیر نادری', entity, data, pond: '2', decision: null,
+        occurredAt: day + 'T' + time + ':00+03:30', receivedAt: new Date(Date.now() - 4 * 86_400_000).toISOString().slice(0, 10) + 'T09:10:00+03:30' };
+    }),
   };
   if (!fs.existsSync(path.join(root, 'index.html')))
     throw new Error('Export the Expo web build before starting the preview');

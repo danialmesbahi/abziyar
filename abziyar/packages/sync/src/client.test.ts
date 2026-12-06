@@ -91,7 +91,7 @@ describe('syncFarm', () => {
 
     expect(server.pushes).toBe(3);
     expect(server.pulls).toBe(1);
-    expect(r).toEqual({ applied: count, rejected: 0, conflicts: 0, received: count, complete: true });
+    expect(r).toEqual({ applied: count, rejected: 0, conflicts: 0, held: 0, received: count, complete: true });
     expect(phone.table('mortalities').size).toBe(count);
     expect(phone.state.get(farm)).toEqual({ after: count, epoch: server.epoch, syncedAt: new Date('2026-11-16T10:00:00Z') });
   });

@@ -230,6 +230,37 @@ export const syncOps = pgTable(
   (t) => [primaryKey({ columns: [t.farmId, t.userId, t.opId] }), index('sync_ops_farm_status_idx').on(t.farmId, t.status)],
 );
 
+/**
+ * Board م۶: records a phone sends after its user's access was revoked. They are kept here, out of every number, until
+ * the owner approves one (it is then written as the record it was, by its author) or sets it aside (it stays here).
+ */
+export const heldOps = pgTable(
+  'held_ops',
+  {
+    farmId: uuid('farm_id')
+      .notNull()
+      .references(() => farms.id),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    opId: uuid('op_id').notNull(),
+    entity: text('entity').notNull(),
+    recordId: uuid('record_id').notNull(),
+    data: jsonb('data').notNull(),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
+    receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+    /** null while waiting; «approved» or «dismissed» once the owner decides. */
+    decision: text('decision'),
+    decidedBy: uuid('decided_by').references(() => users.id),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.farmId, t.userId, t.opId] }),
+    index('held_ops_farm_waiting_idx').on(t.farmId).where(sql`decision IS NULL`),
+    check('held_ops_decision', sql`decision IS NULL OR decision IN ('approved', 'dismissed')`),
+  ],
+);
+
 /** Columns every synced farm record has. */
 const syncedColumns = () => ({
   /** Made on the phone (UUIDv7), so a record has its id before it reaches the server. */

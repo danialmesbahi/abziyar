@@ -33,6 +33,7 @@ import { OwnerCriticalAlerts, OwnerCriticalProtocol } from './owner-critical-ale
 import { AccountProfile, Avatar, Support, appVersion } from './account';
 import { FarmOverview } from './owner-farm';
 import { FarmTeam } from './owner-staff';
+import { ReviewQueue } from './owner-review';
 import { PondDirectory } from './pond-directory';
 import { PageSkeleton } from '@/components/page-skeleton';
 import { DeskTable } from '@/components/desk-table';
@@ -274,10 +275,11 @@ export function OwnerHome({
     account: 'بیشتر',
     settings: 'مزرعه و استخرها',
     alerts: 'هشدارها',
+    review: 'در انتظار بررسی',
   };
   // م۵-۱ titles the phone page «کارکنان»; the desktop nav keeps «کارکنان و گوشی‌ها» (م۵-۴).
   const title = !wide && destination === 'staff' ? 'کارکنان' : ownerTitles[destination] ?? destinationTitle[destination];
-  const accountPage = ['profile', 'support', 'staff', 'alerts', 'settings', 'about'].includes(destination);
+  const accountPage = ['profile', 'support', 'staff', 'alerts', 'settings', 'about', 'review'].includes(destination);
   const subtitle =
     context &&
     new Intl.DateTimeFormat('fa-IR', {
@@ -288,7 +290,8 @@ export function OwnerHome({
     }).format(new Date(context.day)) +
       ' | ' +
       (records ? 'ساعت ' + clock(now, context.timeZone) + (wide ? ' | تا این لحظه دریافت شده' : '') : farm.name);
-  const tabBar = !wide && (
+  // م۶-۱ is a task page with its own bottom action, like the expert's forms: no tab bar.
+  const tabBar = !wide && (medium || destination !== 'review') && (
     <TabBar
       items={tabs}
       rail={medium}
@@ -321,7 +324,7 @@ export function OwnerHome({
         <Screen
           maxWidth={wide ? undefined : 560}
           gradientHeight={wide ? 260 : 300}
-          bottomSpace={wide || medium ? 20 : TAB_BAR_SPACE + 16}
+          bottomSpace={wide || medium || destination === 'review' ? 20 : TAB_BAR_SPACE + 16}
           top={
             !wide &&
             (destination === 'today' ? (
@@ -329,7 +332,13 @@ export function OwnerHome({
             ) : accountPage ? (
               <TopBar
                 title={title}
-                start={<BackButton label="بیشتر" onPress={() => open('account')} />}
+                start={
+                  destination === 'review' ? (
+                    <BackButton label="کارکنان" onPress={() => open('staff')} />
+                  ) : (
+                    <BackButton label="بیشتر" onPress={() => open('account')} />
+                  )
+                }
                 end={destination === 'staff' ? <Button label="دعوت" onPress={() => setInviting(true)} /> : undefined}
               />
             ) : undefined)
@@ -385,7 +394,7 @@ export function OwnerHome({
             </>
           ) : (
             <>
-              {destination !== 'ponds' && destination !== 'staff' && wide && (
+              {destination !== 'ponds' && destination !== 'staff' && destination !== 'review' && wide && (
                 <View style={{ gap: 4 }}>
                   <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header">
                     {title}
@@ -410,7 +419,9 @@ export function OwnerHome({
               )}
               {context &&
                 (destination === 'staff' ? (
-                  <FarmTeam farmId={farm.id} zone={context.timeZone} day={context.day} wide={wide} inviting={inviting} setInviting={setInviting} />
+                  <FarmTeam farmId={farm.id} zone={context.timeZone} day={context.day} wide={wide} inviting={inviting} setInviting={setInviting} openReview={() => open('review')} />
+                ) : destination === 'review' ? (
+                  <ReviewQueue farmId={farm.id} zone={context.timeZone} wide={wide} />
                 ) : destination === 'settings' ? (
                   <>
                     <FarmOverview context={context} farm={farm} person={person} openPond={openPond} wide={wide} />

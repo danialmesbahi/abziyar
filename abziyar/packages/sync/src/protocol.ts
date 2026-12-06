@@ -80,7 +80,9 @@ export type RejectReason = (typeof REJECT_REASONS)[number];
 export type OpResult =
   | { opId: string; status: 'applied'; seq: number; version: number; repeated?: boolean }
   | { opId: string; status: 'rejected'; reason: RejectReason; detail?: string; repeated?: boolean }
-  | { opId: string; status: 'conflict'; currentVersion: number; repeated?: boolean };
+  | { opId: string; status: 'conflict'; currentVersion: number; repeated?: boolean }
+  /** Received after the user's access was revoked: kept for the owner's review (board م۶), not in any number yet. */
+  | { opId: string; status: 'held'; repeated?: boolean };
 
 export type PushResponse = { protocol: number; epoch: string; results: OpResult[] };
 

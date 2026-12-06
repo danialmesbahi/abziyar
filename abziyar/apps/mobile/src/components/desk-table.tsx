@@ -22,23 +22,10 @@ export function DeskTable({
           </AzText>
         ))}
       </View>
-      {rows.map((r, n) => (
-        <Pressable
-          key={r.key}
-          disabled={!r.onPress}
-          onPress={r.onPress}
-          accessibilityRole={r.onPress ? 'button' : undefined}
-          accessibilityLabel={r.onPress ? r.label : undefined}
-          style={({ hovered }: { hovered?: boolean }) => ({
-            paddingVertical: 8,
-            paddingHorizontal: 16,
-            minHeight: 50,
-            justifyContent: 'center',
-            borderTopWidth: n ? 1 : 0,
-            borderColor: c.border,
-            backgroundColor: r.onPress && hovered ? c.fill1 : undefined,
-          })}
-        >
+      {rows.map((r, n) => {
+        const box = { paddingVertical: 8, paddingHorizontal: 16, minHeight: 50, justifyContent: 'center' as const, borderTopWidth: n ? 1 : 0, borderColor: c.border };
+        const content = (
+          <>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             {r.cells.map((v, i) => (
               <View key={i} style={[cell(i), { alignItems: 'flex-start' }]}>
@@ -51,8 +38,26 @@ export function DeskTable({
               {r.sub}
             </AzText>
           ) : null}
-        </Pressable>
-      ))}
+          </>
+        );
+        // A row without its own action stays a plain view, so buttons inside it (م۶-۲ «تأیید») are not nested in a
+        // disabled button, which the browser would make unclickable.
+        return r.onPress ? (
+          <Pressable
+            key={r.key}
+            onPress={r.onPress}
+            accessibilityRole="button"
+            accessibilityLabel={r.label}
+            style={({ hovered }: { hovered?: boolean }) => ({ ...box, backgroundColor: hovered ? c.fill1 : undefined })}
+          >
+            {content}
+          </Pressable>
+        ) : (
+          <View key={r.key} style={box}>
+            {content}
+          </View>
+        );
+      })}
     </View>
   );
 }

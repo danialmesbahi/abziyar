@@ -12,6 +12,7 @@ import {
   ListChecksIcon,
   PackageIcon,
   QuestionIcon,
+  TrayIcon,
   UserCircleIcon,
   WavesIcon,
 } from 'phosphor-react-native';
@@ -30,7 +31,8 @@ export type Destination =
   | 'profile' | 'support' | 'about' | 'pondOrder'
   | 'guide'
   | 'account'
-  | 'alerts';
+  | 'alerts'
+  | 'review';
 export const destinationTitle = {
   today: 'امروز',
   ponds: 'استخرها',
@@ -43,6 +45,7 @@ export const destinationTitle = {
   profile:'حساب من',support:'تماس با پشتیبانی',about:'درباره',pondOrder:'ترتیب استخرها',
   account: 'حساب کاربری',
   alerts: 'اعلان‌ها',
+  review: 'در انتظار بررسی',
 };
 // Web only: the hover tint fades in instead of snapping (react-native-web passes these through to CSS).
 const hoverFade = { transitionProperty: 'background-color', transitionDuration: '150ms' } as object;
@@ -146,7 +149,7 @@ export function DesktopNav({
           <>
             {item('کارکنان و گوشی‌ها', UsersIcon, 'staff')}
             {item('مشاورها', UserCircleIcon)}
-            {item('در انتظار بررسی', ListChecksIcon)}
+            {item('در انتظار بررسی', TrayIcon, 'review')}
             {item('مزرعه و استخرها', TreeStructureIcon, 'settings')}
             {item('اشتراک آبزیار', CreditCardIcon)}
           </>

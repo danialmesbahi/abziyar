@@ -15,7 +15,7 @@ import {
  * apps/mobile implements LocalStore on SQLite; tests use MemoryStore.
  */
 
-export type OutboxStatus = 'pending' | 'applied' | 'rejected' | 'conflict';
+export type OutboxStatus = 'pending' | 'applied' | 'rejected' | 'conflict' | 'held';
 
 export interface LocalStore {
   /** Ops still waiting for the server, oldest first. */
@@ -44,6 +44,8 @@ export type SyncReport = {
   applied: number;
   rejected: number;
   conflicts: number;
+  /** Delivered after access was revoked; waiting for the owner (م۶). */
+  held: number;
   received: number;
   /** True only when nothing is left to send and nothing left to receive. */
   complete: boolean;
@@ -51,7 +53,7 @@ export type SyncReport = {
 
 /** One sync of one farm: send the queue, then receive until up to date. */
 export async function syncFarm(farmId: string, store: LocalStore, transport: Transport, now = () => new Date()): Promise<SyncReport> {
-  const report: SyncReport = { applied: 0, rejected: 0, conflicts: 0, received: 0, complete: false };
+  const report: SyncReport = { applied: 0, rejected: 0, conflicts: 0, held: 0, received: 0, complete: false };
   let restarted = false;
 
   const restartOnce = async (epoch: string) => {
@@ -74,7 +76,8 @@ export async function syncFarm(farmId: string, store: LocalStore, transport: Tra
       for (const r of res.results) {
         if (r.status === 'applied') report.applied++;
         else if (r.status === 'rejected') report.rejected++;
-        else report.conflicts++;
+        else if (r.status === 'conflict') report.conflicts++;
+        else report.held++;
       }
       if (known !== null && res.epoch !== known) {
         await restartOnce(res.epoch);

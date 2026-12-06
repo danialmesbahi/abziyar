@@ -533,4 +533,47 @@ describe('staff invitations (م۵-۱ to م۵-۴)', () => {
     list = (await http().get(path).auth(ownerToken, { type: 'bearer' }).expect(200)).body;
     expect(list.find((m) => m.mobile === '+989123330002')!.queued).toBe(3);
   });
+  it('records sent after a revoke wait for the owner (م۶): approve counts them under the author, dismiss keeps them out', async () => {
+    const staff = '/me/farms/' + farmF + '/staff';
+    const review = '/me/farms/' + farmF + '/review';
+    const invited = await http().post(staff).auth(ownerToken, { type: 'bearer' })
+      .send({ mobile: '09135551020', name: 'امیر نادری', role: 'farm_expert' }).expect(201);
+    const amirToken = await signIn('+989135551020');
+    await http().post(staff + '/' + invited.body.id + '/revoke').auth(ownerToken, { type: 'bearer' }).expect(200);
+    const members = (await http().get(staff).auth(ownerToken, { type: 'bearer' }).expect(200)).body as { id: string; name: string | null }[];
+    expect(members.find((m) => m.id === invited.body.id)!.name).toBe('امیر نادری');
+
+    const loss = create('mortalities', { ...day('2026-11-19'), count: 40 });
+    const meal = create('feedings', { ...day('2026-11-19'), meal: 4, feedKg: 5 });
+    const third = create('mortalities', { ...day('2026-11-20'), count: 3 });
+    const edit = { ...create('mortalities', {}), kind: 'update', baseVersion: 1, data: { count: 1 } };
+    const sent = await push(amirToken, farmF, [loss, meal, third, edit]).expect(200);
+    expect(sent.body.results.map((r: { status: string }) => r.status)).toEqual(['held', 'held', 'held', 'rejected']);
+    expect((await push(amirToken, farmF, [loss]).expect(200)).body.results[0]).toMatchObject({ status: 'held', repeated: true });
+    // Still nothing for the revoked phone to read, and nothing in the farm's numbers.
+    await pull(amirToken, { farmId: farmF, after: 0 }).expect(403);
+    const before = (await pull(ownerToken, { farmId: farmF, after: 0, limit: 500 }).expect(200)).body.changes as { record: { id: string } }[];
+    expect(before.some((c) => c.record.id === loss.recordId)).toBe(false);
+
+    await http().get(review).auth(expertToken, { type: 'bearer' }).expect(200, []);
+    const queue = (await http().get(review).auth(ownerToken, { type: 'bearer' }).expect(200)).body as
+      { userId: string; opId: string; name: string; entity: string; pond: string; data: { count?: number } }[];
+    expect(queue.map((h) => [h.entity, h.pond, h.name])).toEqual([
+      ['mortalities', '1', 'امیر نادری'], ['feedings', '1', 'امیر نادری'], ['mortalities', '1', 'امیر نادری'],
+    ]);
+    const [first, second] = queue;
+    await http().post(review + '/' + first!.userId + '/' + first!.opId + '/approve').auth(expertToken, { type: 'bearer' }).expect(404);
+    await http().post(review + '/' + first!.userId + '/' + first!.opId + '/approve').auth(ownerToken, { type: 'bearer' }).expect(204);
+    await http().post(review + '/' + first!.userId + '/' + first!.opId + '/approve').auth(ownerToken, { type: 'bearer' }).expect(404);
+    await http().post(review + '/' + second!.userId + '/' + second!.opId + '/dismiss').auth(ownerToken, { type: 'bearer' }).expect(204);
+    const all = await http().post(review + '/approve-all').auth(ownerToken, { type: 'bearer' }).expect(201);
+    expect(all.body).toEqual({ approved: 1, failed: [] });
+    await http().get(review).auth(ownerToken, { type: 'bearer' }).expect(200, []);
+
+    const after = (await pull(ownerToken, { farmId: farmF, after: 0, limit: 500 }).expect(200)).body.changes as
+      { record: { id: string; createdBy: string } }[];
+    const written = after.filter((c) => [loss.recordId, meal.recordId, third.recordId].includes(c.record.id));
+    expect(written.map((c) => c.record.id).sort()).toEqual([loss.recordId, third.recordId].sort());
+    expect(new Set(written.map((c) => c.record.createdBy))).toEqual(new Set([invited.body.id]));
+  });
 });

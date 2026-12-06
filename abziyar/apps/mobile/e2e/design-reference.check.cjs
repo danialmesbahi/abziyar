@@ -80,6 +80,8 @@ const comparisons = [
   ['م۳-۲', 'desktop-owner-pond'],
   ['م۵-۱', 'phone-owner-staff'],
   ['م۵-۴', 'desktop-owner-staff'],
+  ['م۶-۱', 'phone-owner-review'],
+  ['م۶-۲', 'desktop-owner-review'],
   ['م۹-۱', 'phone-owner-alerts'],
   ['م۹-۲', 'desktop-owner-alerts'],
   ['م۱۰-۱', 'desktop-owner-farm'],
