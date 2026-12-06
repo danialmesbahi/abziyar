@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { useSession } from '@/auth/session';
 import { DeskTable } from '@/components/desk-table';
 import { ApiError } from '@/utils/api';
+import { pondTitle } from './model';
 
 /** A record that reached the server after its author's access was revoked (GET /me/farms/:id/review). */
 export type Held = {
@@ -57,7 +58,7 @@ function amount(h: Held, unit: boolean) {
   if (h.entity === 'biometries') return one(d.avgWeightG) + ' گرم';
   return faDigits(Number(d.survivalPct)) + '٪';
 }
-const pondName = (h: Held) => 'استخر ' + faDigits(h.pond ?? '—');
+const pondName = (h: Held) => pondTitle(h.pond ?? '—');
 /** «۳۱ مهر ۱۷:۲۰»: these records are days old, so always with the date. */
 const dated = (at: string, zone: string) =>
   new Intl.DateTimeFormat('fa-IR', { month: 'long', day: 'numeric', timeZone: zone }).format(new Date(at)) +

@@ -30,19 +30,19 @@ import {
 import type { OpResult, SyncOp } from '@abziyar/sync';
 import { createOp } from '@/sync/record';
 import { FormPageModal } from '@/utils/form-page-modal';
-import type { Context, DirectoryPond } from './model';
+import { pondTitle, type Context, type DirectoryPond } from './model';
 import { read } from './storage';
 import { rejection } from './round-review';
 
 /** Boards ک۹-۱ to ک۹-۶: start a cycle on a pond without one, record a harvest, and what the pond shows after it. */
-type Access = { user: string; farm: string; canRecord: boolean; enqueue: (op: SyncOp) => Promise<void> };
-export type Queued = { pond: string; kind: 'cycle' | 'partial' | 'final'; key: string };
+export type Access = { user: string; farm: string; canRecord: boolean; enqueue: (op: SyncOp, day?: string) => Promise<void> };
+export type Queued = { pond: string; kind: 'cycle' | 'partial' | 'final' | 'transfer'; key: string };
 
 export const dateLabel = (day: string, year = false) =>
   new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long', ...(year && { year: 'numeric' }), timeZone: 'UTC' }).format(
     new Date(day),
   );
-const stepDay = (date: string, step: number) => new Date(Date.parse(date) + step * 86400000).toISOString().slice(0, 10);
+export const stepDay = (date: string, step: number) => new Date(Date.parse(date) + step * 86400000).toISOString().slice(0, 10);
 const group = (n: number) => formatNumber(n);
 const decimal = (n: number) => formatNumber(n, { decimals: 1 });
 
@@ -103,7 +103,7 @@ export function NoCycle({
   onStart: () => void;
 }) {
   const { c, shadow } = useAz();
-  const title = 'استخر ' + faDigits(pond.label);
+  const title = pondTitle(pond.label);
   const sub =
     (pond.lastClosedOn ? 'آخرین دوره: برداشت نهایی ' + dateLabel(pond.lastClosedOn) + '. ' : '') +
     'تا دوره شروع نشود، استخر در دورهای امروز نمی‌آید.';
@@ -152,7 +152,7 @@ export function NoCycle({
 }
 
 /** A date chosen by day steps; future days are refused. Phone: a list row; desktop: a field with a small popover. */
-function DateField({ label, value, onChange, earliest, latest, wide, helper }: {
+export function DateField({ label, value, onChange, earliest, latest, wide, helper }: {
   label: string; value: string; onChange: (d: string) => void; earliest: string; latest: string; wide: boolean; helper?: string;
 }) {
   const { c, shadow } = useAz();
@@ -195,7 +195,7 @@ function EditRow({ title, value, open, onToggle, children }: { title: string; va
   );
 }
 
-function Shell({ wide, title, width, busy, dirty, onClose, footer, children }: {
+export function Shell({ wide, title, width, busy, dirty, onClose, footer, children }: {
   wide: boolean; title: string; width: number; busy: boolean; dirty: boolean; onClose: () => void; footer: ReactNode; children: ReactNode;
 }) {
   const { c } = useAz();
@@ -217,9 +217,9 @@ function Shell({ wide, title, width, busy, dirty, onClose, footer, children }: {
   );
 }
 
-const row = (wide: boolean, children: ReactNode, z = 1) =>
+export const row = (wide: boolean, children: ReactNode, z = 1) =>
   wide ? <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, zIndex: z }}>{children}</View> : <>{children}</>;
-const cell = (wide: boolean, children: ReactNode) => (wide ? <View style={{ flex: 1 }}>{children}</View> : children);
+export const cell = (wide: boolean, children: ReactNode) => (wide ? <View style={{ flex: 1 }}>{children}</View> : children);
 
 /** ک۹-۲ (phone) and ک۹-۵ (desktop): start a cycle. */
 export function StartCycle({ pond, context, wide, access, onClose, onQueued }: {
@@ -244,7 +244,7 @@ export function StartCycle({ pond, context, wide, access, onClose, onQueued }: {
   const validHatchery = !hatchery.trim() || hatchery.trim().length >= 2;
   const ok = validCount && validWeight && validHatchery;
   const earliest = pond.lastClosedOn ? stepDay(pond.lastClosedOn, 1) : stepDay(day, -30);
-  const label = 'استخر ' + faDigits(pond.label);
+  const label = pondTitle(pond.label);
   const title = 'شروع دوره، ' + label;
   const area = pond.areaM2 ?? null;
   const density = [
@@ -376,7 +376,7 @@ export function Harvest({ pond, day, wide, access, onClose, onQueued }: {
   const perKg = validSize ? (mode === 'weight' ? 1000 / sizeN : sizeN) : NaN;
   const avg = validSize ? (mode === 'weight' ? sizeN : 1000 / sizeN) : NaN;
   const pieces = validKg && validSize ? Math.round((Math.round(perKg) * weightKg) / 100) * 100 : NaN;
-  const label = 'استخر ' + faDigits(pond.label);
+  const label = pondTitle(pond.label);
   const title = 'برداشت ' + label;
   const earliest = [pond.stockedOn ?? day, stepDay(day, -7)].sort().at(-1)!;
   const kindName = kind === 'final' ? 'برداشت نهایی' : 'برداشت جزئی';

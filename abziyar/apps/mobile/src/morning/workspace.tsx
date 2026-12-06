@@ -37,6 +37,7 @@ import {
   inspect,
   measuredAt,
   nextPond,
+  pondTitle,
   operation,
   reading,
   reasonLabel,
@@ -437,7 +438,7 @@ export function MorningWorkspace({
           ' | ساعت ' + faDigits(row.form.time.replace(/^0(?=\d:)/, ''))
         }
         // The farm's steps say «این استخر»; board ک۲-۴ names the pond.
-        steps={(context.criticalSteps ?? []).map((step) => step.replaceAll('این استخر', 'استخر ' + faDigits(alertPond.label)))}
+        steps={(context.criticalSteps ?? []).map((step) => step.replaceAll('این استخر', pondTitle(alertPond.label)))}
         status="خبر این هشدار جدا از دور برای صاحب مزرعه فرستاده می‌شود؛ بی‌اینترنت، در صف می‌ماند و با برگشت اینترنت اول از همه می‌رود."
         primary={{ label: 'هواده روشن شد', onPress: () => respond('started') }}
         secondary={{ label: 'بعداً، ادامه دور', onPress: () => respond('later') }}
@@ -475,7 +476,7 @@ export function MorningWorkspace({
           return (
             <ListRow
               key={p.id}
-              title={'استخر ' + faDigits(p.label)}
+              title={pondTitle(p.label)}
               subtitle={
                 row
                   ? row.form.reason
@@ -949,7 +950,7 @@ export function MorningWorkspace({
                           <ListRow
                             key={'recheck' + n.pondId}
                             title="اندازه‌گیری دوباره"
-                            subtitle={'استخر ' + faDigits(pondLabel(n.pondId))}
+                            subtitle={pondTitle(pondLabel(n.pondId))}
                             value={clockOf(nextRecheck(n))}
                             onPress={() => setRecheckPond(n.pondId)}
                           />

@@ -19,6 +19,7 @@ import { useSession } from '@/auth/session';
 import { DeskTable } from '@/components/desk-table';
 import { correctable, CorrectionForm, deadline, type Target } from './corrections';
 import { FeedChart, OxygenChart } from '@/components/pond-charts';
+import { pondTitle } from './model';
 
 type Preset = '7' | '30' | 'cycle';
 type Span = { preset: Preset } | { from: string; to: string };
@@ -107,7 +108,7 @@ export function OwnerPond({
     };
   }, [authed, farmId, pondId, query, retry, revision]);
 
-  const title = 'استخر ' + faDigits(data?.pond.label ?? '');
+  const title = pondTitle(data?.pond.label ?? '');
   if (!data)
     return (
       <>

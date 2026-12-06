@@ -2,7 +2,7 @@ import { AzText, Button, MotionModal, StatusPill, faDigits, formatNumber, useAz 
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, View, type ViewStyle } from 'react-native';
 import { needsReceipt } from './delivery';
-import { reading, reasonLabel, type Field, type Pond, type Round } from './model';
+import { pondTitle, reading, reasonLabel, type Field, type Pond, type Round } from './model';
 
 /** Board `.p-table .trsub`: 12 / 18, text-3, 4 under the cells. */
 const trsub = { lineHeight: 18 };
@@ -104,7 +104,7 @@ export function RoundReview({
             key={pond.id}
             accessibilityRole={editable ? 'button' : undefined}
             disabled={!editable}
-            accessibilityLabel={'استخر ' + faDigits(pond.label) + '، ' + values.slice(1).join('، ')}
+            accessibilityLabel={pondTitle(pond.label) + '، ' + values.slice(1).join('، ')}
             onPress={() => onSelect(pond)}
             style={{
               gap: 4,

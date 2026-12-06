@@ -24,6 +24,7 @@ import { ScrollView, View } from 'react-native';
 import { useSession } from '@/auth/session';
 import { ApiError } from '@/utils/api';
 import { read, write } from './storage';
+import { pondTitle } from './model';
 
 /** Records the owner may correct and a colleague may report (boards ک۶, م۸). */
 export type Correctable = 'water_readings' | 'feedings' | 'mortalities' | 'water_exchanges' | 'biometries' | 'survival_estimates';
@@ -548,7 +549,7 @@ export function OwnerDetailBody({ farmId, detail, zone }: { farmId: string; deta
         ) : (
           <>
             <AzText variant="footnote" color="text2">
-              {[kindName(target.entity, target.values), target.pond ? 'استخر ' + faDigits(target.pond) : null, dayWord(target.at, zone)].filter(Boolean).join(' | ')}
+              {[kindName(target.entity, target.values), target.pond ? pondTitle(target.pond) : null, dayWord(target.at, zone)].filter(Boolean).join(' | ')}
             </AzText>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <AzText variant="title2" weight={700} style={{ fontSize: 28, lineHeight: 36 }}>{valueText(target.entity, target.values)}</AzText>

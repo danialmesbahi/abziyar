@@ -363,6 +363,8 @@ export const pondCycles = pgTable(
     hatchery: text('hatchery'),
     batch: text('batch'),
     initialWeightMg: numeric('initial_weight_mg', { mode: 'number' }),
+    /** ک۱۲: the nursery cycle this one was moved from; its day count continues from the nursery's stocking. */
+    sourceCycleId: uuid('source_cycle_id'),
   },
   (t) => [
     // One open cycle per pond: a second start is refused until the first is closed by a final harvest.
@@ -558,6 +560,34 @@ export const harvests = pgTable(
     check('harvests_kind_ck', sql`${t.kind} in ('partial','final')`),
     check('harvests_weight_ck', sql`${t.weightKg} > 0`),
     check('harvests_size_ck', sql`${t.avgWeightG} is not null or ${t.countPerKg} is not null`),
+  ],
+);
+
+/**
+ * ک۱۲: shrimp moved from a cycle (usually a nursery) to another pond. One row per destination, recorded on the source
+ * cycle's day; the count is the destination's weight over that day's average weight. «همه نرسری» closes the source
+ * cycle on its day (trigger in the migration).
+ */
+export const transfers = pgTable(
+  'transfers',
+  {
+    ...pondDayColumns(),
+    toPondId: uuid('to_pond_id').notNull(),
+    toCycleId: uuid('to_cycle_id').notNull(),
+    weightKg: numeric('weight_kg', { mode: 'number' }).notNull(),
+    count: integer('count').notNull(),
+    avgWeightG: numeric('avg_weight_g', { mode: 'number' }).notNull(),
+    closesSource: boolean('closes_source').notNull().default(false),
+  },
+  (t) => [
+    ...pondDayConstraints('transfers', t),
+    foreignKey({
+      name: 'transfers_to_cycle_fk',
+      columns: [t.farmId, t.toPondId, t.toCycleId],
+      foreignColumns: [pondCycles.farmId, pondCycles.pondId, pondCycles.id],
+    }),
+    check('transfers_amount_ck', sql`${t.weightKg} > 0 and ${t.count} > 0 and ${t.avgWeightG} > 0`),
+    check('transfers_other_pond_ck', sql`${t.toPondId} <> ${t.pondId}`),
   ],
 );
 

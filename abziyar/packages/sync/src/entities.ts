@@ -21,6 +21,8 @@ export const pondCycleFields = {
   hatchery: z.string().trim().min(2).max(80).nullable().optional(),
   batch: z.string().trim().min(1).max(40).nullable().optional(),
   initialWeightMg: z.number().positive().max(5000).nullable().optional(),
+  // ک۱۲: the cycle these shrimp were moved from; the day count continues from its stocking.
+  sourceCycleId: id.nullable().optional(),
 };
 
 /** ک۹-۳: total weight and one of mean weight or count per kilo; buyer and price may come later from the owner. */
@@ -31,6 +33,13 @@ export const harvestFields = {
   countPerKg: z.number().positive().max(100_000).nullable().optional(),
   buyer: z.string().trim().min(1).max(80).nullable().optional(),
   pricePerKg: z.number().positive().max(100_000_000).nullable().optional(),
+};
+
+/** ک۱۲: one destination of a transfer, recorded on the source cycle's day. */
+export const transferFields = {
+  weightKg: z.number().positive().max(200_000),
+  count: z.int().min(1).max(10_000_000),
+  avgWeightG: z.number().min(0.001).max(80),
 };
 
 export const waterReadingFields = {
@@ -88,6 +97,10 @@ export const createData = {
     .object({ ...pondDay, kind: z.enum(harvestKinds), ...harvestFields })
     .strict()
     .refine((d) => d.avgWeightG != null || d.countPerKg != null, { message: 'size_required' }),
+  transfers: z
+    .object({ ...pondDay, toPondId: id, toCycleId: id, closesSource: z.boolean(), ...transferFields })
+    .strict()
+    .refine((d) => d.toPondId !== d.pondId, { message: 'same_pond' }),
 } as const;
 
 /** What an update op may change, per entity: values only, never the pond, cycle or day. */
@@ -100,6 +113,7 @@ export const updateData = {
   biometries: z.object(biometryFields).partial().strict(),
   survival_estimates: z.object(survivalFields).partial().strict(),
   harvests: z.object(harvestFields).partial().strict(),
+  transfers: z.object(transferFields).partial().strict(),
 } as const;
 
 export type Entity = keyof typeof createData;

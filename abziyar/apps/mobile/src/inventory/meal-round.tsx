@@ -36,7 +36,7 @@ import {
 import { useSession } from '@/auth/session';
 import { CaretDownIcon, ClockIcon } from 'phosphor-react-native';
 import { TimeWheel } from '@/morning/time-wheel';
-import { farmClock, measuredAt, type Context, type Pond } from '@/morning/model';
+import { farmClock, measuredAt, pondTitle, type Context, type Pond } from '@/morning/model';
 import { ReviewFrame } from '@/morning/round-review';
 import { newId } from '@/morning/use-round';
 import { keys, read, write } from '@/morning/storage';
@@ -869,13 +869,13 @@ export function MealRound({
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={'استخر ' + faDigits(pond.label) + '، انتخاب استخر'}
+                  accessibilityLabel={pondTitle(pond.label) + '، انتخاب استخر'}
                   onPress={() => setSheet('pond')}
                   hitSlop={4}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 }}
                 >
                   <AzText variant="title2" style={{ fontSize: 28, lineHeight: 36 }}>
-                    {'استخر ' + faDigits(pond.label)}
+                    {pondTitle(pond.label)}
                   </AzText>
                   <CaretDownIcon size={16} color={c.text} />
                 </Pressable>
@@ -943,7 +943,7 @@ export function MealRound({
             {ponds.map((p) => (
               <ListRow
                 key={p.id}
-                title={'استخر ' + faDigits(p.label)}
+                title={pondTitle(p.label)}
                 checked={p.id === pond.id}
                 subtitle={rowOf(p).saved ? 'وارد شد' : 'مانده'}
                 onPress={() => select(p, () => setSheet(null))}
@@ -1084,7 +1084,7 @@ export function MealRound({
       <AlertDialog
         visible={partial}
         title={faDigits(remaining.length) + ' استخر مانده است'}
-        message={remaining.map((p) => 'استخر ' + faDigits(p.label)).join('، ')}
+        message={remaining.map((p) => pondTitle(p.label)).join('، ')}
         onDismiss={() => setPartial(false)}
         actions={[
           {

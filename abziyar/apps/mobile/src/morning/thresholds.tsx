@@ -21,6 +21,7 @@ import {
 } from '@abziyar/ui';
 import { useSession } from '@/auth/session';
 import { ApiError } from '@/utils/api';
+import { pondTitle } from './model';
 
 /** Boards ک۱۱-۱ to ک۱۱-۳: the farm's alert thresholds and the ponds that keep their own. */
 type Field = 'oxygen' | 'mortality';
@@ -40,7 +41,7 @@ const valid = (field: Field, v: number) =>
 const range = (field: Field) => (field === 'oxygen' ? 'مجاز ۲ تا ۸' : 'عدد درست، از ۱');
 const shortDate = (at: string, timeZone?: string) =>
   new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long', timeZone }).format(new Date(at));
-const pondName = (label: string) => 'استخر ' + faDigits(label);
+const pondName = (label: string) => pondTitle(label);
 
 function useThresholds(farm: string) {
   const { authed } = useSession();

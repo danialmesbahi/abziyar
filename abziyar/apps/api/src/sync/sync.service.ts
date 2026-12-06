@@ -7,6 +7,7 @@ import {
   feedings,
   harvests,
   heldOps,
+  transfers,
   memberships,
   waterExchanges,
   farmDayClosures,
@@ -50,6 +51,7 @@ export const TABLES = {
   biometries,
   survival_estimates: survivalEstimates,
   harvests,
+  transfers,
 } as const;
 type SyncTable = (typeof TABLES)[Entity];
 

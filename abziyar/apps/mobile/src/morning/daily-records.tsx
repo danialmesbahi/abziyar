@@ -18,7 +18,7 @@ import {
 } from '@abziyar/ui';
 import { LockSimpleIcon } from 'phosphor-react-native';
 import { useSession } from '@/auth/session';
-import type { Context, Round } from './model';
+import { pondTitle, type Context, type Round } from './model';
 import { ApiError } from '@/utils/api';
 import { keys, read, write } from './storage';
 import { clockAt, correctable, HistoryList, OwnerPill, ReportForm, useHistory, useReportOutbox, useReports } from './corrections';
@@ -232,7 +232,7 @@ export function DailyRecords({
           )}
           <Card gap={6}>
             <AzText variant="footnote" color="text2">
-              {[kindName(record), record.pond ? 'استخر ' + faDigits(record.pond) : null, 'امروز'].filter(Boolean).join(' | ')}
+              {[kindName(record), record.pond ? pondTitle(record.pond) : null, 'امروز'].filter(Boolean).join(' | ')}
             </AzText>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <AzText variant="title2" weight={700} style={{ fontSize: 28, lineHeight: 36 }}>{summary(record)}</AzText>

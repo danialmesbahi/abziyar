@@ -498,6 +498,47 @@ describe('cycles, harvests and thresholds (boards ک۹, ک۱۱)', () => {
     await http().put(base).auth(ownerToken, { type: 'bearer' }).send({ pondId: pond1, field: 'oxygen', value: null }).expect(200);
     expect((await http().get(base).auth(ownerToken, { type: 'bearer' }).expect(200)).body.ponds.find((p: { id: string }) => p.id === pond1).oxygen).toBeNull();
   });
+
+  it('the owner adds a pond, split into sections, and a taken name is refused (boards م۱۰-۲, م۱۰-۴)', async () => {
+    const base = '/me/farms/' + farmF + '/ponds';
+    const body = { label: '9', type: 'earthen', areaM2: 2500, depthM: 1.4, sections: 4 };
+    await http().post(base).auth(expertToken, { type: 'bearer' }).send(body).expect(403);
+    const r = (await http().post(base).auth(ownerToken, { type: 'bearer' }).send(body).expect(201)).body;
+    expect(r.ponds.map((p: { label: string }) => p.label)).toEqual(['9a', '9b', '9c', '9d']);
+    expect((await admin.query("select area_m2::float8 as a from ponds where farm_id = $1 and label = '9c'", [farmF])).rows[0].a).toBe(625);
+    expect((await http().post(base).auth(ownerToken, { type: 'bearer' }).send({ ...body, sections: 2 }).expect(409)).body.code).toBe('label_taken');
+    await http().post(base).auth(ownerToken, { type: 'bearer' }).send({ ...body, sections: 1 }).expect(400);
+    const one = (await http().post(base).auth(ownerToken, { type: 'bearer' }).send({ label: 'نرسری 1', type: 'nursery', areaM2: 400, depthM: 1, sections: null }).expect(201)).body;
+    expect(one.ponds).toHaveLength(1);
+  });
+
+  it('a nursery moves into ponds: each destination starts its cycle, the source closes and its feed is shared (boards ک۱۲)', async () => {
+    const owner = (await admin.query("select user_id from memberships where farm_id = $1 and role = 'owner'", [farmF])).rows[0].user_id;
+    const [nursery, a, b] = await withUser(db, owner, async (tx) =>
+      (await tx.insert(ponds).values([{ farmId: farmF, label: 'N1', type: 'nursery' }, { farmId: farmF, label: 'T1' }, { farmId: farmF, label: 'T2' }])
+        .returning({ id: ponds.id })).map((p) => p.id));
+    const source = uuidv7();
+    expect((await push(expertToken, farmF, [create('pond_cycles', { pondId: nursery, stockedOn: '2026-10-01', stockedCount: 1000000,
+      targetHarvestG: null, closedOn: null, hatchery: 'تکثیر جنوب' }, source)])).body.results[0].status).toBe('applied');
+    expect((await push(expertToken, farmF, [create('feedings', { pondId: nursery, cycleId: source, localDate: '2026-10-20', meal: 1, feedKg: 520 })]))
+      .body.results[0].status).toBe('applied');
+    const ca = uuidv7(); const cb = uuidv7();
+    const start = (pondId: string, id: string, count: number) => create('pond_cycles', { pondId, stockedOn: '2026-10-01', stockedCount: count,
+      targetHarvestG: null, closedOn: null, hatchery: 'تکثیر جنوب', sourceCycleId: source }, id);
+    const move = (toPondId: string, toCycleId: string, count: number, closesSource: boolean) => create('transfers', { pondId: nursery, cycleId: source,
+      localDate: '2026-11-06', toPondId, toCycleId, closesSource, weightKg: count * 0.0024, count, avgWeightG: 2.4 });
+    const bad = create('transfers', { pondId: nursery, cycleId: source, localDate: '2026-11-06', toPondId: nursery, toCycleId: source,
+      closesSource: false, count: 1 });
+    const r = await push(expertToken, farmF, [start(a, ca, 175000), start(b, cb, 525000), bad, move(a, ca, 175000, false), move(b, cb, 525000, true)]);
+    expect(r.body.results.map((x: { status: string; reason?: string }) => x.reason ?? x.status)).toEqual(['applied', 'applied', 'invalid_data', 'applied', 'applied']);
+    expect((await admin.query('select closed_on::text from pond_cycles where id = $1', [source])).rows[0].closed_on).toBe('2026-11-06');
+    const context = (await http().get('/me/farms/' + farmF + '/morning').auth(ownerToken, { type: 'bearer' }).expect(200)).body;
+    const dest = context.directory.find((p: { id: string }) => p.id === a);
+    expect(dest).toMatchObject({ cycleId: ca, stockedCount: 175000 });
+    expect(dest.transferIn).toMatchObject({ from: 'N1', fromType: 'nursery', day: '2026-11-06', count: 175000, avgWeightG: 2.4,
+      sourceStockedOn: '2026-10-01', sourceHatchery: 'تکثیر جنوب', sourceCount: 1000000, feedTotalKg: 520, share: 0.25 });
+    expect(context.directory.find((p: { id: string }) => p.id === nursery)).toMatchObject({ cycleId: null, lastClosedOn: '2026-11-06' });
+  });
 });
 
 it("reports the caller's own last receipt for the sent line of frame پ-۱", async () => {

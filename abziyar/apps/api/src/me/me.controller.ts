@@ -254,15 +254,34 @@ export class MeController {
       const temps = new Map((await latest(waterReadings.tempC, 5, 45)).map((v) => [v.cycleId, v]));
       // ک۹-۱: «آخرین دوره: برداشت نهایی ۲۸ مرداد»; ک۹-۴: the latest harvest of an open cycle; ک۹-۲: the farm's hatcheries.
       const cycleFacts = (
-        await tx.execute<{ pondId: string; lastClosedOn: string | null; harvest: { day: string; kg: number; kind: string } | null }>(sql`
+        await tx.execute<{
+          pondId: string; lastClosedOn: string | null; harvest: { day: string; kg: number; kind: string } | null;
+          stockedCount: number | null; cycleFeedKg: number | null; transferIn: Record<string, unknown> | null;
+        }>(sql`
           select p.id as "pondId",
+            oc.stocked_count as "stockedCount",
+            (select coalesce(sum(f.feed_kg), 0)::float8 from feedings f where f.cycle_id = oc.id and f.deleted_at is null) as "cycleFeedKg",
+            -- ک۱۲-۴: a cycle that began with a transfer carries its source's facts and its share of the source's feed.
+            (select jsonb_build_object(
+                'from', sp.label, 'fromType', sp.type, 'day', min(t.local_date)::text, 'at', min(t.occurred_at),
+                'by', min(u.full_name), 'count', sum(t.count), 'weightKg', sum(t.weight_kg)::float8,
+                'avgWeightG', max(t.avg_weight_g)::float8, 'sourceStockedOn', sc.stocked_on::text,
+                'sourceHatchery', sc.hatchery, 'sourceCount', sc.stocked_count,
+                'feedTotalKg', (select coalesce(sum(f.feed_kg), 0)::float8 from feedings f where f.cycle_id = sc.id and f.deleted_at is null),
+                'share', sum(t.count)::float8 / nullif((select sum(a.count) from transfers a where a.cycle_id = sc.id and a.deleted_at is null), 0))
+              from transfers t join pond_cycles sc on sc.id = t.cycle_id join ponds sp on sp.id = sc.pond_id
+              left join users u on u.id = t.created_by
+              where t.to_cycle_id = oc.id and t.deleted_at is null
+              group by sp.label, sp.type, sc.id, sc.stocked_on, sc.hatchery, sc.stocked_count) as "transferIn",
             (select max(c.closed_on)::text from pond_cycles c where c.pond_id = p.id and c.farm_id = ${farmId}
               and c.deleted_at is null and c.closed_on is not null) as "lastClosedOn",
             (select jsonb_build_object('day', h.local_date::text, 'kg', h.weight_kg::float8, 'kind', h.kind)
               from harvests h join pond_cycles c on c.id = h.cycle_id
               where h.pond_id = p.id and h.farm_id = ${farmId} and h.deleted_at is null and c.closed_on is null and c.deleted_at is null
               order by h.local_date desc, h.occurred_at desc limit 1) as harvest
-          from ponds p where p.farm_id = ${farmId}`)
+          from ponds p left join pond_cycles oc on oc.pond_id = p.id and oc.farm_id = ${farmId} and oc.closed_on is null
+            and oc.deleted_at is null
+          where p.farm_id = ${farmId}`)
       ).rows;
       const factsByPond = new Map(cycleFacts.map((r) => [r.pondId, r]));
       const hatcheries = (
@@ -304,6 +323,9 @@ export class MeController {
           type, areaM2, depthM, mortalityThreshold,
           lastClosedOn: factsByPond.get(id)?.lastClosedOn ?? null,
           harvest: cycleId ? (factsByPond.get(id)?.harvest ?? null) : null,
+          stockedCount: cycleId ? (factsByPond.get(id)?.stockedCount ?? null) : null,
+          cycleFeedKg: cycleId ? (factsByPond.get(id)?.cycleFeedKg ?? null) : null,
+          transferIn: cycleId ? (factsByPond.get(id)?.transferIn ?? null) : null,
           id,
           label,
           cycleId,

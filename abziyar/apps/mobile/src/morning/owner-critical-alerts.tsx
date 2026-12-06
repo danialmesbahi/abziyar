@@ -3,6 +3,7 @@ import { AzText, Banner, Button, TextField, faDigits, formatNumber } from '@abzi
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useSession } from '@/auth/session';
+import { pondTitle } from './model';
 
 type Alert = {
   id: string;
@@ -65,7 +66,7 @@ export function OwnerCriticalAlerts({
         const n = (v: number) => formatNumber(v, { decimals: 1 });
         if (last) return (
           <Banner key={a.authorId + a.id} kind={a.resolvedAt || a.closedAt ? 'info' : 'crit'}
-            title={'استخر ' + faDigits(a.pond) + (a.resolvedAt ? ': اکسیژن به ' + n(last.oxygen) + ' رسید' : ': اکسیژن هنوز زیر آستانه ' + n(a.threshold))}>
+            title={pondTitle(a.pond) + (a.resolvedAt ? ': اکسیژن به ' + n(last.oxygen) + ' رسید' : ': اکسیژن هنوز زیر آستانه ' + n(a.threshold))}>
             {[
               clock(a.occurredAt) + ' ' + n(a.oxygen),
               a.actionAt && 'هواده روشن ' + clock(a.actionAt) + (names?.[a.authorId] ? '، ' + names[a.authorId] : ''),

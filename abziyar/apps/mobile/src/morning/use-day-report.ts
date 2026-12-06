@@ -50,7 +50,8 @@ export function useDayReport(user:string,farm:string,day?:string) {
       if(loading)return;loading=true;
       try {
         const opPrefix='pond-op:'+user+':'+farm+':';
-        for(const key of await keys(opPrefix)){
+        // Oldest first: a transfer's cycles reach the server before the moves that need them.
+        for(const key of (await keys(opPrefix)).sort()){
           const r=await read<LocalOp>(key);if(!alive)return;if(!r||r.result)continue;
           try {
             const res=await authed<PushResponse>('/sync/push',{body:{protocol:1,farmId:farm,ops:[r.op],queued:await queuedAfter(user,farm,1)}});
@@ -126,9 +127,10 @@ export function useDayReport(user:string,farm:string,day?:string) {
     }catch{setFailure('بستن روز روی دستگاه ذخیره نشد. دوباره تلاش کنید.');refresh();return false;}
     finally{lock.current=false;setBusy(false);}
   }
-  async function enqueue(op:SyncOp) {
+  /** `onDay` files an op without a date (a cycle that a transfer starts) under the day of the records that need it, so it is sent first. */
+  async function enqueue(op:SyncOp, onDay?:string) {
     if(!day || report?.closure || await read(scope+'close:'+day))throw new Error('day_closed');
-    const recordDay = op.kind === 'create' && typeof op.data.localDate === 'string' ? op.data.localDate : day;
+    const recordDay = onDay ?? (op.kind === 'create' && typeof op.data.localDate === 'string' ? op.data.localDate : day);
     if(recordDay > day || (recordDay !== day && await read(scope+'close:'+recordDay))) throw new Error('day_closed');
     await write('pond-op:'+user+':'+farm+':'+recordDay+':'+op.opId,{op},0);
     refresh();

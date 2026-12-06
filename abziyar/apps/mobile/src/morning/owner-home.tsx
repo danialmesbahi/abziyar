@@ -31,7 +31,7 @@ import { ApiError } from '@/utils/api';
 import { OwnerDaySummary, useOwnerDay } from './day-close';
 import type { DayTask } from '@abziyar/sync';
 import { DesktopNav, destinationTitle, type Destination } from './desktop-nav';
-import { type Context, type DirectoryPond } from './model';
+import { pondTitle, type Context, type DirectoryPond } from './model';
 import { OwnerCriticalAlerts, OwnerCriticalProtocol } from './owner-critical-alerts';
 import { AccountProfile, Avatar, Support, appVersion } from './account';
 import { FarmOverview } from './owner-farm';
@@ -63,7 +63,7 @@ const tabs: TabItem<Tab>[] = [
   { key: 'account', label: 'بیشتر', icon: ListBulletsIcon },
 ];
 const number = (value: number) => formatNumber(value, { decimals: 1 });
-const pondName = (p: DirectoryPond) => 'استخر ' + faDigits(p.label);
+const pondName = (p: DirectoryPond) => pondTitle(p.label);
 const hasRecords = (p: DirectoryPond) => !!p.morning || !!p.meals || p.mortalities != null;
 const critical = (p: DirectoryPond, context: Context) => {
   const threshold = p.threshold ?? context.threshold;
@@ -231,6 +231,7 @@ export function OwnerHome({
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
   const [inviting, setInviting] = useState(false);
+  const [addingPond, setAddingPond] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const [staff, setStaff] = useState<
     {
@@ -439,7 +440,7 @@ export function OwnerHome({
               <LargeTitle title={title} subtitle={subtitle || farm.name} />
             ) : destination === 'ponds' && directoryPond ? (
               <TopBar
-                title={'استخر ' + faDigits(directory?.find((p) => p.id === directoryPond)?.label ?? '')}
+                title={pondTitle(directory?.find((p) => p.id === directoryPond)?.label ?? '')}
                 start={<BackButton label={pondBack.label} onPress={pondBack.onPress} />}
                 end={<GlassButton label="بازه" showLabel onPress={() => setRangeAsk((n) => n + 1)} />}
               />
@@ -453,7 +454,13 @@ export function OwnerHome({
                     <BackButton label="بیشتر" onPress={() => open('account')} />
                   )
                 }
-                end={destination === 'staff' ? <Button label="دعوت" onPress={() => setInviting(true)} /> : undefined}
+                end={
+                  destination === 'staff' ? (
+                    <Button label="دعوت" onPress={() => setInviting(true)} />
+                  ) : destination === 'settings' && context?.directory ? (
+                    <Button label="افزودن" onPress={() => setAddingPond(true)} />
+                  ) : undefined
+                }
               />
             ) : undefined)
           }
@@ -508,7 +515,7 @@ export function OwnerHome({
             </>
           ) : (
             <>
-              {destination !== 'ponds' && destination !== 'staff' && destination !== 'review' && wide && (
+              {destination !== 'ponds' && destination !== 'staff' && destination !== 'review' && !(destination === 'settings' && context) && wide && (
                 <View style={{ gap: 4 }}>
                   <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header">
                     {title}
@@ -554,7 +561,19 @@ export function OwnerHome({
                   <ReviewQueue farmId={farm.id} zone={context.timeZone} wide={wide} />
                 ) : destination === 'settings' ? (
                   <>
-                    <FarmOverview context={context} farm={farm} person={person} openPond={openPond} wide={wide} />
+                    <FarmOverview
+                      context={context}
+                      farm={farm}
+                      person={person}
+                      openPond={openPond}
+                      wide={wide}
+                      adding={addingPond}
+                      setAdding={setAddingPond}
+                      onAdded={(text) => {
+                        setNotice(text);
+                        setRevision((n) => n + 1);
+                      }}
+                    />
                     <OwnerCriticalProtocol
                       key={farm.id}
                       farmId={farm.id}
@@ -579,7 +598,7 @@ export function OwnerHome({
                             setDetail({
                               report: null,
                               target: t,
-                              back: { label: 'استخر ' + faDigits(t.pond ?? ''), onPress: () => setDetail(null) },
+                              back: { label: pondTitle(t.pond ?? ''), onPress: () => setDetail(null) },
                             });
                           }
                     }

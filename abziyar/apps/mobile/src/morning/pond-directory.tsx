@@ -15,16 +15,18 @@ import {
   ActionTiles,
   Button,
   InlineWarning,
+  StatTile,
 } from '@abziyar/ui';
-import { BasketIcon, CameraIcon, CheckIcon, DropHalfIcon, HeartBreakIcon, PercentIcon, ScalesIcon } from 'phosphor-react-native';
+import { ArrowsLeftRightIcon, BasketIcon, CameraIcon, CheckIcon, DropHalfIcon, HeartBreakIcon, PercentIcon, ScalesIcon } from 'phosphor-react-native';
 import { PondSurvival } from './pond-survival';
 import { PondBiometry } from './biometry';
 import type { SyncOp } from '@abziyar/sync';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { BIOMETRY_DUE_DAYS, cycleDay, reading, type Context, type DirectoryPond, type Round } from './model';
+import { BIOMETRY_DUE_DAYS, cycleDay, pondTitle, reading, type Context, type DirectoryPond, type Round } from './model';
 import { latestNotice, nextRecheck } from './critical-delivery';
-import { Harvest, harvestStale, NoCycle, StaleBanner, StartCycle, rejectionText, useOpResult, type Queued } from './cycle-forms';
+import { dateLabel, Harvest, harvestStale, NoCycle, StaleBanner, StartCycle, rejectionText, useOpResult, type Queued } from './cycle-forms';
+import { Transfer } from './transfer';
 
 type Filter = 'all' | 'attention' | 'inactive';
 const filters = [
@@ -61,7 +63,7 @@ export function PondDirectory({
   context: Context;
   round?: Round;
   selected: string | null;
-  biometry?: {user:string;farm:string;canRecord:boolean;enqueue:(op:SyncOp)=>Promise<void>};
+  biometry?: {user:string;farm:string;canRecord:boolean;enqueue:(op:SyncOp,day?:string)=>Promise<void>};
   observe?: (kind: 'mortality' | 'exchange', pond:string) => void;
   recheck?: (pond: string) => void;
   open: (id: string | null) => void;
@@ -72,7 +74,7 @@ export function PondDirectory({
   const [history, setHistory] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   // «ثبت تازه» tiles open these forms; the survival form remounts on each open so it starts empty.
-  const [form, setForm] = useState<{ kind: 'biometry' | 'survival' | 'start' | 'harvest'; n: number } | null>(null);
+  const [form, setForm] = useState<{ kind: 'biometry' | 'survival' | 'start' | 'harvest' | 'transfer'; n: number } | null>(null);
   // ک۹: a cycle start or harvest waits here until the server answers it, then the context reloads.
   const [queued, setQueued] = useState<Queued | null>(null);
   const [opError, setOpError] = useState<{ pond: string; text: string } | null>(null);
@@ -151,11 +153,19 @@ export function PondDirectory({
       'برداشت جزئی ' + (harvested.day === context.day ? 'امروز' : new Intl.DateTimeFormat('fa-IR', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(harvested.day))) +
       ' ' + formatNumber(harvested.kg, { decimals: 1 }).replace(/٫۰$/, '') + ' کیلوگرم';
     const stale = harvestStale(p);
-    const harvestForm = form?.kind === 'harvest' && biometry && (
-      <Harvest key={form.n} pond={p} day={context.day} wide={wide} access={biometry} onClose={() => setForm(null)} onQueued={queue} />
-    );
+    const harvestForm = <>
+      {form?.kind === 'harvest' && biometry && (
+        <Harvest key={form.n} pond={p} day={context.day} wide={wide} access={biometry} onClose={() => setForm(null)} onQueued={queue} />
+      )}
+      {form?.kind === 'transfer' && biometry && (
+        <Transfer key={form.n} pond={p} context={context} wide={wide} access={biometry} onClose={() => setForm(null)} onQueued={queue} />
+      )}
+    </>;
+    const nursery = p.type === 'nursery';
+    const moved = p.transferIn;
+    const movedFact = moved && 'از ' + pondTitle(moved.from) + '، ' + dateLabel(moved.day);
     const opNote = <>
-      {queued?.pond === p.id && <AzText variant="footnote" color="text2">برداشت در صف ارسال است.</AzText>}
+      {queued?.pond === p.id && <AzText variant="footnote" color="text2">{queued.kind === 'transfer' ? 'جابه‌جایی در صف ارسال است.' : 'برداشت در صف ارسال است.'}</AzText>}
       {opError?.pond === p.id && <InlineWarning>{opError.text}</InlineWarning>}
     </>;
     const banner = stale && <StaleBanner onBiometry={biometry?.canRecord ? () => setForm({ kind: 'biometry', n: (form?.n ?? 0) + 1 }) : undefined} />;
@@ -164,11 +174,61 @@ export function PondDirectory({
       new Intl.DateTimeFormat('fa-IR', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(
         new Date(p.stockedOn),
       );
+    // ک۱۲-۴: a cycle that a transfer just started shows the transfer's own counts until anything else is recorded.
+    const justMoved = !!moved && !morning && !p.meals && p.mortalities == null && !p.survival && (!p.sample || p.sample.day <= moved.day);
+    if (moved && justMoved && history !== p.id) {
+      const share = moved.share != null ? moved.feedTotalKg * moved.share : null;
+      const at = new Intl.DateTimeFormat('fa-IR', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: context.timeZone }).format(new Date(moved.at));
+      const tiles = (
+        <View style={{ gap: 12 }}>
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <StatTile desk={wide} label="تعداد" value={formatNumber(moved.count)} sub="شمارش جابه‌جایی" />
+            <StatTile desk={wide} label="میانگین وزن" value={moved.avgWeightG != null ? decimal(moved.avgWeightG) : '—'} unit="گرم" sub={'زیست‌سنجی ' + dateLabel(moved.day)} />
+          </View>
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <StatTile desk={wide} label="زی‌توده" value={moved.weightKg != null ? formatNumber(moved.weightKg, { decimals: 1 }).replace(/٫۰$/, '') : '—'} unit="کیلوگرم" sub="وزن جابه‌جایی" />
+            <StatTile desk={wide} label={(moved.fromType === 'nursery' ? 'غذای نرسری' : 'غذای ' + pondTitle(moved.from)) + '، سهم این استخر'} value={share != null ? formatNumber(Math.round(share)) : '—'} unit="کیلو" tag="تخمینی"
+              sub={moved.share != null ? decimal(moved.share * 100) + '٪ از ' + formatNumber(moved.feedTotalKg) + ' کیلو' : undefined} />
+          </View>
+        </View>
+      );
+      const past = (
+        <ListGroup>
+          <ListRow title={'جابه‌جایی از ' + pondTitle(moved.from)} subtitle={[dateLabel(moved.day) + ' ' + at, moved.by].filter(Boolean).join(' | ')}
+            value={formatNumber(moved.count)} chevron={false} />
+          <ListRow title={'ذخیره‌سازی در ' + pondTitle(moved.from)} subtitle={[dateLabel(moved.sourceStockedOn), moved.sourceHatchery].filter(Boolean).join(' | ')}
+            value={moved.sourceCount != null ? formatNumber(moved.sourceCount) + ' کل' : undefined} chevron={false} />
+        </ListGroup>
+      );
+      const facts = [age && age + ' دوره', movedFact, 'ذخیره‌سازی ' + dateLabel(moved.sourceStockedOn)].filter(Boolean).join(' | ');
+      return <>
+        {wide ? (
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 16 }}>
+            <BackButton label="استخرها" onPress={() => open(null)} />
+            <View style={{ flex: 1, gap: 4 }}>
+              <AzText variant="dTitle1" accessibilityRole="header">{pondTitle(p.label)}</AzText>
+              <AzText variant="subhead" color="text2" style={{ fontSize: 14, lineHeight: 24 }}>{facts}</AzText>
+            </View>
+            <Button size="desk" kind="secondary" label="سابقه" onPress={() => setHistory(p.id)} />
+          </View>
+        ) : <>
+          <View style={{ marginHorizontal: -16, marginTop: -2, marginBottom: -8 }}>
+            <TopBar title={pondTitle(p.label)} start={<BackButton label="استخرها" onPress={() => open(null)} />}
+              end={<GlassButton label="سابقه" showLabel onPress={() => setHistory(p.id)} />} />
+          </View>
+          <AzText variant="footnote" color="text2">{facts}</AzText>
+        </>}
+        <SectionHeader title="وضعیت دوره" />
+        {tiles}
+        <SectionHeader title="سابقه" />
+        {past}
+      </>;
+    }
     const compact = !wide && !!p.cycleId && !!biometry && !p.survival && !morning &&
       !p.meals && p.mortalities == null && !!p.sample;
     if (compact && history !== p.id) return <>
       <View style={{ marginHorizontal: -16, marginTop: -2, marginBottom: -8 }}>
-        <TopBar title={'استخر ' + faDigits(p.label)}
+        <TopBar title={pondTitle(p.label)}
           start={<BackButton label="استخرها" onPress={() => open(null)} />}
           end={<GlassButton label="سابقه" showLabel onPress={() => setHistory(p.id)} />} />
       </View>
@@ -196,8 +256,10 @@ export function PondDirectory({
         { label: 'زیست‌سنجی', icon: ScalesIcon, onPress: () => setForm({ kind: 'biometry', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord },
         { label: 'بازماندگی', icon: PercentIcon, onPress: () => setForm({ kind: 'survival', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord },
         { label: 'برداشت', icon: BasketIcon, onPress: () => setForm({ kind: 'harvest', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord },
+        // ک۱۲: a nursery's shrimp move on to other ponds.
+        ...(nursery ? [{ label: 'جابه‌جایی', icon: ArrowsLeftRightIcon, onPress: () => setForm({ kind: 'transfer', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord }] : []),
       ];
-      const facts = [age && age + ' دوره', harvestFact || (stocked && 'ذخیره‌سازی ' + stocked)].filter(Boolean).join(' | ');
+      const facts = [age && age + ' دوره', movedFact, harvestFact || (stocked && 'ذخیره‌سازی ' + stocked)].filter(Boolean).join(' | ');
       const pills = (morning?.oxygen != null || !!recheck) && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <StatusPill tone={critical ? 'crit' : 'neutral'} icon={critical ? undefined : null}
@@ -244,11 +306,14 @@ export function PondDirectory({
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
           <BackButton label="استخرها" onPress={() => open(null)} />
           <View style={{ flex: 1, minWidth: 240, gap: 4 }}>
-            <AzText variant="dTitle1" accessibilityRole="header">{'استخر ' + faDigits(p.label)}</AzText>
+            <AzText variant="dTitle1" accessibilityRole="header">{pondTitle(p.label)}</AzText>
             <AzText variant="subhead" color="text2" style={{ fontSize: 14, lineHeight: 24 }}>{facts}</AzText>
           </View>
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', paddingTop: 4 }}>
-            {actions.filter((a) => !a.disabled && a.onPress).map((a) => (
+            {nursery && biometry?.canRecord && (
+              <Button size="desk" label="جابه‌جایی به استخرهای دیگر" onPress={() => setForm({ kind: 'transfer', n: (form?.n ?? 0) + 1 })} />
+            )}
+            {actions.filter((a) => !a.disabled && a.onPress && a.label !== 'جابه‌جایی').map((a) => (
               // A button alone needs the verb the phone tile gets from its «ثبت تازه» heading.
               <Button key={a.label} size="desk" kind="secondary"
                 label={{ 'تلفات': 'ثبت تلفات', 'بازماندگی': 'ثبت برآورد بازماندگی' }[a.label] ?? a.label} onPress={a.onPress!} />
@@ -273,7 +338,7 @@ export function PondDirectory({
       </>;
       return <>
         <View style={{ marginHorizontal: -16, marginTop: -2, marginBottom: -8 }}>
-          <TopBar title={'استخر ' + faDigits(p.label)}
+          <TopBar title={pondTitle(p.label)}
             start={<BackButton label="استخرها" onPress={() => open(null)} />}
             end={<GlassButton label="سابقه" showLabel onPress={() => setHistory(p.id)} />} />
         </View>
@@ -299,7 +364,7 @@ export function PondDirectory({
       <>
         <BackButton label="استخرها" onPress={() => { if (history === p.id) setHistory(null); else open(null); }} />
         <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header">
-          {'استخر ' + faDigits(p.label)}
+          {pondTitle(p.label)}
         </AzText>
         <AzText variant="subhead" color="text2">
           {p.cycleId
@@ -388,7 +453,7 @@ export function PondDirectory({
             return (
               <ListRow
                 key={p.id}
-                title={'استخر ' + faDigits(p.label)}
+                title={pondTitle(p.label)}
                 subtitle={p.cycleId ? line : 'دوره باز ندارد'}
                 titleEnd={
                   !p.cycleId ? (

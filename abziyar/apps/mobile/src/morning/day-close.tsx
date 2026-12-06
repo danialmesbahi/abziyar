@@ -17,6 +17,7 @@ import { useSession } from '@/auth/session';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { CheckCircleIcon, WarningCircleIcon } from 'phosphor-react-native';
+import { pondTitle } from './model';
 
 export function DayCloseScreen({
   report,
@@ -249,7 +250,7 @@ export function ClosedDay({ report, owner = false }: { report: DayReport; owner?
               key={r.task}
               title={taskLabel(r.task)}
               subtitle={r.missing
-                .map((id) => 'استخر ' + faDigits(report.ponds.find((p) => p.id === id)?.label ?? ''))
+                .map((id) => pondTitle(report.ponds.find((p) => p.id === id)?.label ?? ''))
                 .join('، ')}
               value="ثبت نشد"
             />

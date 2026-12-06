@@ -28,6 +28,7 @@ import { CaretDownIcon, ClockIcon, DotsThreeIcon } from 'phosphor-react-native';
 import {
   emptyForm,
   farmClock,
+  pondTitle,
   inspect,
   measuredAt,
   reading,
@@ -474,13 +475,13 @@ export function PondEntry({
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={'استخر ' + faDigits(pond.label) + '، انتخاب استخر'}
+              accessibilityLabel={pondTitle(pond.label) + '، انتخاب استخر'}
               onPress={choosePond}
               hitSlop={4}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 }}
             >
               <AzText variant="title2" style={{ fontSize: 28, lineHeight: 36 }}>
-                {'استخر ' + faDigits(pond.label)}
+                {pondTitle(pond.label)}
               </AzText>
               <CaretDownIcon size={16} color={ink} />
             </Pressable>
@@ -554,7 +555,7 @@ export function PondEntry({
           title="چرا اندازه‌گیری نشد؟"
           height={form.reason === 'other' ? 440 : undefined}
           cancelLabel="انصراف"
-          subtitle={'استخر ' + faDigits(pond.label)}
+          subtitle={pondTitle(pond.label)}
           onClose={cancelSkip}
         >
           {skipFields}

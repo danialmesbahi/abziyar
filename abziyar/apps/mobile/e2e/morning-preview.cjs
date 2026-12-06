@@ -249,6 +249,17 @@ async function fixture(req, res, url, inventory) {
       ponds: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ id: ids(10 + n), label: String(n), oxygen: t.ponds[n]?.oxygen ?? null, mortality: t.ponds[n]?.mortality ?? null })),
       changes, last: [...t.changes].sort((a, b) => (a.at < b.at ? 1 : -1))[0] ?? null });
   }
+  // م۱۰-۲, م۱۰-۴: the owner adds a pond (sections become ponds «9a» to «9d»).
+  const addPond = /^\/me\/farms\/([^/]+)\/ponds$/.exec(url);
+  if (addPond && req.method === 'POST') {
+    if (addPond[1] !== farm || !inventory.owner) return json(res, 403, {});
+    const labels = body.sections ? [...'abcdefghij'.slice(0, body.sections)].map((x) => body.label + x) : [body.label];
+    const taken = new Set(pondNumbers(inventory).map((n) => extraPond(inventory, n, null).label ?? String(n)));
+    if (labels.some((l) => taken.has(l)) || taken.has(body.label)) return json(res, 409, { code: 'label_taken' });
+    const added = labels.map((label) => ({ n: 101 + inventory.added.length, label, type: body.type, areaM2: Math.round(body.areaM2 / labels.length * 100) / 100, depthM: body.depthM }))
+      .map((p) => (inventory.added.push(p), p));
+    return json(res, 201, { ponds: added.map((p) => ({ id: ids(10 + p.n), label: p.label })) });
+  }
   if (/^\/me\/farms\/[^/]+\/morning(?:\?|$)/.test(url)) {
     const sample = url.split('?')[0] === '/me/farms/' + farm + '/morning';
     const open = (n) => { const c = inventory.cycles.get(n); return c && !c.closedOn ? c : null; };
@@ -273,7 +284,7 @@ async function fixture(req, res, url, inventory) {
       recentMeals: sample ? inventory.meals : [],
       activityCount:sample ? inventory.receipts.size + Array.from(inventory.entries.values()).filter(e=>e.kind==='received').length : 0,
       // What the expert has sent today, so the owner's view shows it.
-      directory: (sample ? [1, 2, 3, 4, 5, 6, 7, 8] : []).map(n => {
+      directory: (sample ? pondNumbers(inventory) : []).map(n => {
         const today = [...inventory.dayRecords.values()].filter(r => r.farmId === farm && r.data.pondId === ids(10 + n) && r.data.localDate === dayAt(Date.now()));
         const water = today.filter(r => r.entity === 'water_readings' && r.data.slot === 'morning').at(-1);
         const feeds = today.filter(r => r.entity === 'feedings'), loss = today.filter(r => r.entity === 'mortalities');
@@ -285,15 +296,17 @@ async function fixture(req, res, url, inventory) {
           stockedOn: open(n) ? open(n).stockedOn ?? dayAt(Date.now() - 44 * 86400000) : null, meals: feeds.length || null,
           feedKg: feeds.length ? feeds.reduce((sum, r) => sum + (r.data.feedKg ?? 0), 0) : null,
           mortalities: loss.length ? loss.reduce((sum, r) => sum + r.data.count, 0) : null,
-          sample: n === 5 && open(n)?.id === ids(25) ? { day: dayAt(Date.now() - 3 * 86400000), weight: 12.4 } : null,
+          sample: n === 5 && open(n)?.id === ids(25) ? { day: dayAt(Date.now() - 3 * 86400000), weight: 12.4 }
+            : n === 71 && open(n) ? { day: dayAt(Date.now()), weight: 0.9 } : null,
+          ...extraPond(inventory, n, open(n)),
           morning: water ? { oxygen: water.data.oxygenMgL ?? null, temp: water.data.tempC ?? null, skipped: water.data.skipReason ?? null,
             actionAt: water.data.aeratorStartedAt ?? null, occurredAt: water.occurredAt, receivedAt: water.receivedAt } : null,
         };
       }),
-      ponds: (sample ? [1, 2, 3, 4, 5, 6, 7, 8] : []).filter((n) => open(n)).map((n) => ({
+      ponds: (sample ? pondNumbers(inventory) : []).filter((n) => open(n)).map((n) => ({
         id: ids(10 + n),
         cycleId: open(n).id,
-        label: String(n),
+        label: extraPond(inventory, n, open(n)).label ?? String(n),
         // v19 ک۲ boards: yesterday morning per pond (۲: ۵٫۶ و ۲۸٫۰، ۶: ۵٫۰ و ۲۸٫۰، the rest ۵٫۲ و ۲۸٫۱).
         previous: { day: dayAt(Date.now() - 86400000), oxygen: { 2: 5.6, 6: 5.0 }[n] ?? 5.2,
           temp: { 2: 28.0, 6: 28.0 }[n] ?? 28.1, oxygenSlot: 'morning', tempSlot: 'morning',
@@ -330,7 +343,13 @@ async function fixture(req, res, url, inventory) {
       if (body.farmId === farm && op.kind === 'create' && op.entity === 'pond_cycles') {
         const n = Number(op.data.pondId.slice(-3)) - 10, c = inventory.cycles.get(n);
         if (c && !c.closedOn) { const r = { opId: op.opId, status: 'rejected', reason: 'cycle_open' }; receipts.set(op.opId, r); return r; }
-        inventory.cycles.set(n, { id: op.recordId, stockedOn: op.data.stockedOn, closedOn: null });
+        inventory.cycles.set(n, { id: op.recordId, stockedOn: op.data.stockedOn, closedOn: null, stockedCount: op.data.stockedCount });
+      }
+      if (body.farmId === farm && op.kind === 'create' && op.entity === 'transfers') {
+        const n = Number(op.data.pondId.slice(-3)) - 10, c = inventory.cycles.get(n);
+        if (!c || c.closedOn || c.id !== op.data.cycleId) { const r = { opId: op.opId, status: 'rejected', reason: 'cycle_closed' }; receipts.set(op.opId, r); return r; }
+        inventory.transfers.push({ ...op.data, at: op.occurredAt });
+        if (op.data.closesSource) c.closedOn = op.data.localDate;
       }
       if (body.farmId === farm && op.kind === 'create' && op.entity === 'harvests') {
         const n = Number(op.data.pondId.slice(-3)) - 10, c = inventory.cycles.get(n);
@@ -382,12 +401,33 @@ function fixedRecords() {
   ].map(([id, r]) => [id, { ...r, version: 1, actor: 'علی رضایی', history: [] }]));
 }
 const deadlineOf = (receivedAt) => new Date(Date.parse(receivedAt) + 48 * 3_600_000).toISOString();
+/** Pond numbers in the sample farm: 1 to 8, the ک۱۲ nursery and four empty sections (PREVIEW_TRANSFER=1), and ponds the owner added. */
+function pondNumbers(inventory) {
+  return [1, 2, 3, 4, 5, 6, 7, 8, ...(process.env.PREVIEW_TRANSFER ? [71, 72, 73, 74, 75] : []), ...inventory.added.map((p) => p.n)];
+}
+function extraPond(inventory, n, cycle) {
+  const added = inventory.added.find((p) => p.n === n);
+  if (added) return { label: added.label, type: added.type, areaM2: added.areaM2, depthM: added.depthM };
+  if (n < 71 || n > 75) return {};
+  const day = (k) => new Date(Date.now() - k * 86400000).toISOString().slice(0, 10);
+  if (n === 71) return { label: 'نرسری 1', type: 'nursery', areaM2: 400, stockedCount: cycle?.stockedCount ?? null, cycleFeedKg: cycle ? 520 : null,
+    meals: cycle ? 2 : null, survival: cycle ? { day: day(2), percent: 90, method: 'cast_net' } : null };
+  const moves = inventory.transfers.filter((t) => cycle && t.toCycleId === cycle.id);
+  const all = inventory.transfers.filter((t) => t.cycleId === ids(91));
+  const sum = (list, k) => list.reduce((s, t) => s + (t[k] ?? 0), 0);
+  return { label: '4' + 'abcd'[n - 72], type: 'lined', areaM2: 2000, stockedCount: cycle?.stockedCount ?? null, cycleFeedKg: cycle ? 0 : null,
+    transferIn: moves.length ? { from: 'نرسری 1', fromType: 'nursery', day: moves[0].localDate, at: moves[0].at, by: 'علی رضایی', count: sum(moves, 'count'),
+      weightKg: sum(moves, 'weightKg'), avgWeightG: moves[0].avgWeightG, sourceStockedOn: day(35), sourceHatchery: 'تکثیر نمونه، بوشهر', sourceCount: 800000,
+      feedTotalKg: 520, share: sum(moves, 'count') / sum(all, 'count') } : null };
+}
 function preview(dist, port) {
   const root = path.resolve(dist);
   const inventory = {
     closures:new Map(), dayRecords:new Map(), fixed: fixedRecords(), reports: [],
     // ک۹: pond 7 has no cycle (its last one closed by a final harvest on 28 مرداد); ک۱۱: pond 6 keeps its own oxygen.
-    cycles: new Map([1, 2, 3, 4, 5, 6, 8].map((n) => [n, { id: ids(20 + n), stockedOn: null, closedOn: null }])), harvests: [],
+    cycles: new Map([...[1, 2, 3, 4, 5, 6, 8].map((n) => [n, { id: ids(20 + n), stockedOn: null, closedOn: null }]),
+      ...(process.env.PREVIEW_TRANSFER ? [[71, { id: ids(91), stockedOn: new Date(Date.now() - 35 * 86400000).toISOString().slice(0, 10), closedOn: null, stockedCount: 800000 }]] : [])]),
+    harvests: [], transfers: [], added: [],
     thresholds: { oxygen: 4, mortality: 40, ponds: { 6: { oxygen: 4.5, mortality: null } },
       changes: [{ pondId: null, field: 'oxygen', by: 'حسین کریمی', at: '2026-10-24T09:30:00+03:30' },
         { pondId: ids(16), field: 'oxygen', by: 'حسین کریمی', at: '2026-10-24T09:32:00+03:30' }] },

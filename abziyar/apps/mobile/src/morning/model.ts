@@ -61,6 +61,11 @@ export type DirectoryPond = {
   lastClosedOn?: string | null;
   /** ک۹-۴: the latest harvest of the open cycle. */
   harvest?: { day: string; kg: number; kind: 'partial' | 'final' } | null;
+  /** ک۱۲: the open cycle's stocked count and its feed so far. */
+  stockedCount?: number | null;
+  cycleFeedKg?: number | null;
+  /** ک۱۲-۴: a cycle that began with a move from a nursery carries the source's facts. */
+  transferIn?: TransferIn | null;
   meals: number | null;
   feedKg?: number | null;
   mortalities: number | null;
@@ -118,6 +123,26 @@ export type Round = {
  * Day of the cycle as the reference counts it: days elapsed since stocking, so a pond stocked
  * on ۶ مهر is «روز ۳۰» on ۶ آبان (v19 review: «مهر ۳۰ روز دارد … ۳۰ روز است»).
  */
+export type TransferIn = {
+  from: string;
+  fromType: DirectoryPond['type'] | null;
+  day: string;
+  at: string;
+  by: string | null;
+  count: number;
+  weightKg: number | null;
+  avgWeightG: number | null;
+  sourceStockedOn: string;
+  sourceHatchery: string | null;
+  sourceCount: number | null;
+  feedTotalKg: number;
+  share: number | null;
+};
+/** A pond's name as people say it: «استخر ۴a» for a numbered pond, the name itself for «نرسری ۱». */
+export function pondTitle(label: string) {
+  const fa = label.replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[+d]!);
+  return /^[0-9۰-۹]/.test(label) ? 'استخر ' + fa : fa;
+}
 export function cycleDay(stockedOn: string, day: string) {
   return Math.round((Date.parse(day) - Date.parse(stockedOn)) / 86_400_000);
 }
