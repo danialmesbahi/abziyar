@@ -1,3 +1,4 @@
+import { SignOutButton } from '@/components/sign-out-button';
 import { Storekeeper } from '@/inventory/storekeeper';
 import { initialView, useWorkspaceNavigation } from '@/morning/use-workspace-navigation';
 import { OwnerHome } from '@/morning/owner-home';
@@ -96,7 +97,7 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
       {me && me.farms.length > 1 && (
         <Button kind="secondary" label="انتخاب مزرعه" onPress={() => choose(null)} />
       )}
-      <Button kind="plain" label="خروج از حساب" onPress={signOut} style={{ alignSelf: 'center' }} />
+      <SignOutButton center onConfirm={signOut} />
     </Screen>
   );
 }

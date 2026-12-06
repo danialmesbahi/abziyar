@@ -1,3 +1,4 @@
+import { SignOutButton } from '@/components/sign-out-button';
 import {
   AzText,
   BackButton,
@@ -371,7 +372,7 @@ export function OwnerHome({
                   <ListRow title="تماس با پشتیبانی" onPress={() => open('support')} />
                   <ListRow title="درباره" value={'نسخه ' + appVersion} onPress={() => open('about')} />
                 </ListGroup>
-                <Button label="خروج از حساب" kind="plain" danger full onPress={signOut} />
+                <SignOutButton danger full onConfirm={signOut} />
               </View>
             </>
           ) : (

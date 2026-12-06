@@ -1,3 +1,4 @@
+import { SignOutButton } from '@/components/sign-out-button';
 import {
   AzText,
   Button,
@@ -86,7 +87,7 @@ export function Storekeeper({
                 <ListRow title={me.user.fullName ?? me.user.mobile} subtitle={'انباردار | ' + farm.name} />
                 <ListRow title="مزرعه" value={farm.name} onPress={chooseFarm} />
               </ListGroup>
-              <Button kind="plain" label="خروج از حساب" onPress={signOut} />
+              <SignOutButton onConfirm={signOut} />
             </>
           )}
         </Screen>

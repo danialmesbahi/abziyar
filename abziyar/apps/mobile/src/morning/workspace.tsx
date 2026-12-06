@@ -1,3 +1,4 @@
+import { SignOutButton } from '@/components/sign-out-button';
 import { CheckIcon, ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from 'phosphor-react-native';
 import {
   AzText,
@@ -203,7 +204,7 @@ export function MorningWorkspace({
             <Button label="تلاش دوباره" onPress={state.reload} />
             <>
         {onBack && <Button kind="plain" label="انتخاب مزرعه" onPress={onBack} />}
-        <Button kind="plain" label="خروج از حساب" onPress={signOut} />
+        <SignOutButton onConfirm={signOut} />
       </>
           </>
         ) : (
@@ -212,7 +213,7 @@ export function MorningWorkspace({
             <AzText color="text2">دریافت برنامه مزرعه بیشتر از معمول طول کشیده است.</AzText>
             <>
         {onBack && <Button kind="plain" label="انتخاب مزرعه" onPress={onBack} />}
-        <Button kind="plain" label="خروج از حساب" onPress={signOut} />
+        <SignOutButton onConfirm={signOut} />
       </>
           </>} />
         )}
