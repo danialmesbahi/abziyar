@@ -23,6 +23,8 @@ export interface TextFieldProps
   desk?: boolean;
   /** Unit after the text, e.g. «تومان». */
   unit?: string;
+  /** Height of a multi-line box when a board sets one (ک۴-۳: 96); 112 otherwise. */
+  multilineHeight?: number;
 }
 
 /** Text field: 48 on phones (17 text, radius 14), 36 on desktop; white control fill, 1px edge, 2px focus ring. */
@@ -40,6 +42,7 @@ export function TextField({
   desk,
   unit,
   multiline,
+  multilineHeight = 112,
   onFocus,
   onBlur,
   ...input
@@ -60,7 +63,7 @@ export function TextField({
     <FieldFrame desk={desk} label={label} labelNote={labelNote} helper={helper} error={error} warning={warning}>
       <View
         style={{
-          minHeight: multiline ? 112 : h,
+          minHeight: multiline ? multilineHeight : h,
           borderRadius: desk ? radius.dField : radius.md,
           backgroundColor: disabled || (readOnly && !confirmedNumber) ? c.fill1 : c.control,
           boxShadow: edge,
@@ -96,7 +99,7 @@ export function TextField({
               paddingVertical: 0,
               textAlign: ltr && !confirmedNumber ? 'left' : 'right',
               writingDirection: ltr ? 'ltr' : 'rtl',
-              minHeight: multiline ? 88 : undefined,
+              minHeight: multiline ? multilineHeight - 24 : undefined,
               textAlignVertical: multiline ? 'top' : 'center',
             },
           ]}

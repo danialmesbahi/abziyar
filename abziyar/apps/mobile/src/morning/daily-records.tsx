@@ -43,6 +43,7 @@ const names: Record<string, string> = {
   feedings: 'وعده',
   mortalities: 'تلفات',
   water_exchanges: 'تعویض آب',
+  pond_notes: 'یادداشت',
   biometries: 'زیست‌سنجی',
   survival_estimates: 'برآورد بازماندگی',
   stock: 'انبار',
@@ -62,6 +63,8 @@ function summary(r: RecordData) {
       return number('count', ' میگو');
     case 'water_exchanges':
       return number('percent', '٪');
+    case 'pond_notes':
+      return String(d.body);
     case 'biometries':
       return number('sampleCount', ' نمونه') + ' | ' + number('avgWeightG', ' گرم');
     case 'survival_estimates':

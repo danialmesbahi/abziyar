@@ -55,10 +55,14 @@ import { MealRound, useMealReceipts } from '@/inventory/meal-round';
 import { Inventory, useWarmInventory } from '@/inventory/inventory';
 import { DailyRecords } from './daily-records';
 import { PageSkeleton } from '@/components/page-skeleton';
-import { AccountMenu, AccountProfile, appVersion, pendingCounts, Support } from './account';
+import { AccountMenu, appVersion, pendingCounts, Support } from './account';
+import { AccountProfile } from './profile';
+import { NotificationSettings, Notifications } from './notifications';
 import { useDayReport } from './use-day-report';
 import { ClosedDay, DayCloseScreen } from './day-close';
 import { PondObservation } from './observation';
+import { PondNote } from './notes';
+import { useSession } from '@/auth/session';
 import type { DayTask } from '@abziyar/sync';
 import { PondDirectory } from './pond-directory';
 import { Thresholds } from './thresholds';
@@ -128,6 +132,7 @@ export function MorningWorkspace({
   const [desktopFocus, focusPond] = useState<string | null>(null);
   const { destination, skipPond, chooser: showPonds, partial: confirmPartial } = view;
   const meals = useMealReceipts(user, farm.id, state.loaded?.context.day);
+  const sendAll = () => { void state.send(); meals.refresh(); dayReport.refresh(); };
   useWarmInventory(user, farm.id);
   const onboarding = useOnboarding(user, farm.id);
   const net = useNet();
@@ -156,7 +161,7 @@ export function MorningWorkspace({
   const wide = width >= 840;
   const medium = !wide && width >= 600;
   // ک۱۱-۱: the threshold page is a sub-page of «بیشتر» without the tab bar, like the board.
-  const showTabs = !wide && (medium || (page === 'today' && view.meal == null && !view.closing && destination !== 'settings'));
+  const showTabs = !wide && (medium || (page === 'today' && view.meal == null && !view.closing && destination !== 'settings' && !['profile', 'notifications', 'notifySettings'].includes(destination)));
   const bottomSpace = showTabs && !medium ? TAB_BAR_SPACE + 16 : 16;
   const home = () => {
     setDestination('today');
@@ -192,6 +197,8 @@ export function MorningWorkspace({
   const [queued, setQueued] = useState(0);
   const [offlineAt, setOfflineAt] = useState<string | null>(null);
   const [recheckPond, setRecheckPond] = useState<string | null>(null);
+  const [noteSaves, setNoteSaves] = useState(0);
+  const { authed } = useSession();
   useEffect(() => setOfflineAt((v) => (state.connected ? null : v ?? new Date().toISOString())), [state.connected]);
   useEffect(() => {
     if (state.connected) return;
@@ -643,13 +650,13 @@ export function MorningWorkspace({
             maxWidth={wide ? undefined : 560}
             contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: wide ? 26 : 2 }}
           >
-            {!wide && !recordOpen && destination !== 'account' && destination !== 'ponds' && destination !== 'stock' && destination !== 'settings' && destination !== 'sync' && (
+            {!wide && !recordOpen && !['account', 'profile', 'notifications', 'notifySettings'].includes(destination) && destination !== 'ponds' && destination !== 'stock' && destination !== 'settings' && destination !== 'sync' && (
               <BackButton label="بیشتر" onPress={() => openDestination('account')} />
             )}
             {destination === 'stock' ? <Inventory farm={farm} user={user} wide={wide}/> : destination === 'ponds' ? (
-              <PondDirectory biometry={{user,farm:farm.id,canRecord:!closed && !!dayReport.report,enqueue:dayReport.enqueue}} observe={closed || !dayReport.report ? undefined : (kind,pond)=>patch({observation:{kind,pond}})} recheck={closed || view.day ? undefined : setRecheckPond} context={context} round={round} wide={wide} selected={view.directoryPond}
+              <PondDirectory notes={{authed,user,farm:farm.id,refresh:noteSaves}} biometry={{user,farm:farm.id,canRecord:!closed && !!dayReport.report,enqueue:dayReport.enqueue}} observe={closed || !dayReport.report ? undefined : (kind,pond)=>patch({observation:{kind,pond}})} recheck={closed || view.day ? undefined : setRecheckPond} context={context} round={round} wide={wide} selected={view.directoryPond}
                 open={(directoryPond) => patch({ directoryPond })} reload={state.reload} />
-            ) : (destination === 'records' && recordOpen) || destination === 'settings' || (destination === 'sync' && !wide) ? null : (
+            ) : (destination === 'records' && recordOpen) || destination === 'settings' || ['profile', 'notifications', 'notifySettings'].includes(destination) || (destination === 'sync' && !wide) ? null : (
             // Phone: final UI .p-large (title, 2 to the grey line, 10 + 8 to the content); desktop keeps the 16 gap.
             <View style={{ gap: wide ? 16 : 2, marginBottom: wide ? 0 : 2 }}>
             <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header" style={wide ? undefined : { letterSpacing: -0.2 }}>
@@ -665,11 +672,7 @@ export function MorningWorkspace({
             {destination === 'sync' && (
               <SyncStatusPage user={user} farm={farm.id} context={context} wide={wide} label={pondLabel} revision={meals.finished.length}
                 back={() => openDestination('account')}
-                sendNow={() => {
-                  void state.send();
-                  meals.refresh();
-                  dayReport.refresh();
-                }}
+                sendNow={sendAll}
                 fix={(item) => {
                   const o = item.open;
                   if (!o) return;
@@ -701,8 +704,14 @@ export function MorningWorkspace({
               </Card>
             )}
             {destination === 'account' && <AccountMenu person={person} role={farm.role} farm={farm} user={user}
-              context={context} open={openDestination} chooseFarm={onBack} signOut={signOut}/>}
-            {destination === 'profile' && <AccountProfile/>}
+              context={context} open={openDestination} chooseFarm={onBack} signOut={signOut} sendAll={sendAll}/>}
+            {destination === 'profile' && <AccountProfile wide={wide} back={() => openDestination('account')} signOut={signOut} sendAll={sendAll}
+              user={user} farm={farm.id} day={context.day}/>}
+            {(destination === 'notifications' || (wide && destination === 'notifySettings')) && (
+              <Notifications wide={wide} back={() => openDestination('account')} settings={() => openDestination('notifySettings')}
+                open={(i) => openDestination(i.kind === 'alert' ? 'alerts' : 'today')} />
+            )}
+            {destination === 'notifySettings' && <NotificationSettings wide={wide} owner={farm.role === 'owner'} back={() => openDestination('notifications')} />}
             {destination === 'support' && <Support/>}
             {destination === 'about' && <ListGroup><ListRow title="آبزیار" value={'نسخه '+appVersion}/></ListGroup>}
             {destination === 'pondOrder' && <ListGroup>{(context.directory??ponds).map((p,i)=><ListRow key={p.id}
@@ -1290,7 +1299,8 @@ export function MorningWorkspace({
           onClose={() => setRecheckPond(null)}
         />
       )}
-      {view.observation && observation && dayReport.report && !closed && <PondObservation key={view.observation.kind+observation.id} kind={view.observation.kind} pond={observation} report={dayReport.report} onSave={dayReport.enqueue} onClose={()=>patch({observation:null})}/>}
+      {view.observation?.kind === 'note' && observation && dayReport.report && !closed && <PondNote key={'note'+observation.id} pond={observation} user={user} farm={farm.id} day={dayReport.report.day} timeZone={dayReport.report.timeZone} onSave={dayReport.enqueue} onClose={()=>{patch({observation:null});setNoteSaves(n=>n+1);}}/>}
+      {view.observation && view.observation.kind !== 'note' && observation && dayReport.report && !closed && <PondObservation key={view.observation.kind+observation.id} kind={view.observation.kind} pond={observation} report={dayReport.report} onSave={dayReport.enqueue} onClose={()=>patch({observation:null})}/>}
       {desktopAlert}
     </View>
     </Reveal>

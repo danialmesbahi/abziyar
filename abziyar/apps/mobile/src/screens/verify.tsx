@@ -11,8 +11,16 @@ import { OtpInput } from '@/components/otp-input';
 import { api, ApiError, errorMessage } from '@/utils/api';
 
 /** «وب» or the phone's model («iPhone 13»), which ک۸-۴ «گوشی شما» and the devices list show. */
+/** On the web: «وب: Chrome روی مک», so the devices list (ع۱-۱, ع۱-۴) names the browser and its kind. */
+export function webDeviceLabel() {
+  const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
+  const browser = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+  const os = /iPhone|iPad/.test(ua) ? 'آیفون' : /Android/.test(ua) ? 'اندروید' : /Mac OS X/.test(ua) ? 'مک' : /Windows/.test(ua) ? 'ویندوز' : /Linux/.test(ua) ? 'لینوکس' : '';
+  return browser ? 'وب: ' + browser + (os ? ' روی ' + os : '') : 'وب';
+}
+
 function deviceLabel() {
-  if (Platform.OS === 'web') return 'وب';
+  if (Platform.OS === 'web') return webDeviceLabel();
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     return (require('expo-device') as typeof import('expo-device')).modelName ?? undefined;

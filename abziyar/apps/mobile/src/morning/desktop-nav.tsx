@@ -1,4 +1,5 @@
-import { AzText, Glass, type AzIcon, useAz } from '@abziyar/ui';
+import { AzText, CountBadge, faDigits, Glass, type AzIcon, useAz } from '@abziyar/ui';
+import { useInbox } from './notifications';
 import {
   BellIcon,
   BrainIcon,
@@ -32,6 +33,7 @@ export type Destination =
   | 'guide'
   | 'account'
   | 'alerts'
+  | 'notifications' | 'notifySettings'
   | 'review';
 export const destinationTitle = {
   today: 'امروز',
@@ -45,6 +47,8 @@ export const destinationTitle = {
   profile:'حساب من',support:'تماس با پشتیبانی',about:'درباره',pondOrder:'ترتیب استخرها',
   account: 'حساب کاربری',
   alerts: 'اعلان‌ها',
+  notifications: 'اعلان‌ها',
+  notifySettings: 'تنظیم اعلان‌ها',
   review: 'در انتظار بررسی',
 };
 // Web only: the hover tint fades in instead of snapping (react-native-web passes these through to CSS).
@@ -66,6 +70,7 @@ export function DesktopNav({
   owner?: boolean;
 }) {
   const { c, isNight } = useAz();
+  const unread = useInbox().inbox?.unread ?? 0;
   function item(label: string, Icon: AzIcon, d?: Destination) {
     const on = active === d;
     return (
@@ -197,8 +202,8 @@ export function DesktopNav({
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="اعلان‌ها"
-          onPress={() => open('alerts')}
+          accessibilityLabel={unread ? 'اعلان‌ها، ' + faDigits(unread) + ' خوانده‌نشده' : 'اعلان‌ها'}
+          onPress={() => open('notifications')}
           style={({ hovered, pressed }: { hovered?: boolean; pressed?: boolean }) => ({
             ...hoverFade,
             width: 44,
@@ -210,6 +215,7 @@ export function DesktopNav({
           })}
         >
           <BellIcon size={22} color={c.text2} />
+          {!!unread && <CountBadge count={unread} style={{ position: 'absolute', top: 4, right: 4 }} />}
         </Pressable>
       </View>
     </Glass>

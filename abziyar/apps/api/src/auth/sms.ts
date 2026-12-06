@@ -5,6 +5,8 @@ export interface SmsSender {
   sendLoginCode(mobileE164: string, code: string): Promise<void>;
   /** Board ک۱-۱: the farm, the role and the number to sign in with; no code (that is asked in the app). */
   sendInvite(mobileE164: string, farm: string, role: string): Promise<void>;
+  /** Board ع۱-۲: tells the old number that sign-in moved to a new one. */
+  sendMobileChanged(oldMobileE164: string, newMobileE164: string): Promise<void>;
 }
 export const SMS = Symbol('SMS');
 
@@ -23,6 +25,12 @@ export class DevSmsSender implements SmsSender {
     this.invites.push({ mobile, farm, role });
     this.log.log(`invite for ${mobile}: ${farm}, ${role}`);
   }
+
+  readonly mobileChanges: { old: string; next: string }[] = [];
+  async sendMobileChanged(old: string, next: string): Promise<void> {
+    this.mobileChanges.push({ old, next });
+    this.log.log(`sign-in moved from ${old} to ${next}`);
+  }
 }
 
 /**
@@ -35,6 +43,8 @@ export class KavenegarSmsSender implements SmsSender {
     private readonly apiKey: string,
     private readonly template: string,
     private readonly inviteTemplate: string,
+    /** ع۱-۲ notice to the old number; its text needs the company's approval, so it may not exist yet. */
+    private readonly mobileChangeTemplate?: string,
   ) {}
 
   async sendLoginCode(mobile: string, code: string): Promise<void> {
@@ -46,6 +56,14 @@ export class KavenegarSmsSender implements SmsSender {
   async sendInvite(mobile: string, farm: string, role: string): Promise<void> {
     const receptor = mobile.replace(/^\+98/, '0');
     await this.lookup({ receptor, token: receptor, token10: farm, token20: role, template: this.inviteTemplate });
+  }
+
+  async sendMobileChanged(old: string, next: string): Promise<void> {
+    if (!this.mobileChangeTemplate) {
+      new Logger('Kavenegar').warn('no template for the mobile-change notice; nothing sent');
+      return;
+    }
+    await this.lookup({ receptor: old.replace(/^\+98/, '0'), token: next.replace(/^\+98/, '0'), template: this.mobileChangeTemplate });
   }
 
   private async lookup(params: Record<string, string>) {

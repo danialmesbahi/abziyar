@@ -51,11 +51,60 @@ async function fixture(req, res, url, inventory) {
     return body.code === '24680' ? json(res, 200, tokens) : json(res, 400, { code: 'otp_wrong' });
   if (url === '/auth/refresh') return json(res, 200, tokens);
   if (url === '/auth/logout') return json(res, 200, {});
-  if (url === '/auth/devices') return json(res,200,[{id:ids(41),label:'وب',current:true,createdAt:new Date().toISOString(),lastSeenAt:null}]);
+  // Boards ع۱-۱, ع۱-۴: this browser, the expert's phone and an old browser session.
+  if (url === '/auth/devices') {
+    const now = Date.now(), at = (ms) => new Date(now - ms).toISOString();
+    inventory.devices ??= [
+      { id: ids(41), label: 'وب: Chrome روی مک', current: true, createdAt: at(864e5 * 30), lastSeenAt: at(60_000) },
+      { id: ids(42), label: 'Galaxy A14', current: false, createdAt: at(864e5 * 40), lastSeenAt: at(864e5 + 3_600_000) },
+      { id: ids(43), label: 'وب: Safari روی آیفون', current: false, createdAt: at(864e5 * 60), lastSeenAt: at(864e5 * 6) },
+    ];
+    return json(res, 200, inventory.devices);
+  }
+  const revoke = /^\/auth\/devices\/([^/]+)\/revoke$/.exec(url);
+  if (revoke) { inventory.devices = (inventory.devices ?? []).filter((d) => d.id !== revoke[1]); res.writeHead(204); return res.end(); }
+  if (url === '/auth/devices/revoke-others') { inventory.devices = (inventory.devices ?? []).filter((d) => d.current); res.writeHead(204); return res.end(); }
+  // Boards ع۲-۱ to ع۲-۳: the sample inbox of the boards, with read marks and settings kept per role.
+  if (url.startsWith('/me/notification')) {
+    const who = inventory.owner ? 'owner' : 'expert';
+    const st = ((inventory.notices ??= {})[who] ??= { readBefore: 0, readIds: [], prefs: {} });
+    if (url === '/me/notification-settings') {
+      if (req.method === 'PUT') st.prefs = { ...st.prefs, ...body };
+      return json(res, 200, st.prefs);
+    }
+    if (url === '/me/notifications/read') {
+      if (body.ids) st.readIds.push(...body.ids); else { st.readBefore = Date.now(); st.readIds = []; }
+      res.writeHead(204); return res.end();
+    }
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const at = (dayOffset, h, m) => new Date(today.getTime() - dayOffset * 864e5 + (h * 60 + m) * 60_000).toISOString();
+    const base = (id, kind, t, detail) => ({ id, kind, farmId: farm, farmName: 'مزرعه نمونه', at: t, receivedAt: t, detail });
+    const items = (inventory.owner ? [
+      base('alert:6', 'alert', at(0, 6, 20), { pond: '6', oxygen: 3.4, threshold: 4.5, actionAt: at(0, 6, 24), last: null, by: 'علی رضایی' }),
+      base('day:1', 'day', at(1, 21, 31), { day: '', by: 'علی رضایی', missing: [{ task: 'evening', ponds: ['8'] }, { task: 'meal-4', ponds: ['5', '6'] }] }),
+      base('report:1', 'report', at(1, 11, 26), { by: 'علی رضایی', entity: 'mortalities', pond: '3', resolution: null }),
+      base('alert:3', 'alert', at(1, 6, 15), { pond: '3', oxygen: 2.8, threshold: 4, actionAt: at(1, 6, 18), last: { at: at(1, 6, 48), oxygen: 3.6 }, by: 'علی رضایی' }),
+      base('day:2', 'day', at(2, 21, 45), { day: '', by: 'علی رضایی', missing: [] }),
+    ] : [
+      base('alert:5', 'alert', at(0, 5, 50), { pond: '5', oxygen: 3.1, threshold: 4, actionAt: at(0, 5, 53), last: null, by: 'رضا احمدی' }),
+    ]).map((i) => ({ ...i, read: Date.parse(i.receivedAt) <= st.readBefore || st.readIds.includes(i.id) || (i.id !== 'alert:6' && i.id !== 'alert:5' && !st.touched) }));
+    return json(res, 200, { items, unread: items.filter((i) => !i.read).length, prefs: st.prefs });
+  }
+  if (url === '/me/profile') { inventory[inventory.owner ? 'ownerName' : 'fullName'] = String(body.fullName ?? '').trim(); return json(res, 200, { fullName: inventory.fullName }); }
+  if (url === '/auth/mobile/request') {
+    if (/0000000[12]$/.test(String(body.mobile ?? '').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, ''))) return json(res, 409, { code: 'mobile_taken' });
+    inventory.newMobile = '+98' + String(body.mobile ?? '').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, '').replace(/^0/, '');
+    return json(res, 200, { challengeId: 'mobile', resendIn: 45 });
+  }
+  if (url === '/auth/mobile/verify') {
+    if (body.code !== '24680') return json(res, 400, { code: 'otp_wrong' });
+    inventory.mobile = inventory.newMobile;
+    return json(res, 200, { mobile: inventory.mobile });
+  }
   if (url === '/me' && inventory.owner)
     return json(res, 200, {
-      user: { id: user, mobile: '+989120000002', fullName: 'حسین کریمی' },
-      farms: [{ id: farm, name: 'مزرعه نمونه', pondCount: 8, role: 'owner' }],
+      user: { id: user, mobile: '+989120000002', fullName: inventory.ownerName || 'حسین کریمی' },
+      farms: [{ id: farm, name: 'مزرعه نمونه', pondCount: 8, role: 'owner', joinedAt: '2025-02-10T08:00:00Z' }],
     });
   if (url === '/me/farms/' + farm + '/staff' && req.method === 'POST') {
     if (inventory.invited.some((m) => m.mobile === body.mobile && !m.revokedAt)) return json(res, 409, { code: 'already_member' });
@@ -92,9 +141,9 @@ async function fixture(req, res, url, inventory) {
     return json(res, 200, [...inventory.alerts.values()].sort((a, b) => (a.occurredAt < b.occurredAt ? 1 : -1)));
   if (url === '/me')
     return json(res, 200, {
-      user: { id: user, mobile: '+989120000001', fullName: 'علی رضایی' },
+      user: { id: user, mobile: inventory.mobile ?? '+989120000001', fullName: inventory.fullName || 'علی رضایی' },
       farms: [
-        { id: farm, name: 'مزرعه نمونه', pondCount: 8, role: 'farm_expert' },
+        { id: farm, name: 'مزرعه نمونه', pondCount: 8, role: 'farm_expert', joinedAt: '2026-03-21T08:00:00Z', invitedBy: 'حسین کریمی' },
         { id: second, name: 'مزرعه دوم', pondCount: 4, role: 'farm_expert' },
       ],
     });
@@ -337,6 +386,20 @@ async function fixture(req, res, url, inventory) {
       resolvedAt: old?.resolvedAt ?? body.resolvedAt ?? null });
     return json(res, 200, { id: notice[2], receivedAt });
   }
+  // ک۴-۳: a pond's notes and their photos.
+  inventory.notes ??= new Map(); inventory.photos ??= new Map();
+  const noteList = /^\/me\/farms\/([^/]+)\/ponds\/([^/]+)\/notes$/.exec(url);
+  if (noteList && noteList[1] === farm)
+    return json(res, 200, { notes: [...inventory.notes.values()].filter((n) => n.pondId === noteList[2]).sort((a, b) => b.at.localeCompare(a.at)) });
+  const photoPut = /^\/me\/farms\/([^/]+)\/notes\/([^/]+)\/photos\/([^/]+)$/.exec(url);
+  if (photoPut && req.method === 'PUT') {
+    const note = inventory.notes.get(photoPut[2]);
+    if (!note) return json(res, 409, { reason: 'note_pending' });
+    if (!inventory.photos.has(photoPut[3])) { inventory.photos.set(photoPut[3], { mime: body.mime, data: body.data }); note.photos.push(photoPut[3]); }
+    res.writeHead(204); return res.end();
+  }
+  const photoGet = /^\/me\/farms\/([^/]+)\/photos\/([^/]+)$/.exec(url);
+  if (photoGet) return inventory.photos.has(photoGet[2]) ? json(res, 200, inventory.photos.get(photoGet[2])) : json(res, 404, {});
   if (url === '/sync/push') {
     // ک۸-۳: PREVIEW_OUTDATED=1 refuses every push the way the server refuses an old app.
     if (process.env.PREVIEW_OUTDATED) return json(res, 426, { code: 'update_required', protocol: 2 });
@@ -361,6 +424,9 @@ async function fixture(req, res, url, inventory) {
         inventory.harvests.push(op.data);
         if (op.data.kind === 'final') c.closedOn = op.data.localDate;
       }
+      if (body.farmId === farm && op.kind === 'create' && op.entity === 'pond_notes')
+        inventory.notes.set(op.recordId, { id: op.recordId, pondId: op.data.pondId, body: op.data.body, at: op.occurredAt,
+          receivedAt: new Date().toISOString(), actor: 'علی رضایی', mine: true, day: op.data.localDate, photos: [] });
       if (body.farmId === farm && op.entity === 'feedings' && op.kind === 'create') {
         const data = op.data;
         const item = inventory.items.find(i => i.id === data.feedItemId);

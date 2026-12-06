@@ -1,4 +1,6 @@
 import {
+  BadRequestException,
+  Body,
   Controller,
   ForbiddenException,
   Get,
@@ -6,6 +8,7 @@ import {
   Param,
   Query,
   ParseUUIDPipe,
+  Post,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -22,6 +25,7 @@ import {
   ponds,
   waterReadings,
   waterExchanges,
+  pondNotes,
   users,
   sessions,
   withUser,
@@ -47,6 +51,7 @@ export class MeController {
         {table:feedings,kind:'feedings',values:sql`jsonb_build_object('meal',meal,'feedKg',feed_kg,'skipReason',skip_reason)`},
         {table:mortalities,kind:'mortalities',values:sql`jsonb_build_object('count',count)`},
         {table:waterExchanges,kind:'water_exchanges',values:sql`jsonb_build_object('percent',percent)`},
+        {table:pondNotes,kind:'pond_notes',values:sql`jsonb_build_object('body',body)`},
         {table:biometries,kind:'biometries',values:sql`jsonb_build_object('sampleCount',sample_count,'avgWeightG',avg_weight_g)`},
         {table:survivalEstimates,kind:'survival_estimates',values:sql`jsonb_build_object('survivalPct',survival_pct,'method',method)`},
       ];
@@ -313,7 +318,7 @@ export class MeController {
         .where(and(eq(syncOps.farmId, farmId), eq(syncOps.userId, auth.userId)));
       // ک۸-۴ «گوشی شما»: this person's most recently seen phone (a web sign-in is labelled «وب») and its last push.
       const [phone] = await tx.select({ label: sessions.deviceLabel, sentAt: sessions.queuedAt }).from(sessions)
-        .where(and(eq(sessions.userId, auth.userId), isNull(sessions.revokedAt), sql`coalesce(${sessions.deviceLabel}, '') <> 'وب'`))
+        .where(and(eq(sessions.userId, auth.userId), isNull(sessions.revokedAt), sql`coalesce(${sessions.deviceLabel}, '') not like 'وب%'`))
         .orderBy(sql`${sessions.lastSeenAt} desc nulls last`).limit(1);
       return {
         ...context,
@@ -421,6 +426,9 @@ export class MeController {
           role: memberships.role,
           hasStorekeeperRole: memberships.hasStorekeeperRole,
           joinedAt: memberships.createdAt,
+          // ع۱-۱: roles are given by the farm's owner only (م۵), so the owner is who invited.
+          invitedBy: sql<string | null>`case when ${memberships.role} = 'owner' then null else (select u.full_name from memberships o
+            join users u on u.id = o.user_id where o.farm_id = ${farms.id} and o.role = 'owner' and o.revoked_at is null limit 1) end`,
           pondCount: tx.$count(ponds, eq(ponds.farmId, farms.id)),
         })
         .from(memberships)
@@ -428,6 +436,17 @@ export class MeController {
         .where(and(eq(memberships.userId, auth.userId), isNull(memberships.revokedAt)))
         .orderBy(farms.name);
       return { user, farms: farmRows };
+    });
+  }
+
+  /** ع۱-۱ and ع۱-۴: the person changes their own name; nobody else does. */
+  @Post('profile')
+  profile(@Auth() auth: AccessClaims, @Body() body: { fullName?: unknown }) {
+    const name = typeof body?.fullName === 'string' ? body.fullName.trim().replace(/\s+/g, ' ') : '';
+    if (name.length < 2 || name.length > 80) throw new BadRequestException({ code: 'invalid_name' });
+    return withUser(this.db, auth.userId, async (tx) => {
+      await tx.update(users).set({ fullName: name }).where(eq(users.id, auth.userId));
+      return { fullName: name };
     });
   }
 }

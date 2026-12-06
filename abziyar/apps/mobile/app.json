@@ -48,6 +48,7 @@
       ],
       ["expo-localization", { "forcesRTL": true }],
       "expo-secure-store",
+      ["expo-image-picker", { "cameraPermission": "آبزیار برای عکس یادداشت استخر به دوربین دسترسی می‌خواهد.", "photosPermission": "آبزیار برای پیوست عکس به یادداشت استخر به عکس‌ها دسترسی می‌خواهد.", "microphonePermission": false }],
       "expo-font",
       "expo-sqlite"
     ],

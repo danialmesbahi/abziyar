@@ -91,6 +91,7 @@ export const createData = {
     .strict().refine(d => !d.skipReason || (d.feedKg === 0 && !d.feedItemId)),
   mortalities: z.object({ ...pondDay, ...mortalityFields }).strict(),
   water_exchanges: z.object({ ...pondDay, percent: z.number().min(0).max(100) }).strict(),
+  pond_notes: z.object({ ...pondDay, body: z.string().trim().min(1).max(1000) }).strict(),
   biometries: z.object({ ...pondDay, ...biometryFields }).strict(),
   survival_estimates: z.object({ ...pondDay, ...survivalFields }).strict(),
   harvests: z
@@ -110,6 +111,7 @@ export const updateData = {
   feedings: z.object(feedingFields).partial().strict(),
   mortalities: z.object(mortalityFields).partial().strict(),
   water_exchanges: z.object({percent:z.number().min(0).max(100)}).partial().strict(),
+  pond_notes: z.object({ body: z.string().trim().min(1).max(1000) }).partial().strict(),
   biometries: z.object(biometryFields).partial().strict(),
   survival_estimates: z.object(survivalFields).partial().strict(),
   harvests: z.object(harvestFields).partial().strict(),

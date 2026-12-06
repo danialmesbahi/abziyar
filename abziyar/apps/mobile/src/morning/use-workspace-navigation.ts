@@ -9,7 +9,7 @@ export const initialView = {
   destination: 'today' as Destination,
   meal: null as number | null,
   closing: false,
-  observation: null as { kind:'mortality'|'exchange'; pond:string } | null,
+  observation: null as { kind:'mortality'|'exchange'|'note'; pond:string } | null,
   taskPond: null as string | null,
   directoryPond: null as string | null,
   page: 'today' as 'today' | 'entry' | 'review',

@@ -22,6 +22,8 @@ import { needsReceipt } from './delivery';
 import type { Context, Round } from './model';
 import type { Destination } from './desktop-nav';
 import { NotifyReminder } from './onboarding';
+import { SignOutDialog } from './profile';
+import { useInbox } from './notifications';
 
 export const appVersion = faDigits(Constants.expoConfig?.version ?? '').replaceAll('.', '٫');
 const dayLabel = (s: string) =>
@@ -107,6 +109,7 @@ export function AccountMenu({
   open,
   chooseFarm,
   signOut,
+  sendAll,
 }: {
   person: string;
   role: Me['farms'][number]['role'];
@@ -116,11 +119,13 @@ export function AccountMenu({
   open: (d: Destination) => void;
   chooseFarm?: () => void;
   signOut: () => void;
+  sendAll?: () => void;
 }) {
   const s = useSession();
   const mobile = s.status === 'signedIn' && s.me ? formatIranMobile(s.me.user.mobile) : '';
   const [pending, setPending] = useState<{ total: number; today: number } | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const unread = useInbox().inbox?.unread ?? 0;
   useEffect(() => {
     let active = true;
     const update = () =>
@@ -164,6 +169,7 @@ export function AccountMenu({
           value={pending ? (pending.total ? faDigits(pending.total) + ' در صف' : 'صف خالی است') : undefined}
           onPress={() => open('sync')}
         />
+        <ListRow title="اعلان‌ها" value={unread ? faDigits(unread) + ' تازه' : undefined} onPress={() => open('notifications')} />
       </ListGroup>
       <ListGroup>
         <ListRow title="مزرعه" value={farm.name} onPress={chooseFarm} />
@@ -176,126 +182,8 @@ export function AccountMenu({
         <ListRow title="درباره" value={'نسخه ' + appVersion} onPress={() => open('about')} />
       </ListGroup>
       <SignOutAction danger onPress={() => setConfirm(true)} />
-      <AlertDialog
-        visible={confirm}
-        title={pending?.total ? faDigits(pending.total) + ' ثبت هنوز ارسال نشده' : 'خروج از حساب؟'}
-        // Board ع۱-۳ copy. Its «اول ارسال کن، بعد خروج» needs a send-everything step that does not exist yet (open item).
-        message={
-          pending?.total
-            ? 'اگر حالا خارج شوید، این ' + faDigits(pending.total) +
-              ' ثبت روی همین گوشی می‌مانند و تا شما دوباره با همین حساب وارد نشوید، به صاحب مزرعه نمی‌رسند.'
-            : undefined
-        }
-        onDismiss={() => setConfirm(false)}
-        actions={[
-          {
-            label: pending?.total ? 'خروج، ' + faDigits(pending.total) + ' ثبت روی گوشی می‌ماند' : 'خروج از حساب',
-            // ع۱-۳ draws the queue-keeping exit as a plain capsule.
-            style: pending?.total ? 'default' : 'destructive',
-            onPress: signOut,
-          },
-          { label: 'ماندن در حساب', style: 'default', onPress: () => setConfirm(false) },
-        ]}
-      />
-    </View>
-  );
-}
-
-export function AccountProfile() {
-  const s = useSession();
-  const { authed } = s;
-  const me = s.status === 'signedIn' ? s.me : null;
-  const [devices, setDevices] = useState<Device[] | null>(null);
-  const [error, setError] = useState('');
-  const [target, setTarget] = useState<Device | null>(null);
-  const [version, reload] = useState(0);
-  useEffect(() => {
-    let active = true;
-    void authed<Device[]>('/auth/devices')
-      .then((d) => {
-        if (active) {
-          setDevices(d);
-          setError('');
-        }
-      })
-      .catch(() => {
-        if (active) setError('فهرست دستگاه‌ها دریافت نشد.');
-      });
-    return () => {
-      active = false;
-    };
-  }, [authed, version]);
-  if (!me) return null;
-  const name = me.user.fullName || formatIranMobile(me.user.mobile);
-  const roleNames = [...new Set(me.farms.flatMap(farmRoleNames))].join('، ');
-  return (
-    <View style={{ gap: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-        <Avatar large />
-        <View>
-          <AzText variant="title2">{name}</AzText>
-          <AzText variant="footnote" color="text2">
-            {roleNames}
-          </AzText>
-        </View>
-      </View>
-      <ListGroup>
-        <ListRow title="نام" value={name} />
-        <ListRow title="شماره موبایل" value={'⁦' + formatIranMobile(me.user.mobile) + '⁩'} />
-      </ListGroup>
-      <SectionHeader title="نقش‌ها" />
-      <ListGroup>
-        {me.farms.map((f) => (
-          <ListRow
-            key={f.id}
-            title={farmRoleNames(f).join('، ')}
-            subtitle={f.name + (f.joinedAt ? ' | از ' + dayLabel(f.joinedAt) : '')}
-          />
-        ))}
-      </ListGroup>
-      <SectionHeader title="دستگاه‌هایی که با این حساب وارد شده‌اند" />
-      {!!error && (
-        <>
-          <InlineWarning>{error}</InlineWarning>
-          <Button label="دوباره" kind="plain" onPress={() => reload((n) => n + 1)} />
-        </>
-      )}
-      {devices && (
-        <ListGroup>
-          {devices.map((d) => (
-            <ListRow
-              key={d.id}
-              title={d.current ? (Platform.OS === 'web' ? 'همین مرورگر' : 'این گوشی') : d.label || 'دستگاه'}
-              subtitle={[d.current ? d.label : null, dayLabel(d.lastSeenAt ?? d.createdAt)]
-                .filter(Boolean)
-                .join(' | ')}
-              value={d.current ? undefined : 'خروج'}
-              onPress={d.current ? undefined : () => setTarget(d)}
-            />
-          ))}
-        </ListGroup>
-      )}
-      <AlertDialog
-        visible={!!target}
-        title="خروج این دستگاه از حساب؟"
-        onDismiss={() => setTarget(null)}
-        actions={[
-          { label: 'انصراف', style: 'default', onPress: () => setTarget(null) },
-          {
-            label: 'خروج این دستگاه',
-            style: 'destructive',
-            onPress: () => {
-              if (!target) return;
-              const id = target.id;
-              setTarget(null);
-              void s
-                .authed('/auth/devices/' + id + '/revoke', { method: 'POST' })
-                .then(() => reload((n) => n + 1))
-                .catch(() => setError('خروج این دستگاه انجام نشد.'));
-            },
-          },
-        ]}
-      />
+      <SignOutDialog visible={confirm} onClose={() => setConfirm(false)} user={user} farm={farm.id} day={context.day}
+        signOut={signOut} sendAll={sendAll} />
     </View>
   );
 }

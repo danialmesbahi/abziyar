@@ -5,6 +5,7 @@ import { useSession } from '@/auth/session';
 import { ApiError } from '@/utils/api';
 import { keys, read, write } from './storage';
 import { queuedAfter } from './account';
+import { sendNotePhotos } from './notes';
 import type { Round } from './model';
 
 type LocalOp={op:SyncOp; result?:OpResult};
@@ -59,6 +60,9 @@ export function useDayReport(user:string,farm:string,day?:string) {
             if(result)await write(key,{...r,result});
           } catch { break; }
         }
+        // ک۴-۳: photos follow their notes once the server has them.
+        await sendNotePhotos(user,farm,authed).catch(()=>{});
+        if(!alive)return;
         // A closure is durable before transmission and can be delivered after midnight.
         for(const key of await keys(scope+'close:')) {
           const close=await read<PendingClose&{received?:boolean}>(key);if(!alive)return;if(!close||close.received)continue;

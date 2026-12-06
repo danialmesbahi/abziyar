@@ -49,6 +49,7 @@ const reasonOf = (r: OpResult) => (r.status === 'rejected' ? reasons[r.reason] ?
 const entityName: Partial<Record<Entity, string>> = {
   mortalities: 'تلفات',
   water_exchanges: 'تعویض آب',
+  pond_notes: 'یادداشت',
   biometries: 'نمونه‌برداری',
   survival_estimates: 'برآورد بازماندگی',
   harvests: 'برداشت',

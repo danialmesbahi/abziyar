@@ -33,7 +33,9 @@ import type { DayTask } from '@abziyar/sync';
 import { DesktopNav, destinationTitle, type Destination } from './desktop-nav';
 import { pondTitle, type Context, type DirectoryPond } from './model';
 import { OwnerCriticalAlerts, OwnerCriticalProtocol } from './owner-critical-alerts';
-import { AccountProfile, Avatar, Support, appVersion } from './account';
+import { Avatar, Support, appVersion } from './account';
+import { AccountProfile } from './profile';
+import { NotificationSettings, Notifications, useInbox } from './notifications';
 import { FarmOverview } from './owner-farm';
 import { FarmTeam } from './owner-staff';
 import { ReviewQueue } from './owner-review';
@@ -224,6 +226,7 @@ export function OwnerHome({
   const mobile = session.status === 'signedIn' && session.me ? formatIranMobile(session.me.user.mobile) : '';
   const { c } = useAz();
   useWarmInventory(user, farm.id);
+  const unread = useInbox().inbox?.unread ?? 0;
   const width = useWindowDimensions().width;
   const wide = width >= 840,
     medium = !wide && width >= 600;
@@ -387,7 +390,7 @@ export function OwnerHome({
       ' | ' +
       (records ? 'ساعت ' + clock(now, context.timeZone) + (wide ? ' | تا این لحظه دریافت شده' : '') : farm.name);
   // م۶-۱ is a task page with its own bottom action, like the expert's forms: no tab bar.
-  const tabBar = !wide && (medium || (destination !== 'review' && !detail)) && (
+  const tabBar = !wide && (medium || (!['review', 'profile', 'notifications', 'notifySettings'].includes(destination) && !detail)) && (
     <TabBar
       items={tabs}
       rail={medium}
@@ -444,7 +447,7 @@ export function OwnerHome({
                 start={<BackButton label={pondBack.label} onPress={pondBack.onPress} />}
                 end={<GlassButton label="بازه" showLabel onPress={() => setRangeAsk((n) => n + 1)} />}
               />
-            ) : accountPage ? (
+            ) : accountPage && destination !== 'profile' ? (
               <TopBar
                 title={title}
                 start={
@@ -476,14 +479,24 @@ export function OwnerHome({
             <ListGroup>
               <ListRow title="آبزیار" value={'نسخه ' + appVersion} />
             </ListGroup>
-          ) : destination === 'profile' || destination === 'support' ? (
+          ) : destination === 'notifications' || destination === 'notifySettings' ? (
+            <>
+              {(wide || destination === 'notifications') && (
+                <Notifications wide={wide} back={() => open('account')} settings={() => open('notifySettings')}
+                  open={(i) => open(i.kind === 'alert' ? 'alerts' : 'today')} />
+              )}
+              {destination === 'notifySettings' && <NotificationSettings wide={wide} owner back={() => open('notifications')} />}
+            </>
+          ) : destination === 'profile' ? (
+            <AccountProfile wide={wide} back={() => open('account')} signOut={signOut} />
+          ) : destination === 'support' ? (
             <>
               {wide && (
                 <AzText variant="dTitle1" accessibilityRole="header">
                   {title}
                 </AzText>
               )}
-              {destination === 'profile' ? <AccountProfile /> : <Support />}
+              <Support />
             </>
           ) : destination === 'account' ? (
             <>
@@ -505,6 +518,7 @@ export function OwnerHome({
                   <ListRow title="مزرعه و استخرها" onPress={() => open('settings')} />
                   <ListRow title="کارکنان و گوشی‌ها" onPress={() => open('staff')} />
                   <ListRow title="هشدارها" onPress={() => open('alerts')} />
+                  <ListRow title="اعلان‌ها" value={unread ? faDigits(unread) + ' تازه' : undefined} onPress={() => open('notifications')} />
                 </ListGroup>
                 <ListGroup>
                   <ListRow title="تماس با پشتیبانی" onPress={() => open('support')} />

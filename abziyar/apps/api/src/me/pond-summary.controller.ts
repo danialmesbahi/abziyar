@@ -93,6 +93,7 @@ export class PondSummaryController {
           { table: 'feedings', values: sql`jsonb_build_object('meal',meal,'feedKg',feed_kg,'skipReason',skip_reason)` },
           { table: 'mortalities', values: sql`jsonb_build_object('count',count)` },
           { table: 'water_exchanges', values: sql`jsonb_build_object('percent',percent)` },
+          { table: 'pond_notes', values: sql`jsonb_build_object('body',body)` },
           { table: 'biometries', values: sql`jsonb_build_object('sampleCount',sample_count,'avgWeightG',avg_weight_g)` },
           { table: 'survival_estimates', values: sql`jsonb_build_object('survivalPct',survival_pct,'method',method)` },
           { table: 'harvests', values: sql`jsonb_build_object('kind',kind,'weightKg',weight_kg,'avgWeightG',avg_weight_g,'countPerKg',count_per_kg)` },

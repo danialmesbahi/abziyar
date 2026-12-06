@@ -44,6 +44,7 @@ function kind(h: Held) {
   if (h.entity === 'feedings') return 'وعده ' + faDigits(Number(d.meal));
   if (h.entity === 'water_readings') return d.slot === 'evening' ? 'اکسیژن و دمای عصر' : 'اکسیژن و دمای صبح';
   if (h.entity === 'water_exchanges') return 'تعویض آب';
+  if (h.entity === 'pond_notes') return 'یادداشت';
   if (h.entity === 'biometries') return 'زیست‌سنجی';
   return 'بازماندگی';
 }
@@ -55,6 +56,7 @@ function amount(h: Held, unit: boolean) {
   if (h.entity === 'water_readings')
     return d.oxygenMgL == null && d.tempC == null ? 'اندازه‌گیری نشد' : [d.oxygenMgL, d.tempC].map((v) => (v == null ? '—' : one(v))).join(' و ');
   if (h.entity === 'water_exchanges') return faDigits(Number(d.percent)) + '٪';
+  if (h.entity === 'pond_notes') return String(d.body);
   if (h.entity === 'biometries') return one(d.avgWeightG) + ' گرم';
   return faDigits(Number(d.survivalPct)) + '٪';
 }

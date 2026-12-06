@@ -1,3 +1,4 @@
+import { PondNotes } from './notes';
 import {
   AzText,
   BackButton,
@@ -59,17 +60,20 @@ export function PondDirectory({
   open,
   reload,
   wide,
+  notes,
 }: {
   context: Context;
   round?: Round;
   selected: string | null;
   biometry?: {user:string;farm:string;canRecord:boolean;enqueue:(op:SyncOp,day?:string)=>Promise<void>};
-  observe?: (kind: 'mortality' | 'exchange', pond:string) => void;
+  observe?: (kind: 'mortality' | 'exchange' | 'note', pond:string) => void;
   recheck?: (pond: string) => void;
   open: (id: string | null) => void;
   /** Reloads the farm context once a cycle start or a harvest reached the server. */
   reload?: () => void;
   wide: boolean;
+  /** ک۴-۳: the pond's notes under «سابقه»; bumps after each note so the list rereads. */
+  notes?: { authed: <T>(path: string, init?: { method?: string; body?: unknown }) => Promise<T>; user: string; farm: string; refresh: number };
 }) {
   const [history, setHistory] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
@@ -251,8 +255,7 @@ export function PondDirectory({
       const actions = [
         { label: 'تلفات', icon: HeartBreakIcon, onPress: observe && (() => observe('mortality', p.id)), disabled: !observe },
         { label: 'تعویض آب', icon: DropHalfIcon, onPress: observe && (() => observe('exchange', p.id)), disabled: !observe },
-        // Not built yet: notes and photos.
-        { label: 'یادداشت و عکس', icon: CameraIcon, disabled: true },
+        { label: 'یادداشت و عکس', icon: CameraIcon, onPress: observe && (() => observe('note', p.id)), disabled: !observe },
         { label: 'زیست‌سنجی', icon: ScalesIcon, onPress: () => setForm({ kind: 'biometry', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord },
         { label: 'بازماندگی', icon: PercentIcon, onPress: () => setForm({ kind: 'survival', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord },
         { label: 'برداشت', icon: BasketIcon, onPress: () => setForm({ kind: 'harvest', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord },
@@ -423,6 +426,8 @@ export function PondDirectory({
             </ListGroup>
             </>}
             <PondSurvival key={p.cycleId + context.day} pond={p} day={context.day} access={biometry} wide={wide}/>
+            {notes && <PondNotes user={notes.user} farm={notes.farm} pondId={p.id} timeZone={context.timeZone}
+              authed={notes.authed} refresh={notes.refresh} />}
           </>
         )}
       </>

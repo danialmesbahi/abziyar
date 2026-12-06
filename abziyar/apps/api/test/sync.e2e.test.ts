@@ -359,6 +359,51 @@ it('delivers an independent oxygen alert before submission, merging retries with
   expect(delivered.body.filter((a: {id: string}) => a.id === id)).toEqual([expect.objectContaining({ actionAt: acted, closedAt: closed })]);
 });
 
+it('lists the oxygen alert in «اعلان‌ها» for the owner, keeps read marks and settings per person (ع۲)', async () => {
+  const auth = (t: string) => ({ authorization: 'Bearer ' + t });
+  const owner = await http().get('/me/notifications').set(auth(ownerToken)).expect(200);
+  const alert = owner.body.items.find((i: { kind: string; detail: { oxygen: number } }) => i.kind === 'alert' && i.detail.oxygen === 2.8);
+  expect(alert).toMatchObject({ farmId: farmF, read: false, detail: { pond: '1', threshold: 4 } });
+  expect(owner.body.unread).toBeGreaterThan(0);
+  // The expert recorded it, so it is not news to them; another farm's owner never sees it.
+  const expert = await http().get('/me/notifications').set(auth(expertToken)).expect(200);
+  expect(expert.body.items.some((i: { id: string }) => i.id === alert.id)).toBe(false);
+  const other = await http().get('/me/notifications').set(auth(otherToken)).expect(200);
+  expect(other.body.items.some((i: { id: string }) => i.id === alert.id)).toBe(false);
+  await http().post('/me/notifications/read').set(auth(ownerToken)).send({ ids: [alert.id] }).expect(204);
+  const one = await http().get('/me/notifications').set(auth(ownerToken)).expect(200);
+  expect(one.body.items.find((i: { id: string }) => i.id === alert.id).read).toBe(true);
+  await http().post('/me/notifications/read').set(auth(ownerToken)).send({}).expect(204);
+  expect((await http().get('/me/notifications').set(auth(ownerToken)).expect(200)).body.unread).toBe(0);
+  await http().put('/me/notification-settings').set(auth(ownerToken)).send({ critical: false }).expect(400);
+  await http().put('/me/notification-settings').set(auth(ownerToken)).send({ day: false, quiet: { on: true, from: '23:00', to: '05:00' } }).expect(200);
+  await http().put('/me/notification-settings').set(auth(ownerToken)).send({ other: false }).expect(200);
+  expect((await http().get('/me/notification-settings').set(auth(ownerToken)).expect(200)).body)
+    .toEqual({ day: false, other: false, quiet: { on: true, from: '23:00', to: '05:00' } });
+  expect((await http().get('/me/notification-settings').set(auth(expertToken)).expect(200)).body).toEqual({});
+});
+
+it('saves the name, moves sign-in to a confirmed new number and signs other devices out (ع۱)', async () => {
+  const auth = (t: string) => ({ authorization: 'Bearer ' + t });
+  await http().post('/me/profile').set(auth(otherToken)).send({ fullName: 'x' }).expect(400);
+  await http().post('/me/profile').set(auth(otherToken)).send({ fullName: 'رضا نادری' }).expect(201);
+  const me = await http().get('/me').set(auth(otherToken)).expect(200);
+  expect(me.body.user.fullName).toBe('رضا نادری');
+  await http().post('/auth/mobile/request').set(auth(otherToken)).send({ mobile: '09123330001' }).expect(409);
+  const r = await http().post('/auth/mobile/request').set(auth(otherToken)).send({ mobile: '09123330009' }).expect(200);
+  const code = sms.sent.filter((s) => s.mobile === '+989123330009').at(-1)!.code;
+  await http().post('/auth/mobile/verify').set(auth(otherToken)).send({ challengeId: r.body.challengeId, code: code === '00000' ? '11111' : '00000' }).expect(401);
+  await http().post('/auth/mobile/verify').set(auth(otherToken)).send({ challengeId: r.body.challengeId, code }).expect(200);
+  expect((await http().get('/me').set(auth(otherToken)).expect(200)).body.user.mobile).toBe('+989123330009');
+  // A new code to the same number waits out its resend time; the test skips that wait.
+  await admin.query('delete from otp_challenges where mobile = $1', ['+989123330009']);
+  const second = await signIn('+989123330009');
+  await http().post('/auth/devices/revoke-others').set(auth(second)).expect(204);
+  const devices = await http().get('/auth/devices').set(auth(second)).expect(200);
+  expect(devices.body).toHaveLength(1);
+  otherToken = second;
+});
+
 it('serves only published meal targets for the current farm day and active cycle', async () => {
   const load = () => http().get('/me/farms/' + farmF + '/morning').auth(expertToken, {type:'bearer'}).expect(200);
   const original = (await admin.query('select daily_schedule from farms where id = $1',[farmF])).rows[0].daily_schedule;

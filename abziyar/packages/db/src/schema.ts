@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
+  customType,
   bigint,
   boolean,
   check,
@@ -70,6 +71,20 @@ export const users = pgTable('users', {
   /** Abziyar company team (platform admin). */
   isPlatformStaff: boolean('is_platform_staff').notNull().default(false),
   createdAt: createdAt(),
+});
+
+/**
+ * Boards ع۲-۱ to ع۲-۳: what each person has read in «اعلان‌ها» and their choices in «تنظیم اعلان‌ها». The inbox itself
+ * is read from the events (alerts, day closures, reports), so only this per-person state is stored.
+ */
+export const notificationState = pgTable('notification_state', {
+  userId: uuid('user_id').primaryKey().default(sql`app.current_user_id()`).references(() => users.id),
+  /** «همه خوانده شد»: everything up to this moment is read. */
+  readBefore: timestamp('read_before', { withTimezone: true }),
+  /** Single items opened after readBefore. */
+  readIds: jsonb('read_ids').$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  prefs: jsonb('prefs').$type<{ other?: boolean; day?: boolean; reports?: boolean; plan?: boolean; advisor?: boolean; payment?: boolean; billing?: boolean; quiet?: { on: boolean; from: string; to: string } }>().notNull().default(sql`'{}'::jsonb`),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const memberships = pgTable(
@@ -498,6 +513,28 @@ export const mortalities = pgTable(
 export const waterExchanges = pgTable('water_exchanges', {
   ...pondDayColumns(), percent: numeric('percent', { mode:'number' }).notNull(),
 }, t => [...pondDayConstraints('water_exchanges', t), check('water_exchange_pct_ck', sql`${t.percent} between 0 and 100`)]);
+
+/** ک۴-۳: a short free-text note on a pond, locked once it reaches the server like any record. */
+export const pondNotes = pgTable('pond_notes', {
+  ...pondDayColumns(), body: text('body').notNull(),
+}, t => [...pondDayConstraints('pond_notes', t), check('pond_notes_body_ck', sql`length(trim(${t.body})) between 1 and 1000`)]);
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' });
+
+/** A note's photos, sent after the note itself (ک۴-۳). Not synced to phones: read one by one. */
+export const notePhotos = pgTable('note_photos', {
+  id: uuid('id').primaryKey(),
+  farmId: uuid('farm_id').notNull(),
+  noteId: uuid('note_id').notNull().references(() => pondNotes.id),
+  createdBy: uuid('created_by').notNull().default(sql`app.current_user_id()`).references(() => users.id),
+  mime: text('mime').notNull(),
+  bytes: bytea('bytes').notNull(),
+  createdAt: createdAt(),
+}, t => [
+  index('note_photos_note_idx').on(t.noteId),
+  check('note_photos_mime_ck', sql`${t.mime} in ('image/jpeg','image/png','image/webp','image/heic')`),
+  check('note_photos_size_ck', sql`octet_length(${t.bytes}) <= 6000000`),
+]);
 
 export const farmDayClosures = pgTable('farm_day_closures', {
   farmId: uuid('farm_id').notNull().references(()=>farms.id),

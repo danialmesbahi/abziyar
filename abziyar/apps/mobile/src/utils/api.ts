@@ -45,6 +45,10 @@ export function errorMessage(e: unknown): string {
       return 'برای ورود بار اول به اینترنت وصل شوید.';
     case 'invalid_mobile':
       return 'شماره موبایل درست نیست.';
+    case 'mobile_taken':
+      return 'این شماره حساب دیگری در آبزیار دارد.';
+    case 'invalid_name':
+      return 'نام باید دست‌کم ۲ حرف باشد.';
     case 'not_invited':
       return 'این شماره به مزرعه‌ای دعوت نشده است. از صاحب مزرعه بخواهید دعوتتان کند.';
     case 'otp_resend_too_soon':

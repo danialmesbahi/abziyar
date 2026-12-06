@@ -163,6 +163,8 @@ export function OwnerPond({
         return { name: 'تلفات', value: faDigits(Number(d.count)) + ' میگو', phone: 'تلفات: ' + faDigits(Number(d.count)) + ' میگو' };
       case 'water_exchanges':
         return { name: 'تعویض آب', value: faDigits(Number(d.percent)) + '٪', phone: 'تعویض آب: ' + faDigits(Number(d.percent)) + '٪' };
+      case 'pond_notes':
+        return { name: 'یادداشت', value: String(d.body), phone: 'یادداشت: ' + String(d.body) };
       case 'biometries':
         return { name: 'زیست‌سنجی', value: n(d.avgWeightG) + ' گرم', phone: 'زیست‌سنجی: ' + n(d.avgWeightG) + ' گرم' };
       case 'harvests': {
