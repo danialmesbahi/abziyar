@@ -512,7 +512,6 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await p.setViewportSize({ width: 393, height: 798 });
       await field('اکسیژن محلول، میلی‌گرم در لیتر').fill('5.6');
       await shot('phone-entry');
-      await shot('phone-entry-dawn');
       const oxygen = field('اکسیژن محلول، میلی‌گرم در لیتر');
       const temp = field('دمای آب، درجه سانتی‌گراد');
       const save = button('ذخیره و استخر بعدی');
@@ -522,6 +521,13 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await at('12');
       await save.click();
       await p.getByText('استخر ۲', { exact: true }).waitFor();
+      // ن۲-۱: the same entry one pond on, before dawn: ۵:۵۲, pond 2 with its field focused. Typing ۵٫۱ here
+      // would stamp ۵:۵۲ on pond 2 and leak into ک۲-۲/۳/۹, so the board's typed value stays a known difference.
+      await p.clock.setSystemTime(new Date('2026-10-28T05:52:00+03:30'));
+      await oxygen.focus();
+      await p.getByText(/۵:۵۲/).first().waitFor();
+      await shot('phone-entry-dawn');
+      await at('12');
       await oxygen.fill('56');
       await p.getByText('اکسیژن بیشتر از ۲۰ نمی‌شود. عدد را دوباره بزنید.').waitFor();
       await shot('phone-invalid');
