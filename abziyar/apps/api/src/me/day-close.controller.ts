@@ -1,5 +1,5 @@
 import { BadRequestException, Body, Controller, ForbiddenException, Get, Inject, Param, ParseUUIDPipe, Put, UseGuards } from '@nestjs/common';
-import { type Db, type Tx, farmDayClosures, farms, memberships, syncOps, withUser } from '@abziyar/db';
+import { type Db, type Tx, farmDayClosures, farms, memberships, syncOps, users, withUser } from '@abziyar/db';
 import type { DayReport, DayPond, DayTask } from '@abziyar/sync';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -44,7 +44,7 @@ async function report(tx:Tx,farm:string,day:string,base:Awaited<ReturnType<typeo
   const receipts=closed?.pendingIds.length ? await tx.select({id:syncOps.opId,status:syncOps.status}).from(syncOps)
     .where(and(eq(syncOps.farmId,farm),eq(syncOps.userId,closed.closedBy),inArray(syncOps.opId,closed.pendingIds))) : [];
   return {day,timeZone:base.timeZone,ponds,inactive,mortalityThreshold:base.mortalityThreshold,rows:((closed?.expectedTasks ?? [...tasks]) as DayTask[]).map(task=>({task,missing:ponds.filter(p=>closed?.missingAtClose?.some(row=>row.task===task && row.missing.includes(p.id)) || !completed.has(task+':'+p.id)).map(p=>p.id)})),
-    closure:closed?{closedAt:closed.closedAt.toISOString(),receivedAt:closed.receivedAt.toISOString(),waiting:closed.pendingIds.length-receipts.length,rejected:receipts.filter(r=>r.status!=='applied').length,missingAtClose:(closed.missingAtClose??[]) as DayReport['rows']}:null};
+    closure:closed?{closedAt:closed.closedAt.toISOString(),closedBy:(await tx.select({name:users.fullName}).from(users).where(eq(users.id,closed.closedBy)))[0]?.name ?? null,receivedAt:closed.receivedAt.toISOString(),waiting:closed.pendingIds.length-receipts.length,rejected:receipts.filter(r=>r.status!=='applied').length,missingAtClose:(closed.missingAtClose??[]) as DayReport['rows']}:null};
 }
 @Controller('me/farms/:farmId/days/:day')
 @UseGuards(AuthGuard)

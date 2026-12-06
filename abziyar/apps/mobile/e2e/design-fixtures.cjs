@@ -120,6 +120,8 @@ async function useDesignFixtures(page, persona = 'expert', { realAnimationClock 
         occurredAt: at(n === 3 ? '06:15' : '06:31'), receivedAt: at('06:46'),
       };
       if (n === 3) pond.sample = { day: daysBefore(3), weight: 12.4 };
+      // م۲-۳: the evening round, shown on the owner's cards once the day is closed.
+      if (n === 3) pond.evening = { oxygen: 5.1, temp: 28.6, skipped: null };
       if (n === 6) pond.sample = { day: daysBefore(12), weight: 9.8 };
     }
     if (persona === 'expert-survival') {

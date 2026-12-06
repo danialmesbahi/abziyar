@@ -59,6 +59,7 @@ export type DirectoryPond = {
   survival?: { day: string; percent: number; method: import('@abziyar/sync').SurvivalMethod | null } | null;
   sample: { day: string; weight: number } | null;
   morning: { oxygen: number | null; temp: number | null; skipped: string | null; actionAt: string | null; occurredAt?: string; submittedAt?: string | null; receivedAt?: string } | null;
+  evening?: { oxygen: number | null; temp: number | null; skipped: string | null } | null;
 };
 export function offlineContext(cached: Context, slot: NonNullable<Context['slot']>, now = new Date()): Context {
   const day = farmClock(cached.timeZone, now).day;

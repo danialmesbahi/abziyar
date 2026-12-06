@@ -74,6 +74,7 @@ const comparisons = [
   ['م۱-۲', 'phone-owner-empty'],
   ['م۲-۱', 'phone-owner-today'],
   ['م۲-۲', 'desktop-owner-today'],
+  ['م۲-۳', 'phone-owner-night'],
   ['م۴-۱', 'desktop-owner-stock'],
   ['م۴-۲', 'phone-owner-stock'],
   ['م۳-۱', 'phone-owner-pond'],

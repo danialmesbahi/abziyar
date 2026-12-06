@@ -26,7 +26,8 @@ import { AppState, Pressable, View, useWindowDimensions } from 'react-native';
 import { type Me, useSession } from '@/auth/session';
 import { Inventory, useWarmInventory } from '@/inventory/inventory';
 import { ApiError } from '@/utils/api';
-import { OwnerClosedDay } from './day-close';
+import { OwnerDaySummary, useOwnerDay } from './day-close';
+import type { DayTask } from '@abziyar/sync';
 import { DesktopNav, destinationTitle, type Destination } from './desktop-nav';
 import { type Context, type DirectoryPond } from './model';
 import { OwnerCriticalAlerts, OwnerCriticalProtocol } from './owner-critical-alerts';
@@ -71,13 +72,13 @@ function sentAt(at: string, context: Context) {
   return day === context.day ? time : day === yesterday ? 'دیروز ' + time : dated(day) + ' ' + time;
 }
 
-function Metric({ label, value }: { label: string; value: string }) {
+function Metric({ label, value, regular }: { label: string; value: string; regular?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
       <AzText variant="subhead" color="text2">
         {label}
       </AzText>
-      <AzText variant="subhead" weight={600} style={{ flexShrink: 1 }}>
+      <AzText variant="subhead" weight={regular ? 400 : 600} style={{ flexShrink: 1 }}>
         {value}
       </AzText>
     </View>
@@ -88,11 +89,14 @@ function OwnerPond({
   pond,
   context,
   wide,
+  closed,
   onPress,
 }: {
   pond: DirectoryPond;
   context: Context;
   wide: boolean;
+  /** م۲-۳: the day is closed; the tasks this pond still misses read «ثبت نشد». */
+  closed?: DayTask[];
   onPress: () => void;
 }) {
   const received = hasRecords(pond);
@@ -117,7 +121,28 @@ function OwnerPond({
   if (todayKg != null && held.length)
     feed += ' | ' + (held.length === 1 ? 'وعده ' : 'وعده‌های ') + held.map(faDigits).join('، ') + ' نگه داشته شد';
   else if (todayKg != null && meals.some((m) => m.day === yesterday)) feed += ' | دیروز ' + number(kgOn(yesterday));
-  const status = !pond.cycleId ? 'بدون دوره' : received ? 'ممکن است کامل نباشد' : 'نرسیده';
+  const status = !pond.cycleId
+    ? 'بدون دوره'
+    : closed
+      ? closed.length ? 'بسته، ناقص' : 'بسته'
+      : received ? 'ممکن است کامل نباشد' : 'نرسیده';
+  // م۲-۳ note 2: work not done reads «ثبت نشد», never zero or blank.
+  const missed = (task: DayTask) => closed?.includes(task);
+  const missedMeals = closed?.filter((t) => t.startsWith('meal-')).map((t) => Number(t.slice(5))) ?? [];
+  const evening = pond.evening;
+  const closedRows: [string, string][] = closed
+    ? [
+        missed('morning') || missed('evening')
+          ? [missed('morning') && missed('evening') ? 'اکسیژن صبح و عصر' : missed('morning') ? 'اکسیژن صبح' : 'اکسیژن عصر', 'ثبت نشد']
+          : evening && (evening.oxygen != null || evening.skipped)
+            ? ['اکسیژن صبح و عصر', (morning?.oxygen != null ? number(morning.oxygen) : 'اندازه‌گیری نشد') + ' و ' + (evening.oxygen != null ? number(evening.oxygen) : 'اندازه‌گیری نشد')]
+            : ['اکسیژن صبح', morning?.oxygen != null ? number(morning.oxygen) : 'اندازه‌گیری نشد'],
+        missedMeals.length
+          ? [(missedMeals.length === 1 ? 'وعده ' : 'وعده‌های ') + missedMeals.map(faDigits).join(' و '), 'ثبت نشد']
+          : ['غذای امروز', todayKg == null ? 'ثبت نشد' : feed],
+        ['تلفات', missed('mortality') || pond.mortalities == null ? 'ثبت نشد' : faDigits(pond.mortalities)],
+      ]
+    : [];
   const pill = <StatusPill tone="neutral" label={status} />;
   return (
     <Pressable
@@ -132,7 +157,7 @@ function OwnerPond({
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
           <AzText variant="headline">{pondName(pond)}</AzText>
-          {urgent && <StatusPill tone="crit" label="بحرانی" />}
+          {urgent && <StatusPill tone="crit" label={closed ? 'بحرانی صبح' : 'بحرانی'} />}
           {!wide && (
             <>
               <View style={{ flex: 1 }} />
@@ -141,7 +166,10 @@ function OwnerPond({
           )}
         </View>
         {wide && pill}
-        {received ? (
+        {closed && pond.cycleId ? (
+          // م۲-۳ draws the closed day's values in regular weight.
+          closedRows.map(([label, value]) => <Metric key={label} label={label} value={value} regular />)
+        ) : received ? (
           <>
             <Metric label="اکسیژن صبح" value={oxygen} />
             <Metric label={wide ? 'غذا' : 'غذای امروز'} value={feed} />
@@ -252,9 +280,12 @@ export function OwnerHome({
     navigation.patch({ destination: 'ponds', directoryPond });
   const { destination, directoryPond } = navigation.view;
   const directory = context?.directory;
+  const closedDay = useOwnerDay(farm.id, context?.day);
+  // م۲-۳: once the day is closed, each pond's unfinished tasks; a pond with gaps comes first.
+  const gaps = (p: DirectoryPond) => (closedDay ? closedDay.rows.filter((r) => r.missing.includes(p.id)).map((r) => r.task) : undefined);
   const ranked = [...(directory ?? [])].sort((a, b) => {
     const priority = (p: DirectoryPond) =>
-      critical(p, context!) ? 0 : hasRecords(p) ? 1 : p.cycleId ? 2 : 3;
+      closedDay && p.cycleId && gaps(p)!.length ? -1 : critical(p, context!) ? 0 : hasRecords(p) ? 1 : p.cycleId ? 2 : 3;
     return priority(a) - priority(b);
   });
   const records = ranked.some(hasRecords);
@@ -436,7 +467,7 @@ export function OwnerHome({
                 ) : (
                   <>
                     {/* Desktop م۲-۲ says «تا این لحظه دریافت شده» in the subtitle and lists the phones below. */}
-                    {destination === 'today' && records && !wide && (
+                    {destination === 'today' && records && !wide && !closedDay && (
                       <SyncBar
                         state="sending"
                         text={
@@ -456,7 +487,7 @@ export function OwnerHome({
                       wide={wide}
                       names={names}
                     />
-                    {destination === 'today' && <OwnerClosedDay farmId={farm.id} day={context.day} />}
+                    {destination === 'today' && closedDay && <OwnerDaySummary report={closedDay} wide={wide} />}
                     {destination === 'today' &&
                       (!directory ? (
                         <Card>
@@ -512,6 +543,7 @@ export function OwnerHome({
                                 pond={pond}
                                 context={context}
                                 wide={wide}
+                                closed={gaps(pond)}
                                 onPress={() => openPond(pond.id)}
                               />
                             </View>

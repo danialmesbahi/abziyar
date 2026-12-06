@@ -183,6 +183,7 @@ export class MeController {
       const morning = await tx
         .select({
           id: waterReadings.cycleId,
+          slot: waterReadings.slot,
           oxygen: waterReadings.oxygenMgL,
           temp: waterReadings.tempC,
           skipped: waterReadings.skipReason,
@@ -196,7 +197,8 @@ export class MeController {
           and(
             eq(waterReadings.farmId, farmId),
             eq(waterReadings.localDate, farm.day),
-            eq(waterReadings.slot, 'morning'),
+            // م۲-۳: the evening round shows on the owner's card once the day is closed.
+            inArray(waterReadings.slot, ['morning', 'evening']),
             isNull(waterReadings.deletedAt),
           ),
         );
@@ -212,7 +214,10 @@ export class MeController {
       const mealCount = new Map(meals.map((r) => [r.id, r]));
       const lossCount = new Map(losses.map((r) => [r.id, r.count]));
       const sampleByCycle = new Map(samples.map((r) => [r.id, { day: r.day, weight: r.weight }]));
-      const morningByCycle = new Map(morning.map(({ id, ...r }) => [id, r]));
+      const morningByCycle = new Map(morning.filter((r) => r.slot === 'morning').map(({ id, slot: _slot, ...r }) => [id, r]));
+      const eveningByCycle = new Map(
+        morning.filter((r) => r.slot === 'evening').map((r) => [r.id, { oxygen: r.oxygen, temp: r.temp, skipped: r.skipped }]),
+      );
       // Older standalone entries may contain only one metric. Select each metric's
       // latest usable value independently, including the previous evening.
       const latest = (
@@ -287,6 +292,7 @@ export class MeController {
           survival: cycleId ? (survivalByCycle.get(cycleId) ?? null) : null,
           sample: cycleId ? (sampleByCycle.get(cycleId) ?? null) : null,
           morning: cycleId ? (morningByCycle.get(cycleId) ?? null) : null,
+          evening: cycleId ? (eveningByCycle.get(cycleId) ?? null) : null,
         })),
         ponds: active.map((p) => {
           const o = oxygen.get(p.cycleId),

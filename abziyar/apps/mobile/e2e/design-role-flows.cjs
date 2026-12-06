@@ -42,6 +42,23 @@ async function captureRole(page, persona, wide, shot, verify) {
     await (wide ? page.getByRole('link', { name: '۳ ثبت در انتظار بررسی' }) : text('امیر نادری')).click();
     await text('تأیید همه (۳)').waitFor();
     await shot(wide ? 'desktop-owner-review' : 'phone-owner-review');
+    if (!wide) {
+      // م۲-۳: the expert closed the day at ۲۱:۳۱ and the phone sent it at ۲۱:۴۰; evening pond 8 and meal 4 of ponds 5 and 6 were not done.
+      const pond = (n) => '019bdab0-0000-7000-8000-0000000000' + (10 + n);
+      await page.route('**/api/me/farms/*/days/*', (route) => {
+        const day = route.request().url().split('/').pop();
+        const ponds = [1, 2, 3, 4, 5, 6, 8].map((n) => ({ id: pond(n), label: String(n), cycleId: null, liveCount: null, mortality: null, previousLoss: null, previousExchange: null }));
+        return route.fulfill({ json: { day, timeZone: 'Asia/Tehran', ponds, inactive: [], mortalityThreshold: null,
+          rows: [{ task: 'morning', missing: [] }, { task: 'evening', missing: [pond(8)] }, { task: 'meal-4', missing: [pond(5), pond(6)] }, { task: 'mortality', missing: [] }],
+          closure: { closedAt: day + 'T21:31:00+03:30', closedBy: 'علی رضایی', receivedAt: day + 'T21:40:00+03:30', waiting: 0, rejected: 0 } } });
+      });
+      // By night the morning alert was handled and closed.
+      await page.route('**/api/me/farms/*/oxygen-alerts', (route) => route.fulfill({ json: [] }));
+      await page.getByRole('button', { name: 'کارکنان', exact: true }).click();
+      await tab('امروز').click();
+      await text('روز بسته شد، همه ثبت‌ها رسید').waitFor();
+      await shot('phone-owner-night');
+    }
     if (wide) {
       await button('حساب کاربری').click();
       await text('حسین کریمی').last().click();
