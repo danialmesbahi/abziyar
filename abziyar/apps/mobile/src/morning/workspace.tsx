@@ -621,7 +621,8 @@ export function MorningWorkspace({
         flex: 1,
         flexDirection: 'row',
         backgroundColor: c.bg,
-        backgroundImage: wide ? `linear-gradient(180deg, ${c.bgTint} 0px, ${c.bg} 260px)` : undefined,
+        // The tablet rail floats on the page's own gradient (ن۱-۱), not on a flat band beside it.
+        backgroundImage: wide || medium ? `linear-gradient(180deg, ${c.bgTint} 0px, ${c.bg} ${wide ? 260 : 300}px)` : undefined,
       }}
     >
       {medium && tabs}

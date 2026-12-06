@@ -412,7 +412,7 @@ export function OwnerHome({
         flex: 1,
         flexDirection: 'row',
         backgroundColor: c.bg,
-        backgroundImage: 'linear-gradient(180deg, ' + c.bgTint + ' 0px, ' + c.bg + ' 260px)',
+        backgroundImage: 'linear-gradient(180deg, ' + c.bgTint + ' 0px, ' + c.bg + ' ' + (wide ? 260 : 300) + 'px)',
       }}
     >
       {wide && (
