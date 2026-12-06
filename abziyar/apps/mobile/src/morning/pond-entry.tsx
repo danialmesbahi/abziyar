@@ -493,7 +493,7 @@ export function PondEntry({
           </View>
         )}
         {skip && wide ? (
-          <AzText style={{ flex: 2 }} color="text2">
+          <AzText variant="dBody" style={roundColumns.reason} color="text2" numberOfLines={1}>
             {form.reason ? reasonLabel[form.reason] : 'اندازه‌گیری نشد'}
           </AzText>
         ) : (
