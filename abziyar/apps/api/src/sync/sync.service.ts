@@ -40,7 +40,7 @@ import {
 import { and, asc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { DB } from '../db/db.module';
 
-const TABLES = {
+export const TABLES = {
   pond_cycles: pondCycles,
   water_readings: waterReadings,
   feedings,
@@ -214,6 +214,11 @@ export class SyncService {
         return reason;
       }
     });
+  }
+
+  /** Board م۸-۲: an owner's correction, applied like a pushed update but inside the caller's transaction. */
+  async applyIn(tx: Tx, userId: string, farmId: string, op: SyncOp): Promise<OpResult> {
+    return this.apply(tx, userId, await this.role(tx, userId, farmId), farmId, op);
   }
 
   private async role(tx: Tx, userId: string, farmId: string) {

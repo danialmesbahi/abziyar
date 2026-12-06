@@ -261,6 +261,70 @@ export const heldOps = pgTable(
   ],
 );
 
+/**
+ * Board ک۶-۳: a colleague tells the owner a locked record is wrong. The record itself does not change; the owner keeps it
+ * («درست است، همین بماند») or corrects it (م۸-۲), and the colleague sees which.
+ */
+export const recordReports = pgTable(
+  'record_reports',
+  {
+    /** Made on the phone, so a report sent twice offline is kept once. */
+    id: uuid('id').primaryKey(),
+    farmId: uuid('farm_id')
+      .notNull()
+      .references(() => farms.id),
+    authorId: uuid('author_id')
+      .notNull()
+      .default(sql`app.current_user_id()`)
+      .references(() => users.id),
+    entity: text('entity').notNull(),
+    recordId: uuid('record_id').notNull(),
+    /** The colleague's number, optional: e.g. {"count": 5}. */
+    proposed: jsonb('proposed').$type<Record<string, number>>(),
+    note: text('note').notNull(),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
+    receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+    /** null while open; «kept» or «corrected» once the owner decides. */
+    resolution: text('resolution'),
+    resolvedBy: uuid('resolved_by').references(() => users.id),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('record_reports_farm_open_idx').on(t.farmId).where(sql`resolution IS NULL`),
+    index('record_reports_record_idx').on(t.recordId),
+    check('record_reports_note_ck', sql`length(trim(${t.note})) between 1 and 250`),
+    check('record_reports_resolution_ck', sql`resolution IS NULL OR resolution IN ('kept', 'corrected')`),
+  ],
+);
+
+/** Board ک۶-۴: each owner correction, with the values before and after and the reason, so no change is silent. */
+export const recordCorrections = pgTable(
+  'record_corrections',
+  {
+    id: uuid('id').primaryKey().default(sql`uuidv7()`),
+    farmId: uuid('farm_id')
+      .notNull()
+      .references(() => farms.id),
+    entity: text('entity').notNull(),
+    recordId: uuid('record_id').notNull(),
+    /** The record's version this correction made. */
+    version: integer('version').notNull(),
+    before: jsonb('before').$type<Record<string, unknown>>().notNull(),
+    after: jsonb('after').$type<Record<string, unknown>>().notNull(),
+    reason: text('reason').notNull(),
+    reportId: uuid('report_id').references(() => recordReports.id),
+    actorId: uuid('actor_id')
+      .notNull()
+      .default(sql`app.current_user_id()`)
+      .references(() => users.id),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('record_corrections_record_idx').on(t.recordId),
+    check('record_corrections_reason_ck', sql`length(trim(${t.reason})) between 1 and 250`),
+  ],
+);
+
 /** Columns every synced farm record has. */
 const syncedColumns = () => ({
   /** Made on the phone (UUIDv7), so a record has its id before it reaches the server. */

@@ -98,7 +98,8 @@ export class PondSummaryController {
         ];
         const records = (
           await tx.execute(sql`
-            select id, kind, to_json(at)#>>'{}' as at, to_json("receivedAt")#>>'{}' as "receivedAt", version, actor, data from (
+            select id, kind, to_json(at)#>>'{}' as at, to_json("receivedAt")#>>'{}' as "receivedAt",
+              to_json("receivedAt" + app.owner_edit_window())#>>'{}' as deadline, version, actor, data from (
               ${sql.join(
                 sources.map(
                   ({ table, values }) => sql`select r.id::text as id, ${table}::text as kind, r.occurred_at as at, r.created_at as "receivedAt",

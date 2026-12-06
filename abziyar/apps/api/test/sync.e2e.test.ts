@@ -413,6 +413,52 @@ it('summarises a pond over a chosen span for the owner (boards م۳-۱ to م۳-�
   await get({}, otherToken).expect(403);
 });
 
+describe('reports and corrections (boards ک۶-۳, ک۶-۴, م۸)', () => {
+  it('a colleague reports, the owner corrects with a reason within the window, and the history keeps both', async () => {
+    const as = (token: string) => ({ Authorization: 'Bearer ' + token });
+    const base = '/me/farms/' + farmF;
+    const op = create('mortalities', { ...day('2026-11-25'), count: 50 });
+    expect((await push(expertToken, farmF, [op])).body.results[0].status).toBe('applied');
+    const report = { id: uuidv7(), entity: 'mortalities', recordId: op.recordId, proposed: { count: 5 }, note: 'یک صفر اضافه', occurredAt: at };
+    const sent = await http().post(base + '/reports').set(as(expertToken)).send(report).expect(200);
+    expect((await http().post(base + '/reports').set(as(expertToken)).send(report).expect(200)).body).toEqual(sent.body);
+    await http().post(base + '/reports').set(as(expertToken)).send({ ...report, id: uuidv7(), note: ' ' }).expect(400);
+    await http().post(base + '/reports').set(as(expertToken)).send({ ...report, id: uuidv7(), proposed: { feedKg: 2 } }).expect(400);
+    await http().post('/me/farms/' + farmG + '/reports').set(as(otherToken)).send({ ...report, id: uuidv7() }).expect(404);
+
+    const open = (await http().get(base + '/reports').set(as(ownerToken)).expect(200)).body;
+    expect(open.find((r: { id: string }) => r.id === report.id)).toMatchObject({
+      entity: 'mortalities', note: 'یک صفر اضافه', proposed: { count: 5 }, resolution: null, mine: false, version: 1,
+      record: { count: 50 }, deadline: expect.any(String),
+    });
+
+    const fix = { entity: 'mortalities', recordId: op.recordId, baseVersion: 1, data: { count: 5 }, reason: 'گزارش کارشناس: یک صفر اضافه', reportId: report.id };
+    await http().post(base + '/corrections').set(as(expertToken)).send(fix).expect(403);
+    await http().post(base + '/corrections').set(as(ownerToken)).send({ ...fix, reason: '' }).expect(400);
+    expect((await http().post(base + '/corrections').set(as(ownerToken)).send(fix).expect(200)).body).toMatchObject({ status: 'applied', version: 2 });
+    // A second correction from the version the owner saw before is a conflict, never a silent overwrite.
+    expect((await http().post(base + '/corrections').set(as(ownerToken)).send({ ...fix, reportId: null, data: { count: 6 } }).expect(200)).body)
+      .toMatchObject({ status: 'conflict', currentVersion: 2 });
+    await http().post(base + '/reports/' + report.id + '/keep').set(as(ownerToken)).expect(404);
+
+    const mine = (await http().get(base + '/reports').set(as(expertToken)).expect(200)).body;
+    expect(mine.find((r: { id: string }) => r.id === report.id)).toMatchObject({ resolution: 'corrected', mine: true, record: { count: 5 }, version: 2 });
+    const history = (await http().get(base + '/records/mortalities/' + op.recordId + '/history').set(as(expertToken)).expect(200)).body;
+    expect(history.versions).toEqual([
+      expect.objectContaining({ version: 2, values: { count: 5 }, reason: 'گزارش کارشناس: یک صفر اضافه', report: report.id, kind: 'corrected' }),
+      expect.objectContaining({ version: 1, values: { count: 50 }, reason: null, kind: 'recorded' }),
+    ]);
+
+    // م۸-۴: after the window nobody corrects it, the owner included.
+    await admin.query("update mortalities set created_at = now() - interval '49 hours' where id = $1", [op.recordId]);
+    expect((await http().post(base + '/corrections').set(as(ownerToken)).send({ ...fix, reportId: null, baseVersion: 2, data: { count: 4 } }).expect(200)).body)
+      .toMatchObject({ status: 'rejected', reason: 'edit_window_passed' });
+    const keepMe = { ...report, id: uuidv7() };
+    await http().post(base + '/reports').set(as(expertToken)).send(keepMe).expect(200);
+    expect((await http().post(base + '/reports/' + keepMe.id + '/keep').set(as(ownerToken)).expect(200)).body).toEqual({ id: keepMe.id, resolution: 'kept' });
+  });
+});
+
 it("reports the caller's own last receipt for the sent line of frame پ-۱", async () => {
   const context = async (token: string) => (await http().get('/me/farms/' + farmF + '/morning')
     .auth(token, { type: 'bearer' }).expect(200)).body;

@@ -17,11 +17,12 @@ import { useEffect, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { useSession } from '@/auth/session';
 import { DeskTable } from '@/components/desk-table';
+import { correctable, CorrectionForm, deadline, type Target } from './corrections';
 import { FeedChart, OxygenChart } from '@/components/pond-charts';
 
 type Preset = '7' | '30' | 'cycle';
 type Span = { preset: Preset } | { from: string; to: string };
-type Row = { id: string; kind: string; at: string; receivedAt: string | null; version: number; actor: string | null; data: Record<string, unknown> };
+type Row = { id: string; kind: string; at: string; receivedAt: string | null; deadline: string | null; version: number; actor: string | null; data: Record<string, unknown> };
 export type PondSummary = {
   day: string;
   range: Preset | 'custom';
@@ -68,6 +69,9 @@ export function OwnerPond({
   zone,
   wide,
   rangeAsk,
+  onRecord,
+  revision = 0,
+  onNotice,
 }: {
   farmId: string;
   pondId: string;
@@ -75,7 +79,12 @@ export function OwnerPond({
   wide: boolean;
   /** Counts presses of «بازه» in the phone's top bar, which the home screen draws. */
   rangeAsk: number;
+  /** م۸-۳: on a phone a record opens its own page, which the home screen draws with its top bar. */
+  onRecord?: (t: Target) => void;
+  revision?: number;
+  onNotice?: (text: string) => void;
 }) {
+  const [editing, setEditing] = useState<Target | null>(null);
   const { authed } = useSession();
   const [span, setSpan] = useState<Span>({ preset: '7' });
   const [data, setData] = useState<PondSummary | null>(null);
@@ -96,7 +105,7 @@ export function OwnerPond({
     return () => {
       alive = false;
     };
-  }, [authed, farmId, pondId, query, retry]);
+  }, [authed, farmId, pondId, query, retry, revision]);
 
   const title = 'استخر ' + faDigits(data?.pond.label ?? '');
   if (!data)
@@ -125,6 +134,10 @@ export function OwnerPond({
   };
   const late = (r: Row) => !!r.receivedAt && localDay(r.receivedAt) > localDay(r.at);
   const received = (r: Row) => (r.receivedAt ? 'رسید ' + (late(r) ? when(r.receivedAt, true) : clock(r.receivedAt)) : '—');
+  const target = (r: Row): Target | null =>
+    correctable(r.kind) && r.deadline && !r.data.skipReason
+      ? { entity: r.kind, recordId: r.id, version: r.version, pond: data.pond.label, values: r.data, at: r.at, actor: r.actor, deadline: r.deadline }
+      : null;
   const n = (v: unknown) => (typeof v === 'number' ? one(v) : '—');
   /** The record's own name and its value: «وعده ۲» and «۶٫۰ کیلو». */
   const describe = (r: Row): { name: string; value: string; phone: string } => {
@@ -308,7 +321,13 @@ export function OwnerPond({
             head={['زمان وقوع', 'ثبت', 'مقدار', 'ثبت‌کننده', 'وضعیت']}
             rows={data.records.map((r) => {
               const d = describe(r);
-              return { key: r.id, cells: [when(r.at, true), d.name, d.value, r.actor ?? '—', (late(r) ? 'دیررسیده | ' : '') + received(r)] };
+              const t = target(r);
+              return {
+                key: r.id,
+                cells: [when(r.at, true), d.name, d.value, r.actor ?? '—', (late(r) ? 'دیررسیده | ' : '') + received(r)],
+                // م۸-۵: before its deadline a row opens the correction window; after it the row is only read.
+                onPress: t && !deadline(t.deadline, zone).passed ? () => setEditing(t) : undefined,
+              };
             })}
           />
         ) : (
@@ -318,6 +337,20 @@ export function OwnerPond({
         )}
         {sheet}
         {rangeSheet}
+        {editing && (
+          <CorrectionForm
+            farmId={farmId}
+            zone={zone}
+            target={editing}
+            wide
+            onClose={() => setEditing(null)}
+            onDone={(text) => {
+              setEditing(null);
+              setRetry((k) => k + 1);
+              onNotice?.(text);
+            }}
+          />
+        )}
       </>
     );
   }
@@ -351,6 +384,7 @@ export function OwnerPond({
                 title={d.phone}
                 titleEnd={late(r) ? <StatusPill label="دیررسیده" tone="neutral" icon={null} /> : undefined}
                 subtitle={sub.filter(Boolean).join(' | ')}
+                onPress={onRecord && target(r) ? () => onRecord(target(r)!) : undefined}
               />
             );
           })}

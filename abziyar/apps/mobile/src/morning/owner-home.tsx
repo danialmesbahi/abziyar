@@ -1,6 +1,7 @@
 import { SignOutButton } from '@/components/sign-out-button';
 import {
   AzText,
+  Banner,
   BackButton,
   GlassButton,
   TopBar,
@@ -37,6 +38,18 @@ import { FarmOverview } from './owner-farm';
 import { FarmTeam } from './owner-staff';
 import { ReviewQueue } from './owner-review';
 import { OwnerPond as OwnerPondPage } from './owner-pond';
+import {
+  CorrectionForm,
+  detailTitle,
+  OwnerDetailBody,
+  OwnerDetailFooter,
+  ReportBanners,
+  targetFromReport,
+  useReports,
+  valueText,
+  type OwnerDetail,
+  type Report,
+} from './corrections';
 import { PondDirectory } from './pond-directory';
 import { PageSkeleton } from '@/components/page-skeleton';
 import { DeskTable } from '@/components/desk-table';
@@ -277,13 +290,52 @@ export function OwnerHome({
       sub.remove();
     };
   }, [authed, farm.id, revision]);
-  const open = (destination: Destination) => navigation.patch({ destination, directoryPond: null });
+  // Board م۸: colleagues' reports of a wrong record, and the page of one record or report on a phone.
+  const [reportRev, setReportRev] = useState(0);
+  const reports = useReports(farm.id, reportRev + revision);
+  const openReports = (reports ?? []).filter((r) => !r.resolution);
+  const [detail, setDetail] = useState<OwnerDetail | null>(null);
+  const [editing, setEditing] = useState<Report | 'record' | null>(null);
+  const [keeping, setKeeping] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [pondRev, setPondRev] = useState(0);
+  const keep = async (r: Report) => {
+    setKeeping(r.id);
+    try {
+      await authed('/me/farms/' + farm.id + '/reports/' + r.id + '/keep', { method: 'POST' });
+      setNotice('گزارش رد شد و همان ' + valueText(r.entity, targetFromReport(r).values, true) + ' ماند. ' + (r.author ?? 'همکار') + ' تصمیم شما را می‌بیند.');
+      setDetail(null);
+    } catch {
+      setNotice('رد گزارش ثبت نشد. اتصال را بررسی کنید و دوباره بزنید.');
+    }
+    setKeeping(null);
+    setReportRev((n) => n + 1);
+  };
+  const corrected = (text: string) => {
+    setEditing(null);
+    setDetail(null);
+    setNotice(text);
+    setReportRev((n) => n + 1);
+    setPondRev((n) => n + 1);
+  };
+  const openReport = (r: Report) => {
+    setNotice(null);
+    if (wide) setEditing(r);
+    else setDetail({ report: r, target: targetFromReport(r), back: { label: 'امروز', onPress: () => setDetail(null) } });
+  };
+  const open = (destination: Destination) => {
+    setDetail(null);
+    setNotice(null);
+    navigation.patch({ destination, directoryPond: null });
+  };
   const { destination, directoryPond } = navigation.view;
   // م۳-۱ goes back to where the pond was opened: «امروز» from today's cards, «استخرها» from the list.
   const [pondFrom, setPondFrom] = useState<Destination>('ponds');
   // The phone's «بازه» sits in the top bar (م۳-۱); each press asks the pond page to open its range sheet.
   const [rangeAsk, setRangeAsk] = useState(0);
   const openPond = (pond: string | null) => {
+    setDetail(null);
+    setNotice(null);
     if (pond) setPondFrom(destination === 'ponds' ? 'ponds' : destination);
     navigation.patch({ destination: 'ponds', directoryPond: pond });
   };
@@ -334,7 +386,7 @@ export function OwnerHome({
       ' | ' +
       (records ? 'ساعت ' + clock(now, context.timeZone) + (wide ? ' | تا این لحظه دریافت شده' : '') : farm.name);
   // م۶-۱ is a task page with its own bottom action, like the expert's forms: no tab bar.
-  const tabBar = !wide && (medium || destination !== 'review') && (
+  const tabBar = !wide && (medium || (destination !== 'review' && !detail)) && (
     <TabBar
       items={tabs}
       rail={medium}
@@ -367,10 +419,23 @@ export function OwnerHome({
         <Screen
           maxWidth={wide ? undefined : 560}
           gradientHeight={wide ? 260 : 300}
-          bottomSpace={wide || medium || destination === 'review' ? 20 : TAB_BAR_SPACE + 16}
+          bottomSpace={wide || medium || destination === 'review' || detail ? 20 : TAB_BAR_SPACE + 16}
+          footer={
+            !wide && detail && context ? (
+              <OwnerDetailFooter
+                detail={detail}
+                zone={context.timeZone}
+                busy={keeping === detail.report?.id}
+                onEdit={() => setEditing(detail.report ?? 'record')}
+                onKeep={() => detail.report && void keep(detail.report)}
+              />
+            ) : undefined
+          }
           top={
             !wide &&
-            (destination === 'today' ? (
+            (detail ? (
+              <TopBar title={detailTitle(detail)} start={<BackButton label={detail.back.label} onPress={detail.back.onPress} />} />
+            ) : destination === 'today' ? (
               <LargeTitle title={title} subtitle={subtitle || farm.name} />
             ) : destination === 'ponds' && directoryPond ? (
               <TopBar
@@ -466,8 +531,24 @@ export function OwnerHome({
               {!context && !error && (
                 <PageSkeleton wide={wide} label="در حال دریافت اطلاعات مزرعه…" />
               )}
+              {notice && (
+                <Banner kind="ok" title={notice} actions={<Button kind="plain" size={wide ? 'deskSm' : 'sm'} label="بستن" onPress={() => setNotice(null)} />} />
+              )}
+              {context && editing && (
+                <CorrectionForm
+                  farmId={farm.id}
+                  zone={context.timeZone}
+                  target={editing === 'record' ? detail!.target : targetFromReport(editing)}
+                  report={editing === 'record' ? null : editing}
+                  wide={wide}
+                  onClose={() => setEditing(null)}
+                  onDone={corrected}
+                />
+              )}
               {context &&
-                (destination === 'staff' ? (
+                (detail && !wide ? (
+                  <OwnerDetailBody farmId={farm.id} detail={detail} zone={context.timeZone} />
+                ) : destination === 'staff' ? (
                   <FarmTeam farmId={farm.id} zone={context.timeZone} day={context.day} wide={wide} inviting={inviting} setInviting={setInviting} openReview={() => open('review')} />
                 ) : destination === 'review' ? (
                   <ReviewQueue farmId={farm.id} zone={context.timeZone} wide={wide} />
@@ -488,6 +569,20 @@ export function OwnerHome({
                     zone={context.timeZone}
                     wide={wide}
                     rangeAsk={rangeAsk}
+                    revision={pondRev}
+                    onNotice={setNotice}
+                    onRecord={
+                      wide
+                        ? undefined
+                        : (t) => {
+                            setNotice(null);
+                            setDetail({
+                              report: null,
+                              target: t,
+                              back: { label: 'استخر ' + faDigits(t.pond ?? ''), onPress: () => setDetail(null) },
+                            });
+                          }
+                    }
                   />
                 ) : destination === 'ponds' ? (
                   <PondDirectory context={context} wide={wide} selected={directoryPond} open={openPond} />
@@ -506,6 +601,9 @@ export function OwnerHome({
                             : 'تا این لحظه دریافت شده'
                         }
                       />
+                    )}
+                    {destination === 'today' && openReports.length > 0 && (
+                      <ReportBanners reports={openReports} zone={context.timeZone} wide={wide} busy={keeping} onOpen={openReport} onKeep={(r) => void keep(r)} />
                     )}
                     <OwnerCriticalAlerts
                       farmId={farm.id}

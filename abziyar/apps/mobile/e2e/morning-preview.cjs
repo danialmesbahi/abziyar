@@ -99,6 +99,60 @@ async function fixture(req, res, url, inventory) {
       ],
     });
   // Boards م۳-۱ to م۳-۳: one pond over a span. Stocked 44 days ago, 200,000 shrimp, the sample numbers of the boards.
+  const reportRoute = /^\/me\/farms\/([^/]+)\/(reports|corrections|records\/(\w+)\/([^/]+)\/history)(?:\/([^/]+)\/keep)?$/.exec(url);
+  if (reportRoute) {
+    if (reportRoute[1] !== farm) return json(res, 403, {});
+    const [, , what, , historyId, keepId] = reportRoute;
+    if (!inventory.reports.length && !inventory.reportsSeeded) {
+      inventory.reportsSeeded = true;
+      const sent = new Date(Date.now() - 4 * 60_000).toISOString();
+      inventory.reports.push({ id: ids(96), entity: 'mortalities', recordId: ids(95), proposed: { count: 5 }, note: 'یک صفر اضافه', sentAt: sent, receivedAt: sent, resolution: null, resolvedAt: null, resolvedBy: null });
+    }
+    if (keepId) {
+      const r = inventory.reports.find((x) => x.id === keepId && !x.resolution);
+      if (!inventory.owner) return json(res, 403, {});
+      if (!r) return json(res, 404, {});
+      Object.assign(r, { resolution: 'kept', resolvedAt: new Date().toISOString(), resolvedBy: 'حسین کریمی' });
+      return json(res, 200, { id: r.id, resolution: 'kept' });
+    }
+    if (historyId) {
+      const r = inventory.fixed.get(historyId);
+      if (!r) return json(res, 404, {});
+      const first = { version: 1, values: r.history[0]?.before ?? r.values, by: r.actor, at: r.at, reason: null, kind: 'recorded' };
+      return json(res, 200, { entity: r.kind, version: r.version, deadline: deadlineOf(r.receivedAt), receivedAt: r.receivedAt,
+        versions: [first, ...r.history.map((h) => ({ version: h.version, values: h.after, by: 'حسین کریمی', at: h.at, reason: h.reason, kind: 'corrected' }))].reverse() });
+    }
+    if (what === 'corrections') {
+      if (!inventory.owner) return json(res, 403, {});
+      const r = inventory.fixed.get(body.recordId);
+      if (!r) return json(res, 404, {});
+      if (Date.now() > Date.parse(deadlineOf(r.receivedAt))) return json(res, 200, { opId: ids(99), status: 'rejected', reason: 'edit_window_passed' });
+      if (body.baseVersion !== r.version) return json(res, 200, { opId: ids(99), status: 'conflict', version: r.version });
+      const before = { ...r.values };
+      Object.assign(r.values, body.data);
+      r.version += 1;
+      r.history.push({ version: r.version, before, after: { ...r.values }, reason: body.reason, at: new Date().toISOString() });
+      const rep = inventory.reports.find((x) => x.id === body.reportId);
+      if (rep) Object.assign(rep, { resolution: 'corrected', resolvedAt: new Date().toISOString(), resolvedBy: 'حسین کریمی' });
+      return json(res, 200, { opId: ids(99), status: 'applied', version: r.version });
+    }
+    if (req.method === 'POST') {
+      const r = inventory.fixed.get(body.recordId) ?? [...inventory.dayRecords.values()].find((x) => x.recordId === body.recordId);
+      if (!r) return json(res, 404, {});
+      if (!inventory.reports.some((x) => x.id === body.id))
+        inventory.reports.unshift({ id: body.id, entity: body.entity, recordId: body.recordId, proposed: body.proposed ?? null, note: body.note, sentAt: body.occurredAt, receivedAt: new Date().toISOString(), resolution: null, resolvedAt: null, resolvedBy: null, mine: true });
+      return json(res, 200, { id: body.id, receivedAt: new Date().toISOString() });
+    }
+    const snake = (v) => Object.fromEntries(Object.entries(v).map(([k, x]) => [k.replace(/[A-Z]/g, (m) => '_' + m.toLowerCase()), x]));
+    return json(res, 200, inventory.reports.flatMap((x) => {
+      const r = inventory.fixed.get(x.recordId);
+      const own = !r && [...inventory.dayRecords.values()].find((d) => d.recordId === x.recordId);
+      if (!r && !own) return [];
+      const rec = r ?? { kind: own.entity, pond: String(Number(own.data.pondId.slice(-3)) - 10), at: own.occurredAt, receivedAt: own.occurredAt, version: 1, actor: 'علی رضایی', values: own.data };
+      return [{ ...x, author: 'علی رضایی', mine: !inventory.owner, pond: rec.pond, version: rec.version, record: snake(rec.values), actor: rec.actor,
+        recordAt: rec.at, recordReceivedAt: rec.receivedAt, deadline: deadlineOf(rec.receivedAt) }];
+    }));
+  }
   const summary = /^\/me\/farms\/([^/]+)\/ponds\/([^/?]+)\/summary(?:\?(.*))?$/.exec(url);
   if (summary) {
     if (summary[1] !== farm) return json(res, 403, {});
@@ -140,6 +194,10 @@ async function fixture(req, res, url, inventory) {
         records.push({ id: 'f' + meal + d, kind: 'feedings', at: at(h, m), receivedAt: late ? new Date(today + 'T08:02:00+03:30').toISOString() : at(h, m + 3), version: 1, actor: 'علی رضایی', data: { meal, feedKg: 6 } });
       });
     }
+    for (const r of inventory.fixed.values())
+      if (r.pond === String(n) && dayAt(Date.parse(r.at)) >= from && dayAt(Date.parse(r.at)) <= to)
+        records.push({ id: r.id, kind: r.kind, at: r.at, receivedAt: r.receivedAt, version: r.version, actor: r.actor, data: { ...r.values } });
+    for (const r of records) r.deadline = r.receivedAt ? deadlineOf(r.receivedAt) : null;
     records.sort((a, b) => (a.at < b.at ? 1 : -1));
     return json(res, 200, {
       day: today, range, pond, cycle: { id: ids(20 + n), stockedOn, stockedCount: 200000 },
@@ -153,6 +211,8 @@ async function fixture(req, res, url, inventory) {
       id:r.recordId,kind:r.entity,pond:String(Number(r.data.pondId?.slice(-3))-10),at:r.occurredAt,
       actor:'علی رضایی',receivedAt:r.occurredAt,version:1,data:r.data,
     }));
+    for(const r of inventory.fixed.values()) if(dayAt(Date.parse(r.at))===day)
+      rows.push({id:r.id,kind:r.kind,pond:r.pond,at:r.at,actor:r.actor,receivedAt:r.receivedAt,version:r.version,data:{...r.values}});
     for(const m of inventory.entries.values()) if(m.kind==='received'&&m.day===day)
       rows.push({id:m.id,kind:'stock',pond:null,actor:m.actor,at:m.at,receivedAt:m.at,version:1,data:{name:m.name,kg:m.kg}});
     return json(res,200,{day,rows});
@@ -276,10 +336,22 @@ const mime = {
   '.ico': 'image/x-icon',
   '.json': 'application/json',
 };
+// Boards ک۶ and م۸: records a colleague may report and the owner may correct, with their history. Times follow the clock so
+// the 48 hour window reads as in the boards: a loss of 50 at pond 3 forty minutes ago, meal 1 of pond 4 four hours ago and
+// a loss at pond 4 four days ago, whose window has passed.
+function fixedRecords() {
+  const ago = (min) => new Date(Date.now() - min * 60_000).toISOString();
+  return new Map([
+    [ids(95), { id: ids(95), kind: 'mortalities', pond: '3', at: ago(40), receivedAt: ago(38), values: { count: 50 } }],
+    [ids(97), { id: ids(97), kind: 'feedings', pond: '4', at: ago(250), receivedAt: ago(247), values: { meal: 1, feedKg: 5 } }],
+    [ids(98), { id: ids(98), kind: 'mortalities', pond: '4', at: ago(4 * 1440 + 90), receivedAt: ago(4 * 1440 + 88), values: { count: 12 } }],
+  ].map(([id, r]) => [id, { ...r, version: 1, actor: 'علی رضایی', history: [] }]));
+}
+const deadlineOf = (receivedAt) => new Date(Date.parse(receivedAt) + 48 * 3_600_000).toISOString();
 function preview(dist, port) {
   const root = path.resolve(dist);
   const inventory = {
-    closures:new Map(), dayRecords:new Map(),
+    closures:new Map(), dayRecords:new Map(), fixed: fixedRecords(), reports: [],
     items: [
       { id: ids(200), name: 'خوراک پرورش، دانه ۲', bagKg: 25, balance: 1240, dailyUse: 205 },
       { id: ids(201), name: 'خوراک پرورش، دانه ۳', bagKg: 25, balance: 2050, dailyUse: 185 },

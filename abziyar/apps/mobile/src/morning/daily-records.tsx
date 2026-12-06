@@ -21,6 +21,7 @@ import { useSession } from '@/auth/session';
 import type { Context, Round } from './model';
 import { ApiError } from '@/utils/api';
 import { keys, read, write } from './storage';
+import { clockAt, correctable, HistoryList, OwnerPill, ReportForm, useHistory, useReportOutbox, useReports } from './corrections';
 
 type RecordData = {
   id: string;
@@ -35,8 +36,8 @@ type RecordData = {
 };
 type Snapshot = { day: string; rows: RecordData[] };
 type Local = { op?: SyncOp; result?: OpResult };
-type Filter = 'all' | 'waiting' | 'rejected' | 'corrected';
-const labels = { all: 'همه', waiting: 'در صف ارسال', rejected: 'پذیرفته نشد', corrected: 'اصلاح‌شده' };
+type Filter = 'all' | 'waiting' | 'rejected' | 'corrected' | 'reported';
+const labels = { all: 'همه', waiting: 'در صف ارسال', rejected: 'پذیرفته نشد', corrected: 'اصلاح‌شده', reported: 'گزارش‌شده' };
 const names: Record<string, string> = {
   water_readings: 'اکسیژن و دما',
   feedings: 'وعده',
@@ -182,19 +183,34 @@ export function DailyRecords({
       hour: 'numeric',
       minute: '2-digit',
     }).format(new Date(s));
+  // Boards ک۶-۱ to ک۶-۴: what this colleague reported, sent or still on the phone, and what the owner decided.
+  const reports = useReports(farm, reload);
+  const outbox = useReportOutbox(user, farm);
+  const [reporting, setReporting] = useState(false);
+  const reportOf = (id: string) => reports?.find((x) => x.mine && x.recordId === id) ?? null;
+  const reported = (r: RecordData) => (r.version ?? 1) === 1 && (outbox.queued.some((q) => q.recordId === r.id) || !!reportOf(r.id));
   const visible = rows.filter(
-    (r) => filter === 'all' || (filter === 'corrected' ? (r.version ?? 1) > 1 : r.status === filter),
+    (r) =>
+      filter === 'all' ||
+      (filter === 'corrected' ? (r.version ?? 1) > 1 : filter === 'reported' ? reported(r) : r.status === filter),
   );
   const record = rows.find((r) => r.id === selected);
+  const history = useHistory(farm, record?.kind ?? '', record?.id ?? '', !!record && (record.version ?? 1) > 1);
+  const report = record ? reportOf(record.id) : null;
+  const queued = !!record && outbox.queued.some((q) => q.recordId === record.id);
   const detail = !!record;
   useEffect(() => {
     onDetailChange?.(detail);
   }, [detail, onDetailChange]);
   useEffect(() => () => onDetailChange?.(false), [onDetailChange]);
   const { c } = useAz();
-  const filters: Filter[] = wide ? ['all', 'corrected'] : ['all', 'waiting', 'rejected'];
+  const filters: Filter[] = wide ? ['all', 'corrected', 'reported'] : ['all', 'waiting', 'rejected'];
+  const count = (k: Filter) =>
+    k === 'corrected' ? rows.filter((r) => (r.version ?? 1) > 1).length : k === 'reported' ? rows.filter(reported).length : null;
+  const corrected = !!record && (record.version ?? 1) > 1;
+  const latest = corrected ? history?.versions[0] : undefined;
   return (
-    <View style={{ gap: 16 }}>
+    <View style={{ gap: 16, flexGrow: 1 }}>
       {!!error && (
         <>
           <InlineWarning>{error}</InlineWarning>
@@ -218,30 +234,72 @@ export function DailyRecords({
             <AzText variant="footnote" color="text2">
               {[kindName(record), record.pond ? 'استخر ' + faDigits(record.pond) : null, 'امروز'].filter(Boolean).join(' | ')}
             </AzText>
-            <AzText variant="title2" weight={700} style={{ fontSize: 28, lineHeight: 36 }}>{summary(record)}</AzText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <AzText variant="title2" weight={700} style={{ fontSize: 28, lineHeight: 36 }}>{summary(record)}</AzText>
+              {corrected && <OwnerPill />}
+            </View>
             <AzText variant="footnote" color="text2">
-              {['ساعت ' + time(record.at), record.actor, status(record)].filter(Boolean).join(' | ')}
+              {(corrected
+                ? ['ساعت ' + time(record.at), latest ? 'اصلاح: ' + (latest.by ?? 'صاحب مزرعه') + '، ' + clockAt(latest.at, context.timeZone) : null]
+                : ['ساعت ' + time(record.at), record.actor, status(record)]
+              )
+                .filter(Boolean)
+                .join(' | ')}
             </AzText>
-            {record.receivedAt && (
+            {!corrected && record.receivedAt && (
               <AzText variant="footnote" color="text2">
                 {'رسیدن به سرور | ' + time(record.receivedAt)}
               </AzText>
             )}
           </Card>
-          <Card>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <LockSimpleIcon size={22} color={c.accent} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <AzText variant="headline">ثبت قفل است</AzText>
-                <AzText variant="subhead" color="text2">اصلاح این ثبت فقط با صاحب مزرعه است.</AzText>
+          {corrected ? (
+            history && <HistoryList history={history} zone={context.timeZone} />
+          ) : (
+            <Card>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <LockSimpleIcon size={22} color={c.accent} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <AzText variant="headline">ثبت قفل است</AzText>
+                  <AzText variant="subhead" color="text2">فقط صاحب مزرعه تا ۴۸ ساعت بعد از ثبت اصلاح می‌کند</AzText>
+                </View>
               </View>
+            </Card>
+          )}
+          {!corrected && (queued || report) && (
+            <AzText variant="footnote" color="text2">
+              {queued
+                ? 'گزارش روی گوشی ذخیره شد و با برقراری اتصال به صاحب مزرعه می‌رسد.'
+                : report?.resolution === 'kept'
+                  ? 'صاحب مزرعه گزارش شما را دید و همین عدد را درست دانست.'
+                  : 'گزارش به صاحب مزرعه رسید، ' + clockAt(report!.receivedAt, context.timeZone) + '. تا تصمیم او همین عدد در حساب‌هاست.'}
+            </AzText>
+          )}
+          {!corrected && !queued && !report && correctable(record.kind) && record.status !== 'rejected' && (
+            <View style={wide ? { alignItems: 'flex-start' } : { marginTop: 'auto' }}>
+              <Button kind="secondary" full={!wide} size={wide ? 'desk' : 'lg'} label="گزارش اشتباه به صاحب مزرعه" onPress={() => setReporting(true)} />
             </View>
-          </Card>
+          )}
+          {reporting && correctable(record.kind) && (
+            <ReportForm
+              kind={record.kind}
+              values={record.data}
+              pond={record.pond}
+              at={record.at}
+              zone={context.timeZone}
+              wide={wide}
+              onClose={() => setReporting(false)}
+              onSend={async ({ proposed, note }) => {
+                await outbox.send({ entity: record.kind as never, recordId: record.id, proposed, note });
+                setReporting(false);
+                refresh((n) => n + 1);
+              }}
+            />
+          )}
         </>
       ) : (
         <>
           <SegmentedControl
-            segments={filters.map((k) => ({ key: k, label: labels[k] }))}
+            segments={filters.map((k) => ({ key: k, label: labels[k] + (count(k) == null ? '' : ' (' + faDigits(count(k)!) + ')') }))}
             value={filter}
             onChange={setFilter}
           />
@@ -254,7 +312,11 @@ export function DailyRecords({
                   subtitle={[summary(r), time(r.at), status(r)].join(' | ')}
                   onPress={() => select(r.id)}
                   titleEnd={
-                    (r.version ?? 1) > 1 ? <StatusPill label="اصلاح‌شده" tone="neutral" /> : undefined
+                    (r.version ?? 1) > 1 ? (
+                      <OwnerPill />
+                    ) : reported(r) ? (
+                      <StatusPill label="گزارش فرستاده شد" tone="neutral" icon={null} />
+                    ) : undefined
                   }
                 />
               ))}
