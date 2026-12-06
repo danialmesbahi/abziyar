@@ -1,3 +1,4 @@
+import { SignOutAction } from '@/components/sign-out-button';
 import { useEffect, useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import Constants from 'expo-constants';
@@ -164,7 +165,7 @@ export function AccountMenu({
         <ListRow title="تماس با پشتیبانی" onPress={() => open('support')} />
         <ListRow title="درباره" value={'نسخه ' + appVersion} onPress={() => open('about')} />
       </ListGroup>
-      <Button label="خروج از حساب" kind="plain" danger full onPress={() => setConfirm(true)} />
+      <SignOutAction danger onPress={() => setConfirm(true)} />
       <AlertDialog
         visible={confirm}
         title={pending?.total ? faDigits(pending.total) + ' ثبت هنوز ارسال نشده' : 'خروج از حساب؟'}

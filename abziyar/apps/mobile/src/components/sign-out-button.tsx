@@ -1,29 +1,20 @@
 import { useState } from 'react';
 import { AlertDialog, Button } from '@abziyar/ui';
+import { SignOutIcon } from 'phosphor-react-native';
+
+/** The «خروج از حساب» control: exit icon and label, centred on the page. */
+export function SignOutAction({ onPress, danger = false }: { onPress: () => void; danger?: boolean }) {
+  return (
+    <Button kind="plain" label="خروج از حساب" icon={SignOutIcon} danger={danger} style={{ alignSelf: 'center' }} onPress={onPress} />
+  );
+}
 
 /** «خروج از حساب» that always asks first (board ع۱-۳), for every role and page that offers it. */
-export function SignOutButton({
-  onConfirm,
-  danger = false,
-  full = false,
-  center = false,
-}: {
-  onConfirm: () => void;
-  danger?: boolean;
-  full?: boolean;
-  center?: boolean;
-}) {
+export function SignOutButton({ onConfirm, danger = false }: { onConfirm: () => void; danger?: boolean }) {
   const [asking, setAsking] = useState(false);
   return (
     <>
-      <Button
-        kind="plain"
-        label="خروج از حساب"
-        danger={danger}
-        full={full}
-        style={center ? { alignSelf: 'center' } : undefined}
-        onPress={() => setAsking(true)}
-      />
+      <SignOutAction danger={danger} onPress={() => setAsking(true)} />
       <AlertDialog
         visible={asking}
         title="خروج از حساب؟"

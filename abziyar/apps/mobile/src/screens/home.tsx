@@ -97,7 +97,7 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
       {me && me.farms.length > 1 && (
         <Button kind="secondary" label="انتخاب مزرعه" onPress={() => choose(null)} />
       )}
-      <SignOutButton center onConfirm={signOut} />
+      <SignOutButton onConfirm={signOut} />
     </Screen>
   );
 }

@@ -372,7 +372,7 @@ export function OwnerHome({
                   <ListRow title="تماس با پشتیبانی" onPress={() => open('support')} />
                   <ListRow title="درباره" value={'نسخه ' + appVersion} onPress={() => open('about')} />
                 </ListGroup>
-                <SignOutButton danger full onConfirm={signOut} />
+                <SignOutButton danger onConfirm={signOut} />
               </View>
             </>
           ) : (
