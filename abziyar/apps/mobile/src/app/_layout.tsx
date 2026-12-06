@@ -30,11 +30,25 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
   const nav = new Set(['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown']);
   document.addEventListener('keydown', (e) => nav.has(e.key) && root.setAttribute('data-keyboard-nav', ''), true);
   document.addEventListener('pointerdown', () => root.removeAttribute('data-keyboard-nav'), true);
-  // Square focus targets get the rounded inset ring of focus.css.
+  // Square focus targets get the rounded inset ring of focus.css. A corner that sits in the corner of the card clipping
+  // it (the first or last row of a list) takes the card's own radius, so the ring runs parallel to the card's curve.
+  const corners = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'] as const;
   document.addEventListener('focusin', (e) => {
     const el = e.target;
-    if (el instanceof HTMLElement && !el.matches('input, textarea') && getComputedStyle(el).borderTopLeftRadius === '0px')
-      el.setAttribute('data-focus-round', '');
+    if (!(el instanceof HTMLElement) || el.matches('input, textarea') || getComputedStyle(el).borderTopLeftRadius !== '0px') return;
+    el.setAttribute('data-focus-round', '');
+    let card = el.parentElement;
+    for (let i = 0; card && i < 6; i++, card = card.parentElement) {
+      const cs = getComputedStyle(card);
+      if (cs.overflow !== 'visible' && corners.some((k) => parseFloat(cs[`border${k}Radius`]) > 0)) break;
+    }
+    if (!card) return el.style.removeProperty('--az-focus-radius');
+    const a = el.getBoundingClientRect();
+    const b = card.getBoundingClientRect();
+    const cs = getComputedStyle(card);
+    const near = (x: number, y: number) => Math.abs(x - y) < 1.5;
+    const touches = { TopLeft: near(a.top, b.top) && near(a.left, b.left), TopRight: near(a.top, b.top) && near(a.right, b.right), BottomRight: near(a.bottom, b.bottom) && near(a.right, b.right), BottomLeft: near(a.bottom, b.bottom) && near(a.left, b.left) };
+    el.style.setProperty('--az-focus-radius', corners.map((k) => (touches[k] ? Math.max(12, parseFloat(cs[`border${k}Radius`]) || 0) : 12) + 'px').join(' '));
   }, true);
 }
 function Routes() {

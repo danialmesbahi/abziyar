@@ -12,9 +12,10 @@ html[data-keyboard-nav] :focus-visible:not(input):not(textarea) {
 }
 /*
  * A square element inside a rounded card (list rows, table rows) would have its ring cut at the card's corners. It
- * gets a rounded ring set inside instead, which clears the card's 18 to 28 corner radius (_layout.tsx marks it).
+ * gets a rounded ring set inside instead. _layout.tsx marks it and, for a row in a corner of its card, gives that
+ * corner the card's radius so the ring follows the card's curve 2px inside it.
  */
 html[data-keyboard-nav] [data-focus-round]:focus-visible {
-  border-radius: 12px;
+  border-radius: var(--az-focus-radius, 12px);
   outline-offset: -4px;
 }
