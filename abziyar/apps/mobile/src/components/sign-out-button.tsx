@@ -18,6 +18,7 @@ export function SignOutButton({ onConfirm, danger = false }: { onConfirm: () => 
       <AlertDialog
         visible={asking}
         title="خروج از حساب؟"
+        message="برای ورود دوباره، کد پیامکی به شماره شما فرستاده می‌شود."
         onDismiss={() => setAsking(false)}
         actions={[
           { label: 'خروج از حساب', style: 'destructive', onPress: onConfirm },
