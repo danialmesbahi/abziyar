@@ -900,7 +900,7 @@ export function MorningWorkspace({
                     const critical = rows.filter((r) => r!.critical);
                     const unacted = critical.some((r) => !r!.action);
                     return (
-                      <View style={{ gap: 8, flex: wide ? 1 : undefined }}>
+                      <View style={{ gap: 16, flex: wide ? 1 : undefined }}>
                         <SectionHeader title="انجام شده" />
                         <ListGroup>
                           <ListRow

@@ -260,7 +260,7 @@ export function FarmTeam({
         <AzText color="text2">هنوز همکاری دعوت نشده است. با «دعوت» شماره موبایل همکار را بزنید.</AzText>
       )}
       {former.length > 0 && (
-        <View style={{ gap: 8 }}>
+        <View style={{ gap: 16 }}>
           <SectionHeader title="دسترسی لغوشده" />
           <ListGroup>{former.map(row)}</ListGroup>
         </View>

@@ -214,11 +214,11 @@ export function PondDirectory({
         </View>
         {pills}
         <View style={{ flexDirection: 'row', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-          <View style={{ flex: 1, minWidth: 320, gap: 8 }}>
+          <View style={{ flex: 1, minWidth: 320, gap: 16 }}>
             <SectionHeader title="امروز" />
             {today}
           </View>
-          <View style={{ flex: 1, minWidth: 320, gap: 8 }}>
+          <View style={{ flex: 1, minWidth: 320, gap: 16 }}>
             <SectionHeader title="وضعیت دوره" />
             {cycle}
           </View>
