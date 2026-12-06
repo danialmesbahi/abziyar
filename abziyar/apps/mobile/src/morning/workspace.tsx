@@ -61,7 +61,8 @@ import { PondObservation } from './observation';
 import type { DayTask } from '@abziyar/sync';
 import { PondDirectory } from './pond-directory';
 import { ReviewFrame, RoundReview } from './round-review';
-import { openNotice, updateNotice } from './critical-delivery';
+import { nextRecheck, openAlerts, openNotice, updateNotice, addRecheck } from './critical-delivery';
+import { RecheckForm } from './recheck';
 import { PondEntry } from './pond-entry';
 import { newId, useRound } from './use-round';
 import type { WorkspaceNavigation } from './use-workspace-navigation';
@@ -182,6 +183,7 @@ export function MorningWorkspace({
   // Everything still on this device (round, meals, pond records, stock), for the offline line on «امروز».
   const [queued, setQueued] = useState(0);
   const [offlineAt, setOfflineAt] = useState<string | null>(null);
+  const [recheckPond, setRecheckPond] = useState<string | null>(null);
   useEffect(() => setOfflineAt((v) => (state.connected ? null : v ?? new Date().toISOString())), [state.connected]);
   useEffect(() => {
     if (state.connected) return;
@@ -285,6 +287,18 @@ export function MorningWorkspace({
     else patch({closing:false,destination:'today',page:'today',meal:Number(task.slice(5)),taskPond:id});
   }
   const observation = view.observation && dayReport.report?.ponds.find(p=>p.id===view.observation?.pond);
+  // پ-۴ note 2: an alert stays open until a re-measure reaches the threshold; the today page leads with it.
+  const alerts = view.day || closed ? [] : openAlerts(round).filter((n) => ponds.some((p) => p.id === n.pondId));
+  const pondLabel = (id: string) => ponds.find((p) => p.id === id)?.label ?? '';
+  const recheckNotice = recheckPond ? alerts.find((n) => n.pondId === recheckPond) : undefined;
+  function aeratorOn(pondId: string) {
+    const at = new Date().toISOString();
+    void change((base) => {
+      const previous = base.rows[pondId];
+      const rows = previous && !previous.action ? { ...base.rows, [pondId]: { ...previous, action: 'started' as const, actionAt: at } } : base.rows;
+      return updateNotice({ ...base, rows }, pondId, { actionAt: at });
+    }).then(() => signalFeedback('pondSaved')).catch(() => {});
+  }
   function select(p: Pond) {
     if (page === 'review') setEditing(p.id);
     else {
@@ -614,7 +628,7 @@ export function MorningWorkspace({
               <BackButton label="بیشتر" onPress={() => openDestination('account')} />
             )}
             {destination === 'stock' ? <Inventory farm={farm} user={user} wide={wide}/> : destination === 'ponds' ? (
-              <PondDirectory biometry={{user,farm:farm.id,canRecord:!closed && !!dayReport.report,enqueue:dayReport.enqueue}} observe={closed || !dayReport.report ? undefined : (kind,pond)=>patch({observation:{kind,pond}})} context={context} round={round} wide={wide} selected={view.directoryPond}
+              <PondDirectory biometry={{user,farm:farm.id,canRecord:!closed && !!dayReport.report,enqueue:dayReport.enqueue}} observe={closed || !dayReport.report ? undefined : (kind,pond)=>patch({observation:{kind,pond}})} recheck={closed || view.day ? undefined : setRecheckPond} context={context} round={round} wide={wide} selected={view.directoryPond}
                 open={(directoryPond) => patch({ directoryPond })} />
             ) : destination === 'records' && recordOpen ? null : (
             // Phone: final UI .p-large (title, 2 to the grey line, 10 + 8 to the content); desktop keeps the 16 gap.
@@ -801,6 +815,25 @@ export function MorningWorkspace({
             {page === 'today' && !closed && (
               <>
                 {!wide && status}
+                {alerts.map((n) => {
+                  const last = n.rechecks?.at(-1);
+                  const label = faDigits(pondLabel(n.pondId));
+                  const oxygen = (v: number) => formatNumber(v, { decimals: 1 });
+                  return (
+                    <Banner
+                      key={n.pondId}
+                      kind="crit"
+                      title={n.actionAt ? 'استخر ' + label + ': اکسیژن هنوز زیر آستانه ' + oxygen(n.threshold) : 'استخر ' + label + ': اکسیژن ' + oxygen(n.oxygen) + '، بحرانی'}
+                      actions={n.actionAt
+                        ? <Button kind="plain" size="sm" label="اندازه‌گیری دوباره" onPress={() => setRecheckPond(n.pondId)} />
+                        : <Button kind="plain" size="sm" label="هواده روشن شد" onPress={() => aeratorOn(n.pondId)} />}
+                    >
+                      {n.actionAt
+                        ? 'هواده روشن شد ' + clockOf(n.actionAt) + (last ? ' | دوباره ' + oxygen(last.oxygen) + ' ' + clockOf(last.at) : ' | دوباره ' + clockOf(nextRecheck(n)))
+                        : 'اقدام هنوز ثبت نشده'}
+                    </Banner>
+                  );
+                })}
                 {round.submitted && doneMeals.length === 0 && <Banner kind="ok" title={'دور صبح ثبت شد' + (round.submittedAt ? '، ' + new Intl.DateTimeFormat('fa-IR',{hour:'numeric',minute:'2-digit',hourCycle:'h23',timeZone:context.timeZone}).format(new Date(round.submittedAt)) : '')}
                   actions={<Button kind="plain" label="مشاهده دور" size="sm" onPress={()=>setPage('review')}/>}>{count + ' | قفل شد'}</Banner>}
                 <View
@@ -898,7 +931,7 @@ export function MorningWorkspace({
                       </View>
                     );
                   })()}
-                  {laterTasks.length ? (
+                  {laterTasks.length || alerts.some((n) => n.actionAt) ? (
                     <TaskPanel
                       style={
                         wide
@@ -923,6 +956,15 @@ export function MorningWorkspace({
                         )}
                       </View>
                       <ListGroup>
+                        {alerts.filter((n) => n.actionAt).map((n) => (
+                          <ListRow
+                            key={'recheck' + n.pondId}
+                            title="اندازه‌گیری دوباره"
+                            subtitle={'استخر ' + faDigits(pondLabel(n.pondId))}
+                            value={clockOf(nextRecheck(n))}
+                            onPress={() => setRecheckPond(n.pondId)}
+                          />
+                        ))}
                         {scheduled.filter(s => s !== nextTask).map(s => {
                           const opensTask = !view.day && (mealNumber(s.title) || s.title === 'اکسیژن و دمای عصر' || s.title=== 'تلفات و تعویض آب');
                           return (
@@ -1217,6 +1259,19 @@ export function MorningWorkspace({
         )}
         </RouteTransition>
       </GlassScene>
+      {recheckNotice && (
+        <RecheckForm
+          notice={recheckNotice}
+          pond={pondLabel(recheckNotice.pondId)}
+          day={context.day}
+          timeZone={context.timeZone}
+          onSave={async (at, oxygen) => {
+            await change((base) => addRecheck(base, recheckNotice.pondId, at, oxygen));
+            signalFeedback('pondSaved');
+          }}
+          onClose={() => setRecheckPond(null)}
+        />
+      )}
       {view.observation && observation && dayReport.report && !closed && <PondObservation key={view.observation.kind+observation.id} kind={view.observation.kind} pond={observation} report={dayReport.report} onSave={dayReport.enqueue} onClose={()=>patch({observation:null})}/>}
       {desktopAlert}
     </View>

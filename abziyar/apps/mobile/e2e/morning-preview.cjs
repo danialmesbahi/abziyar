@@ -156,7 +156,9 @@ async function fixture(req, res, url, inventory) {
     const receivedAt = old?.receivedAt ?? new Date().toISOString();
     inventory.alerts.set(notice[2], { id: notice[2], authorId: user, pond: String(Number(body.pondId.slice(-3)) - 10),
       oxygen: body.oxygen, threshold: body.threshold, occurredAt: body.occurredAt, receivedAt,
-      actionAt: old?.actionAt ?? body.actionAt ?? null, closedAt: old?.closedAt ?? body.closedAt ?? null });
+      actionAt: old?.actionAt ?? body.actionAt ?? null, closedAt: old?.closedAt ?? body.closedAt ?? null,
+      rechecks: (body.rechecks?.length ?? 0) > (old?.rechecks?.length ?? 0) ? body.rechecks : old?.rechecks ?? [],
+      resolvedAt: old?.resolvedAt ?? body.resolvedAt ?? null });
     return json(res, 200, { id: notice[2], receivedAt });
   }
   if (url === '/sync/push') {

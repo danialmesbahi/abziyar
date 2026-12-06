@@ -26,8 +26,12 @@ const snapshot = z
     threshold: z.number().positive().max(20),
     actionAt: z.iso.datetime().nullable().optional(),
     closedAt: z.iso.datetime().nullable().optional(),
+    rechecks: z.array(z.object({ at: z.iso.datetime(), oxygen: z.number().min(0).max(20) })).max(48).optional(),
+    resolvedAt: z.iso.datetime().nullable().optional(),
   })
-  .refine((x) => x.oxygen < x.threshold);
+  .refine((x) => x.oxygen < x.threshold)
+  // The alert resolves only at a follow-up reading at or above the threshold.
+  .refine((x) => !x.resolvedAt || (x.rechecks ?? []).some((r) => r.at === x.resolvedAt && r.oxygen >= x.threshold));
 const instructions = z.object({ steps: z.array(z.string().trim().min(1).max(240)).max(8) });
 
 @Controller('me/farms/:farmId')
@@ -79,6 +83,8 @@ export class OxygenAlertsController {
           receivedAt: oxygenAlerts.receivedAt,
           actionAt: oxygenAlerts.actionAt,
           closedAt: oxygenAlerts.closedAt,
+          rechecks: oxygenAlerts.rechecks,
+          resolvedAt: oxygenAlerts.resolvedAt,
         })
         .from(oxygenAlerts)
         .innerJoin(ponds, and(eq(ponds.id, oxygenAlerts.pondId), eq(ponds.farmId, farmId)))
@@ -100,9 +106,12 @@ export class OxygenAlertsController {
     const occurredAt = new Date(data.occurredAt);
     const actionAt = data.actionAt ? new Date(data.actionAt) : null;
     const closedAt = data.closedAt ? new Date(data.closedAt) : null;
+    const rechecks = (data.rechecks ?? []).map((r) => ({ at: new Date(r.at).toISOString(), oxygen: r.oxygen }));
+    const resolvedAt = data.resolvedAt ? new Date(data.resolvedAt) : null;
+    const checkTimes = rechecks.map((r) => new Date(r.at));
     if (
-      [occurredAt, actionAt, closedAt].some((t) => t && t.getTime() > Date.now() + 60000) ||
-      [actionAt, closedAt].some((t) => t && t < occurredAt)
+      [occurredAt, actionAt, closedAt, resolvedAt, ...checkTimes].some((t) => t && t.getTime() > Date.now() + 60000) ||
+      [actionAt, closedAt, resolvedAt, ...checkTimes].some((t) => t && t < occurredAt)
     )
       throw new BadRequestException();
     return withUser(this.db, auth.userId, async (tx) => {
@@ -134,12 +143,17 @@ export class OxygenAlertsController {
           threshold: data.threshold,
           actionAt,
           closedAt,
+          rechecks,
+          resolvedAt,
         })
         .onConflictDoUpdate({
           target: [oxygenAlerts.farmId, oxygenAlerts.authorId, oxygenAlerts.id],
           set: {
             actionAt: sql`coalesce(${oxygenAlerts.actionAt}, excluded.action_at)`,
             closedAt: sql`coalesce(${oxygenAlerts.closedAt}, excluded.closed_at)`,
+            // Follow-up readings only grow: a phone's longer list replaces a shorter one, never the reverse.
+            rechecks: sql`case when jsonb_array_length(excluded.rechecks) > jsonb_array_length(${oxygenAlerts.rechecks}) then excluded.rechecks else ${oxygenAlerts.rechecks} end`,
+            resolvedAt: sql`coalesce(${oxygenAlerts.resolvedAt}, excluded.resolved_at)`,
           },
           setWhere: and(
             eq(oxygenAlerts.pondId, data.pondId),

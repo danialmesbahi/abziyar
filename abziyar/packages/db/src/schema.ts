@@ -126,6 +126,10 @@ export const oxygenAlerts = pgTable('oxygen_alerts', {
   threshold: numeric('threshold', { mode: 'number' }).notNull(),
   actionAt: timestamp('action_at', { withTimezone: true }),
   closedAt: timestamp('closed_at', { withTimezone: true }),
+  /** «اندازه‌گیری دوباره» after the alert (پ-۴): each follow-up reading, oldest first. */
+  rechecks: jsonb('rechecks').$type<{ at: string; oxygen: number }[]>().notNull().default(sql`'[]'::jsonb`),
+  /** When a follow-up reading rose to the threshold or above; the alert stays open and red until then. */
+  resolvedAt: timestamp('resolved_at', { withTimezone: true }),
   receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   primaryKey({ columns: [t.farmId, t.authorId, t.id] }),

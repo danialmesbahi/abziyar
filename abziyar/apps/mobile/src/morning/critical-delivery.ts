@@ -8,6 +8,10 @@ export type CriticalNotice = {
   threshold: number;
   actionAt?: string;
   closedAt?: string;
+  /** «اندازه‌گیری دوباره»: follow-up readings after the alert, oldest first (پ-۴). */
+  rechecks?: { at: string; oxygen: number }[];
+  /** The follow-up reading that rose to the threshold; until then the alert stays open and red. */
+  resolvedAt?: string;
   receivedAt?: string;
   receivedEpoch?: string;
 };
@@ -31,7 +35,7 @@ export function openNotice(round: Round, notice: CriticalNotice): Round {
 export function updateNotice(
   round: Round,
   pondId: string,
-  values: { actionAt?: string; closedAt?: string },
+  values: { actionAt?: string; closedAt?: string; rechecks?: CriticalNotice['rechecks']; resolvedAt?: string },
 ): Round {
   const old = latestNotice(round, pondId);
   if (!old) return round;
@@ -53,9 +57,32 @@ export function applyNoticeReceipt(
   epoch?: string,
 ): Round {
   const notices = round.notices?.map((n) =>
-    n.id === sent.id && n.actionAt === sent.actionAt && n.closedAt === sent.closedAt
+    n.id === sent.id && n.actionAt === sent.actionAt && n.closedAt === sent.closedAt &&
+      (n.rechecks?.length ?? 0) === (sent.rechecks?.length ?? 0) && n.resolvedAt === sent.resolvedAt
       ? { ...n, receivedAt, receivedEpoch: epoch }
       : n,
   );
   return { ...round, notices };
+}
+
+/** Alerts still open on this phone: not corrected away and not yet back above the threshold. */
+export function openAlerts(round: Round) {
+  return (round.notices ?? []).filter((n) => !n.closedAt && !n.resolvedAt);
+}
+
+/** Minutes between follow-up readings, from the farm protocol's «بعد از ۳۰ دقیقه دوباره اندازه بگیرید». */
+export const RECHECK_MINUTES = 30;
+
+/** When the next follow-up reading is due: 30 minutes after the last reading or the aerator. */
+export function nextRecheck(n: CriticalNotice) {
+  const last = n.rechecks?.at(-1)?.at ?? n.actionAt ?? n.occurredAt;
+  return new Date(Date.parse(last) + RECHECK_MINUTES * 60_000).toISOString();
+}
+
+/** Records a follow-up reading; one at or above the threshold resolves the alert. */
+export function addRecheck(round: Round, pondId: string, at: string, oxygen: number): Round {
+  const old = latestNotice(round, pondId);
+  if (!old || old.resolvedAt) return round;
+  const rechecks = [...(old.rechecks ?? []), { at, oxygen }];
+  return updateNotice(round, pondId, { rechecks, ...(oxygen >= old.threshold ? { resolvedAt: at } : {}) });
 }

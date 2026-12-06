@@ -191,9 +191,9 @@ export function useRound(user: string, farm: string, requestedDay: string | null
     try {
       const sendNotices = async (round: Round, update: (fn: (round: Round) => Round) => Promise<void>) => {
         for (const notice of pendingNotices(round, base.liveEpoch)) {
-          const { id, pondId, occurredAt, oxygen, threshold, actionAt, closedAt }: CriticalNotice = notice;
+          const { id, pondId, occurredAt, oxygen, threshold, actionAt, closedAt, rechecks, resolvedAt }: CriticalNotice = notice;
           const receipt = await authed<{ id: string; receivedAt: string }>('/me/farms/' + farm + '/oxygen-alerts/' + id,
-            { method: 'PUT', body: { pondId, occurredAt, oxygen, threshold, actionAt, closedAt } });
+            { method: 'PUT', body: { pondId, occurredAt, oxygen, threshold, actionAt, closedAt, rechecks, resolvedAt } });
           if (receipt.id !== id || !Number.isFinite(Date.parse(receipt.receivedAt))) throw new Error('missing_alert_receipt');
           if (current.current?.key !== base.key) throw new Error('scope_changed');
           await update(r => applyNoticeReceipt(r, notice, receipt.receivedAt, base.liveEpoch));

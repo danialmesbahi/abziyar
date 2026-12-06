@@ -13,6 +13,8 @@ type Alert = {
   threshold: number;
   actionAt: string | null;
   closedAt: string | null;
+  rechecks?: { at: string; oxygen: number }[];
+  resolvedAt?: string | null;
 };
 export function OwnerCriticalAlerts({
   farmId,
@@ -42,8 +44,9 @@ export function OwnerCriticalAlerts({
     client,
   );
   const [expanded, setExpanded] = useState(false);
-  const active = (result.data ?? []).filter((x) => !x.closedAt);
-  const latestClosed = result.data?.find((x) => x.closedAt);
+  // A re-measure at or above the threshold closes the alert like a correction does (پ-۴ note 2).
+  const active = (result.data ?? []).filter((x) => !x.closedAt && !x.resolvedAt);
+  const latestClosed = result.data?.find((x) => x.closedAt || x.resolvedAt);
   const sorted = [...active, ...(latestClosed ? [latestClosed] : [])];
   if (!sorted.length)
     return result.isError ? (
@@ -57,7 +60,20 @@ export function OwnerCriticalAlerts({
     );
   return (
     <View style={{ gap: 8 }}>
-      {(expanded ? sorted : sorted.slice(0, 1)).map((a) => (
+      {(expanded ? sorted : sorted.slice(0, 1)).map((a) => {
+        const last = a.rechecks?.at(-1);
+        const n = (v: number) => formatNumber(v, { decimals: 1 });
+        if (last) return (
+          <Banner key={a.authorId + a.id} kind={a.resolvedAt || a.closedAt ? 'info' : 'crit'}
+            title={'استخر ' + faDigits(a.pond) + (a.resolvedAt ? ': اکسیژن به ' + n(last.oxygen) + ' رسید' : ': اکسیژن هنوز زیر آستانه ' + n(a.threshold))}>
+            {[
+              clock(a.occurredAt) + ' ' + n(a.oxygen),
+              a.actionAt && 'هواده روشن ' + clock(a.actionAt) + (names?.[a.authorId] ? '، ' + names[a.authorId] : ''),
+              'دوباره ' + n(last.oxygen) + ' ' + clock(last.at),
+            ].filter(Boolean).join(' | ')}
+          </Banner>
+        );
+        return (
         <Banner
           key={a.authorId + a.id}
           kind={a.closedAt ? 'info' : 'crit'}
@@ -82,7 +98,8 @@ export function OwnerCriticalAlerts({
             ...(wide && a.actionAt && names?.[a.authorId] ? [names[a.authorId]!] : []),
           ].join(' | ')}
         </Banner>
-      ))}
+        );
+      })}
       {sorted.length > 1 && (
         <Button
           size="sm"
