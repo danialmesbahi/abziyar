@@ -47,9 +47,8 @@ export function AlertPanel({
 }) {
   const { c, shadow } = useAz();
   const wide = useWindowDimensions().width >= 840;
-  // Desktop is the standard web dialog: title and message at the start (right), buttons at the end (left),
-  // «cancel» first and the decision last, at the outer corner, filled so it reads as the action.
-  const ordered = wide ? [...actions].sort((a, b) => +((b.style ?? 'default') === 'default') - +((a.style ?? 'default') === 'default')) : actions;
+  // Desktop follows board `.d-modal`: title and buttons at the start (right), the decision first, 36 buttons.
+  const ordered = wide ? [...actions].sort((a, b) => +((a.style ?? 'default') === 'default') - +((b.style ?? 'default') === 'default')) : actions;
   return (
     <View
       accessibilityRole="alert"
@@ -91,12 +90,12 @@ export function AlertPanel({
       <View
         style={
           wide
-            ? { gap: 8, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', paddingTop: 14, paddingHorizontal: 24, paddingBottom: 20 }
+            ? { gap: 8, flexDirection: 'row', flexWrap: 'wrap', paddingTop: 14, paddingHorizontal: 24, paddingBottom: 20 }
             : { gap: 8 }
         }
       >
         {ordered.map((a) => {
-          const st = wide && a.style === 'destructive' ? 'destructivePrimary' : a.style ?? 'default';
+          const st = a.style ?? 'default';
           const solid = st === 'primary' || st === 'destructivePrimary';
           const bg = st === 'primary' ? c.primary : st === 'destructivePrimary' ? c.danger : c.control;
           const fg = solid ? c.onPrimary : st === 'destructive' ? c.crit : c.text;
