@@ -115,9 +115,6 @@ export function DesktopNav({
 }) {
   const { c, isNight } = useAz();
   const unread = useInbox().inbox?.unread ?? 0;
-  // The pages under «بیشتر» and the inbox have no menu row: the name and the bell at the foot show where you are.
-  const me = (['account', 'profile', 'support', 'about', 'pondOrder'] as Destination[]).includes(active);
-  const bell = active === 'notifications' || active === 'notifySettings';
   function item(label: string, Icon: AzIcon, d?: Destination) {
     // م۱۲: the Excel import is a page of «مزرعه و استخرها».
     const on = active === d || (d === 'settings' && active === 'history') || (d === 'ponds' && active === 'reports');
@@ -263,13 +260,10 @@ export function DesktopNav({
           scale={0.95}
           accessibilityRole="button"
           accessibilityLabel="حساب کاربری"
-          aria-current={me ? 'page' : undefined}
-          accessibilityState={{ selected: me }}
           onPress={() => open('account')}
           style={({ pressed }) => ({
-            outlineColor: c.focus,
             borderRadius: 12,
-            backgroundColor: me ? c.glassTint : pressed ? c.fill2 : clear(c.fill2),
+            backgroundColor: pressed ? c.fill2 : clear(c.fill2),
             height: 44,
             flex: 1,
             flexDirection: 'row',
@@ -278,7 +272,7 @@ export function DesktopNav({
             paddingHorizontal: 8,
           })}
         >
-          <UserCircleIcon size={22} weight={me ? 'fill' : 'regular'} color={me ? c.accentText : c.text2} />
+          <UserCircleIcon size={22} color={c.text2} />
           <AzText variant="dBody" weight={600}>
             {person}
           </AzText>
@@ -287,20 +281,17 @@ export function DesktopNav({
           scale={0.95}
           accessibilityRole="button"
           accessibilityLabel={unread ? 'اعلان‌ها، ' + faDigits(unread) + ' خوانده‌نشده' : 'اعلان‌ها'}
-          aria-current={bell ? 'page' : undefined}
-          accessibilityState={{ selected: bell }}
           onPress={() => open('notifications')}
           style={({ pressed }) => ({
-            outlineColor: c.focus,
             width: 44,
             height: 44,
             borderRadius: 22,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: bell ? c.glassTint : pressed ? c.fill2 : clear(c.fill2),
+            backgroundColor: pressed ? c.fill2 : clear(c.fill2),
           })}
         >
-          <BellIcon size={22} weight={bell ? 'fill' : 'regular'} color={bell ? c.accentText : c.text2} />
+          <BellIcon size={22} color={c.text2} />
           {!!unread && <CountBadge count={unread} style={{ position: 'absolute', top: 4, right: 4 }} />}
         </PressFeedback>
       </View>
