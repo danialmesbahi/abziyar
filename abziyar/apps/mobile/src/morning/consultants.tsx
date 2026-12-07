@@ -152,7 +152,7 @@ export const Consultants = memo(function Consultants({ farmId, ponds, wide, onDe
 function ConsultantsPage({ farmId, ponds, wide, onDeep }: {
   farmId: string; ponds: { id: string; label: string }[]; wide: boolean; onDeep?: (deep: boolean) => void;
 }) {
-  const { authed } = useSession();
+  const { authed, peek } = useSession();
   const { c } = useAz();
   const root: Page = wide ? { v: 'table' } : { v: 'list' };
   const [stack, setStack] = useState<Page[]>([root]);
@@ -163,7 +163,7 @@ function ConsultantsPage({ farmId, ponds, wide, onDeep }: {
   useEffect(() => { onDeep?.(stack.length > 1); }, [stack.length, onDeep]);
   useEffect(() => { setStack([wide ? { v: 'table' } : { v: 'list' }]); }, [wide]);
 
-  const [requests, setRequests] = useState<Req[] | null>(null);
+  const [requests, setRequests] = useState<Req[] | null>(() => peek<{ requests: Req[] }>(`/me/farms/${farmId}/consult-requests`)?.requests ?? null);
   const [error, setError] = useState('');
   const load = useCallback(() => authed<{ requests: Req[] }>(`/me/farms/${farmId}/consult-requests`)
     .then((r) => { setRequests(r.requests); setError(''); })
@@ -665,9 +665,9 @@ function ConsultantCard({ k, onPress, wide }: { k: Consultant; onPress: () => vo
 function Directory({ wide, farmId, requests, deep, back, mine, open }: {
   wide: boolean; farmId: string; requests: Req[] | null; deep: boolean; back: () => void; mine: () => void; open: (id: string) => void;
 }) {
-  const { authed } = useSession();
+  const { authed, peek } = useSession();
   const { c } = useAz();
-  const [items, setItems] = useState<Consultant[] | null>(null);
+  const [items, setItems] = useState<Consultant[] | null>(() => peek<{ items: Consultant[] }>(`/me/farms/${farmId}/consultants`)?.items ?? null);
   const [error, setError] = useState('');
   const [q, setQ] = useState('');
   const [free, setFree] = useState(false);

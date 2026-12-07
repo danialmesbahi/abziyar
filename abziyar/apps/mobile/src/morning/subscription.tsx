@@ -68,8 +68,9 @@ const statusLine = (b: Bill, today: string) =>
 
 function useSubscription(farmId: string) {
   const session = useSession();
+  const { peek } = session;
   const authed = session.status === 'signedIn' ? session.authed : null;
-  const [state, setState] = useState<State | null>(null);
+  const [state, setState] = useState<State | null>(() => peek<State>('/me/farms/' + farmId + '/subscription'));
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(async () => {
     if (!authed) return;

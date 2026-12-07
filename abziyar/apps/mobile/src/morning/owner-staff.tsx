@@ -1,4 +1,5 @@
 import { formatIranMobile, normalizeIranMobile, toPersianDigits, typeIranMobile } from '@abziyar/domain';
+import { PageSkeleton } from '@/components/page-skeleton';
 import {
   AlertDialog,
   AzText,
@@ -72,12 +73,12 @@ export function FarmTeam({
   /** م۵-۱ note 3 / م۵-۴ note 3: a revoked person's records waiting in «در انتظار بررسی» (م۶). */
   openReview: () => void;
 }) {
-  const { authed } = useSession();
+  const { authed, peek } = useSession();
   const { c } = useAz();
   const held = useHeld(farmId).rows ?? [];
   const waitingFor = (m: Member) => held.filter((h) => h.userId === m.id).length;
   const waitingText = (m: Member) => faDigits(waitingFor(m)) + ' ثبت در انتظار بررسی';
-  const [rows, setRows] = useState<Member[] | null>(null);
+  const [rows, setRows] = useState<Member[] | null>(() => peek<Member[]>('/me/farms/' + farmId + '/staff'));
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
   const [open, setOpen] = useState<Member | null>(null);
@@ -131,12 +132,7 @@ export function FarmTeam({
         <Button kind="secondary" label="دوباره" onPress={refresh} />
       </Card>
     );
-  if (!rows)
-    return (
-      <AzText color="text2" accessibilityLiveRegion="polite">
-        در حال دریافت کارکنان…
-      </AzText>
-    );
+  if (!rows) return <PageSkeleton label="در حال دریافت کارکنان…" />;
   const current = rows.filter((r) => !r.revokedAt);
   const former = rows.filter((r) => r.revokedAt);
   const waiting = current.filter(pending);

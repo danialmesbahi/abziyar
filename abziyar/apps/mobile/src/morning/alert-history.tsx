@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { View } from 'react-native';
 import {
   AzText,
@@ -53,8 +54,9 @@ export function AlertHistory({ farmId, wide, zone, openPond }: {
   openPond: (id: string) => void;
 }) {
   const session = useSession();
+  const { peek } = session;
   const authed = session.status === 'signedIn' ? session.authed : null;
-  const [items, setItems] = useState<Alert[] | null>(null);
+  const [items, setItems] = useState<Alert[] | null>(() => peek<Alert[]>('/me/farms/' + farmId + '/alert-history'));
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [pond, setPond] = useState<string>('all');
@@ -183,6 +185,7 @@ export function AlertHistory({ farmId, wide, zone, openPond }: {
           />
         )}
         {empty}
+      {!items && !error && <PageSkeleton label="در حال دریافت هشدارها…" />}
         {picking && (
           <Picker
             title="استخر"
@@ -242,6 +245,7 @@ export function AlertHistory({ farmId, wide, zone, openPond }: {
         </View>
       ))}
       {empty}
+      {!items && !error && <PageSkeleton label="در حال دریافت هشدارها…" />}
     </View>
   );
 }

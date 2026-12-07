@@ -1,4 +1,5 @@
 import { AlertDialog, AzText, Banner, Button, Card, faDigits, formatNumber } from '@abziyar/ui';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSession } from '@/auth/session';
@@ -20,8 +21,8 @@ export type Held = {
 
 /** Waiting records of a farm; the staff page counts them per person (م۵-۴ «۳ ثبت در انتظار بررسی»). */
 export function useHeld(farmId: string, revision = 0) {
-  const { authed } = useSession();
-  const [rows, setRows] = useState<Held[] | null>(null);
+  const { authed, peek } = useSession();
+  const [rows, setRows] = useState<Held[] | null>(() => peek<Held[]>('/me/farms/' + farmId + '/review'));
   const [error, setError] = useState(false);
   useEffect(() => {
     let alive = true;
@@ -130,12 +131,7 @@ export function ReviewQueue({ farmId, zone, wide }: { farmId: string; zone: stri
         <Button kind="secondary" label="دوباره" onPress={() => setRevision((n) => n + 1)} />
       </Card>
     );
-  if (!rows)
-    return (
-      <AzText color="text2" accessibilityLiveRegion="polite">
-        در حال دریافت…
-      </AzText>
-    );
+  if (!rows) return <PageSkeleton label="در حال دریافت…" />;
   const why = 'این ثبت‌ها بعد از لغو دسترسی ' + people(rows) + ' رسیده‌اند و تا تأیید شما در عددها حساب نمی‌شوند.';
   const banner = notice && (
     <Banner kind={notice.kind} title={notice.text} actions={<Button kind="plain" size="sm" label="بستن" onPress={() => setNotice(null)} />} />

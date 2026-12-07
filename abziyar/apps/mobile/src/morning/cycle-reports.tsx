@@ -56,8 +56,9 @@ const compare = (x: { survival: number | null; fcr: number | null }) => 'باز�
 
 function useReports(farmId: string) {
   const session = useSession();
+  const { peek } = session;
   const authed = session.status === 'signedIn' ? session.authed : null;
-  const [state, setState] = useState<State | null>(null);
+  const [state, setState] = useState<State | null>(() => peek<State>('/me/farms/' + farmId + '/cycle-reports'));
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(async () => {
     if (!authed) return;

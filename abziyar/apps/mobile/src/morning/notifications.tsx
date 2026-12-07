@@ -55,8 +55,8 @@ const changed = () => listeners.forEach((f) => f());
 
 /** «اعلان‌ها» for the signed-in person, refreshed every minute and after each read. */
 export function useInbox(poll = 60_000) {
-  const { authed } = useSession();
-  const [inbox, setInbox] = useState<Inbox | null>(null);
+  const { authed, peek } = useSession();
+  const [inbox, setInbox] = useState<Inbox | null>(() => peek<Inbox>('/me/notifications'));
   const [error, setError] = useState('');
   const load = useCallback(() => {
     void authed<Inbox>('/me/notifications')
@@ -253,10 +253,10 @@ function usePermission() {
 
 /** Board ع۲-۲: what reaches this person, by group. The critical alert has no switch. Phone: its own page; desktop: a window. */
 export function NotificationSettings({ wide, owner, back }: { wide: boolean; owner: boolean; back: () => void }) {
-  const { authed } = useSession();
+  const { authed, peek } = useSession();
   const { c, shadow } = useAz();
   const permission = usePermission();
-  const [prefs, setPrefs] = useState<Prefs | null>(null);
+  const [prefs, setPrefs] = useState<Prefs | null>(() => peek<Prefs>('/me/notification-settings'));
   const [error, setError] = useState('');
   const [quietEdit, setQuietEdit] = useState<{ from: string; to: string } | null>(null);
   useEffect(() => {
