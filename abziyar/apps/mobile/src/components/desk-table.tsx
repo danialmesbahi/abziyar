@@ -9,7 +9,7 @@ export function DeskTable({
 }: {
   columns: number[];
   head: string[];
-  rows: { key: string; cells: ReactNode[]; sub?: string; onPress?: () => void; label?: string }[];
+  rows: { key: string; cells: ReactNode[]; sub?: string; onPress?: () => void; label?: string; selected?: boolean }[];
 }) {
   const { c } = useAz();
   const cell = (i: number) => ({ flex: columns[i], flexBasis: 0, minWidth: 0 });
@@ -48,7 +48,7 @@ export function DeskTable({
             onPress={r.onPress}
             accessibilityRole="button"
             accessibilityLabel={r.label}
-            style={({ hovered }: { hovered?: boolean }) => ({ ...box, backgroundColor: hovered ? c.fill1 : undefined })}
+            style={({ hovered }: { hovered?: boolean }) => ({ ...box, backgroundColor: r.selected ? c.glassTint : hovered ? c.fill1 : undefined })}
           >
             {content}
           </Pressable>

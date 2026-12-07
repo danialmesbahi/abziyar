@@ -279,6 +279,60 @@ async function fixture(req, res, url, inventory) {
   }
   if (url === '/me/farms/' + farm + '/staff')
     return json(res, 200, [{ id: user, name: 'علی رضایی', role: 'farm_expert', mobile: null, revokedAt: null, lastReceivedAt: inventory.lastPush ?? null, device: 'وب', queued: inventory.queued ?? null, signedIn: true }, ...inventory.invited]);
+  const repRoute = /^\/me\/farms\/[^/]+\/cycle-reports(?:\/([^/]+)\/records)?$/.exec(url.split('?')[0]);
+  if (repRoute) {
+    // ع۴ sample: the four cycles closed in 1405 on board ع۴-۳, and pond 7's cycle before.
+    const growth = [[15, 2.1], [30, 5.2], [45, 8.4], [60, 12], [75, 15.5], [90, 18.6]].map(([day, v]) => ({ day, v }));
+    const c = (n, id, from, to, days, kgv, s, g, f, feed, year, prev) => ({ cycleId: ids(300 + id), pondId: ids(10 + n), pond: String(n), stockedOn: from, closedOn: to, finalOn: to,
+      days, year, stockedCount: 180000, harvestKg: kgv, feedKg: feed, survival: s, avgG: g, fcr: f, growth: [...growth, { day: days, v: g }],
+      alive: [{ day: 1, v: 100 }, { day: 33, v: 92 }, { day: 66, v: 84 }, { day: days, v: s }], previous: prev, forecast: null });
+    const cycles = [
+      c(7, 1, '2026-05-10', '2026-08-19', 101, 2786, 72, 21.5, 1.4, 3900, 1405, { survival: 66, fcr: 1.52 }),
+      c(6, 2, '2026-05-15', '2026-08-24', 101, 2610, 68, 20.8, 1.51, 3941, 1405, null),
+      c(3, 3, '2026-04-30', '2026-08-06', 98, 2240, 70, 20.1, 1.49, 3338, 1405, null),
+      c(1, 4, '2026-04-30', '2026-08-09', 101, 2300, 71, 20.5, 1.47, 3381, 1405, null),
+      c(7, 5, '2025-05-12', '2025-08-25', 105, 2390, 66, 20.2, 1.52, 3633, 1404, null),
+    ];
+    if (repRoute[1]) return json(res, 200, [{ day: '2026-05-11', at: '2026-05-11T06:10:00+03:30', kind: 'water', value: 'اکسیژن 5.2 | دما 28', by: 'علی رضایی', edited: false },
+      { day: '2026-05-11', at: '2026-05-11T08:00:00+03:30', kind: 'feed', value: 'وعده 1 | 1.5 کیلو', by: 'علی رضایی', edited: true }]);
+    return json(res, 200, { farm: 'مزرعه نمونه', today: new Date().toISOString().slice(0, 10), cycles, averages: { 1405: { survival: 70, fcr: 1.48 }, 1404: { survival: 66, fcr: 1.52 } } });
+  }
+  const subRoute = /^\/me\/farms\/[^/]+\/subscription(?:\/([0-9-]+)\/payment)?$/.exec(url.split('?')[0]);
+  if (subRoute) {
+    // ع۳ sample: this month so far, last month unpaid and past due, the two before paid (board numbers).
+    const D = 86400000, iso = (t) => new Date(t).toISOString().slice(0, 10);
+    const fa = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC' });
+    const pp = (d) => Object.fromEntries(fa.formatToParts(new Date(d + 'T00:00:00Z')).map((x) => [x.type, Number(x.value)]));
+    const month = (d) => { const s0 = Date.parse(d) - (pp(d).day - 1) * D; let e = s0 + 28 * D; while (pp(iso(e + D)).day !== 1) e += D; const p = pp(d); return { key: p.year + '-' + String(p.month).padStart(2, '0'), from: iso(s0), to: iso(e) }; };
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(new Date());
+    const ms = [month(today)]; for (let i = 0; i < 3; i++) ms.push(month(iso(Date.parse(ms.at(-1).from) - D)));
+    const sub = inventory.sub ?? (inventory.sub = { [ms[2].key]: { tracking: '772019', paidOn: iso(Date.parse(ms[2].to) + 3 * D), confirmedAt: 'x' }, [ms[3].key]: { tracking: '761554', paidOn: iso(Date.parse(ms[3].to) + 4 * D), confirmedAt: 'x' } });
+    if (subRoute[1] && req.method === 'POST') {
+      sub[subRoute[1]] = { tracking: body.tracking, paidOn: body.paidOn, confirmedAt: null };
+    }
+    const ponds = (n, partial) => Array.from({ length: n }, (_, i) => ({ pondId: ids(11 + i), label: String(i + 1), days: 30, from: null, to: null }))
+      .map((p) => (partial && p.label === '7' ? { ...p, days: 24, from: iso(Date.parse(partial) + 6 * D) } : p));
+    const bill = (m, n, partial, pondDays) => {
+      const issuedOn = iso(Date.parse(m.to) + D), dueOn = iso(Date.parse(issuedOn) + 9 * D), current = m.to >= today, pay = sub[m.key];
+      const list = n === 8 ? [...ponds(6), ...ponds(8, partial).slice(6)] : ponds(n);
+      return { month: m.key, from: m.from, to: m.to, current, active: n, pondDays, amount: n * 500000, issuedOn, dueOn, ponds: list,
+        status: current ? 'current' : pay?.confirmedAt ? 'paid' : pay ? 'waiting' : today > dueOn ? 'overdue' : 'due',
+        payment: pay ? { tracking: pay.tracking, paidOn: pay.paidOn, submittedAt: pay.paidOn, confirmedAt: pay.confirmedAt } : null };
+    };
+    return json(res, 200, { price: 500000, account: { sheba: 'IR** **** **** **** 0000', holder: 'شرکت آبزیار' }, today,
+      bills: [bill(ms[0], 8, ms[0].from, 154), bill(ms[1], 8, ms[1].from, 234), bill(ms[2], 7, null, 204), bill(ms[3], 6, null, 41)] });
+  }
+  if (url === '/me/farms/' + farm + '/alert-history' && req.method === 'GET') {
+    // م۹ sample: the board's four alerts, placed on today, yesterday and a fortnight ago in farm time.
+    const at = (back, hm) => new Date(Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(new Date(Date.now() - back * 86400000)) + 'T' + hm + ':00+03:30')).toISOString();
+    const row = (x) => ({ pondId: null, pond: null, value: null, threshold: null, own: false, actionAt: null, by: null, recheck: null, open: false, note: false, until: null, ...x });
+    return json(res, 200, [
+      row({ id: 'o1', kind: 'oxygen', pondId: ids(13), pond: '3', at: at(0, '06:15'), value: 2.8, threshold: 4, actionAt: at(0, '06:18'), by: 'علی رضایی', recheck: { at: at(0, '06:48'), oxygen: 3.6 }, open: true }),
+      row({ id: 'm1', kind: 'mortality', pondId: ids(12), pond: '2', at: at(1, '17:20'), value: 120, threshold: 40, note: true }),
+      row({ id: 's1', kind: 'sync', at: at(1, '09:10'), until: at(1, '14:10'), by: 'علی رضایی' }),
+      row({ id: 'o2', kind: 'oxygen', pondId: ids(16), pond: '6', at: at(16, '05:50'), value: 4.2, threshold: 4.5, own: true, actionAt: at(16, '05:55'), by: 'علی رضایی' }),
+    ]);
+  }
   if (url === '/me/farms/' + farm + '/oxygen-alerts' && req.method === 'GET')
     return json(res, 200, [...inventory.alerts.values()].sort((a, b) => (a.occurredAt < b.occurredAt ? 1 : -1)));
   if (url === '/me')

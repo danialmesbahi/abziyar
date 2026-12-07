@@ -9,6 +9,9 @@ import { NotesController } from './me/notes.controller';
 import { NotificationsController } from './me/notifications.controller';
 import { ConsultantsController } from './me/consultants.controller';
 import { HistoryController } from './me/history.controller';
+import { AlertHistoryController } from './me/alert-history.controller';
+import { SubscriptionController } from './me/subscription.controller';
+import { CycleReportsController } from './me/cycle-reports.controller';
 import { PondSummaryController } from './me/pond-summary.controller';
 import { ThresholdsController } from './me/thresholds.controller';
 import { PondsController } from './me/ponds.controller';
@@ -24,7 +27,7 @@ export class AppModule {
       module: AppModule,
       global: true,
       imports: [DbModule, AuthModule, SyncModule],
-      controllers: [HealthController, DayCloseController, MeController, InventoryController, OxygenAlertsController, PondSummaryController, StaffController, ThresholdsController, PondsController, NotesController, NotificationsController, ConsultantsController, HistoryController],
+      controllers: [HealthController, DayCloseController, MeController, InventoryController, OxygenAlertsController, PondSummaryController, StaffController, ThresholdsController, PondsController, NotesController, NotificationsController, ConsultantsController, HistoryController, AlertHistoryController, SubscriptionController, CycleReportsController],
       providers: [{ provide: CONFIG, useValue: config }],
       exports: [CONFIG],
     };

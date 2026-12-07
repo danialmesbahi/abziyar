@@ -773,3 +773,23 @@ export const historyRecords = pgTable('history_records', {
   check('history_records_kind_ck', sql`${t.kind} IN ('cycle', 'feeding', 'water', 'biometry', 'harvest', 'stock')`),
   check('history_records_pond_ck', sql`(${t.kind} = 'stock') = (${t.pondId} IS NULL)`),
 ]);
+
+/**
+ * ع۳: the owner's record of a manual deposit for one month's subscription bill. The bill itself is worked out from
+ * the ponds' cycles (an active pond is one with a cycle open on any day of the month); only what the owner reports
+ * and the Abziyar team's confirmation (ت۲) are kept. Month is the Persian «YYYY-MM».
+ */
+export const subscriptionPayments = pgTable('subscription_payments', {
+  farmId: uuid('farm_id').notNull().references(() => farms.id),
+  month: text('month').notNull(),
+  tracking: text('tracking').notNull(),
+  paidOn: date('paid_on', { mode: 'string' }).notNull(),
+  amount: integer('amount').notNull(),
+  submittedBy: uuid('submitted_by').notNull().default(sql`app.current_user_id()`).references(() => users.id),
+  submittedAt: timestamp('submitted_at', { withTimezone: true }).notNull().defaultNow(),
+  confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
+}, (t) => [
+  primaryKey({ columns: [t.farmId, t.month] }),
+  check('subscription_payments_month_ck', sql`${t.month} ~ '^[0-9]{4}-[0-9]{2}$'`),
+  check('subscription_payments_tracking_ck', sql`length(trim(${t.tracking})) between 3 and 40`),
+]);

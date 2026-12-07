@@ -54,6 +54,9 @@ import {
 } from './corrections';
 import { PondDirectory } from './pond-directory';
 import { Consultants } from './consultants';
+import { AlertHistory } from './alert-history';
+import { Subscription, SubscriptionReminder } from './subscription';
+import { CycleReport, CycleReports, PondCycles } from './cycle-reports';
 import { HistoryImport } from './history-import';
 import { PageSkeleton } from '@/components/page-skeleton';
 import { DeskTable } from '@/components/desk-table';
@@ -340,6 +343,11 @@ export function OwnerHome({
   const { destination, directoryPond } = navigation.view;
   // م۳-۱ goes back to where the pond was opened: «امروز» from today's cards, «استخرها» from the list.
   const [pondFrom, setPondFrom] = useState<Destination>('ponds');
+  const [billMonth, setBillMonth] = useState<string | null>(null);
+  const [report, setReport] = useState<string | null>(null);
+  const [reportFocus, setReportFocus] = useState<string | null>(null);
+  useEffect(() => setReport(null), [destination, directoryPond]);
+  useEffect(() => { if (destination !== 'subscription') setBillMonth(null); }, [destination]);
   // The phone's «بازه» sits in the top bar (م۳-۱); each press asks the pond page to open its range sheet.
   const [rangeAsk, setRangeAsk] = useState(0);
   const openPond = (pond: string | null) => {
@@ -395,7 +403,7 @@ export function OwnerHome({
       ' | ' +
       (records ? 'ساعت ' + clock(now, context.timeZone) + (wide ? ' | تا این لحظه دریافت شده' : '') : farm.name);
   // م۶-۱ is a task page with its own bottom action, like the expert's forms: no tab bar.
-  const tabBar = !wide && (medium || (!['review', 'profile', 'notifications', 'notifySettings'].includes(destination) && !(destination === 'consultants' && consultDeep) && !detail)) && (
+  const tabBar = !wide && (medium || (!['review', 'profile', 'notifications', 'notifySettings', 'subscription'].includes(destination) && !report && !(destination === 'consultants' && consultDeep) && !detail)) && (
     <TabBar
       items={tabs}
       rail={medium}
@@ -443,7 +451,7 @@ export function OwnerHome({
             ) : undefined
           }
           top={
-            !wide &&
+            !wide && !report &&
             (detail ? (
               <TopBar title={detailTitle(detail)} start={<BackButton label={detail.back.label} onPress={detail.back.onPress} />} />
             ) : destination === 'today' ? (
@@ -494,6 +502,15 @@ export function OwnerHome({
               )}
               {destination === 'notifySettings' && <NotificationSettings wide={wide} owner back={() => open('notifications')} />}
             </>
+          ) : report && !wide ? (
+            <CycleReport farmId={farm.id} cycleId={report} back={() => setReport(null)}
+              backLabel={pondTitle(context?.directory?.find((p) => p.id === directoryPond)?.label ?? '') || 'استخر'} />
+          ) : destination === 'reports' ? (
+            <CycleReports farmId={farm.id} farmName={farm.name} focus={reportFocus} />
+          ) : destination === 'subscription' ? (
+            <Subscription farmId={farm.id} farmName={farm.name} wide={wide} initial={billMonth} back={() => open('account')} />
+          ) : destination === 'alerts' ? (
+            <AlertHistory farmId={farm.id} wide={wide} zone={context?.timeZone ?? 'Asia/Tehran'} openPond={openPond} />
           ) : destination === 'history' ? (
             <HistoryImport farmId={farm.id} farmName={farm.name} ponds={context?.directory ?? context?.ponds ?? NO_PONDS} wide={wide}
               back={() => open(wide ? 'settings' : 'account')} />
@@ -532,6 +549,7 @@ export function OwnerHome({
                   <ListRow title="مشاوران" onPress={() => open('consultants')} />
                   <ListRow title="سابقه از اکسل" onPress={() => open('history')} />
                   <ListRow title="هشدارها" onPress={() => open('alerts')} />
+                  <ListRow title="اشتراک آبزیار" onPress={() => { setBillMonth(null); open('subscription'); }} />
                   <ListRow title="اعلان‌ها" value={unread ? faDigits(unread) + ' تازه' : undefined} onPress={() => open('notifications')} />
                 </ListGroup>
                 <ListGroup>
@@ -610,6 +628,7 @@ export function OwnerHome({
                     />
                   </>
                 ) : destination === 'ponds' && directoryPond ? (
+                  <>
                   <OwnerPondPage
                     key={directoryPond}
                     farmId={farm.id}
@@ -632,11 +651,23 @@ export function OwnerHome({
                           }
                     }
                   />
+                  <PondCycles farmId={farm.id} pondId={directoryPond} open={(id) => { setReportFocus(id); if (wide) open('reports'); else setReport(id); }} />
+                  </>
                 ) : destination === 'ponds' ? (
-                  <PondDirectory context={context} wide={wide} selected={directoryPond} open={openPond} />
+                  <>
+                    {wide && (
+                      <View style={{ alignSelf: 'flex-start' }}>
+                        <Button kind="secondary" size="desk" label="گزارش دوره‌ها" onPress={() => { setReportFocus(null); open('reports'); }} />
+                      </View>
+                    )}
+                    <PondDirectory context={context} wide={wide} selected={directoryPond} open={openPond} />
+                  </>
                 ) : (
                   <>
                     {/* Desktop م۲-۲ says «تا این لحظه دریافت شده» in the subtitle and lists the phones below. */}
+                    {destination === 'today' && (
+                      <SubscriptionReminder farmId={farm.id} wide={wide} pay={(m) => { setBillMonth(m); open('subscription'); }} />
+                    )}
                     {destination === 'today' && records && !wide && !closedDay && (
                       <SyncBar
                         state="sending"
@@ -656,7 +687,7 @@ export function OwnerHome({
                     <OwnerCriticalAlerts
                       farmId={farm.id}
                       timeZone={context.timeZone}
-                      showEmpty={destination === 'alerts'}
+                      showEmpty={false}
                       wide={wide}
                       names={names}
                     />

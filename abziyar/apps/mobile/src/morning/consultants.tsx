@@ -600,7 +600,7 @@ function Bar({ value }: { value: number }) {
 }
 
 /** Label and value lines inside a card: grey label at the start, the value at the end. */
-function Rows({ items }: { items: [string, string][] }) {
+export function Rows({ items }: { items: [string, string][] }) {
   return (
     <View style={{ gap: 10 }}>
       {items.map(([k, v]) => (

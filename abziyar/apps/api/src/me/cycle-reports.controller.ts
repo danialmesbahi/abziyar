@@ -1,0 +1,127 @@
+import { Controller, ForbiddenException, Get, Inject, NotFoundException, Param, ParseUUIDPipe, UseGuards } from '@nestjs/common';
+import { type Db, withUser } from '@abziyar/db';
+import { sql } from 'drizzle-orm';
+import { Auth, AuthGuard } from '../auth/auth.guard';
+import type { AccessClaims } from '../auth/tokens';
+import { DB } from '../db/db.module';
+
+const DAY = 86_400_000;
+const persianYear = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', { year: 'numeric', timeZone: 'UTC' });
+const yearOf = (day: string) => Number(persianYear.format(new Date(day + 'T00:00:00Z')).replace(/\D/g, ''));
+const dayNo = (from: string, day: string) => Math.round((Date.parse(day) - Date.parse(from)) / DAY) + 1;
+
+export type CycleReport = {
+  cycleId: string; pondId: string; pond: string; stockedOn: string; closedOn: string | null; finalOn: string | null;
+  days: number; year: number; stockedCount: number; harvestKg: number; feedKg: number;
+  survival: number | null; avgG: number | null; fcr: number | null;
+  growth: { day: number; v: number }[]; alive: { day: number; v: number }[];
+  previous: { survival: number | null; fcr: number | null } | null;
+  /** The smart advisor's harvest forecast against the result (د۴); null until the advisor is built. */
+  forecast: { kg: number; daysBefore: number } | null;
+};
+
+/**
+ * Boards ع۴-۱ and ع۴-۳: each cycle's four main numbers worked out from its own records. Harvest is the kilos
+ * harvested; survival is the shrimp harvested (kilos × count per kilo) over those stocked; weight is the final
+ * harvest's; the feed conversion ratio is feed over harvest. A closed cycle's numbers change only when a record of it
+ * is corrected. Open cycles are reported up to today.
+ */
+@Controller('me/farms/:farmId')
+@UseGuards(AuthGuard)
+export class CycleReportsController {
+  constructor(@Inject(DB) private readonly db: Db) {}
+
+  private async all(tx: Parameters<Parameters<typeof withUser>[2]>[0], farmId: string, userId: string) {
+    const farm = (
+      await tx.execute<{ today: string; role: string | null; name: string }>(sql`
+        select (now() at time zone f.time_zone)::date::text as today, f.name,
+          (select role from memberships where farm_id = f.id and user_id = ${userId}::uuid and revoked_at is null) as role
+        from farms f where f.id = ${farmId}::uuid`)
+    ).rows[0];
+    if (farm?.role !== 'owner') throw new ForbiddenException();
+    const rows = (
+      await tx.execute<{
+        cycleId: string; pondId: string; pond: string; stockedOn: string; closedOn: string | null; stockedCount: number;
+        feedKg: number; harvestKg: number; harvested: number; finalOn: string | null; finalG: number | null;
+        bio: { d: string; g: number }[]; est: { d: string; p: number }[];
+      }>(sql`
+        select c.id::text as "cycleId", c.pond_id::text as "pondId", p.label as pond, c.stocked_on::text as "stockedOn",
+          c.closed_on::text as "closedOn", c.stocked_count as "stockedCount",
+          coalesce((select sum(feed_kg) from feedings f where f.farm_id = c.farm_id and f.cycle_id = c.id and f.deleted_at is null), 0)::float8 as "feedKg",
+          coalesce((select sum(weight_kg) from harvests h where h.farm_id = c.farm_id and h.cycle_id = c.id and h.deleted_at is null), 0)::float8 as "harvestKg",
+          coalesce((select sum(weight_kg * coalesce(count_per_kg, 1000 / avg_weight_g)) from harvests h
+            where h.farm_id = c.farm_id and h.cycle_id = c.id and h.deleted_at is null), 0)::float8 as harvested,
+          (select local_date::text from harvests h where h.farm_id = c.farm_id and h.cycle_id = c.id and h.deleted_at is null
+            and kind = 'final' order by local_date desc limit 1) as "finalOn",
+          (select coalesce(avg_weight_g, 1000 / count_per_kg)::float8 from harvests h where h.farm_id = c.farm_id and h.cycle_id = c.id
+            and h.deleted_at is null order by (kind = 'final') desc, local_date desc limit 1) as "finalG",
+          coalesce((select jsonb_agg(jsonb_build_object('d', local_date, 'g', avg_weight_g) order by local_date) from biometries b
+            where b.farm_id = c.farm_id and b.cycle_id = c.id and b.deleted_at is null), '[]'::jsonb) as bio,
+          coalesce((select jsonb_agg(jsonb_build_object('d', local_date, 'p', survival_pct) order by local_date) from survival_estimates s
+            where s.farm_id = c.farm_id and s.cycle_id = c.id and s.deleted_at is null), '[]'::jsonb) as est
+        from pond_cycles c join ponds p on p.farm_id = c.farm_id and p.id = c.pond_id
+        where c.farm_id = ${farmId}::uuid and c.deleted_at is null
+        order by c.stocked_on`)
+    ).rows;
+    const reports: CycleReport[] = rows.map((r) => {
+      const end = r.closedOn ?? farm.today;
+      const survival = r.harvested > 0 ? Math.min(100, (r.harvested / r.stockedCount) * 100) : null;
+      const avgG = r.finalG ?? r.bio.at(-1)?.g ?? null;
+      const growth = r.bio.map((b) => ({ day: dayNo(r.stockedOn, b.d), v: Number(b.g) }));
+      if (r.finalOn && r.finalG != null) growth.push({ day: dayNo(r.stockedOn, r.finalOn), v: r.finalG });
+      const alive = [{ day: 1, v: 100 }, ...r.est.map((e) => ({ day: dayNo(r.stockedOn, e.d), v: Number(e.p) }))];
+      if (r.closedOn && survival != null) alive.push({ day: dayNo(r.stockedOn, r.closedOn), v: Math.round(survival) });
+      return {
+        cycleId: r.cycleId, pondId: r.pondId, pond: r.pond, stockedOn: r.stockedOn, closedOn: r.closedOn, finalOn: r.finalOn,
+        days: dayNo(r.stockedOn, end) - 1, year: yearOf(end), stockedCount: r.stockedCount, harvestKg: r.harvestKg, feedKg: r.feedKg,
+        survival, avgG, fcr: r.harvestKg > 0 ? r.feedKg / r.harvestKg : null, growth, alive, previous: null, forecast: null,
+      };
+    });
+    for (const r of reports) {
+      const before = reports.filter((x) => x.pondId === r.pondId && x.closedOn && x.closedOn <= r.stockedOn).at(-1);
+      r.previous = before ? { survival: before.survival, fcr: before.fcr } : null;
+    }
+    const averages: Record<number, { survival: number | null; fcr: number | null }> = {};
+    for (const year of new Set(reports.filter((r) => r.closedOn).map((r) => r.year))) {
+      const closed = reports.filter((r) => r.closedOn && r.year === year);
+      const kg = closed.reduce((s, r) => s + r.harvestKg, 0);
+      const stocked = closed.filter((r) => r.survival != null);
+      averages[year] = {
+        survival: stocked.length ? stocked.reduce((s, r) => s + r.survival! * r.stockedCount, 0) / stocked.reduce((s, r) => s + r.stockedCount, 0) : null,
+        fcr: kg > 0 ? closed.reduce((s, r) => s + r.feedKg, 0) / kg : null,
+      };
+    }
+    return { farm: farm.name, today: farm.today, cycles: reports.reverse(), averages };
+  }
+
+  @Get('cycle-reports')
+  list(@Auth() auth: AccessClaims, @Param('farmId', ParseUUIDPipe) farmId: string) {
+    return withUser(this.db, auth.userId, (tx) => this.all(tx, farmId, auth.userId));
+  }
+
+  /** ع۴-۲ «همه ثبت‌های روزانه» and «یادداشت‌ها»: every record of the cycle, with who made it. */
+  @Get('cycle-reports/:cycleId/records')
+  records(@Auth() auth: AccessClaims, @Param('farmId', ParseUUIDPipe) farmId: string, @Param('cycleId', ParseUUIDPipe) cycleId: string) {
+    return withUser(this.db, auth.userId, async (tx) => {
+      const state = await this.all(tx, farmId, auth.userId);
+      if (!state.cycles.some((c) => c.cycleId === cycleId)) throw new NotFoundException();
+      const at = (table: string, kind: string, value: string) => sql.raw(`
+        select r.local_date::text as day, to_json(r.occurred_at)#>>'{}' as at, '${kind}' as kind, ${value} as value,
+          u.full_name as by, r.version > 1 as edited
+        from ${table} r left join users u on u.id = r.created_by
+        where r.farm_id = '${farmId}' and r.cycle_id = '${cycleId}' and r.deleted_at is null`);
+      return (
+        await tx.execute<{ day: string; at: string; kind: string; value: string; by: string | null; edited: boolean }>(sql`
+          select * from (
+            ${at('water_readings', 'water', "concat_ws(' | ', 'اکسیژن ' || r.oxygen_mg_l, 'دما ' || r.temp_c, r.skip_reason)")}
+            union all ${at('feedings', 'feed', "concat_ws(' | ', 'وعده ' || r.meal, r.feed_kg || ' کیلو', r.skip_reason)")}
+            union all ${at('mortalities', 'mortality', "r.count || ' میگو'")}
+            union all ${at('biometries', 'biometry', "r.avg_weight_g || ' گرم'")}
+            union all ${at('water_exchanges', 'exchange', "r.percent || '٪'")}
+            union all ${at('harvests', 'harvest', "r.weight_kg || ' کیلو'")}
+            union all ${at('pond_notes', 'note', 'r.body')}
+          ) x order by day, at`)
+      ).rows;
+    });
+  }
+}

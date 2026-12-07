@@ -240,7 +240,7 @@ function InputCell({ value, onChange, placeholder, a11y, ok }: { value: string; 
   );
 }
 
-function Picker<K extends string>({ title, options, value, onPick, onClose }: {
+export function Picker<K extends string>({ title, options, value, onPick, onClose }: {
   title: string; options: { key: K; label: string }[]; value: K | null; onPick: (k: K) => void; onClose: () => void;
 }) {
   const { c, shadow } = useAz();

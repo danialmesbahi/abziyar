@@ -903,3 +903,62 @@ describe('history from Excel (م۱۲)', () => {
     await http().post(base + '/link').set(as(otherToken)).expect(204);
   });
 });
+
+describe('alert history (م۹)', () => {
+  it('lists low oxygen, a day over the loss limit and a phone that sent late, for the owner only', async () => {
+    const path = '/me/farms/' + farmF + '/alert-history';
+    await http().get(path).auth(expertToken, { type: 'bearer' }).expect(403);
+    await admin.query('update farms set mortality_threshold = 40 where id = $1', [farmF]);
+    const op = create('mortalities', { ...day('2026-11-20'), count: 120 });
+    await http().post('/sync/push').auth(expertToken, { type: 'bearer' }).send({ protocol: 1, farmId: farmF, ops: [op] }).expect(200);
+    await admin.query(`update mortalities set occurred_at = now() - interval '6 hours', created_at = now() - interval '1 hour' where id = $1`, [op.recordId]);
+    const items = (await http().get(path).auth(ownerToken, { type: 'bearer' }).expect(200)).body as { kind: string; value: number; threshold: number; open: boolean; by: string | null; until: string | null }[];
+    const loss = items.find((i) => i.kind === 'mortality' && i.value >= 120);
+    expect(loss).toMatchObject({ threshold: 40, open: false });
+    const late = items.find((i) => i.kind === 'sync');
+    expect(late?.until).toBeTruthy();
+    await admin.query('update farms set mortality_threshold = null where id = $1', [farmF]);
+  });
+});
+
+describe('subscription (ع۳)', () => {
+  it('bills each month for its active ponds and keeps the owner\'s deposit until the team confirms it', async () => {
+    const path = '/me/farms/' + farmF + '/subscription';
+    await http().get(path).auth(expertToken, { type: 'bearer' }).expect(403);
+    const joined = (await admin.query('select created_at from farms where id = $1', [farmF])).rows[0].created_at;
+    await admin.query(`update farms set created_at = now() - interval '75 days' where id = $1`, [farmF]);
+    type B = { month: string; current: boolean; active: number; amount: number; status: string; dueOn: string; ponds: { from: string | null }[] };
+    const state = (await http().get(path).auth(ownerToken, { type: 'bearer' }).expect(200)).body as { price: number; today: string; bills: B[] };
+    expect(state.bills[0]!.current).toBe(true);
+    const past = state.bills.find((b) => !b.current && b.active > 0)!;
+    expect(past.amount).toBe(past.active * state.price);
+    expect(['due', 'overdue']).toContain(past.status);
+    const send = (body: object) => http().post(`${path}/${past.month}/payment`).auth(ownerToken, { type: 'bearer' }).send(body);
+    await send({ tracking: '77', paidOn: state.today }).expect(400);
+    await send({ tracking: '772019', paidOn: '2999-01-01' }).expect(400);
+    await http().post(`${path}/${state.bills[0]!.month}/payment`).auth(ownerToken, { type: 'bearer' }).send({ tracking: '772019', paidOn: state.today }).expect(400);
+    const after = (await send({ tracking: '772019', paidOn: state.today }).expect(200)).body as { bills: B[] };
+    expect(after.bills.find((b) => b.month === past.month)!.status).toBe('waiting');
+    await admin.query('update subscription_payments set confirmed_at = now() where farm_id = $1', [farmF]);
+    await send({ tracking: '772020', paidOn: state.today }).expect(409);
+    await admin.query('update farms set created_at = $2 where id = $1', [farmF, joined]);
+  });
+});
+
+describe('cycle reports (ع۴)', () => {
+  it('works out harvest, survival, weight and feed conversion from the cycle\'s records', async () => {
+    const path = '/me/farms/' + farmF + '/cycle-reports';
+    await http().get(path).auth(expertToken, { type: 'bearer' }).expect(403);
+    const op = create('harvests', { ...day('2026-11-22'), kind: 'partial', weightKg: 100, avgWeightG: 20 });
+    const pushed = (await http().post('/sync/push').auth(expertToken, { type: 'bearer' }).send({ protocol: 1, farmId: farmF, ops: [op] }).expect(200)).body;
+    expect(pushed.results[0].status).toBe('applied');
+    const body = (await http().get(path).auth(ownerToken, { type: 'bearer' }).expect(200)).body as { cycles: { cycleId: string; harvestKg: number; feedKg: number; survival: number; avgG: number; fcr: number; closedOn: string | null }[] };
+    const r = body.cycles.find((c) => c.cycleId === cycle1)!;
+    expect(r).toMatchObject({ harvestKg: 100, avgG: 20, closedOn: null });
+    expect(r.survival).toBeCloseTo(1.25);
+    expect(r.fcr).toBeCloseTo(r.feedKg / 100);
+    const records = (await http().get(`${path}/${cycle1}/records`).auth(ownerToken, { type: 'bearer' }).expect(200)).body as { kind: string }[];
+    expect(records.some((x) => x.kind === 'harvest')).toBe(true);
+    await http().get(`${path}/${crypto.randomUUID()}/records`).auth(ownerToken, { type: 'bearer' }).expect(404);
+  });
+});

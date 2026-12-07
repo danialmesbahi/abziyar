@@ -153,3 +153,33 @@ export function FeedChart({ days, today, height, label }: { days: Day[]; today: 
     </ChartCard>
   );
 }
+
+/**
+ * One measured series over a cycle's days (ع۴-۱, ع۴-۳): weight from stocking to harvest, or survival from 100.
+ * Day 1 at the start, the last day at the end; axis labels are cycle days.
+ */
+export function CycleChart({ points, days, height, label, dark, ticks: fixed }: {
+  points: { day: number; v: number }[]; days: number; height: number; label: string; dark?: boolean; ticks?: [number, number, number];
+}) {
+  const { c } = useAz();
+  const vs = points.map((p) => p.v);
+  const ticks = fixed ?? ticksFor(Math.min(...vs, 0), Math.max(...vs, 1));
+  const [hi, , lo] = ticks;
+  const last = Math.max(days, 2);
+  const marks = [1, Math.round(last / 3), Math.round((2 * last) / 3), last].map((d) => 'روز ' + faDigits(d));
+  const stroke = dark ? c.text : c.accentGraphic;
+  return (
+    <ChartCard label={label} ticks={ticks} dates={marks} height={height}>
+      {(width) => {
+        const x = (d: number) => width - 3 - ((d - 1) * (width - 6)) / (last - 1);
+        const y = (v: number) => Math.min(height - 2, Math.max(2, ((hi - v) / (hi - lo)) * height));
+        return (
+          <>
+            <Polyline points={points.map((p) => x(p.day) + ',' + y(p.v)).join(' ')} fill="none" stroke={stroke} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+            {points.length <= 31 && points.map((p) => <Circle key={p.day} cx={x(p.day)} cy={y(p.v)} r={2.6} fill={c.surface} stroke={stroke} strokeWidth={2} />)}
+          </>
+        );
+      }}
+    </ChartCard>
+  );
+}
