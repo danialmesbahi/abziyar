@@ -19,6 +19,7 @@ import {
   useAz,
 } from '@abziyar/ui';
 import { SignOutAction } from '@/components/sign-out-button';
+import { SignOutIcon } from 'phosphor-react-native';
 import { OtpInput } from '@/components/otp-input';
 import { DeskTable } from '@/components/desk-table';
 import { ThemeCard } from '@/components/theme-choice';
@@ -332,7 +333,8 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, 
             <AzText variant="dTitle1" accessibilityRole="header">حساب من</AzText>
             <AzText variant="subhead" color="text2">از نام بالای ستون کناری باز می‌شود</AzText>
           </View>
-          <Button size="desk" kind="secondary" label="خروج از حساب" onPress={onSignOut} />
+          {/* The sign-out the app uses everywhere: exit icon, red, at the top on the desktop. */}
+          <Button size="desk" kind="plain" danger icon={SignOutIcon} label="خروج از حساب" onPress={onSignOut} />
         </View>
         <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
           <Card gap={12} style={{ flex: 1, minWidth: 340 }}>
