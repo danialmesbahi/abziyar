@@ -430,7 +430,9 @@ async function appBoards(browser, base, scheme, wide, persona) {
         'راهنما',
         'اعلان‌ها',
       ]) {
-        assert.equal(await button(label).isVisible(), true, label);
+        // The bell carries its unread count: «اعلان‌ها، ۱ خوانده‌نشده».
+        const target = label === 'اعلان‌ها' ? p.getByRole('button', { name: /^اعلان‌ها/ }) : button(label);
+        assert.equal(await target.isVisible(), true, label);
       }
       assert.equal(await button('انبار').isEnabled(), true);
       await button('انبار').click();
@@ -466,7 +468,7 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await p.getByText('استخر ۷', { exact: true }).waitFor();
       await shot('phone-pond-list');
       await p.getByText('استخر ۷', { exact: true }).click();
-      await p.getByText('دوره باز ندارد', { exact: true }).waitFor();
+      await p.getByText('این استخر دوره باز ندارد', { exact: true }).waitFor();
       await shot('phone-idle-pond');
       await button('استخرها').click();
       await p.getByText('استخر ۳', { exact: true }).click();
@@ -627,6 +629,11 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await captureMeal(p, shot);
     }
     assert.deepEqual(failures, []);
+  } catch (error) {
+    // A reviewer's aid: DESIGN_FAIL_SHOTS=1 keeps the screen the flow stopped on.
+    if (process.env.DESIGN_FAIL_SHOTS)
+      await context.pages()[0]?.screenshot({ path: path.join(output, 'fail-' + scheme + '-' + persona + '-' + (wide ? 'desktop' : 'phone') + '.png') }).catch(() => {});
+    throw error;
   } finally {
     await context.close();
   }

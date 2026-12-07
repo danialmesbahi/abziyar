@@ -23,6 +23,7 @@ export function OwnerCriticalAlerts({
   showEmpty = false,
   wide = false,
   names,
+  held,
 }: {
   farmId: string;
   timeZone?: string;
@@ -30,6 +31,8 @@ export function OwnerCriticalAlerts({
   wide?: boolean;
   /** Staff names by user id, so the card can say who acted (م۲-۲). */
   names?: Record<string, string | null>;
+  /** «وعده ۱ نگه داشته شد» by pond label, read after the re-measure (م۲-۱, ن۱-۳). */
+  held?: Record<string, string>;
 }) {
   const session = useSession();
   const user = session.status === 'signedIn' ? session.me?.user.id : null;
@@ -68,9 +71,11 @@ export function OwnerCriticalAlerts({
           <Banner key={a.authorId + a.id} kind={a.resolvedAt || a.closedAt ? 'info' : 'crit'}
             title={pondTitle(a.pond) + (a.resolvedAt ? ': اکسیژن به ' + n(last.oxygen) + ' رسید' : ': اکسیژن هنوز زیر آستانه ' + n(a.threshold))}>
             {[
-              clock(a.occurredAt) + ' ' + n(a.oxygen),
-              a.actionAt && 'هواده روشن ' + clock(a.actionAt) + (names?.[a.authorId] ? '، ' + names[a.authorId] : ''),
-              'دوباره ' + n(last.oxygen) + ' ' + clock(last.at),
+              clock(a.occurredAt) + ': ' + n(a.oxygen),
+              // The desktop (م۲-۲) names who acted; the phone and tablet (م۲-۱, ن۱-۳) do not.
+              a.actionAt && 'هواده روشن ' + clock(a.actionAt) + (wide && names?.[a.authorId] ? '، ' + names[a.authorId] : ''),
+              'دوباره ' + clock(last.at) + ': ' + n(last.oxygen),
+              !a.resolvedAt && held?.[a.pond],
             ].filter(Boolean).join(' | ')}
           </Banner>
         );

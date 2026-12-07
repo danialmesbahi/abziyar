@@ -57,10 +57,11 @@ import { Consultants } from './consultants';
 import { AlertHistory } from './alert-history';
 import { Subscription, SubscriptionReminder } from './subscription';
 import { Advisor } from '@/advisor/owner';
-import { AdvisorEntry } from '@/advisor/entry';
+import { AdvisorEntry, AdvisorRow } from '@/advisor/entry';
 import { CycleReport, CycleReports, PondCycles } from './cycle-reports';
 import { HistoryImport } from './history-import';
 import { PageSkeleton } from '@/components/page-skeleton';
+import { useRead } from '@/consultant/data';
 import { DeskTable } from '@/components/desk-table';
 import type { WorkspaceNavigation } from './use-workspace-navigation';
 
@@ -115,6 +116,7 @@ function OwnerPond({
   context,
   wide,
   closed,
+  recheck,
   onPress,
 }: {
   pond: DirectoryPond;
@@ -122,6 +124,8 @@ function OwnerPond({
   wide: boolean;
   /** م۲-۳: the day is closed; the tasks this pond still misses read «ثبت نشد». */
   closed?: DayTask[];
+  /** پ-۴ note 2, م۲-۱: after a critical alert the latest re-measure leads the pond's oxygen. */
+  recheck?: { at: string; oxygen: number };
   onPress: () => void;
 }) {
   const received = hasRecords(pond);
@@ -136,6 +140,8 @@ function OwnerPond({
   if (!wide && morning?.oxygen != null && old?.oxygen != null && prevDay) {
     oxygen += ' | ' + (prevDay === yesterday ? 'دیروز' : dated(prevDay)) + ' ' + number(old.oxygen);
   }
+  // «۶:۴۸: ۳٫۶ | صبح ۲٫۸»
+  if (recheck) oxygen = clock(recheck.at, context.timeZone) + ': ' + number(recheck.oxygen) + (morning?.oxygen != null ? ' | صبح ' + number(morning.oxygen) : '');
   // Food against yesterday: «۵٫۵ کیلو | دیروز ۵٫۰», a held meal by name «۰ | وعده ۱ نگه داشته شد», nothing yet «هنوز نه».
   const meals = context.recentMeals?.filter((m) => m.cycleId === pond.cycleId) ?? [];
   const kgOn = (day: string) => meals.filter((m) => m.day === day).reduce((sum, m) => sum + m.kg, 0);
@@ -196,7 +202,7 @@ function OwnerPond({
           closedRows.map(([label, value]) => <Metric key={label} label={label} value={value} regular />)
         ) : received ? (
           <>
-            <Metric label="اکسیژن صبح" value={oxygen} />
+            <Metric label={recheck ? 'اکسیژن' : 'اکسیژن صبح'} value={oxygen} />
             <Metric label={wide ? 'غذا' : 'غذای امروز'} value={feed} />
             <Metric
               label="تلفات"
@@ -377,6 +383,16 @@ export function OwnerHome({
     .filter((m) => m.role !== 'owner' && !m.revokedAt && m.lastReceivedAt)
     .sort((a, b) => (a.lastReceivedAt! < b.lastReceivedAt! ? 1 : -1))[0];
   const names = Object.fromEntries(staff.map((m) => [m.id, m.name]));
+  // The open alerts' last re-measure by pond label, for the pond cards (م۲-۱, م۲-۲, ن۱-۳).
+  const alerts = useRead<{ pond: string; closedAt: string | null; resolvedAt?: string | null; rechecks?: { at: string; oxygen: number }[] }[]>(
+    farm ? '/me/farms/' + farm.id + '/oxygen-alerts' : null).data;
+  const rechecks: Record<string, { at: string; oxygen: number }> = Object.fromEntries(
+    (alerts ?? []).filter((a) => !a.closedAt && !a.resolvedAt && a.rechecks?.length).map((a) => [a.pond, a.rechecks!.at(-1)!]));
+  // «وعده ۱ نگه داشته شد» beside the alert, by pond label.
+  const heldMeals: Record<string, string> = Object.fromEntries((context?.ponds ?? []).flatMap((p) => {
+    const held = [...new Set((context?.recentMeals ?? []).filter((m) => m.cycleId === p.cycleId && m.day === context?.day && m.skipReason).map((m) => m.meal))].sort((a, b) => a - b);
+    return held.length ? [[p.label, (held.length === 1 ? 'وعده ' : 'وعده‌های ') + held.map(faDigits).join('، ') + ' نگه داشته شد']] : [];
+  }));
   const phones = staff
     .filter((m) => m.role !== 'owner' && !m.revokedAt && m.lastReceivedAt)
     .sort((a, b) => (a.lastReceivedAt! < b.lastReceivedAt! ? 1 : -1));
@@ -674,7 +690,7 @@ export function OwnerHome({
                   <>
                     {/* Desktop م۲-۲ says «تا این لحظه دریافت شده» in the subtitle and lists the phones below. */}
                     {destination === 'today' && context && (
-                      <AdvisorEntry wide={wide} owner ready={!!context.planReady} plan={() => open('plan')} advisor={() => open('advisor')} />
+                      <AdvisorEntry wide={wide} owner ready={!!context.planReady} plan={() => open('plan')} />
                     )}
                     {destination === 'today' && (
                       <SubscriptionReminder farmId={farm.id} wide={wide} pay={(m) => { setBillMonth(m); open('subscription'); }} />
@@ -701,7 +717,9 @@ export function OwnerHome({
                       showEmpty={false}
                       wide={wide}
                       names={names}
+                      held={heldMeals}
                     />
+                    {destination === 'today' && !wide && <AdvisorRow farmId={farm.id} open={() => open('advisor')} />}
                     {destination === 'today' && closedDay && <OwnerDaySummary report={closedDay} wide={wide} />}
                     {destination === 'today' &&
                       (!directory ? (
@@ -759,6 +777,7 @@ export function OwnerHome({
                                 context={context}
                                 wide={wide}
                                 closed={gaps(pond)}
+                                recheck={rechecks[pond.label]}
                                 onPress={() => openPond(pond.id)}
                               />
                             </View>

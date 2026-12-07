@@ -28,7 +28,8 @@ async function captureRole(page, persona, wide, shot, verify) {
     await shot(wide ? 'desktop-owner-stock' : 'phone-owner-stock');
     for (const [label, landmark, name] of [
       ['کارکنان و گوشی‌ها', 'امیر نادری', 'owner-staff'],
-      ['هشدارها', wide ? 'استخر ۳: اکسیژن ۲٫۸ در ۶:۱۵، زیر آستانه ۴٫۰' : 'استخر ۳: اکسیژن ۲٫۸ در ۶:۱۵', 'owner-alerts'],
+      // م۹-۱, م۹-۲: the alert history.
+      ['هشدارها', wide ? 'استخر ۳: اکسیژن' : 'استخر ۳: اکسیژن زیر آستانه', 'owner-alerts'],
       ['مزرعه و استخرها', 'استخرها | ۷ فعال از ۸', 'owner-farm'],
     ]) {
       if (!wide) await tab('بیشتر').click();
