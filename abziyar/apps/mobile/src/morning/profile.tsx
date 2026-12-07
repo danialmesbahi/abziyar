@@ -89,7 +89,8 @@ export function SignOutDialog({ visible, onClose, user, farm, day, signOut, send
         pending
           ? (left != null ? 'اینترنت نیست یا ارسال کامل نشد؛ ' + faDigits(left) + ' ثبت هنوز روی گوشی است. ' : '') +
             'اگر حالا خارج شوید، این ' + n + ' ثبت روی همین گوشی می‌مانند و تا شما دوباره با همین حساب وارد نشوید، به صاحب مزرعه نمی‌رسند.'
-          : undefined
+          // Same shape as ع۱-۳ with an empty queue: what leaving means, then the exit and staying.
+          : 'همه ثبت‌های این گوشی به سرور رسیده‌اند. برای ثبت دوباره باید با کد پیامکی وارد شوید.'
       }
       onDismiss={() => { if (!sending) onClose(); }}
       actions={pending ? [
@@ -97,7 +98,7 @@ export function SignOutDialog({ visible, onClose, user, farm, day, signOut, send
         { label: 'خروج، ' + n + ' ثبت روی گوشی می‌ماند', style: 'default', onPress: signOut },
         { label: 'ماندن در حساب', style: 'default', onPress: onClose },
       ] : [
-        { label: 'خروج از حساب', style: 'destructive', onPress: signOut },
+        { label: 'خروج از حساب', style: 'destructivePrimary', onPress: signOut },
         { label: 'ماندن در حساب', style: 'default', onPress: onClose },
       ]}
     />

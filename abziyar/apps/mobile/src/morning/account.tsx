@@ -144,7 +144,7 @@ export function AccountMenu({
     };
   }, [user, farm.id, context.day]);
   return (
-    <View style={{ gap: 16 }}>
+    <View style={{ gap: 16, flexGrow: 1 }}>
       <ListGroup>
         <ListRow
           title={person}
@@ -181,6 +181,8 @@ export function AccountMenu({
         <ListRow title="تماس با پشتیبانی" onPress={() => open('support')} />
         <ListRow title="درباره" value={'نسخه ' + appVersion} onPress={() => open('about')} />
       </ListGroup>
+      {/* ع۱-۳, پ-۶: «خروج از حساب» sits at the foot of the page. */}
+      <View style={{ flexGrow: 1 }} />
       <SignOutAction danger onPress={() => setConfirm(true)} />
       <SignOutDialog visible={confirm} onClose={() => setConfirm(false)} user={user} farm={farm.id} day={context.day}
         signOut={signOut} sendAll={sendAll} />
