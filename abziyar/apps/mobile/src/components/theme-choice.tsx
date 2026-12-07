@@ -15,11 +15,23 @@ const Ctx = createContext<{ choice: SchemePreference; choose: (c: SchemePreferen
 export function ThemeChoiceProvider({ children }: { children: ReactNode }) {
   const [choice, setChoice] = useState<SchemePreference>('system');
   useEffect(() => {
-    void read<SchemePreference>(KEY).then((c) => c && setChoice(c)).catch(() => {});
+    void read<SchemePreference>(KEY)
+      .then((c) => {
+        if (!c) return;
+        setChoice(c);
+        try {
+          if (typeof localStorage !== 'undefined') localStorage.setItem('az-appearance', c);
+        } catch {}
+      })
+      .catch(() => {});
   }, []);
   const choose = (c: SchemePreference) => {
     setChoice(c);
     void write(KEY, c).catch(() => {});
+    // The loading screen in public/index.html reads this before any script runs, to open in the chosen colours.
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.setItem('az-appearance', c);
+    } catch {}
   };
   return (
     <Ctx.Provider value={{ choice, choose }}>

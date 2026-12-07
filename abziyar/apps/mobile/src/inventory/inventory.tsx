@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PlusIcon } from 'phosphor-react-native';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { IncomingCard, LoanForm, SelectBox, Window, lift, useLoans } from './feed-loans';
 import { queueWaybill, sendWaybills, WaybillInput, type Waybill } from './waybill';
 import { AppState, Platform, View } from 'react-native';
@@ -307,6 +308,7 @@ export function Inventory({ farm, user, wide, keeper = false, openLoans }: { far
           <Button kind="plain" label="دوباره" onPress={() => void refresh()} />
         </View>
       )}
+      {!data && !error && <PageSkeleton wide={wide} label="در حال دریافت موجودی انبار…" />}
       {data && rejectedEntries.length > 0 && (
         <>
           <SectionHeader title="ثبت‌های پذیرفته‌نشده" />

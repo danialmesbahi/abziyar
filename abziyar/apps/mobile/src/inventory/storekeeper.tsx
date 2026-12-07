@@ -19,6 +19,7 @@ import { useSession, type Me } from '@/auth/session';
 import { ThemeCard } from '@/components/theme-choice';
 import { appVersion, Avatar, Support } from '@/morning/account';
 import { DesktopNav } from '@/morning/desktop-nav';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { AccountProfile } from '@/morning/profile';
 import { NotificationSettings, Notifications, useInbox } from '@/morning/notifications';
 import { BackButton } from '@abziyar/ui';
@@ -156,7 +157,7 @@ function Loans({ farm, wide, back }: { farm: Me['farms'][number]; wide: boolean;
   useEffect(() => {
     authed<InventoryData>('/me/farms/' + farm.id + '/inventory').then((d) => setItems(d.items)).catch(() => {});
   }, [authed, farm.id, loans.data]);
-  if (!loans.data) return loans.error ? <AzText color="text2">{loans.error}</AzText> : null;
+  if (!loans.data) return loans.error ? <AzText color="text2">{loans.error}</AzText> : <PageSkeleton wide={wide} title={wide ? 'قرض‌ها و انتقال‌ها' : undefined} label="در حال دریافت قرض‌ها…" />;
   return wide ? (
     <LoansPage farmName={farm.name} farmId={farm.id} items={items} loans={loans.data} send={loans.send} />
   ) : (

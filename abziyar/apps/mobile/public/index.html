@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>%WEB_TITLE%</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+    <!--
+      Abziyar's loading screen. It is in the page itself, so it shows before any script or font arrives, and the app
+      fades it out once the fonts and the session are ready (src/app/_layout.tsx). No text, so nothing jumps when the
+      font lands. Colours are the tokens bg and bg-tint of «روز» and «شب»; the choice saved in «حالت نمایش» wins over
+      the device setting.
+    -->
+    <style id="az-boot-style">
+      :root { --az-bg: #f5f7fa; --az-tint: #e9fbfe; --az-track: rgba(9, 183, 220, 0.16); }
+      @media (prefers-color-scheme: dark) { :root { --az-bg: #0b1220; --az-tint: #0a2435; --az-track: rgba(9, 183, 220, 0.22); } }
+      :root[data-az-scheme='day'] { --az-bg: #f5f7fa; --az-tint: #e9fbfe; --az-track: rgba(9, 183, 220, 0.16); }
+      :root[data-az-scheme='night'] { --az-bg: #0b1220; --az-tint: #0a2435; --az-track: rgba(9, 183, 220, 0.22); }
+      html, body { background: var(--az-bg); margin: 0; }
+      #az-boot {
+        position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center;
+        justify-content: center; gap: 28px; background: linear-gradient(180deg, var(--az-tint) 0px, var(--az-bg) 320px);
+        transition: opacity 260ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      #az-boot.az-done { opacity: 0; pointer-events: none; }
+      #az-boot img { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 10px 30px rgba(9, 183, 220, 0.25);
+        animation: az-breathe 1.6s ease-in-out infinite; }
+      #az-boot .az-track { width: 112px; height: 4px; border-radius: 2px; background: var(--az-track); overflow: hidden; }
+      #az-boot .az-bar { width: 40%; height: 100%; border-radius: 2px; background: #09b7dc; animation: az-slide 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      @keyframes az-breathe { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.94); opacity: 0.82; } }
+      @keyframes az-slide { from { transform: translateX(110%); } to { transform: translateX(-260%); } }
+      @media (prefers-reduced-motion: reduce) {
+        #az-boot img { animation: none; }
+        #az-boot .az-bar { animation: none; width: 100%; opacity: 0.5; }
+      }
+    </style>
+    <script>
+      try {
+        var s = localStorage.getItem('az-appearance');
+        if (s === 'day' || s === 'night') document.documentElement.setAttribute('data-az-scheme', s);
+      } catch (e) {}
+    </script>
+  </head>
+
+  <body>
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <div id="az-boot" role="progressbar" aria-label="آبزیار در حال باز شدن">
+      <img src="/brand/abziyar.svg" alt="" />
+      <div class="az-track"><div class="az-bar"></div></div>
+    </div>
+    <div id="root"></div>
+  </body>
+</html>

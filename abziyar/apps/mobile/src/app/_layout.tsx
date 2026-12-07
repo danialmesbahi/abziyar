@@ -58,7 +58,15 @@ function Routes() {
   const { c } = useAz();
   const reduced = useReducedMotion();
   useEffect(() => {
-    if (s.status !== 'loading') SplashScreen.hideAsync();
+    if (s.status === 'loading') return;
+    SplashScreen.hideAsync();
+    // Web: fade out the loading screen of public/index.html now that the fonts and the session are ready.
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      const boot = document.getElementById('az-boot');
+      if (!boot) return;
+      requestAnimationFrame(() => boot.classList.add('az-done'));
+      setTimeout(() => boot.remove(), 400);
+    }
   }, [s.status]);
   useEffect(() => {
     if (Platform.OS !== 'web') return;
