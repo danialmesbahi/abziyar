@@ -454,7 +454,7 @@ export function OwnerHome({
       }}
     >
       {wide && (
-        <DesktopNav owner farm={farm.name} person={person} active={destination} farms={onFarms} open={(d) => open(d === 'account' ? 'profile' : d)} />
+        <DesktopNav owner farm={farm.name} person={person} active={destination} farms={onFarms} open={open} />
       )}
       {medium && tabBar}
       <GlassScene overlay={!medium && tabBar}>
@@ -544,8 +544,7 @@ export function OwnerHome({
           ) : destination === 'consultants' ? (
             <Consultants farmId={farm.id} ponds={context?.directory ?? context?.ponds ?? NO_PONDS} wide={wide} onDeep={setConsultDeep} footer={setConsultFooter} />
           ) : destination === 'profile' ? (
-            <AccountProfile wide={wide} back={() => open('account')} signOut={signOut}
-              support={wide ? () => open('support') : undefined} about={wide ? () => open('about') : undefined} />
+            <AccountProfile wide={wide} back={() => open('account')} signOut={signOut} />
           ) : destination === 'support' ? (
             <>
               {wide && (

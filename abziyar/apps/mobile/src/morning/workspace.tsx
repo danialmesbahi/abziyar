@@ -633,7 +633,7 @@ export function MorningWorkspace({
           farm={farm.name}
           person={person}
           active={destination}
-          open={(d) => openDestination(d === 'account' ? 'profile' : d)}
+          open={openDestination}
           farms={onBack}
         />
       )}
@@ -709,8 +709,7 @@ export function MorningWorkspace({
             {destination === 'account' && <AccountMenu person={person} role={farm.role} farm={farm} user={user}
               context={context} open={openDestination} chooseFarm={onBack} signOut={signOut} sendAll={sendAll}/>}
             {destination === 'profile' && <AccountProfile wide={wide} back={() => openDestination('account')} signOut={signOut} sendAll={sendAll}
-              user={user} farm={farm.id} day={context.day}
-              support={wide ? () => openDestination('support') : undefined} about={wide ? () => openDestination('about') : undefined}/>}
+              user={user} farm={farm.id} day={context.day}/>}
             {(destination === 'notifications' || (wide && destination === 'notifySettings')) && (
               <Notifications wide={wide} back={() => openDestination('account')} settings={() => openDestination('notifySettings')}
                 open={(i) => openDestination(i.kind === 'alert' ? 'alerts' : 'today')} />
