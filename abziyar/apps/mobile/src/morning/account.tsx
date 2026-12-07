@@ -1,6 +1,6 @@
 import { SignOutAction } from '@/components/sign-out-button';
 import { useEffect, useState } from 'react';
-import { Linking, Platform, View } from 'react-native';
+import { Linking, Platform, useWindowDimensions, View } from 'react-native';
 import Constants from 'expo-constants';
 import { UserIcon } from 'phosphor-react-native';
 import { formatIranMobile } from '@abziyar/domain';
@@ -126,6 +126,7 @@ export function AccountMenu({
   const [pending, setPending] = useState<{ total: number; today: number } | null>(null);
   const [confirm, setConfirm] = useState(false);
   const unread = useInbox().inbox?.unread ?? 0;
+  const phone = useWindowDimensions().width < 600;
   useEffect(() => {
     let active = true;
     const update = () =>
@@ -181,8 +182,8 @@ export function AccountMenu({
         <ListRow title="تماس با پشتیبانی" onPress={() => open('support')} />
         <ListRow title="درباره" value={'نسخه ' + appVersion} onPress={() => open('about')} />
       </ListGroup>
-      {/* ع۱-۳, پ-۶: «خروج از حساب» sits at the foot of the page. */}
-      <View style={{ flexGrow: 1 }} />
+      {/* ع۱-۳, پ-۶: on a phone «خروج از حساب» sits at the foot of the page; wider screens keep it under the list. */}
+      {phone && <View style={{ flexGrow: 1 }} />}
       <SignOutAction danger onPress={() => setConfirm(true)} />
       <SignOutDialog visible={confirm} onClose={() => setConfirm(false)} user={user} farm={farm.id} day={context.day}
         signOut={signOut} sendAll={sendAll} />
