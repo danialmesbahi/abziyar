@@ -5,7 +5,7 @@ import {
 import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import type { Me } from '@/auth/session';
-import { ThemeRow } from '@/components/theme-choice';
+import { ThemeCard } from '@/components/theme-choice';
 import { Frame, Page } from '@/consultant/ui';
 import { DesktopNav, type Destination } from '@/morning/desktop-nav';
 import { AdvisersPage } from './advisers';
@@ -66,9 +66,7 @@ export function Admin({ me, signOut }: { me: Me; signOut: () => void }) {
         <ListGroup>
           {MORE.map((m) => <ListRow key={m.key} title={m.label} icon={m.icon} chevron onPress={() => setMore(m.key)} />)}
         </ListGroup>
-        <ListGroup>
-          <ThemeRow />
-        </ListGroup>
+        <ThemeCard />
         <ListGroup>
           <ListRow title="خروج از حساب" icon={SignOutIcon} destructive onPress={signOut} />
         </ListGroup>

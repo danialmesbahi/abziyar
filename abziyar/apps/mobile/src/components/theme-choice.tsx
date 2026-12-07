@@ -1,9 +1,10 @@
-import { AzThemeProvider, ChoiceList, ListRow, Sheet, type SchemePreference } from '@abziyar/ui';
+import { AzText, AzThemeProvider, ListGroup, SegmentedControl, useAz, type SchemePreference } from '@abziyar/ui';
+import { CircleHalfIcon } from 'phosphor-react-native';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useColorScheme, useWindowDimensions, View } from 'react-native';
 import { read, write } from '@/morning/storage';
 
 const KEY = 'appearance';
-const LABEL: Record<SchemePreference, string> = { system: 'مثل گوشی', day: 'روز', night: 'شب' };
 const Ctx = createContext<{ choice: SchemePreference; choose: (c: SchemePreference) => void }>({ choice: 'system', choose: () => {} });
 
 /**
@@ -26,17 +27,29 @@ export function ThemeChoiceProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** The «حالت شب» row and its sheet. */
-export function ThemeRow() {
+/**
+ * «حالت نمایش» in «بیشتر»: one card with the three choices side by side, so the change is one tap and is seen at once.
+ * Under «خودکار» the line says which one the device gives now.
+ */
+export function ThemeCard() {
   const { choice, choose } = useContext(Ctx);
-  const [open, setOpen] = useState(false);
+  const { c } = useAz();
+  const device = useColorScheme() === 'dark' ? 'شب' : 'روز';
+  const desk = useWindowDimensions().width >= 840;
+  const note = choice === 'system' ? 'همراه تنظیم دستگاه؛ الان ' + device : choice === 'night' ? 'زمینه تیره برای کار پیش از سپیده و شب' : 'زمینه روشن، همیشه';
   return (
-    <>
-      <ListRow title="حالت شب" value={LABEL[choice]} onPress={() => setOpen(true)} />
-      <Sheet visible={open} title="حالت شب" onClose={() => setOpen(false)}>
-        <ChoiceList options={(['system', 'day', 'night'] as const).map((k) => ({ key: k, label: LABEL[k], subtitle: k === 'system' ? 'روز یا شب، همان که گوشی یا رایانه تنظیم شده' : undefined }))}
-          value={choice} onChange={(c) => (choose(c), setOpen(false))} />
-      </Sheet>
-    </>
+    <ListGroup>
+      <View style={{ padding: 16, gap: 14 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ minWidth: 30, alignItems: 'center' }}><CircleHalfIcon size={22} color={c.accentText} /></View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <AzText variant={desk ? 'dBody' : 'body'}>حالت نمایش</AzText>
+            <AzText variant="footnote" color="text2">{note}</AzText>
+          </View>
+        </View>
+        <SegmentedControl desk={desk} value={choice} onChange={choose}
+          segments={[{ key: 'system', label: 'خودکار' }, { key: 'day', label: 'روز' }, { key: 'night', label: 'شب' }]} />
+      </View>
+    </ListGroup>
   );
 }

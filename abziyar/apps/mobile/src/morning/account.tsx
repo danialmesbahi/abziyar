@@ -1,5 +1,5 @@
 import { SignOutAction } from '@/components/sign-out-button';
-import { ThemeRow } from '@/components/theme-choice';
+import { ThemeCard } from '@/components/theme-choice';
 import { useEffect, useState } from 'react';
 import { Linking, Platform, useWindowDimensions, View } from 'react-native';
 import Constants from 'expo-constants';
@@ -177,8 +177,8 @@ export function AccountMenu({
         <ListRow title="مزرعه" value={farm.name} onPress={chooseFarm} />
         <ListRow title="آستانه هشدار" onPress={() => open('settings')} />
         <ListRow title="ترتیب استخرها" onPress={() => open('pondOrder')} />
-        <ThemeRow />
       </ListGroup>
+      <ThemeCard />
       <ListGroup>
         <ListRow title="راهنما" onPress={() => open('guide')} />
         <ListRow title="تماس با پشتیبانی" onPress={() => open('support')} />

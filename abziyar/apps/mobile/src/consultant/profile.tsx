@@ -1,7 +1,7 @@
 import {
   AzText, Button, Card, faDigits, latinDigits, ListGroup, ListRow, NumberField, Sheet, Switch, useAz,
 } from '@abziyar/ui';
-import { ThemeRow } from '@/components/theme-choice';
+import { ThemeCard } from '@/components/theme-choice';
 import { ClockIcon, HandCoinsIcon } from 'phosphor-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -210,9 +210,7 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
         <ListRow title="سال‌های سابقه" subtitle="نوشته خودتان؛ با همین توضیح دیده می‌شود" value={p.years != null ? faDigits(p.years) + ' سال' : '—'} />
         <ListRow title="سابقه در آبزیار" value={historyLine(data)} />
       </ListGroup>
-      <ListGroup>
-        <ThemeRow />
-      </ListGroup>
+      <ThemeCard />
       <SignOutButton onConfirm={signOut} />
       {sheets}
     </Page>
