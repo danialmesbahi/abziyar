@@ -675,6 +675,8 @@ function StockForm({
       labelNote={wide ? undefined : mode === 'counted' || !bags ? 'کیلوگرم' : bagNote}
       helper={mode === 'counted' ? undefined : wide ? [bags ? bagNote : undefined, sum].filter(Boolean).join(' | ') || undefined : sum}
       desk={wide}
+      // ب۱-۲ and ب۲-۱ open with the keyboard up on the amount.
+      autoFocus
       keyboardType="decimal-pad"
       value={grouped(amount)}
       onChangeText={(v) => setAmount(latinDigits(v))}

@@ -236,6 +236,7 @@ export function LoanForm({ farmId, items, loans, wide, close, send }: {
       labelNote={wide ? undefined : bagNote}
       helper={wide ? [bagNote, total ? 'جمع: ' + kilos(total) + ' کیلوگرم' : undefined].filter(Boolean).join(' | ') || undefined : undefined}
       desk={wide}
+      autoFocus
       keyboardType="number-pad"
       value={faDigits(bags)}
       onChangeText={(v) => setBags(latinDigits(v).replace(/\D/g, ''))}
@@ -366,7 +367,7 @@ function ArrivalForm({ loan, busy, close, save }: { loan: Loan; busy: boolean; c
   const valid = kg !== '' && Number.isFinite(n) && n >= 0 && n !== loan.kg && !!reason.trim();
   return (
     <Sheet visible title="مقدار فرق دارد" onClose={close} keepOpen={!!kg} cancelLabel="انصراف">
-      <TextField label="وزن رسیده" labelNote="کیلوگرم" helper={'فرستاده: ' + kilos(loan.kg) + ' کیلوگرم'} keyboardType="decimal-pad" value={faDigits(kg)} onChangeText={(v) => setKg(latinDigits(v))} />
+      <TextField autoFocus label="وزن رسیده" labelNote="کیلوگرم" helper={'فرستاده: ' + kilos(loan.kg) + ' کیلوگرم'} keyboardType="decimal-pad" value={faDigits(kg)} onChangeText={(v) => setKg(latinDigits(v))} />
       <TextField label="دلیل" placeholder="مثلاً کیسه پاره" value={reason} maxLength={250} onChangeText={setReason} />
       <Button full size="lg" disabled={!valid || busy} loading={busy} label={'ثبت رسیدن' + (valid ? ' ' + kilos(n) + ' کیلوگرم' : '')} onPress={() => void save(n, reason.trim())} />
     </Sheet>
@@ -412,6 +413,7 @@ export function ReturnForm({ loans, day, first, wide, close, send }: {
       desk={wide}
       helper={loan ? 'مانده: ' + kilos(loan.remaining ?? 0) + ' کیلو. برگشت می‌تواند چند بار و کمتر از کل باشد.' : undefined}
       error={kg !== '' && loan && n > (loan.remaining ?? 0) ? 'بیشتر از مانده قرض است.' : undefined}
+      autoFocus
       keyboardType="decimal-pad"
       value={faDigits(kg)}
       onChangeText={(v) => setKg(latinDigits(v))}
