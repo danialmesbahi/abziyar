@@ -19,6 +19,7 @@ import {
   useAz,
 } from '@abziyar/ui';
 import { SignOutAction } from '@/components/sign-out-button';
+import { SignOutIcon } from 'phosphor-react-native';
 import { OtpInput } from '@/components/otp-input';
 import { DeskTable } from '@/components/desk-table';
 import { ThemeCard } from '@/components/theme-choice';
@@ -376,14 +377,13 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, 
           )}
         </Card>
         <ThemeCard />
-        {(support || about) && (
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {support && <Button size="deskSm" kind="secondary" label="تماس با پشتیبانی" onPress={support} />}
-            {about && <Button size="deskSm" kind="plain" label={'درباره | نسخه ' + appVersion} onPress={about} />}
-          </View>
-        )}
-        {/* The app's sign-out at the foot of the page: exit icon, red, centred. */}
-        <SignOutAction danger onPress={onSignOut} />
+        {/* Support, «درباره» and the app's sign-out (exit icon, red) share the row at the foot of the page. */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          {support && <Button size="deskSm" kind="secondary" label="تماس با پشتیبانی" onPress={support} />}
+          {about && <Button size="deskSm" kind="plain" label={'درباره | نسخه ' + appVersion} onPress={about} />}
+          <View style={{ flex: 1 }} />
+          <Button size="deskSm" kind="plain" danger icon={SignOutIcon} label="خروج از حساب" onPress={onSignOut} />
+        </View>
         {mobileOpen && <MobileChange wide current={currentMobile} onClose={() => setMobileOpen(false)} onDone={changed} />}
         {revokeDialog}
         {leaveDialog}
