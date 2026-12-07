@@ -146,10 +146,22 @@ export function DesktopNav({
     );
   }
   return (
+    // The sidebar paints its own strip of the page background (c.bg under the bg-tint gradient, as the pages do), so its
+    // glass always blurs the same colours, whatever page or role it sits in. Before, a page that did not paint that
+    // background itself (the store keeper's, the consultant's, the admin's) got a lighter, flat sidebar.
+    <View
+      style={{
+        zIndex: 1,
+        paddingVertical: 12,
+        paddingStart: 12,
+        backgroundColor: c.bg,
+        backgroundImage: `linear-gradient(180deg, ${c.bgTint} 0px, ${c.bg} 260px)`,
+      }}
+    >
     <Glass
       radius={20}
       material="sidebar"
-      style={{ width: 248, marginVertical: 12, marginStart: 12, zIndex: 1 }}
+      style={{ width: 248, flex: 1 }}
       contentStyle={{ flex: 1, paddingVertical: 16, paddingHorizontal: 12 }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingTop: 8, paddingBottom: 16 }}>
@@ -296,5 +308,6 @@ export function DesktopNav({
         </PressFeedback>
       </View>
     </Glass>
+    </View>
   );
 }
