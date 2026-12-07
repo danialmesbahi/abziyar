@@ -45,7 +45,8 @@ jobs:
   design:
     # Compares the exported web app with the 200 reference frames. The run fails on runtime or behaviour
     # failures; visual parity is reported in the uploaded scoped-parity.json until all frames match.
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is 26.04, where Playwright 1.58 cannot install Chromium or WebKit.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
       run:
