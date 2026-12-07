@@ -1,4 +1,5 @@
-import { AzThemeProvider, useAz, useReducedMotion } from '@abziyar/ui';
+import { useAz, useReducedMotion } from '@abziyar/ui';
+import { ThemeChoiceProvider } from '@/components/theme-choice';
 import { useAzFonts } from '@abziyar/ui/fonts';
 import { Stack, useIsFocused } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -91,8 +92,8 @@ export default function RootLayout() {
     // dir is read by react-native-web (not in the native types); native RTL comes from forcesRTL.
     <View style={{ flex: 1 }} {...({ dir: 'rtl' } as object)}>
       <SafeAreaProvider>
-        {/* «روز» and «شب» follow the phone setting until the settings screen stores a choice */}
-        <AzThemeProvider scheme="system">
+        {/* «روز» and «شب» follow the device setting until «حالت شب» in «بیشتر» stores a choice */}
+        <ThemeChoiceProvider>
           <SessionProvider>
             {Platform.OS === 'web' ? (
               <Routes />
@@ -102,7 +103,7 @@ export default function RootLayout() {
               </SyncProvider>
             )}
           </SessionProvider>
-        </AzThemeProvider>
+        </ThemeChoiceProvider>
       </SafeAreaProvider>
     </View>
   );

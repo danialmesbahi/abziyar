@@ -1,4 +1,5 @@
 import { SignOutButton } from '@/components/sign-out-button';
+import { ThemeRow } from '@/components/theme-choice';
 import {
   AzText,
   Banner,
@@ -577,6 +578,7 @@ export function OwnerHome({
                   <ListRow title="اعلان‌ها" value={unread ? faDigits(unread) + ' تازه' : undefined} onPress={() => open('notifications')} />
                 </ListGroup>
                 <ListGroup>
+                  <ThemeRow />
                   <ListRow title="تماس با پشتیبانی" onPress={() => open('support')} />
                   <ListRow title="درباره" value={'نسخه ' + appVersion} onPress={() => open('about')} />
                 </ListGroup>
