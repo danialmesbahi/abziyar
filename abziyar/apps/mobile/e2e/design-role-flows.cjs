@@ -61,8 +61,8 @@ async function captureRole(page, persona, wide, shot, verify) {
       await shot('phone-owner-night');
     }
     if (wide) {
+      // ع۱-۴: the name at the foot of the sidebar opens «حساب من» directly.
       await button('حساب کاربری').click();
-      await text('حسین کریمی').last().click();
       await text('نقش‌ها').waitFor();
       await shot('desktop-owner-profile');
     }

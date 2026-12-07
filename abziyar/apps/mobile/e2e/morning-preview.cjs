@@ -320,14 +320,14 @@ async function fixture(req, res, url, inventory) {
   if (repRoute) {
     // ع۴ sample: the four cycles closed in 1405 on board ع۴-۳, and pond 7's cycle before.
     const growth = [[15, 2.1], [30, 5.2], [45, 8.4], [60, 12], [75, 15.5], [90, 18.6]].map(([day, v]) => ({ day, v }));
-    const c = (n, id, from, to, days, kgv, s, g, f, feed, year, prev) => ({ cycleId: ids(300 + id), pondId: ids(10 + n), pond: String(n), stockedOn: from, closedOn: to, finalOn: to,
+    const c = (n, id, from, to, days, kgv, s, g, f, feed, year, prev, fk = null) => ({ cycleId: ids(300 + id), pondId: ids(10 + n), pond: String(n), stockedOn: from, closedOn: to, finalOn: to,
       days, year, stockedCount: 180000, harvestKg: kgv, feedKg: feed, survival: s, avgG: g, fcr: f, growth: [...growth, { day: days, v: g }],
-      alive: [{ day: 1, v: 100 }, { day: 33, v: 92 }, { day: 66, v: 84 }, { day: days, v: s }], previous: prev, forecast: null });
+      alive: [{ day: 1, v: 100 }, { day: 33, v: 92 }, { day: 66, v: 84 }, { day: days, v: s }], previous: prev, forecast: fk && { kg: fk, daysBefore: 10 } });
     const cycles = [
-      c(7, 1, '2026-05-10', '2026-08-19', 101, 2786, 72, 21.5, 1.4, 3900, 1405, { survival: 66, fcr: 1.52 }),
-      c(6, 2, '2026-05-15', '2026-08-24', 101, 2610, 68, 20.8, 1.51, 3941, 1405, null),
-      c(3, 3, '2026-04-30', '2026-08-06', 98, 2240, 70, 20.1, 1.49, 3338, 1405, null),
-      c(1, 4, '2026-04-30', '2026-08-09', 101, 2300, 71, 20.5, 1.47, 3381, 1405, null),
+      c(7, 1, '2026-05-10', '2026-08-19', 101, 2786, 72, 21.5, 1.4, 3900, 1405, { survival: 66, fcr: 1.52 }, 2700),
+      c(6, 2, '2026-05-15', '2026-08-24', 101, 2610, 68, 20.8, 1.51, 3941, 1405, null, 2740),
+      c(3, 3, '2026-04-30', '2026-08-06', 98, 2240, 70, 20.1, 1.49, 3338, 1405, null, 2195),
+      c(1, 4, '2026-04-30', '2026-08-09', 101, 2300, 71, 20.5, 1.47, 3381, 1405, null, 2392),
       c(7, 5, '2025-05-12', '2025-08-25', 105, 2390, 66, 20.2, 1.52, 3633, 1404, null),
     ];
     if (repRoute[1]) return json(res, 200, [{ day: '2026-05-11', at: '2026-05-11T06:10:00+03:30', kind: 'water', value: 'اکسیژن 5.2 | دما 28', by: 'علی رضایی', edited: false },

@@ -281,7 +281,7 @@ function ExportSheet({ visible, wide, title, reports, farmId, authed, farm, onCl
         <ListRow title="همه ثبت‌های روزانه" end={<Switch label="همه ثبت‌های روزانه" value={records} onValueChange={setRecords} />} />
         <ListRow title="یادداشت‌ها و عکس‌ها" end={<Switch label="یادداشت‌ها و عکس‌ها" value={notes} onValueChange={setNotes} />} />
       </ListGroup>
-      <AzText variant="footnote" color="text2">فایل روی همین دستگاه ساخته می‌شود و با هر برنامه‌ای که بخواهید فرستاده می‌شود.</AzText>
+      <AzText variant="footnote" color="text2">{'فایل روی ' + (wide ? 'همین دستگاه' : 'گوشی') + ' ساخته می‌شود و با هر برنامه‌ای که بخواهید فرستاده می‌شود. به اینترنت نیاز دارد.'}</AzText>
       {failure && <InlineWarning>{failure}</InlineWarning>}
       <Button size={wide ? 'desk' : 'lg'} label={'ساختن ' + (kind === 'pdf' ? 'PDF' : 'Excel')} disabled={busy} onPress={() => void make()} />
     </View>

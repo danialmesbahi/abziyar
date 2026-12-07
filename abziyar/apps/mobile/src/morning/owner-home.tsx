@@ -454,7 +454,7 @@ export function OwnerHome({
       }}
     >
       {wide && (
-        <DesktopNav owner farm={farm.name} person={person} active={destination} farms={onFarms} open={open} />
+        <DesktopNav owner farm={farm.name} person={person} active={destination} farms={onFarms} open={(d) => open(d === 'account' ? 'profile' : d)} />
       )}
       {medium && tabBar}
       <GlassScene overlay={!medium && tabBar}>
@@ -544,7 +544,8 @@ export function OwnerHome({
           ) : destination === 'consultants' ? (
             <Consultants farmId={farm.id} ponds={context?.directory ?? context?.ponds ?? NO_PONDS} wide={wide} onDeep={setConsultDeep} footer={setConsultFooter} />
           ) : destination === 'profile' ? (
-            <AccountProfile wide={wide} back={() => open('account')} signOut={signOut} />
+            <AccountProfile wide={wide} back={() => open('account')} signOut={signOut}
+              support={wide ? () => open('support') : undefined} about={wide ? () => open('about') : undefined} />
           ) : destination === 'support' ? (
             <>
               {wide && (
@@ -693,11 +694,12 @@ export function OwnerHome({
                 ) : (
                   <>
                     {/* Desktop م۲-۲ says «تا این لحظه دریافت شده» in the subtitle and lists the phones below. */}
-                    {destination === 'today' && context && (
-                      <AdvisorEntry wide={wide} owner ready={!!context.planReady} plan={() => open('plan')} />
-                    )}
+                    {/* ع۳-۳: an overdue bill leads «امروز». */}
                     {destination === 'today' && (
                       <SubscriptionReminder farmId={farm.id} wide={wide} pay={(m) => { setBillMonth(m); open('subscription'); }} />
+                    )}
+                    {destination === 'today' && context && (
+                      <AdvisorEntry wide={wide} owner ready={!!context.planReady} plan={() => open('plan')} />
                     )}
                     {destination === 'today' && records && !wide && !closedDay && (
                       <SyncBar

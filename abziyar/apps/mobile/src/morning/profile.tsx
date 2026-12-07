@@ -21,11 +21,12 @@ import {
 import { SignOutAction } from '@/components/sign-out-button';
 import { OtpInput } from '@/components/otp-input';
 import { DeskTable } from '@/components/desk-table';
+import { ThemeCard } from '@/components/theme-choice';
 import { usePhoneCaret } from '@/components/phone-caret';
 import { farmRoleNames } from '@/auth/farm-roles';
 import { type Me, useSession } from '@/auth/session';
 import { ApiError, errorMessage } from '@/utils/api';
-import { Avatar, pendingCounts } from './account';
+import { appVersion, Avatar, pendingCounts } from './account';
 
 type Device = { id: string; label: string | null; current: boolean; lastSeenAt: string | null; createdAt: string };
 type MeFarm = Me['farms'][number] & { invitedBy?: string | null };
@@ -236,8 +237,10 @@ function useNameSave() {
 }
 
 /** Boards ع۱-۱ (phone) and ع۱-۴ (desktop): who I am, my roles and the devices signed in with this account. */
-export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day }: {
+export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, support, about }: {
   wide: boolean; back: () => void; signOut: () => void; sendAll?: () => void; user?: string; farm?: string; day?: string;
+  /** Desktop only: the sidebar name opens this page directly, so support and «درباره» live at its foot. */
+  support?: () => void; about?: () => void;
 }) {
   const s = useSession();
   const { authed } = s;
@@ -373,6 +376,13 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day }
               })} />
           )}
         </Card>
+        <ThemeCard />
+        {(support || about) && (
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {support && <Button size="deskSm" kind="secondary" label="تماس با پشتیبانی" onPress={support} />}
+            {about && <Button size="deskSm" kind="plain" label={'درباره | نسخه ' + appVersion} onPress={about} />}
+          </View>
+        )}
         {mobileOpen && <MobileChange wide current={currentMobile} onClose={() => setMobileOpen(false)} onDone={changed} />}
         {revokeDialog}
         {leaveDialog}
