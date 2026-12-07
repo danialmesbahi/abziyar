@@ -1,0 +1,97 @@
+import { AlertDialog, AzText, TabBar, type TabItem } from '@abziyar/ui';
+import { PlantIcon, TrayIcon, UserCircleIcon } from 'phosphor-react-native';
+import { useEffect, useState } from 'react';
+import { useWindowDimensions, View } from 'react-native';
+import type { Me } from '@/auth/session';
+import { DesktopNav, type Destination } from '@/morning/desktop-nav';
+import { useConsultant, type Request } from './data';
+import { EarningsPage } from './earnings';
+import { FarmToday, NotesPage } from './farm';
+import { ProfilePage } from './profile';
+import { FarmsPhone, RequestPhone, RequestsDesk, RequestsPhone } from './requests';
+import { Review, Signup } from './signup';
+import { Frame, Page } from './ui';
+
+type Tab = 'farms' | 'requests' | 'profile';
+const tabs: TabItem<Tab>[] = [
+  { key: 'farms', label: 'مزرعه‌ها', icon: PlantIcon },
+  { key: 'requests', label: 'درخواست‌ها', icon: TrayIcon },
+  { key: 'profile', label: 'پروفایل', icon: UserCircleIcon },
+];
+
+/**
+ * The consultant's app (boards ش۱ to ش۴). Before the team's verification only the profile: the three signup steps,
+ * then «در حال بررسی» or «نیاز به اصلاح». After it, on the phone «مزرعه‌ها»، «درخواست‌ها» and «پروفایل»; on the desktop
+ * the menu holds the requests, the profile and the earnings, then the chosen farm's day, ponds and the notes.
+ */
+export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
+  const { width } = useWindowDimensions();
+  const wide = width >= 840, rail = width >= 600 && !wide;
+  const c = useConsultant();
+  const [tab, setTab] = useState<Tab>('farms');
+  const [page, setPage] = useState<Destination>('requests');
+  const [farm, setFarm] = useState<Request | null>(null);
+  const [opened, setOpened] = useState<Request | null>(null);
+  const [earnings, setEarnings] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const person = c.data?.profile?.fullName ?? me.user.fullName ?? '';
+  const send = async (path: string, body: object = {}) => c.send(path, body);
+  const verified = c.data?.state === 'verified';
+  // ش۴-۴, ش۴-۵: before the verification the profile tab is the one with something in it.
+  const state = c.data?.state;
+  useEffect(() => {
+    if (state === 'review' || state === 'fix') setTab('profile');
+    if (state === 'verified') setTab('farms');
+  }, [state]);
+  // ش۱-۲: the desktop menu opens with the first running farm under «امروز» and «استخرها».
+  const firstActive = c.data?.requests?.find((r) => r.status === 'active');
+  useEffect(() => {
+    if (wide && firstActive) setFarm((f) => f ?? firstActive);
+  }, [wide, firstActive]);
+  const bar = <TabBar items={tabs} value={tab} onChange={(t) => (setTab(t), setFarm(null), setOpened(null), setEarnings(false))} rail={rail} />;
+
+  let content;
+  if (!c.data) content = <Page><AzText color="text2">{c.error || ''}</AzText></Page>;
+  else if (c.data.state === 'new')
+    content = <Signup data={c.data} user={me.user.id} reload={c.load} cancel={() => setLeaving(true)} />;
+  else if (!verified) content = tab === 'profile' || wide ? <Review data={c.data} reload={c.load} /> : (
+    <Page>
+      <AzText variant="largeTitle">{tab === 'farms' ? 'مزرعه‌ها' : 'درخواست‌ها'}</AzText>
+      <AzText color="text2">بعد از تأیید پروفایل، مزرعه‌ها و درخواست‌ها این‌جا می‌آیند.</AzText>
+    </Page>
+  );
+  else if (wide) {
+    const openFarm = (r: Request) => (setFarm(r), setPage('today'));
+    content =
+      page === 'capacity' ? <ProfilePage data={c.data} send={send} openEarnings={() => setPage('earnings')} signOut={signOut} />
+      : page === 'earnings' ? <EarningsPage person={person} />
+      : page === 'notes' ? <NotesPage person={person} />
+      : page === 'account' ? <ProfilePage data={c.data} send={send} openEarnings={() => setPage('earnings')} signOut={signOut} />
+      : (page === 'today' || page === 'ponds') && farm ? <FarmToday key={farm.id + page} r={farm} pondsOnly={page === 'ponds'} />
+      : <RequestsDesk data={c.data} send={send} person={person} openFarm={openFarm} />;
+  } else if (opened) content = <RequestPhone data={c.data} r={opened} send={send} back={() => setOpened(null)} />;
+  else if (farm) content = <FarmToday r={farm} back={() => setFarm(null)} />;
+  else if (tab === 'requests') content = <RequestsPhone data={c.data} open={setOpened} />;
+  else if (tab === 'profile')
+    content = earnings ? <EarningsPage person={person} back={() => setEarnings(false)} />
+      : <ProfilePage data={c.data} send={send} openEarnings={() => setEarnings(true)} signOut={signOut} />;
+  else content = <FarmsPhone data={c.data} openFarm={setFarm} />;
+
+  // Before the verification the desktop has no menu: nothing is there to see yet (ش۴-۶ note 1).
+  const nav = wide && verified;
+  return (
+    <Frame.Provider value={{ wide, rail, bar: c.data?.state === 'new' ? null : bar }}>
+      <View style={{ flex: 1, flexDirection: 'row' }}>
+        {nav ? (
+          <DesktopNav consultant farm={farm?.farm ?? ''} person={person} active={page} open={(d) => setPage(d)} />
+        ) : (
+          rail && c.data?.state !== 'new' && !wide && bar
+        )}
+        {content}
+      </View>
+      <AlertDialog visible={leaving} title="بیرون رفتن از ثبت‌نام؟" message="نوشته‌ها و مدرک‌های فرستاده‌شده نگه داشته می‌شوند و بعد از ورود دوباره ادامه می‌دهید."
+        onDismiss={() => setLeaving(false)}
+        actions={[{ label: 'خروج', style: 'destructive', onPress: () => (setLeaving(false), signOut()) }, { label: 'ادامه ثبت‌نام', style: 'primary', onPress: () => setLeaving(false) }]} />
+    </Frame.Provider>
+  );
+}

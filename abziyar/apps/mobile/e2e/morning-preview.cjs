@@ -7,6 +7,7 @@ const farm = '019bdab0-0000-7000-8000-000000000001';
 const second = '019bdab0-0000-7000-8000-000000000002';
 const user = '019bdab0-0000-7000-8000-000000000003';
 const ids = (n) => '019bdab0-0000-7000-8000-' + String(n).padStart(12, '0');
+const { consultantFixture, seedConsultant } = require('./consultant-fixture.cjs');
 const json = (res, status, value) => {
   res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
   res.end(JSON.stringify(value));
@@ -47,7 +48,25 @@ async function fixture(req, res, url, inventory) {
     inventory.owner = /2$/.test(String(body.mobile ?? ''));
     // A number ending in 3 signs in as the store keeper of «مزرعه نمونه» and «مزرعه بندر» (boards ب۱ to ب۳).
     inventory.keeper = /3$/.test(String(body.mobile ?? ''));
+    const ending = String(body.mobile ?? '').slice(-1);
+    inventory.consultant = { 4: 'new', 5: 'verified', 6: 'fix' }[ending] ? seedConsultant({ 4: 'new', 5: 'verified', 6: 'fix' }[ending]) : null;
     return json(res, 200, { challengeId: 'preview', resendIn: 45 });
+  }
+  if (inventory.consultant && !url.startsWith('/auth/')) {
+    const r = consultantFixture(res, url, body, inventory, json);
+    if (r !== undefined) return r;
+  }
+  // ش۲-۲: the consultant's note on pond ۳ waits for the expert's «دیدم».
+  const notesRoute = /^\/me\/farms\/([^/]+)\/consult-notes(?:\/([^/]+)\/seen)?$/.exec(url);
+  if (notesRoute) {
+    inventory.consultNotes ??= [{ id: ids(911), pondId: ids(13), consultant: 'سارا نوری', body: 'تا اکسیژن بالای ۴٫۰ نرفته غذا ندهید. از ۷ تا ۹ آبان وعده صبح را ۲۰٪ کم کنید و اکسیژن ساعت ۴ صبح هم اندازه گرفته شود.',
+      validUntil: new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10), createdAt: new Date(Date.now() - 3 * 3600e3).toISOString(), seenAt: null, seenBy: null }];
+    if (notesRoute[2]) {
+      const n = inventory.consultNotes.find((x) => x.id === notesRoute[2]);
+      if (n) Object.assign(n, { seenAt: new Date().toISOString(), seenBy: 'علی رضایی' });
+      return json(res, 204, {});
+    }
+    return json(res, 200, { items: notesRoute[1] === farm ? inventory.consultNotes : [] });
   }
   if (inventory.keeper) {
     const r = keeperFixture(res, url, body, req, inventory, dayAt);

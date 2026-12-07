@@ -664,7 +664,56 @@ export const consultants = pgTable('consultants', {
   acceptsExtra: boolean('accepts_extra').notNull().default(false),
   verifiedAt: timestamp('verified_at', { withTimezone: true }),
   createdAt: createdAt(),
-});
+  /** ش۱-۱: the second capacity number; the free capacity is the smaller of the two. */
+  maxFarms: integer('max_farms').notNull().default(0),
+  /** ش۱-۱ «در فهرست مشاوران دیده شوم». Off takes the profile out of the list; running work goes on. */
+  listed: boolean('listed').notNull().default(true),
+  /** ش۴-۳: the account the team pays into, in the consultant's own name. */
+  iban: text('iban'),
+  /** ش۱-۶: a new fee waiting for the team (ت۴-۱); owners keep seeing fee_per_pond until then. */
+  feeProposed: bigint('fee_proposed', { mode: 'number' }),
+  feeProposedAt: timestamp('fee_proposed_at', { withTimezone: true }),
+  /** ش۴-۴, ش۴-۵: review | fix while the team checks the profile; null once verified. */
+  reviewState: text('review_state'),
+  reviewNote: text('review_note'),
+  submittedAt: timestamp('submitted_at', { withTimezone: true }),
+}, (t) => [check('consultants_review_ck', sql`${t.reviewState} IS NULL OR ${t.reviewState} IN ('review', 'fix')`)]);
+
+/** ش۴-۱, ش۴-۲: the photo and the documents. Documents go to the Abziyar team only, never to owners. */
+export const consultantFiles = pgTable('consultant_files', {
+  userId: uuid('user_id').notNull().references(() => users.id),
+  /** photo | id_front | id_back | degree | experience */
+  kind: text('kind').notNull(),
+  mime: text('mime').notNull(),
+  bytes: bytea('bytes').notNull(),
+  /** pending | accepted | fix (ت۴-۱) */
+  status: text('status').notNull().default('pending'),
+  createdAt: createdAt(),
+}, (t) => [
+  primaryKey({ columns: [t.userId, t.kind] }),
+  check('consultant_files_kind_ck', sql`${t.kind} IN ('photo', 'id_front', 'id_back', 'degree', 'experience')`),
+  check('consultant_files_status_ck', sql`${t.status} IN ('pending', 'accepted', 'fix')`),
+]);
+
+/** ش۲: a consultant's recommendation for one pond. A message only: it changes no record. Never edited. */
+export const consultNotes = pgTable('consult_notes', {
+  id: uuid('id').primaryKey(),
+  requestId: uuid('request_id').notNull().references(() => consultRequests.id),
+  farmId: uuid('farm_id').notNull().references(() => farms.id),
+  pondId: uuid('pond_id').notNull().references(() => ponds.id),
+  consultantId: uuid('consultant_id').notNull().references(() => consultants.userId),
+  consultantName: text('consultant_name').notNull(),
+  body: text('body').notNull(),
+  validUntil: date('valid_until', { mode: 'string' }),
+  createdAt: createdAt(),
+  seenAt: timestamp('seen_at', { withTimezone: true }),
+  seenBy: uuid('seen_by').references(() => users.id),
+  seenByName: text('seen_by_name'),
+}, (t) => [
+  index('consult_notes_farm_idx').on(t.farmId),
+  index('consult_notes_consultant_idx').on(t.consultantId),
+  check('consult_notes_body_ck', sql`length(${t.body}) BETWEEN 1 AND 1000`),
+]);
 
 export const consultRequests = pgTable('consult_requests', {
   id: uuid('id').primaryKey().default(sql`uuidv7()`),
@@ -710,6 +759,9 @@ export const consultPayments = pgTable('consult_payments', {
   tracking: text('tracking'),
   /** due | paid | cancelled */
   status: text('status').notNull().default('due'),
+  /** ش۳, ت۴-۲: when the team paid the consultant's share, and the bank's tracking number. */
+  payoutAt: timestamp('payout_at', { withTimezone: true }),
+  payoutTracking: text('payout_tracking'),
 }, (t) => [uniqueIndex('consult_payments_month_uq').on(t.requestId, t.month), index('consult_payments_farm_idx').on(t.farmId)]);
 
 /** «وقتی ظرفیت خالی شد خبرم کن» (م۷-۱, م۷-۲). */

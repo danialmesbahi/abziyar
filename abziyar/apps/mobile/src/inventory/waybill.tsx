@@ -24,7 +24,7 @@ async function fromAny(file: File): Promise<Waybill | null> {
 }
 
 /** ب۱-۲ «عکس بارنامه» (the camera), ب۱-۳ a photo or a PDF chosen on the computer. */
-async function pick(desk: boolean): Promise<Waybill | null | 'unavailable'> {
+export async function pick(desk: boolean): Promise<Waybill | null | 'unavailable'> {
   if (Platform.OS !== 'web' || !desk) return capture();
   return new Promise((done) => {
     const input = document.createElement('input');

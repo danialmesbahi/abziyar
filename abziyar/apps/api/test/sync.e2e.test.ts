@@ -1015,3 +1015,71 @@ describe('feed loans (ب۳)', () => {
     expect(await stock(farmF)).toBe(1800);
   });
 });
+
+describe('consultant side (ش۱ to ش۴)', () => {
+  it('an invited consultant sends a profile, then answers, reads the farm, writes notes and sees earnings', async () => {
+    const as = (t: string) => ({ Authorization: `Bearer ${t}` });
+    const base = '/me/farms/' + farmG;
+    await http().post(base + '/consult-invites').set(as(otherToken)).send({ mobile: '09121114455' }).expect(204);
+    const cToken = await signIn('+989121114455');
+    expect((await http().get('/me').set(as(cToken)).expect(200)).body).toMatchObject({ farms: [], consultant: 'new' });
+    const fresh = (await http().get('/me/consultant').set(as(cToken)).expect(200)).body;
+    expect(fresh).toMatchObject({ state: 'new', profile: null, files: [], share: 0.15 });
+    expect(fresh.invitedBy[0].farm).toBeTruthy();
+    const profile = { fullName: 'لیلا احمدی', city: 'بوشهر', topics: ['کیفیت آب', 'تغذیه و رشد'], years: 10, maxPonds: 1, maxFarms: 1,
+      fee: 1800000, iban: 'IR120570000000001234567801' };
+    await http().post('/me/consultant/submit').set(as(cToken)).send(profile).expect(400);
+    const png = { mime: 'image/png', data: Buffer.from('png').toString('base64') };
+    await http().put('/me/consultant/files/passport').set(as(cToken)).send(png).expect(400);
+    for (const kind of ['id_front', 'id_back', 'degree']) await http().put('/me/consultant/files/' + kind).set(as(cToken)).send(png).expect(204);
+    await http().post('/me/consultant/submit').set(as(cToken)).send(profile).expect(204);
+    await http().post('/me/consultant/submit').set(as(cToken)).send(profile).expect(403);
+    const sent = (await http().get('/me/consultant').set(as(cToken)).expect(200)).body;
+    expect(sent).toMatchObject({ state: 'review', profile: { fee: null, feeProposed: 1800000, iban: 'IR** **** **** **** 7801', maxPonds: 1 } });
+    // ت۴-۱ (not built yet): the team verifies and approves the fee.
+    const me = (await http().get('/me').set(as(cToken)).expect(200)).body.user.id;
+    await admin.query(`update consultants set verified_at = now(), review_state = null, fee_per_pond = fee_proposed, fee_proposed = null,
+      fee_proposed_at = null where user_id = $1`, [me]);
+    await http().post('/me/consultant/settings').set(as(cToken)).send({ maxPonds: 1, maxFarms: 1, acceptsExtra: true, listed: true }).expect(204);
+
+    const made = (await http().post(base + '/ponds').set(as(otherToken)).send({ label: 'ش', type: 'earthen', areaM2: 1000, depthM: 1, sections: 2 }).expect(201)).body;
+    const pondIds = made.ponds.map((p: { id: string }) => p.id) as string[];
+    const asked = (await http().post(base + '/consult-requests').set(as(otherToken))
+      .send({ consultantId: me, kind: 'extra', pondIds, months: 3, sections: ['water', 'feed'], message: 'اکسیژن صبح پایین است' }).expect(201)).body.id;
+    const open = (await http().get('/me/consultant').set(as(cToken)).expect(200)).body;
+    expect(open.requests).toMatchObject([{ id: asked, status: 'pending', ponds: ['شa', 'شb'], fee: 1800000 }]);
+    expect((await http().post(`/me/consult/requests/${asked}/accept`).set(as(cToken)).send({}).expect(409)).body.code).toBe('over_capacity');
+    await http().post(`/me/consult/requests/${asked}/accept`).set(as(cToken)).send({ raise: true }).expect(204);
+    expect((await http().get('/me/consultant').set(as(cToken)).expect(200)).body).toMatchObject({ profile: { maxPonds: 2, maxFarms: 1 }, load: { ponds: 2, farms: 1 } });
+    await http().post('/me/consultant/settings').set(as(cToken)).send({ maxPonds: 1, maxFarms: 1, acceptsExtra: true, listed: false }).expect(400);
+    await http().post('/me/consultant/settings').set(as(cToken)).send({ maxPonds: 3, maxFarms: 2, acceptsExtra: true, listed: false }).expect(204);
+    expect((await http().get(base + '/consultants').set(as(otherToken)).expect(200)).body.items.some((c: { id: string }) => c.id === me)).toBe(false);
+
+    await http().get(`/me/consultant/requests/${asked}/today`).set(as(cToken)).expect(403);
+    const pay = (await http().get(base + '/consult-requests').set(as(otherToken)).expect(200)).body.requests.find((r: { id: string }) => r.id === asked).payments[0];
+    await http().post(`${base}/consult-payments/${pay.id}/pay`).set(as(otherToken)).expect(201);
+    const today = (await http().get(`/me/consultant/requests/${asked}/today`).set(as(cToken)).expect(200)).body;
+    expect(today.ponds.map((p: { label: string }) => p.label)).toEqual(['شa', 'شb']);
+    expect(today.ponds[0]).toMatchObject({ feed: { kg: 0, meals: 0 }, mortality: null, threshold: expect.any(Number) });
+
+    const note = { id: '019a0000-0000-7000-8000-00000000c001', requestId: asked, pondId: pondIds[0], body: 'تا ۳ روز غذای صبح را ۲۰٪ کم کنید.' };
+    await http().post('/me/consultant/notes').set(as(cToken)).send({ ...note, pondId: '019a0000-0000-7000-8000-00000000c0ff' }).expect(403);
+    await http().post('/me/consultant/notes').set(as(cToken)).send(note).expect(204);
+    await http().post('/me/consultant/notes').set(as(cToken)).send(note).expect(204);
+    const farmNotes = (await http().get(base + '/consult-notes').set(as(otherToken)).expect(200)).body.items;
+    expect(farmNotes).toMatchObject([{ id: note.id, consultant: 'لیلا احمدی', seenAt: null }]);
+    await http().post(`${base}/consult-notes/${note.id}/seen`).set(as(otherToken)).expect(204);
+    const mine = (await http().get('/me/consultant/notes').set(as(cToken)).expect(200)).body.items;
+    expect(mine).toMatchObject([{ id: note.id, pond: 'شa', seenAt: expect.any(String) }]);
+
+    await http().post('/me/consultant/fee').set(as(cToken)).send({ fee: 2400000 }).expect(204);
+    expect((await http().get('/me/consultant').set(as(cToken)).expect(200)).body.profile).toMatchObject({ fee: 1800000, feeProposed: 2400000 });
+    await http().post('/me/consultant/fee').set(as(cToken)).send({ fee: null }).expect(204);
+
+    let earn = (await http().get('/me/consultant/earnings').set(as(cToken)).expect(200)).body;
+    expect(earn.items).toMatchObject([{ amount: 3600000, share: 540000, net: 3060000, state: 'running' }]);
+    await admin.query("update consult_payments set period_to = now() - interval '1 day' where request_id = $1", [asked]);
+    earn = (await http().get('/me/consultant/earnings').set(as(cToken)).expect(200)).body;
+    expect(earn).toMatchObject({ iban: 'IR** **** **** **** 7801', items: [{ state: 'ready' }] });
+  });
+});

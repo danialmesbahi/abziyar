@@ -1,0 +1,470 @@
+import {
+  AzText, BackButton, Button, Card, Chip, faDigits, GlassButton, latinDigits, ListGroup, ListRow, NumberField, Sheet,
+  StatusPill, TextField, TopBar, useAz,
+} from '@abziyar/ui';
+import { CheckIcon, InfoIcon, PlusIcon, WarningIcon } from 'phosphor-react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Image, Platform, View } from 'react-native';
+import { useSession } from '@/auth/session';
+import { pick, type Waybill } from '@/inventory/waybill';
+import { Person, Steps } from '@/morning/consultants';
+import { read, write } from '@/morning/storage';
+import { list, money, net, percent, TOPICS, wdm, clock, type ConsultantData, type FileKind } from './data';
+import { Caption, DeskHead, Page, useFrame } from './ui';
+
+type Draft = { fullName: string; city: string; topics: string[]; years: string; bio: string; maxPonds: string; maxFarms: string; fee: string; iban: string };
+const EMPTY: Draft = { fullName: '', city: '', topics: [], years: '', bio: '', maxPonds: '', maxFarms: '', fee: '', iban: '' };
+const DOCS: { kind: FileKind; title: string; sub: string; optional?: boolean }[] = [
+  { kind: 'id_front', title: 'کارت ملی، رو', sub: '' },
+  { kind: 'id_back', title: 'کارت ملی، پشت', sub: '' },
+  { kind: 'degree', title: 'مدرک دانشگاهی', sub: '' },
+  { kind: 'experience', title: 'گواهی سابقه یا معرفی‌نامه', sub: 'اختیاری؛ کمک می‌کند زودتر بررسی شود', optional: true },
+];
+const STEP_TITLES = ['درباره شما', 'مدرک‌ها', 'ظرفیت و هزینه'];
+const PRIVACY = 'مدرک‌ها فقط برای تیم آبزیار است و به صاحبان مزرعه نشان داده نمی‌شود.';
+
+const digits = (s: string) => latinDigits(s).replace(/\D/g, '');
+/** «IR» and 24 digits, typed with or without the IR, spaces or Persian digits. */
+const ibanOf = (s: string) => {
+  const d = digits(s);
+  return d.length === 24 ? 'IR' + d : null;
+};
+const ibanShow = (s: string) => {
+  const d = digits(s);
+  return d ? '⁦IR' + faDigits(d.replace(/(\d{2})(\d{0,4})(\d{0,4})(\d{0,4})(\d{0,4})(\d{0,4})(\d{0,2})/, (_, ...g) => g.slice(0, 7).filter(Boolean).join(' '))) + '⁩' : '';
+};
+
+type Upload = { state: 'sending' | 'failed'; picked: Waybill } | undefined;
+
+/** Files go up one by one as they are chosen; the server keeps them for the review (ش۴-۲). */
+function useUploads(reload: () => Promise<unknown>) {
+  const { authed } = useSession();
+  const [uploads, setUploads] = useState<Partial<Record<FileKind, Upload>>>({});
+  const [preview, setPreview] = useState<{ kind: FileKind; picked: Waybill } | null>(null);
+  async function send(kind: FileKind, picked: Waybill) {
+    setUploads((u) => ({ ...u, [kind]: { state: 'sending', picked } }));
+    try {
+      await authed('/me/consultant/files/' + kind, { method: 'PUT', body: { mime: picked.mime, data: picked.data } });
+      await reload();
+      setUploads((u) => ({ ...u, [kind]: undefined }));
+    } catch {
+      setUploads((u) => ({ ...u, [kind]: { state: 'failed', picked } }));
+    }
+  }
+  async function choose(kind: FileKind, desk: boolean) {
+    const got = await pick(desk);
+    if (got && got !== 'unavailable') setPreview({ kind, picked: got });
+  }
+  return { uploads, preview, setPreview, send, choose };
+}
+
+/** ش۴-۲ note 1: the picture is shown before it is sent, to see that it reads. */
+function PreviewSheet({ preview, close, send }: { preview: { kind: FileKind; picked: Waybill } | null; close: () => void; send: () => void }) {
+  if (!preview) return null;
+  const doc = DOCS.find((d) => d.kind === preview.kind);
+  const image = preview.picked.mime.startsWith('image/');
+  return (
+    <Sheet visible title={doc?.title ?? 'عکس پروفایل'} onClose={close} cancelLabel="انصراف">
+      {image ? (
+        <Image source={{ uri: 'data:' + preview.picked.mime + ';base64,' + preview.picked.data }} resizeMode="contain"
+          style={{ width: '100%', height: 280, borderRadius: 14 }} accessibilityLabel="پیش‌نمایش" />
+      ) : (
+        <AzText color="text2">{(preview.picked.name ?? 'فایل PDF') + ' انتخاب شد.'}</AzText>
+      )}
+      <AzText variant="subhead" color="text2">{image ? 'نوشته‌ها خوانا باشند و لبه‌ها بریده نشده باشند.' : 'PDF همان‌طور که هست فرستاده می‌شود.'}</AzText>
+      <View style={{ flexGrow: 1 }} />
+      <Button full size="lg" label="فرستادن" onPress={send} />
+    </Sheet>
+  );
+}
+
+function docState(data: ConsultantData, uploads: Partial<Record<FileKind, Upload>>, kind: FileKind) {
+  const u = uploads[kind];
+  if (u?.state === 'sending') return { done: false, sub: 'در حال بارگذاری', tag: null as string | null };
+  if (u?.state === 'failed') return { done: false, sub: 'بارگذاری نشد | دوباره امتحان کنید', tag: 'ناتمام' };
+  const f = data.files.find((x) => x.kind === kind);
+  if (!f) return { done: false, sub: '', tag: null };
+  if (f.status === 'fix') return { done: false, sub: 'بارگذاری دوباره', tag: 'نیاز به اصلاح' };
+  return { done: true, sub: f.status === 'accepted' ? 'پذیرفته شد' : 'بارگذاری شد', tag: null };
+}
+
+/**
+ * ش۴-۱ to ش۴-۳ on the phone, three steps; ش۴-۶ on the desktop, one page. The typed answers stay on the device as a
+ * draft at every step; the files go up as they are chosen. All goes to the team's queue together (ت۴-۱).
+ */
+export function Signup({ data, user, reload, cancel }: { data: ConsultantData; user: string; reload: () => Promise<unknown>; cancel: () => void }) {
+  const { wide } = useFrame();
+  const { c } = useAz();
+  const { authed } = useSession();
+  const key = 'consultant-draft:' + user;
+  const [draft, setDraft] = useState<Draft>(EMPTY);
+  const [step, setStep] = useState(0);
+  const [shown, setShown] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState('');
+  const [picker, setPicker] = useState<'maxPonds' | 'maxFarms' | null>(null);
+  const loaded = useRef(false);
+  const files = useUploads(reload);
+  useEffect(() => {
+    void read<Draft>(key).then((d) => {
+      if (d) setDraft({ ...EMPTY, ...d });
+      loaded.current = true;
+    });
+  }, [key]);
+  useEffect(() => {
+    if (loaded.current) void write(key, draft);
+  }, [key, draft]);
+  const set = (k: keyof Draft) => (v: string) => setDraft((d) => ({ ...d, [k]: v }));
+  const fee = Number(digits(draft.fee)) || 0;
+  const missing1 = {
+    fullName: draft.fullName.trim().length < 2 ? 'نام و نام خانوادگی را بنویسید.' : '',
+    city: draft.city.trim().length < 2 ? 'شهر را بنویسید.' : '',
+    topics: draft.topics.length ? '' : 'دست‌کم یک تخصص را انتخاب کنید.',
+    years: draft.years === '' ? 'سال‌های سابقه را بنویسید.' : '',
+  };
+  const needDocs = DOCS.filter((d) => !d.optional && !docState(data, files.uploads, d.kind).done);
+  const missing3 = {
+    maxPonds: Number(draft.maxPonds) >= 1 ? '' : 'حداکثر استخر را بنویسید.',
+    maxFarms: Number(draft.maxFarms) >= 1 ? '' : 'حداکثر مزرعه را بنویسید.',
+    fee: fee >= 1 ? '' : 'هزینه هر استخر را بنویسید.',
+    iban: ibanOf(draft.iban) ? '' : 'شبا ۲۴ رقم بعد از IR است.',
+  };
+  const ok1 = !Object.values(missing1).some(Boolean), ok3 = !Object.values(missing3).some(Boolean);
+  const err = (m: Record<string, string>, k: string) => (shown ? m[k] || undefined : undefined);
+  const firstMissing = !ok1 ? 'درباره شما کامل نیست.' : needDocs.length ? needDocs[0]!.title + ' هنوز نرسیده است.' : !ok3 ? 'ظرفیت، هزینه و حساب کامل نیست.' : '';
+
+  async function submit() {
+    setShown(true);
+    if (firstMissing) return;
+    setBusy(true);
+    setFailed('');
+    try {
+      await authed('/me/consultant/submit', {
+        method: 'POST',
+        body: {
+          fullName: draft.fullName.trim(), city: draft.city.trim(), topics: draft.topics, years: Number(digits(draft.years)) || 0,
+          bio: draft.bio.trim() || undefined, maxPonds: Number(digits(draft.maxPonds)), maxFarms: Number(digits(draft.maxFarms)), fee,
+          iban: ibanOf(draft.iban),
+        },
+      });
+      await write(key, null);
+      await reload();
+    } catch {
+      setFailed('فرستاده نشد. دوباره امتحان کنید.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const photo = data.files.find((f) => f.kind === 'photo');
+  const about = (
+    <>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Person large={!wide} />
+        <Button size={wide ? 'deskSm' : 'sm'} kind="secondary" label={photo || files.uploads.photo ? 'عکس انتخاب شد' : 'افزودن عکس'}
+          onPress={() => void files.choose('photo', wide)} />
+      </View>
+      <TextField desk={wide} label="نام و نام خانوادگی" value={draft.fullName} onChangeText={set('fullName')} autoFocus={!wide}
+        helper="دقیقاً همان نام روی کارت ملی" error={err(missing1, 'fullName')} />
+      <TextField desk={wide} label="شهر" value={draft.city} onChangeText={set('city')} error={err(missing1, 'city')} />
+      <View style={{ gap: 8 }}>
+        <AzText variant={wide ? 'dTable' : 'subhead'} weight={600}>تخصص</AzText>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {TOPICS.map((t) => (
+            <Chip key={t} label={t} selected={draft.topics.includes(t)}
+              onPress={() => setDraft((d) => ({ ...d, topics: d.topics.includes(t) ? d.topics.filter((x) => x !== t) : [...d.topics, t] }))} />
+          ))}
+        </View>
+        {err(missing1, 'topics') && <AzText variant="footnote" color="crit">{missing1.topics}</AzText>}
+      </View>
+      <NumberField desk={wide} label="سال‌های سابقه" labelNote="سال" value={draft.years} onChangeValue={(t) => set('years')(t)}
+        validateInteger error={err(missing1, 'years')} />
+      <TextField desk={wide} label={wide ? 'درباره من، اختیاری' : 'درباره من'} value={draft.bio} onChangeText={set('bio')} multiline
+        multilineHeight={wide ? 64 : 96} maxLength={400} />
+    </>
+  );
+  const docRow = (d: (typeof DOCS)[number]) => {
+    const s = docState(data, files.uploads, d.kind);
+    return (
+      <ListRow key={d.kind} title={d.optional && wide ? 'گواهی سابقه' : d.title} subtitle={s.sub || (d.optional ? (wide ? 'اختیاری' : d.sub) : undefined)} chevron
+        titleEnd={s.tag ? <StatusPill tone="warn" label={s.tag} icon={null} /> : undefined}
+        lead={s.done ? <CheckIcon size={22} color={c.accentText} /> : <PlusIcon size={22} color={c.accentText} />}
+        onPress={() => void files.choose(d.kind, wide)} />
+    );
+  };
+  const docs = (
+    <>
+      {wide ? (
+        <ListGroup>{DOCS.map(docRow)}</ListGroup>
+      ) : (
+        <>
+          <ListGroup>{DOCS.filter((d) => !d.optional).map(docRow)}</ListGroup>
+          <ListGroup>{DOCS.filter((d) => d.optional).map(docRow)}</ListGroup>
+        </>
+      )}
+      <AzText variant="footnote" color="text2">{wide ? 'مدرک‌ها فقط برای تیم آبزیار است.' : PRIVACY}</AzText>
+    </>
+  );
+  const capacity = (
+    <>
+      {wide ? (
+        <>
+          <NumberField desk label="حداکثر استخر" value={draft.maxPonds} onChangeValue={(t) => set('maxPonds')(t)} validateInteger error={err(missing3, 'maxPonds')} />
+          <NumberField desk label="حداکثر مزرعه" value={draft.maxFarms} onChangeValue={(t) => set('maxFarms')(t)} validateInteger error={err(missing3, 'maxFarms')} />
+        </>
+      ) : (
+        <>
+          <Caption>ظرفیت</Caption>
+          <ListGroup>
+            <ListRow title="حداکثر استخر" value={draft.maxPonds ? faDigits(draft.maxPonds) : '—'} chevron onPress={() => setPicker('maxPonds')} />
+            <ListRow title="حداکثر مزرعه" value={draft.maxFarms ? faDigits(draft.maxFarms) : '—'} chevron onPress={() => setPicker('maxFarms')} />
+          </ListGroup>
+          {shown && (missing3.maxPonds || missing3.maxFarms) ? <AzText variant="footnote" color="crit">{missing3.maxPonds || missing3.maxFarms}</AzText> : null}
+        </>
+      )}
+      <NumberField desk={wide} label={wide ? 'هزینه هر استخر در ماه، تومان' : 'هزینه هر استخر در ماه'} labelNote={wide ? undefined : 'تومان'}
+        value={draft.fee} grouped validateInteger onChangeValue={(t) => set('fee')(t)} error={err(missing3, 'fee')}
+        helper={fee ? 'دریافتی شما ' + money(net(fee, data.share)) + ' بعد از سهم ' + percent(data.share) : undefined} />
+      <TextField desk={wide} label="شبای حساب" ltr value={ibanShow(draft.iban)} onChangeText={(t) => set('iban')(digits(t).slice(0, 24))}
+        keyboardType="number-pad" placeholder="IR" error={err(missing3, 'iban')}
+        helper={'حساب باید به نام خود شما' + (draft.fullName.trim() ? '، ' + draft.fullName.trim() + '،' : '') + ' باشد'} />
+    </>
+  );
+  const capSheet = picker && (
+    <Sheet visible title={picker === 'maxPonds' ? 'حداکثر استخر' : 'حداکثر مزرعه'} onClose={() => setPicker(null)} cancelLabel="انصراف">
+      <NumberField label={picker === 'maxPonds' ? 'چند استخر را با هم می‌پذیرید؟' : 'از چند مزرعه؟'} value={draft[picker]} autoFocus validateInteger
+        onChangeValue={(t) => set(picker)(t)} onSubmitEditing={() => setPicker(null)} returnKeyType="done" />
+      <View style={{ flexGrow: 1 }} />
+      <Button full size="lg" label="تأیید" disabled={!(Number(draft[picker]) >= 1)} onPress={() => setPicker(null)} />
+    </Sheet>
+  );
+  const sheets = (
+    <>
+      <PreviewSheet preview={files.preview} close={() => files.setPreview(null)}
+        send={() => {
+          const p = files.preview!;
+          files.setPreview(null);
+          void files.send(p.kind, p.picked);
+        }} />
+      {capSheet}
+    </>
+  );
+
+  if (wide)
+    return (
+      <Page>
+        <DeskHead title="پروفایل مشاور" sub="پیش‌نویس خودکار نگه داشته می‌شود"
+          end={
+            <View style={{ alignItems: 'flex-end', gap: 6 }}>
+              <Button size="desk" label="فرستادن برای بررسی آبزیار" loading={busy} disabled={busy} onPress={() => void submit()} />
+              {shown && firstMissing ? <AzText variant="footnote" color="crit">{firstMissing}</AzText> : null}
+              {failed ? <AzText variant="footnote" color="crit">{failed}</AzText> : null}
+            </View>
+          } />
+        <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start' }}>
+          <Card style={{ flex: 1 }} gap={14}><AzText variant="footnote" color="text2">۱. درباره شما</AzText>{about}</Card>
+          <DropCard onFile={(f) => {
+            const next = DOCS.find((d) => !docState(data, files.uploads, d.kind).done);
+            if (next) files.setPreview({ kind: next.kind, picked: f });
+          }}>
+            <AzText variant="footnote" color="text2">۲. مدرک‌ها</AzText>
+            {docs}
+          </DropCard>
+          <Card style={{ flex: 1 }} gap={14}><AzText variant="footnote" color="text2">۳. ظرفیت، هزینه و حساب</AzText>{capacity}</Card>
+        </View>
+        {sheets}
+      </Page>
+    );
+
+  const next = () => {
+    setShown(true);
+    if (step === 0 && !ok1) return;
+    if (step === 1 && needDocs.length) return;
+    if (step === 2) return void submit();
+    setShown(false);
+    setStep(step + 1);
+  };
+  const blocked = step === 1 && needDocs.length > 0;
+  const footer = (
+    <View style={{ gap: 10 }}>
+      {step === 1 && needDocs.length > 0 && <AzText variant="footnote" color="text2" align="center">{needDocs[0]!.title.replace('، ', ' ') + ' هنوز نرسیده است.'}</AzText>}
+      {step === 2 && <AzText variant="footnote" color="text2" align="center">{failed || 'تا تأیید، در فهرست مشاوران دیده نمی‌شوید.'}</AzText>}
+      <Button full size="lg" label={step === 2 ? 'فرستادن برای بررسی آبزیار' : 'بعدی'} disabled={blocked || busy} loading={busy} onPress={next} />
+    </View>
+  );
+  return (
+    <Page tabs={false} footer={footer}>
+      <TopBar title="پروفایل مشاور"
+        start={step ? <BackButton label={STEP_TITLES[step - 1]!} onPress={() => setStep(step - 1)} /> : <GlassButton label="انصراف" showLabel onPress={cancel} />} />
+      <View style={{ gap: 8 }}>
+        <AzText variant="footnote" color="text2">{faDigits(step + 1) + ' از ۳ | ' + STEP_TITLES[step]}</AzText>
+        <View style={{ height: 4, borderRadius: 2, backgroundColor: c.fill2 }}>
+          <View style={{ width: `${((step + 1) / 3) * 100}%`, height: 4, borderRadius: 2, backgroundColor: c.primary }} />
+        </View>
+      </View>
+      {step === 0 ? about : step === 1 ? docs : capacity}
+      {sheets}
+    </Page>
+  );
+}
+
+/** ش۴-۶ note 3: on the desktop a file can be dropped on the documents card; it fills the first one still missing. */
+function DropCard({ children, onFile }: { children: React.ReactNode; onFile: (f: Waybill) => void }) {
+  const box = useRef<unknown>(null);
+  const [over, setOver] = useState(false);
+  const { c } = useAz();
+  useEffect(() => {
+    const el = box.current as HTMLElement | null;
+    if (Platform.OS !== 'web' || !el?.addEventListener) return;
+    const enter = (e: DragEvent) => (e.preventDefault(), setOver(true));
+    const leave = () => setOver(false);
+    const drop = (e: DragEvent) => {
+      e.preventDefault();
+      setOver(false);
+      const file = e.dataTransfer?.files?.[0];
+      if (!file || file.size > 6_000_000) return;
+      const reader = new FileReader();
+      reader.onload = () => onFile({ id: String(Date.now()), mime: file.type, data: String(reader.result).split(',')[1] ?? '', name: file.name });
+      reader.readAsDataURL(file);
+    };
+    el.addEventListener('dragover', enter);
+    el.addEventListener('dragleave', leave);
+    el.addEventListener('drop', drop);
+    return () => {
+      el.removeEventListener('dragover', enter);
+      el.removeEventListener('dragleave', leave);
+      el.removeEventListener('drop', drop);
+    };
+  }, [onFile]);
+  return (
+    <View ref={box as never} style={{ flex: 1, borderRadius: 24, boxShadow: over ? `0 0 0 2px ${c.focus}` : undefined }}>
+      <Card gap={14}>{children}</Card>
+    </View>
+  );
+}
+
+/**
+ * ش۴-۴: the profile is with the team; each step with its time and an invitation waiting for the verification.
+ * ش۴-۵: one item needs a fix, the team's words above it; the rest stays as it was.
+ */
+export function Review({ data, reload }: { data: ConsultantData; reload: () => Promise<unknown> }) {
+  const { c } = useAz();
+  const { wide } = useFrame();
+  const { authed } = useSession();
+  const files = useUploads(reload);
+  const [showing, setShowing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const p = data.profile;
+  const fix = data.state === 'fix';
+  const toFix = DOCS.filter((d) => data.files.find((f) => f.kind === d.kind)?.status === 'fix');
+  const accepted = DOCS.filter((d) => data.files.find((f) => f.kind === d.kind)?.status === 'accepted');
+  const pendingUpload = toFix.some((d) => files.uploads[d.kind]?.state === 'sending');
+  const title = <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header">پروفایل</AzText>;
+  const invite = data.invitedBy[0] && (
+    <Card title={data.invitedBy.length > 1 ? faDigits(data.invitedBy.length) + ' درخواست منتظر شماست' : 'یک درخواست منتظر شماست'}>
+      <AzText color="text2">
+        {list(data.invitedBy.map((i) => (i.owner ? i.owner + '، ' : '') + i.farm)) + ' شما را دعوت کرده است. بعد از تأیید می‌توانید آن را ببینید و پاسخ دهید.'}
+      </AzText>
+    </Card>
+  );
+  const footer = fix ? (
+    <View style={{ gap: 10 }}>
+      <AzText variant="footnote" color="text2" align="center">بعد از پایان بارگذاری فعال می‌شود.</AzText>
+      <Button full size="lg" label="فرستادن دوباره برای بررسی" disabled={toFix.length > 0 || pendingUpload || busy} loading={busy}
+        onPress={async () => {
+          setBusy(true);
+          try {
+            await authed('/me/consultant/resubmit', { method: 'POST', body: {} });
+            await reload();
+          } finally {
+            setBusy(false);
+          }
+        }} />
+    </View>
+  ) : (
+    <Button full size="lg" kind="secondary" label="دیدن پروفایل فرستاده‌شده" onPress={() => setShowing(true)} />
+  );
+  return (
+    <Page footer={wide ? undefined : footer}>
+      {title}
+      <View style={{ gap: 16, maxWidth: wide ? 560 : undefined }}>
+        {fix ? (
+          <Card>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <WarningIcon size={24} color={c.warnDot} />
+              <View style={{ flex: 1, gap: 4 }}>
+                <AzText variant="headline" weight={700}>{toFix.length > 1 ? faDigits(toFix.length) + ' مورد نیاز به اصلاح دارد' : 'یک مورد نیاز به اصلاح دارد'}</AzText>
+                {p?.reviewNote ? <AzText color="text2">{'از تیم آبزیار: ' + p.reviewNote}</AzText> : null}
+              </View>
+            </View>
+          </Card>
+        ) : (
+          <Card>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <InfoIcon size={24} color={c.accentText} />
+              <View style={{ flex: 1, gap: 4 }}>
+                <AzText variant="headline" weight={700}>پروفایل شما در حال بررسی است</AzText>
+                <AzText color="text2">معمولاً تا ۲ روز کاری. نتیجه با پیامک و اعلان می‌رسد.</AzText>
+              </View>
+            </View>
+          </Card>
+        )}
+        {fix ? (
+          <>
+            <ListGroup>
+              {toFix.map((d) => {
+                const u = files.uploads[d.kind];
+                return (
+                  <ListRow key={d.kind} title={d.title} chevron onPress={() => void files.choose(d.kind, wide)}
+                    titleEnd={<StatusPill tone="warn" label="نیاز به اصلاح" icon={null} />}
+                    subtitle={u?.state === 'sending' ? 'در حال بارگذاری' : u?.state === 'failed' ? 'بارگذاری نشد | دوباره امتحان کنید' : 'بارگذاری دوباره'}
+                    lead={<PlusIcon size={22} color={c.accentText} />} />
+                );
+              })}
+            </ListGroup>
+            <ListGroup>
+              {accepted.filter((d) => d.kind !== 'id_back' || !accepted.some((x) => x.kind === 'id_front')).map((d) => (
+                <ListRow key={d.kind} title={d.kind.startsWith('id_') ? 'کارت ملی' : d.title} subtitle="پذیرفته شد" chevron
+                  lead={<CheckIcon size={22} color={c.accentText} />} />
+              ))}
+              <ListRow title="درباره شما، ظرفیت و هزینه" subtitle="پذیرفته شد" chevron lead={<CheckIcon size={22} color={c.accentText} />} />
+            </ListGroup>
+          </>
+        ) : (
+          <Steps
+            items={[
+              { done: true, title: 'پروفایل فرستاده شد', sub: p?.submittedAt ? wdm(p.submittedAt) + '، ' + clock(p.submittedAt) : '' },
+              { done: false, title: 'بررسی هویت و مدرک', sub: 'تیم آبزیار' },
+              { done: false, title: 'در فهرست مشاوران', sub: 'بعد از تأیید' },
+            ]}
+          />
+        )}
+        {!fix && invite}
+        {wide && <View style={{ alignItems: 'flex-start' }}>{footer}</View>}
+      </View>
+      <PreviewSheet preview={files.preview} close={() => files.setPreview(null)}
+        send={() => {
+          const x = files.preview!;
+          files.setPreview(null);
+          void files.send(x.kind, x.picked);
+        }} />
+      {showing && p && (
+        <Sheet visible title="پروفایل فرستاده‌شده" onClose={() => setShowing(false)} cancelLabel="بستن">
+          <ListGroup>
+            <ListRow title="نام" value={p.fullName} />
+            <ListRow title="شهر" value={p.city} />
+            <ListRow title="تخصص" value={list(p.topics)} />
+            <ListRow title="سال‌های سابقه" value={p.years == null ? '—' : faDigits(p.years) + ' سال'} />
+            <ListRow title="حداکثر استخر" value={faDigits(p.maxPonds)} />
+            <ListRow title="حداکثر مزرعه" value={faDigits(p.maxFarms)} />
+            <ListRow title="هزینه هر استخر در ماه" value={money(p.feeProposed ?? p.fee ?? 0) + ' تومان'} />
+            <ListRow title="شبا" value={p.iban ?? '—'} />
+          </ListGroup>
+          {p.bio ? <AzText color="text2">{p.bio}</AzText> : null}
+          <AzText variant="footnote" color="text2">تا پایان بررسی فقط خواندنی است.</AzText>
+        </Sheet>
+      )}
+    </Page>
+  );
+}
+

@@ -1,5 +1,6 @@
 import { SignOutButton } from '@/components/sign-out-button';
 import { Storekeeper } from '@/inventory/storekeeper';
+import { Consultant } from '@/consultant/consultant';
 import { initialView, useWorkspaceNavigation } from '@/morning/use-workspace-navigation';
 import { OwnerHome } from '@/morning/owner-home';
 import { MorningWorkspace } from '@/morning/workspace';
@@ -40,6 +41,8 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
         onBack={me.farms.length > 1 ? () => choose(null) : undefined}
       />
     );
+  // ش۱ to ش۴: a consultant has no farm of their own.
+  if (me && !me.farms.length && me.consultant) return <Consultant me={me} signOut={signOut} />;
   if (!farm && me && me.farms.length > 1)
     return (
       <Screen top={<TopBar title="انتخاب مزرعه" />} maxWidth={560}>

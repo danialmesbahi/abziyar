@@ -550,7 +550,7 @@ function statusLine(r: Req) {
   }
 }
 
-function Person({ large = false }: { large?: boolean }) {
+export function Person({ large = false }: { large?: boolean }) {
   const { c } = useAz();
   const s = large ? 64 : 48;
   return (
@@ -560,7 +560,7 @@ function Person({ large = false }: { large?: boolean }) {
   );
 }
 
-function Tag({ label, ok }: { label: string; ok?: boolean }) {
+export function Tag({ label, ok }: { label: string; ok?: boolean }) {
   const { c } = useAz();
   return (
     <View style={{ borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, backgroundColor: ok ? c.okBg : c.fill1 }}>
@@ -569,7 +569,7 @@ function Tag({ label, ok }: { label: string; ok?: boolean }) {
   );
 }
 
-function Verified() {
+export function Verified() {
   const { c } = useAz();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 3, boxShadow: `inset 0 0 0 1px ${c.controlLine}`, backgroundColor: c.surface }}>
@@ -590,7 +590,7 @@ function Tile({ label, value, sub, warn }: { label: string; value: string; sub?:
   );
 }
 
-function Bar({ value }: { value: number }) {
+export function Bar({ value }: { value: number }) {
   const { c } = useAz();
   return (
     <View style={{ height: 6, borderRadius: 3, backgroundColor: c.fill2, overflow: 'hidden' }}>
@@ -614,7 +614,7 @@ export function Rows({ items }: { items: [string, string][] }) {
 }
 
 /** The request's path, each step with its time (م۷-۵ note 3, م۱۱-۲). */
-function Steps({ items }: { items: { done: boolean; title: string; sub: string }[] }) {
+export function Steps({ items }: { items: { done: boolean; title: string; sub: string }[] }) {
   const { c } = useAz();
   return (
     <ListGroup>

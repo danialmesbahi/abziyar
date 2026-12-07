@@ -11,6 +11,8 @@ import {
   CaretDownIcon,
   CloudArrowUpIcon,
   GearIcon,
+  HandCoinsIcon,
+  NotePencilIcon,
   HouseIcon,
   ListChecksIcon,
   PackageIcon,
@@ -41,7 +43,8 @@ export type Destination =
   | 'subscription'
   | 'reports'
   | 'loans'
-  | 'review';
+  | 'review'
+  | 'requests' | 'capacity' | 'earnings' | 'notes';
 export const destinationTitle = {
   today: 'امروز',
   ponds: 'استخرها',
@@ -62,6 +65,10 @@ export const destinationTitle = {
   reports: 'گزارش دوره‌ها',
   loans: 'قرض‌ها و انتقال‌ها',
   review: 'در انتظار بررسی',
+  requests: 'مزرعه‌ها و درخواست‌ها',
+  capacity: 'پروفایل و ظرفیت',
+  earnings: 'دریافتی‌ها',
+  notes: 'یادداشت‌های من',
 };
 // Web only: the hover tint fades in instead of snapping (react-native-web passes these through to CSS).
 const hoverFade = { transitionProperty: 'background-color', transitionDuration: '150ms' } as object;
@@ -74,6 +81,7 @@ export function DesktopNav({
   farms,
   owner = false,
   keeper = false,
+  consultant = false,
 }: {
   farm: string;
   person: string;
@@ -83,6 +91,8 @@ export function DesktopNav({
   owner?: boolean;
   /** The store keeper's menu (boards ب۱-۳, ب۳-۴): «انبار» and «قرض‌ها و انتقال‌ها». */
   keeper?: boolean;
+  /** The consultant's menu (boards ش۱-۲, ش۱-۷, ش۲-۳, ش۳-۱); `farm` is the farm chosen in «مزرعه‌ها و درخواست‌ها». */
+  consultant?: boolean;
 }) {
   const { c, isNight } = useAz();
   const unread = useInbox().inbox?.unread ?? 0;
@@ -127,7 +137,7 @@ export function DesktopNav({
         <Logo size={28} />
         <AzText variant="headline" weight={700} style={{ fontSize: 17, lineHeight: 24 }}>آبزیار</AzText>
       </View>
-      <Pressable
+      {consultant ? null : <Pressable
         accessibilityRole={farms ? 'button' : undefined}
         disabled={!farms}
         onPress={farms}
@@ -151,8 +161,23 @@ export function DesktopNav({
           </AzText>
           {farms && <CaretDownIcon size={14} color={c.text2} />}
         </Glass>
-      </Pressable>
+      </Pressable>}
       <ScrollView nativeID="expert-desktop-menu" style={{ flex: 1 }} contentContainerStyle={{ gap: 2 }}>
+        {consultant ? (
+          <>
+            {item('مزرعه‌ها و درخواست‌ها', TrayIcon, 'requests')}
+            {item('پروفایل و ظرفیت', UserCircleIcon, 'capacity')}
+            {item('دریافتی‌ها', HandCoinsIcon, 'earnings')}
+            {!!farm && (
+              <AzText variant="caption" color="text3" weight={600} style={{ paddingHorizontal: 12, paddingTop: 16, paddingBottom: 4 }}>
+                {farm}
+              </AzText>
+            )}
+            {item('امروز', HouseIcon, farm ? 'today' : undefined)}
+            {item('استخرها', WavesIcon, farm ? 'ponds' : undefined)}
+            {item('یادداشت‌های من', NotePencilIcon, 'notes')}
+          </>
+        ) : <>
         {!keeper && item('امروز', HouseIcon, 'today')}
         {owner && item('مشاور هوشمند', BrainIcon)}
         {!keeper && item('استخرها', WavesIcon, 'ponds')}
@@ -185,6 +210,7 @@ export function DesktopNav({
             {item('راهنما', QuestionIcon, 'guide')}
           </>
         )}
+        </>}
       </ScrollView>
       <View
         style={{

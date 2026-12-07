@@ -204,6 +204,13 @@
       "when": 1796640225065,
       "tag": "0028_feed_loans",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796646114496,
+      "tag": "0029_consultant_side",
+      "breakpoints": true
     }
   ]
 }

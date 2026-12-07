@@ -1,3 +1,4 @@
+import { ConsultNote } from '@/consultant/seen';
 import { PondNotes } from './notes';
 import {
   AzText,
@@ -325,6 +326,7 @@ export function PondDirectory({
           </View>
         </View>
         {pills}
+        {notes && <ConsultNote authed={notes.authed} farm={notes.farm} pond={p.id} wide />}
         <View style={{ flexDirection: 'row', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap' }}>
           <View style={{ flex: 1, minWidth: 320, gap: 16 }}>
             <SectionHeader title="امروز" />
@@ -349,6 +351,7 @@ export function PondDirectory({
           <AzText variant="footnote" color="text2">{facts}</AzText>
           {pills}
         </View>
+        {notes && <ConsultNote authed={notes.authed} farm={notes.farm} pond={p.id} />}
         <SectionHeader title="امروز" />
         {today}
         {/* A viewer who can record nothing here (the owner) gets no wall of disabled tiles. */}

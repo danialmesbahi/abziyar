@@ -23,7 +23,10 @@ const request = z
     message: z.string().trim().max(500).optional(),
   })
   .strict();
-const decline = z.object({ reason: z.string().trim().min(1).max(200) }).strict();
+/** ش۱-۵: a short reason, the consultant's words, or neither. */
+const decline = z.object({ reason: z.string().trim().max(200).optional(), text: z.string().trim().max(300).optional() }).strict();
+/** ش۱-۳: more than the capacity is accepted only with the separate confirmation, which raises the capacity. */
+const accept = z.object({ raise: z.boolean().optional() }).strict();
 const invite = z.object({ mobile: z.string().regex(/^09\d{9}$/) }).strict();
 
 /** Hours a consultant has to answer and an owner has to pay the first month (boards م۷-۳ and م۷-۵). */
@@ -62,7 +65,8 @@ export class ConsultantsController {
     return withUser(this.db, auth.userId, async (tx) => {
       await this.owner(tx, farmId);
       const term = (q ?? '').trim();
-      let items = (await tx.execute<Consultant>(consultantSql(farmId))).rows;
+      // ش۱-۱ «در فهرست مشاوران دیده شوم» off: out of the list, running collaborations go on.
+      let items = (await tx.execute<Consultant>(sql`${consultantSql(farmId)} and c.listed`)).rows;
       if (term) items = items.filter((c) => [c.fullName, c.specialty, c.city, ...(c.topics ?? [])].some((v) => v.includes(term)));
       if (free === '1') items = items.filter((c) => c.free > 0);
       items.sort((a, b) => rank(a) - rank(b) || b.free - a.free || a.fullName.localeCompare(b.fullName, 'fa'));
@@ -269,8 +273,23 @@ export class ConsultantsController {
   /** ش۱: the consultant takes the request; the owner then has 48 hours to pay the first month. */
   @Post('consult/requests/:id/accept')
   @HttpCode(204)
-  async accept(@Auth() auth: AccessClaims, @Param('id', ParseUUIDPipe) id: string) {
+  async accept(@Auth() auth: AccessClaims, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
+    const parsed = accept.safeParse(body ?? {});
+    if (!parsed.success) throw new BadRequestException();
     await withUser(this.db, auth.userId, async (tx) => {
+      const load = (await tx.execute<{ ponds: number; farms: number; capacity: number; maxFarms: number; add: number; newFarm: boolean }>(sql`
+        select l.ponds, l.farms, c.capacity, c.max_farms as "maxFarms", jsonb_array_length(r.pond_ids) as add,
+          not exists (select 1 from consult_requests x where x.consultant_id = r.consultant_id and x.farm_id = r.farm_id
+            and x.id <> r.id and x.kind <> 'renewal' and (x.status = 'active' and (x.ends_at is null or x.ends_at > now())
+              or x.status = 'accepted' and x.pay_by > now())) as "newFarm"
+        from consult_requests r join consultants c on c.user_id = r.consultant_id, app.consultant_load(r.consultant_id) l
+        where r.id = ${id}::uuid and r.consultant_id = ${auth.userId}::uuid`)).rows[0];
+      if (!load) throw new ConflictException({ code: 'not_pending' });
+      const ponds = load.ponds + load.add, farmsAfter = load.farms + (load.newFarm ? 1 : 0);
+      if (ponds > load.capacity || (load.maxFarms > 0 && farmsAfter > load.maxFarms)) {
+        if (!parsed.data.raise) throw new ConflictException({ code: 'over_capacity' });
+        await tx.execute(sql`select app.consultant_raise_capacity(${ponds}, ${farmsAfter})`);
+      }
       const r = (await tx.execute<{ farmId: string; amount: number }>(sql`
         update consult_requests set status = 'accepted', responded_at = now(), pay_by = now() + make_interval(hours => ${PAY_HOURS})
         where id = ${id}::uuid and consultant_id = ${auth.userId}::uuid and status = 'pending'
@@ -290,7 +309,8 @@ export class ConsultantsController {
     if (!parsed.success) throw new BadRequestException();
     await withUser(this.db, auth.userId, async (tx) => {
       const done = (await tx.execute(sql`
-        update consult_requests set status = 'declined', responded_at = now(), decline_reason = ${parsed.data.reason}
+        update consult_requests set status = 'declined', responded_at = now(),
+          decline_reason = ${[parsed.data.reason, parsed.data.text].filter(Boolean).join('؛ ') || null}
         where id = ${id}::uuid and consultant_id = ${auth.userId}::uuid and status = 'pending' returning id`)).rows;
       if (!done.length) throw new ConflictException({ code: 'not_pending' });
     });

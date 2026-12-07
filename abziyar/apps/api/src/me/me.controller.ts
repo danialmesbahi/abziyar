@@ -435,7 +435,9 @@ export class MeController {
         .innerJoin(farms, eq(farms.id, memberships.farmId))
         .where(and(eq(memberships.userId, auth.userId), isNull(memberships.revokedAt)))
         .orderBy(farms.name);
-      return { user, farms: farmRows };
+      // ش۴, ش۱: someone with no farm of their own may be a consultant, or invited to become one.
+      const consultant = (await tx.execute<{ state: string | null }>(sql`select app.consultant_state() as state`)).rows[0]?.state ?? null;
+      return { user, farms: farmRows, consultant };
     });
   }
 
