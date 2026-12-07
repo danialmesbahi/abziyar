@@ -34,6 +34,7 @@ import { and, between, desc, eq, inArray, isNull, lte, lt, or, sql } from 'drizz
 import { Auth, AuthGuard } from '../auth/auth.guard';
 import type { AccessClaims } from '../auth/tokens';
 import { DB } from '../db/db.module';
+import { PLAN_READY, planTargets } from './advisor.data';
 
 /** Who am I, and on which farms with which role. Read through RLS as the user. */
 @Controller('me')
@@ -308,11 +309,15 @@ export class MeController {
               .sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
           : [];
       const cycles = new Set(active.map((p) => p.cycleId));
-      const feedTargets = dailySchedule?.day === farm.day && Array.isArray(dailySchedule.publishedFeedTargets)
-        ? dailySchedule.publishedFeedTargets.filter((target) =>
+      const published = dailySchedule?.day === farm.day && Array.isArray(dailySchedule.publishedFeedTargets)
+        ? dailySchedule.publishedFeedTargets
+        // ک۳-۱: otherwise the smart advisor's plan for today (د۱), split evenly over its meals.
+        : await planTargets(tx, farmId, farm.day);
+      const feedTargets = published.filter((target) =>
             target && cycles.has(target.cycleId) && Number.isInteger(target.meal) && target.meal >= 1 &&
-            target.meal <= 12 && Number.isFinite(target.kg) && target.kg > 0 && target.kg <= 5000)
-        : [];
+            target.meal <= 12 && Number.isFinite(target.kg) && target.kg > 0 && target.kg <= 5000);
+      // د۱-۱ NOTE 1: from 19:00 farm time the «امروز» page offers tomorrow's plan.
+      const [clock] = (await tx.execute<{ t: string }>(sql`select to_char(now() at time zone time_zone, 'HH24:MI') as t from farms where id = ${farmId}::uuid`)).rows;
       // The phone's «همه رسید | دیروز ۲۱:۴۰»: when this user's last record reached the server.
       const [lastReceipt] = await tx.select({ at: sql<string | null>`max(${syncOps.receivedAt})` }).from(syncOps)
         .where(and(eq(syncOps.farmId, farmId), eq(syncOps.userId, auth.userId)));
@@ -327,6 +332,7 @@ export class MeController {
           sentAt: phone.sentAt ? new Date(phone.sentAt).toISOString() : null } : null,
         schedule,
         feedTargets,
+        planReady: !!clock && clock.t >= PLAN_READY,
         recentMeals,
         activityCount:byType.rows[0]?.count ?? 0,
         hatcheries,

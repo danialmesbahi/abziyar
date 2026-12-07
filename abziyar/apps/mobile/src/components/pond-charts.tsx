@@ -7,7 +7,7 @@ import { AzText, faDigits, useAz } from '@abziyar/ui';
  * Final UI `.p-chart`: a 20 radius card with a 13 grey label, a 30 wide y axis at the start, the plot on 25 high grid
  * lines and four dates under it. The oldest day sits at the start (right) and today at the end, as in the boards.
  */
-function ChartCard({
+export function ChartCard({
   label,
   ticks,
   dates,

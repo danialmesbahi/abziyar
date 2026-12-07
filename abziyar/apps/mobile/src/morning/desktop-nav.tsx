@@ -44,9 +44,12 @@ export type Destination =
   | 'reports'
   | 'loans'
   | 'review'
-  | 'requests' | 'capacity' | 'earnings' | 'notes';
+  | 'requests' | 'capacity' | 'earnings' | 'notes'
+  | 'advisor' | 'plan';
 export const destinationTitle = {
   today: 'امروز',
+  advisor: 'مشاور هوشمند',
+  plan: 'برنامه فردا',
   ponds: 'استخرها',
   stock: 'انبار',
   records: 'ثبت‌های امروز',
@@ -179,7 +182,7 @@ export function DesktopNav({
           </>
         ) : <>
         {!keeper && item('امروز', HouseIcon, 'today')}
-        {owner && item('مشاور هوشمند', BrainIcon)}
+        {owner && item('مشاور هوشمند', BrainIcon, 'advisor')}
         {!keeper && item('استخرها', WavesIcon, 'ponds')}
         {item('انبار', PackageIcon,'stock')}
         {keeper && item('قرض‌ها و انتقال‌ها', ArrowsLeftRightIcon, 'loans')}

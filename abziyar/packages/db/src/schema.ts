@@ -909,3 +909,62 @@ export const feedStockPhotos = pgTable('feed_stock_photos', {
   check('feed_stock_photos_mime_ck', sql`${t.mime} in ('image/jpeg','image/png','image/webp','image/heic','application/pdf')`),
   check('feed_stock_photos_size_ck', sql`octet_length(${t.bytes}) <= 6000000`),
 ]);
+
+/**
+ * Boards د۱-۱ to د۱-۴: the smart advisor's plan for one pond and day, made at 19:00 the evening before. The owner can
+ * change the amount until the pond's first meal of that day; the advisor's suggestion stays beside it.
+ */
+export const advisorPlans = pgTable('advisor_plans', {
+  farmId: uuid('farm_id').notNull().references(() => farms.id),
+  day: date('day', { mode: 'string' }).notNull(),
+  pondId: uuid('pond_id').notNull(),
+  cycleId: uuid('cycle_id').notNull(),
+  kg: numeric('kg', { mode: 'number' }).notNull(),
+  meals: integer('meals').notNull(),
+  todayKg: numeric('today_kg', { mode: 'number' }).notNull(),
+  oxygenMin: numeric('oxygen_min', { mode: 'number' }).notNull(),
+  aeratorFrom: text('aerator_from').notNull(),
+  aeratorTo: text('aerator_to').notNull(),
+  extraHours: integer('extra_hours').notNull().default(0),
+  confidence: text('confidence', { enum: ['high', 'mid', 'low'] }).notNull(),
+  basisDays: integer('basis_days').notNull(),
+  basisBio: date('basis_bio', { mode: 'string' }),
+  reasons: jsonb('reasons').$type<unknown[]>().notNull(),
+  important: boolean('important').notNull().default(false),
+  ownerKg: numeric('owner_kg', { mode: 'number' }),
+  ownerReason: text('owner_reason'),
+  changedBy: uuid('changed_by').references(() => users.id),
+  changedByName: text('changed_by_name'),
+  changedAt: timestamp('changed_at', { withTimezone: true, mode: 'string' }),
+  createdAt: createdAt(),
+}, (t) => [
+  primaryKey({ columns: [t.farmId, t.day, t.pondId] }),
+  check('advisor_plans_kg_ck', sql`${t.kg} >= 0 and ${t.kg} <= 5000 and (${t.ownerKg} is null or (${t.ownerKg} >= 0 and ${t.ownerKg} <= 5000))`),
+  check('advisor_plans_meals_ck', sql`${t.meals} between 1 and 12`),
+  check('advisor_plans_reason_ck', sql`(${t.ownerKg} is null) = (${t.ownerReason} is null) and (${t.ownerReason} is null or length(trim(${t.ownerReason})) between 1 and 250)`),
+]);
+
+/** د۴-۲: each day's weight forecast for ten days ahead, kept to be measured against the biometry of that day. */
+export const advisorForecasts = pgTable('advisor_forecasts', {
+  farmId: uuid('farm_id').notNull().references(() => farms.id),
+  cycleId: uuid('cycle_id').notNull(),
+  pondId: uuid('pond_id').notNull(),
+  madeOn: date('made_on', { mode: 'string' }).notNull(),
+  forDay: date('for_day', { mode: 'string' }).notNull(),
+  weightG: numeric('weight_g', { mode: 'number' }).notNull(),
+  createdAt: createdAt(),
+}, (t) => [primaryKey({ columns: [t.farmId, t.cycleId, t.madeOn] }), index('advisor_forecasts_for_idx').on(t.farmId, t.forDay)]);
+
+/** د۳-۲: a scenario the owner saved, to be compared with what really happened; applied when its actions went to the plan. */
+export const advisorScenarios = pgTable('advisor_scenarios', {
+  id: uuid('id').primaryKey().default(sql`uuidv7()`),
+  farmId: uuid('farm_id').notNull().references(() => farms.id),
+  pondId: uuid('pond_id').notNull(),
+  cycleId: uuid('cycle_id').notNull(),
+  levers: jsonb('levers').$type<Record<string, number>>().notNull(),
+  result: jsonb('result').$type<Record<string, number | null>>().notNull(),
+  applied: boolean('applied').notNull().default(false),
+  endsOn: date('ends_on', { mode: 'string' }),
+  createdBy: uuid('created_by').notNull().default(sql`app.current_user_id()`).references(() => users.id),
+  createdAt: createdAt(),
+}, (t) => [index('advisor_scenarios_farm_idx').on(t.farmId, t.createdAt)]);

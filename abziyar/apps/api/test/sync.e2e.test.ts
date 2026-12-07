@@ -1083,3 +1083,91 @@ describe('consultant side (ش۱ to ش۴)', () => {
     expect(earn).toMatchObject({ iban: 'IR** **** **** **** 7801', items: [{ state: 'ready' }] });
   });
 });
+
+describe('smart advisor (د۱ to د۴)', () => {
+  it('makes tomorrow’s plan from 19:00, lets the owner change it, forecasts, compares scenarios and measures itself', async () => {
+    // A farm clock of 20:00 whatever the hour of the test, so tomorrow's plan is due.
+    const offset = (20 - new Date().getUTCHours() + 24) % 24;
+    const tz = offset <= 12 ? `Etc/GMT-${offset}` : `Etc/GMT+${24 - offset}`;
+    const before = (await admin.query('select time_zone from farms where id = $1', [farmF])).rows[0].time_zone;
+    await admin.query('update farms set time_zone = $2 where id = $1', [farmF, tz]);
+    const owner = (await admin.query(`select user_id from memberships where farm_id = $1 and role = 'owner'`, [farmF])).rows[0].user_id;
+    const pond = (await admin.query(`insert into ponds (farm_id, label, area_m2) values ($1, 'هوشمند', 4800) returning id`, [farmF])).rows[0].id;
+    const cycle = uuidv7();
+    await admin.query(`
+      with t as (select (now() at time zone $4)::date as today)
+      insert into pond_cycles (id, farm_id, seq, created_by, occurred_at, pond_id, stocked_on, stocked_count)
+      select $1, $2, 990000, $3, now(), $5, today - 44, 200000 from t`, [cycle, farmF, owner, tz, pond]);
+    await admin.query(`
+      with t as (select (now() at time zone $4)::date as today), d as (select generate_series(0, 20) as i)
+      insert into water_readings (id, farm_id, seq, created_by, occurred_at, pond_id, cycle_id, local_date, slot, oxygen_mg_l, temp_c)
+      select gen_random_uuid(), $1, 990100 + i, $3, now(), $5, $2, today - i, 'morning', case i when 0 then 2.8 when 1 then 3.6 else 5.2 end, 28.6
+      from t, d`, [farmF, cycle, owner, tz, pond]);
+    await admin.query(`
+      with t as (select (now() at time zone $4)::date as today), d as (select generate_series(0, 20) as i), m as (select generate_series(1, 4) as meal)
+      insert into feedings (id, farm_id, seq, created_by, occurred_at, pond_id, cycle_id, local_date, meal, feed_kg)
+      select gen_random_uuid(), $1, 991000 + i * 4 + meal, $3, now(), $5, $2, today - i, meal, 5.5 from t, d, m`, [farmF, cycle, owner, tz, pond]);
+    await admin.query(`
+      with t as (select (now() at time zone $4)::date as today)
+      insert into biometries (id, farm_id, seq, created_by, occurred_at, pond_id, cycle_id, local_date, sample_count, avg_weight_g)
+      select gen_random_uuid(), $1, 992000 + k, $3, now(), $5, $2, today - d, 50, g from t, (values (1, 16, 9.2), (2, 6, 11.2)) v(k, d, g)`,
+      [farmF, cycle, owner, tz, pond]);
+    const base = '/me/farms/' + farmF + '/advisor';
+
+    const plan = (await http().get(base + '/plan').auth(expertToken, { type: 'bearer' }).expect(200)).body;
+    expect(plan.tomorrow).toBe(true);
+    const row = plan.rows.find((r: { pondId: string }) => r.pondId === pond);
+    expect(row).toMatchObject({ kg: 19.4, todayKg: 22, oxygenMin: 5, extraHours: 2, important: true, started: false });
+    expect(row.reasons[0]).toMatchObject({ kind: 'oxygen', today: 2.8, yesterday: 3.6 });
+
+    // د۱-۴: only the owner changes it, with a reason.
+    await http().post(`${base}/plan/${pond}`).auth(expertToken, { type: 'bearer' }).send({ day: plan.day, kg: 17, reason: 'برداشت' }).expect(403);
+    await http().post(`${base}/plan/${pond}`).auth(ownerToken, { type: 'bearer' }).send({ day: plan.day, kg: 17 }).expect(400);
+    await http().post(`${base}/plan/${pond}`).auth(ownerToken, { type: 'bearer' }).send({ day: plan.day, kg: 17, reason: 'برداشت جزئی' }).expect(200);
+    const again = (await http().get(base + '/plan').auth(expertToken, { type: 'bearer' }).expect(200)).body;
+    expect(again.rows.find((r: { pondId: string }) => r.pondId === pond)).toMatchObject({ kg: 19.4, ownerKg: 17, ownerReason: 'برداشت جزئی' });
+
+    // د۲: the owner's view; the pond with two low mornings needs action first.
+    await http().get(base + '/overview').auth(expertToken, { type: 'bearer' }).expect(403);
+    const o = (await http().get(base + '/overview?h=10').auth(ownerToken, { type: 'bearer' }).expect(200)).body;
+    expect(o.rows[0]).toMatchObject({ pondId: pond, status: 'action', riskFrom: 0 });
+    const f = (await http().get(`${base}/ponds/${pond}?h=10`).auth(ownerToken, { type: 'bearer' }).expect(200)).body;
+    expect(f.day).toBe(45);
+    expect(f.points.at(-1).day).toBe(95);
+    expect(f.solutions.map((s: { kind: string }) => s.kind)).toEqual(['aeration', 'eveningFeed']);
+
+    // د۳: a scenario, then one solution added to tomorrow's plan with the owner's name.
+    await http().post(`${base}/ponds/${pond}/scenario`).auth(ownerToken, { type: 'bearer' }).send({ aerationHours: 99 }).expect(400);
+    const s = (await http().post(`${base}/ponds/${pond}/scenario`).auth(ownerToken, { type: 'bearer' })
+      .send({ feedPct: -10, feedDays: 3, aerationHours: 2, waterPct: 20, save: true }).expect(200)).body;
+    expect(s.with.survival).toBeGreaterThan(s.now.survival);
+    expect(s.id).toBeTruthy();
+    const added = (await http().post(`${base}/ponds/${pond}/actions`).auth(ownerToken, { type: 'bearer' }).send({ kind: 'aeration' }).expect(200)).body;
+    expect(added.title).toContain('هوادهی شبانه');
+
+    // د۴: today's forecast is kept; nothing to measure yet.
+    const a = (await http().get(base + '/accuracy').auth(ownerToken, { type: 'bearer' }).expect(200)).body;
+    expect(a).toMatchObject({ checks: 0, scenarios: { applied: 1, running: 1 } });
+    expect((await admin.query('select count(*)::int as n from advisor_forecasts where cycle_id = $1', [cycle])).rows[0].n).toBe(1);
+
+    // ش۱-۴ note 3: a consultant reads the forecast and the plan of the allowed ponds, only when oxygen and losses are shared.
+    await http().post(`/me/farms/${farmF}/consult-invites`).auth(ownerToken, { type: 'bearer' }).send({ mobile: '09121117788' }).expect(204);
+    const cToken = await signIn('+989121117788');
+    const cId = (await http().get('/me').auth(cToken, { type: 'bearer' }).expect(200)).body.user.id;
+    await admin.query(`insert into consultants (user_id, full_name, specialty, city, verified_at) values ($1, 'مشاور', 'کیفیت آب', 'بوشهر', now())`, [cId]);
+    const req = (await admin.query(`insert into consult_requests (farm_id, consultant_id, kind, pond_ids, sections, fee_per_pond, status, created_by)
+      values ($1, $2, 'new', $3, '["water","feed"]', 1000000, 'active', $4) returning id`, [farmF, cId, JSON.stringify([pond]), owner])).rows[0].id;
+    const cBase = `/me/consultant/requests/${req}/advisor`;
+    await http().get(cBase + '/overview').auth(cToken, { type: 'bearer' }).expect(403);
+    await admin.query(`update consult_requests set sections = '["water","feed","mortality"]' where id = $1`, [req]);
+    const co = (await http().get(cBase + '/overview?h=10').auth(cToken, { type: 'bearer' }).expect(200)).body;
+    expect(co.rows).toMatchObject([{ pondId: pond, status: 'action', solutions: [] }]);
+    expect(co.rows[0].survivalAt).toBe(o.rows[0].survivalAt);
+    expect((await http().get(`${cBase}/ponds/${pond}`).auth(cToken, { type: 'bearer' }).expect(200)).body).toMatchObject({ day: 45, solutions: [] });
+    const cp = (await http().get(cBase + '/plan').auth(cToken, { type: 'bearer' }).expect(200)).body;
+    expect(cp.rows).toMatchObject([{ pondId: pond, kg: 19.4, ownerKg: 17 }]);
+    await http().get(`/me/farms/${farmF}/advisor/plan`).auth(cToken, { type: 'bearer' }).expect(403);
+
+    await admin.query('update farms set time_zone = $2 where id = $1', [farmF, before]);
+  });
+});

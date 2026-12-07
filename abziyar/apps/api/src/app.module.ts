@@ -13,6 +13,7 @@ import { AlertHistoryController } from './me/alert-history.controller';
 import { SubscriptionController } from './me/subscription.controller';
 import { FeedLoansController } from './me/feed-loans.controller';
 import { ConsultantController } from './me/consultant.controller';
+import { AdvisorController, ConsultAdvisorController } from './me/advisor.controller';
 import { CycleReportsController } from './me/cycle-reports.controller';
 import { PondSummaryController } from './me/pond-summary.controller';
 import { ThresholdsController } from './me/thresholds.controller';
@@ -29,7 +30,7 @@ export class AppModule {
       module: AppModule,
       global: true,
       imports: [DbModule, AuthModule, SyncModule],
-      controllers: [HealthController, DayCloseController, MeController, InventoryController, OxygenAlertsController, PondSummaryController, StaffController, ThresholdsController, PondsController, NotesController, NotificationsController, ConsultantsController, HistoryController, AlertHistoryController, SubscriptionController, CycleReportsController, FeedLoansController, ConsultantController],
+      controllers: [HealthController, DayCloseController, MeController, InventoryController, OxygenAlertsController, PondSummaryController, StaffController, ThresholdsController, PondsController, NotesController, NotificationsController, ConsultantsController, HistoryController, AlertHistoryController, SubscriptionController, CycleReportsController, FeedLoansController, ConsultantController, AdvisorController, ConsultAdvisorController],
       providers: [{ provide: CONFIG, useValue: config }],
       exports: [CONFIG],
     };

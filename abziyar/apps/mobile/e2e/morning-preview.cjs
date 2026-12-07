@@ -8,6 +8,7 @@ const second = '019bdab0-0000-7000-8000-000000000002';
 const user = '019bdab0-0000-7000-8000-000000000003';
 const ids = (n) => '019bdab0-0000-7000-8000-' + String(n).padStart(12, '0');
 const { consultantFixture, seedConsultant } = require('./consultant-fixture.cjs');
+const { advisorFixture } = require('./advisor-fixture.cjs');
 const json = (res, status, value) => {
   res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
   res.end(JSON.stringify(value));
@@ -54,6 +55,10 @@ async function fixture(req, res, url, inventory) {
   }
   if (inventory.consultant && !url.startsWith('/auth/')) {
     const r = consultantFixture(res, url, body, inventory, json);
+    if (r !== undefined) return r;
+  }
+  if (url.includes('/advisor/')) {
+    const r = advisorFixture(res, url, body, inventory, json);
     if (r !== undefined) return r;
   }
   // ش۲-۲: the consultant's note on pond ۳ waits for the expert's «دیدم».
@@ -561,6 +566,7 @@ async function fixture(req, res, url, inventory) {
           ]
         : [],
       recentMeals: sample ? inventory.meals : [],
+      planReady: sample,
       activityCount:sample ? inventory.receipts.size + Array.from(inventory.entries.values()).filter(e=>e.kind==='received').length : 0,
       // What the expert has sent today, so the owner's view shows it.
       directory: (sample ? pondNumbers(inventory) : []).map(n => {

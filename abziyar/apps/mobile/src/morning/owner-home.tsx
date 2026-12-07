@@ -56,6 +56,8 @@ import { PondDirectory } from './pond-directory';
 import { Consultants } from './consultants';
 import { AlertHistory } from './alert-history';
 import { Subscription, SubscriptionReminder } from './subscription';
+import { Advisor } from '@/advisor/owner';
+import { AdvisorEntry } from '@/advisor/entry';
 import { CycleReport, CycleReports, PondCycles } from './cycle-reports';
 import { HistoryImport } from './history-import';
 import { PageSkeleton } from '@/components/page-skeleton';
@@ -335,7 +337,11 @@ export function OwnerHome({
     if (wide) setEditing(r);
     else setDetail({ report: r, target: targetFromReport(r), back: { label: 'امروز', onPress: () => setDetail(null) } });
   };
+  // «مشاور هوشمند» chosen again from the menu starts over at its overview.
+  const [advisorRun, setAdvisorRun] = useState(0);
+  const [advisorDeep, setAdvisorDeep] = useState(false);
   const open = (destination: Destination) => {
+    if (destination === 'advisor') setAdvisorRun((n) => n + 1);
     setDetail(null);
     setNotice(null);
     navigation.patch({ destination, directoryPond: null });
@@ -403,12 +409,12 @@ export function OwnerHome({
       ' | ' +
       (records ? 'ساعت ' + clock(now, context.timeZone) + (wide ? ' | تا این لحظه دریافت شده' : '') : farm.name);
   // م۶-۱ is a task page with its own bottom action, like the expert's forms: no tab bar.
-  const tabBar = !wide && (medium || (!['review', 'profile', 'notifications', 'notifySettings', 'subscription'].includes(destination) && !report && !(destination === 'consultants' && consultDeep) && !detail)) && (
+  const tabBar = !wide && (medium || (!['review', 'profile', 'notifications', 'notifySettings', 'subscription', 'plan'].includes(destination) && !report && !(destination === 'consultants' && consultDeep) && !(destination === 'advisor' && advisorDeep) && !detail)) && (
     <TabBar
       items={tabs}
       rail={medium}
       value={
-        destination === 'today'
+        destination === 'today' || destination === 'advisor' || destination === 'plan'
           ? 'today'
           : destination === 'ponds' || destination === 'stock'
             ? destination
@@ -505,6 +511,8 @@ export function OwnerHome({
           ) : report && !wide ? (
             <CycleReport farmId={farm.id} cycleId={report} back={() => setReport(null)}
               backLabel={pondTitle(context?.directory?.find((p) => p.id === directoryPond)?.label ?? '') || 'استخر'} />
+          ) : destination === 'advisor' || destination === 'plan' ? (
+            <Advisor key={destination + advisorRun} farmId={farm.id} farmName={farm.name} wide={wide} home={() => open('today')} initial={destination === 'plan' ? 'plan' : undefined} onDeep={setAdvisorDeep} />
           ) : destination === 'reports' ? (
             <CycleReports farmId={farm.id} farmName={farm.name} focus={reportFocus} />
           ) : destination === 'subscription' ? (
@@ -665,6 +673,9 @@ export function OwnerHome({
                 ) : (
                   <>
                     {/* Desktop م۲-۲ says «تا این لحظه دریافت شده» in the subtitle and lists the phones below. */}
+                    {destination === 'today' && context && (
+                      <AdvisorEntry wide={wide} owner ready={!!context.planReady} plan={() => open('plan')} advisor={() => open('advisor')} />
+                    )}
                     {destination === 'today' && (
                       <SubscriptionReminder farmId={farm.id} wide={wide} pay={(m) => { setBillMonth(m); open('subscription'); }} />
                     )}

@@ -46,6 +46,8 @@ export type Context = {
   ponds: Pond[];
   directory?: DirectoryPond[];
   feedTargets?: { cycleId: string; meal: number; kg: number }[];
+  /** د۱-۱: from 19:00 farm time tomorrow's plan is offered on «امروز». */
+  planReady?: boolean;
   recentMeals?: {cycleId:string;meal:number;day:string;kg:number;itemId:string|null;skipReason:string|null;occurredAt:string}[];
   schedule?: { title: string; time?: string }[];
 };

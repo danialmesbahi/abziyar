@@ -211,6 +211,13 @@
       "when": 1796646114496,
       "tag": "0029_consultant_side",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796649764225,
+      "tag": "0030_advisor",
+      "breakpoints": true
     }
   ]
 }

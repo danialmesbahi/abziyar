@@ -1,10 +1,12 @@
 import {
   AzText, BackButton, Button, Card, Chip, faDigits, formatNumber, ListGroup, ListRow, Sheet, StatTile, StatusPill, TextField, TopBar, useAz,
 } from '@abziyar/ui';
-import { EyeIcon, NotePencilIcon, WarningCircleIcon } from 'phosphor-react-native';
+import { EyeIcon, LightbulbIcon, NotePencilIcon, WarningCircleIcon } from 'phosphor-react-native';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useSession } from '@/auth/session';
+import { Advisor } from '@/advisor/owner';
+import { pct, type Overview } from '@/advisor/data';
 import { DeskTable } from '@/components/desk-table';
 import { Window } from '@/inventory/feed-loans';
 import { newId } from '@/morning/use-round';
@@ -56,6 +58,11 @@ export function FarmToday({ r, back, pondsOnly, openPond }: { r: Request; back?:
   const { c } = useAz();
   const today = useRead<Today>('/me/consultant/requests/' + r.id + '/today');
   const [note, setNote] = useState<string | null | 'pick'>(null);
+  // ش۱-۴ note 3: the advisor's forecast for the allowed ponds, when the owner shared oxygen and losses it is made from.
+  const advises = !pondsOnly && !wide && r.sections.includes('water') && r.sections.includes('mortality');
+  const [advisor, setAdvisor] = useState(false);
+  const outlook = useRead<Overview>(advises ? '/me/consultant/requests/' + r.id + '/advisor/overview?h=10' : null).data;
+  const lowest = outlook?.rows.reduce<Overview['rows'][number] | null>((a, x) => (!a || x.survivalAt < a.survivalAt ? x : a), null);
   const t = today.data;
   const scopeCard = (
     <Card gap={12}>
@@ -83,7 +90,13 @@ export function FarmToday({ r, back, pondsOnly, openPond }: { r: Request; back?:
       {!pondsOnly && scopeCard}
       {last}
       {today.error ? <AzText color="text2">{today.error}</AzText> : null}
-      <View style={{ gap: 16, flexDirection: wide ? 'row' : 'column', flexWrap: 'wrap' }}>{cards}</View>
+      <View style={wide ? { gap: 16, flexDirection: 'row', flexWrap: 'wrap' } : { gap: 16 }}>{cards}</View>
+      {advises && outlook && (
+        <ListGroup>
+          <ListRow title="مشاور هوشمند" lead={<LightbulbIcon size={22} color={c.accentText} weight="fill" />} onPress={() => setAdvisor(true)}
+            subtitle={lowest ? 'استخر ' + faDigits(lowest.label) + ': بازماندگی تا ۱۰ روز دیگر ' + pct(lowest.survivalAt) + ' می‌شود' : 'پیش‌بینی و برنامه فردا'} />
+        </ListGroup>
+      )}
       {!pondsOnly && !wide && <Button full size="lg" kind="secondary" icon={NotePencilIcon} label="یادداشت توصیه" onPress={() => setNote(r.ponds.length > 1 ? 'pick' : r.pondIds[0]!)} />}
       {note && t && <NoteForm r={r} today={t} pond={note === 'pick' ? null : note} close={() => setNote(null)} />}
     </>
@@ -94,6 +107,12 @@ export function FarmToday({ r, back, pondsOnly, openPond }: { r: Request; back?:
         <DeskHead title={pondsOnly ? 'استخرها' : r.farm} sub={r.farm + ' | فقط خواندنی | دسترسی تا ' + (r.endsAt ? dm(r.endsAt) : 'پایان دوره')}
           end={!pondsOnly && <Button size="desk" kind="secondary" icon={NotePencilIcon} label="یادداشت توصیه" onPress={() => setNote(r.ponds.length > 1 ? 'pick' : r.pondIds[0]!)} />} />
         {body}
+      </Page>
+    );
+  if (advisor)
+    return (
+      <Page tabs={false}>
+        <Advisor consult={r.id} farmId={r.farmId} farmName={r.farm} wide={false} home={() => setAdvisor(false)} />
       </Page>
     );
   return (
