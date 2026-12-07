@@ -14,7 +14,12 @@ import { PackageIcon, ListBulletsIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { useSession, type Me } from '@/auth/session';
+import { ThemeCard } from '@/components/theme-choice';
+import { appVersion, Avatar, Support } from '@/morning/account';
 import { DesktopNav } from '@/morning/desktop-nav';
+import { AccountProfile } from '@/morning/profile';
+import { BackButton } from '@abziyar/ui';
+import { formatIranMobile } from '@abziyar/domain';
 import type { WorkspaceNavigation } from '@/morning/use-workspace-navigation';
 import { LoansPage, OpenLoans, useLoans, type StockItem } from './feed-loans';
 import { Inventory, type InventoryData } from './inventory';
@@ -45,18 +50,37 @@ export function Storekeeper({
   const wide = width >= 840,
     rail = width >= 600 && !wide;
   const destination = navigation.view.destination;
-  const page = destination === 'account' || destination === 'loans' || destination === 'guide' ? destination : 'stock';
-  const tab = page === 'account' ? 'account' : 'stock';
-  const open = (d: 'stock' | 'account' | 'loans' | 'guide') => navigation.patch({ destination: d });
+  type Page = 'stock' | 'account' | 'loans' | 'guide' | 'profile' | 'support' | 'about';
+  const pages: Page[] = ['account', 'loans', 'guide', 'profile', 'support', 'about'];
+  const page: Page = pages.includes(destination as Page) ? (destination as Page) : 'stock';
+  const tab = page === 'stock' || page === 'loans' ? 'stock' : 'account';
+  const open = (d: Page) => navigation.patch({ destination: d });
+  const person = me.user.fullName ?? me.user.mobile;
+  // On the phone the pages under «بیشتر» go back to it; the desktop menu is always there.
+  const head = (title: string) =>
+    wide ? <AzText variant="dTitle1" accessibilityRole="header">{title}</AzText> : (
+      <View style={{ alignItems: 'flex-start' }}><BackButton label="بیشتر" onPress={() => open('account')} /></View>
+    );
   const bar = <TabBar items={tabs} value={tab} onChange={open} rail={rail} />;
+  // ع۱-۱ «همین صفحه برای همه نقش‌ها»: the same grouped page as the owner's and the expert's «بیشتر», with the keeper's rows.
   const account = (
     <>
-      <AzText variant={wide ? 'dTitle1' : 'largeTitle'}>{wide ? 'حساب و مزرعه' : 'بیشتر'}</AzText>
-      <ListGroup>
-        <ListRow title={me.user.fullName ?? me.user.mobile} subtitle={'انباردار | ' + farm.name} />
-        <ListRow title="مزرعه" value={farm.name} onPress={chooseFarm} />
-      </ListGroup>
-      <SignOutButton onConfirm={signOut} />
+      <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header">بیشتر</AzText>
+      <View style={{ gap: 16 }}>
+        <ListGroup>
+          <ListRow title={person} subtitle={'انباردار | ⁦' + formatIranMobile(me.user.mobile) + '⁩'} lead={<Avatar />} onPress={() => open('profile')} />
+        </ListGroup>
+        <ListGroup>
+          <ListRow title="مزرعه" value={farm.name} onPress={chooseFarm} />
+          {!wide && <ListRow title="راهنما" onPress={() => open('guide')} />}
+        </ListGroup>
+        <ThemeCard />
+        <ListGroup>
+          <ListRow title="تماس با پشتیبانی" onPress={() => open('support')} />
+          <ListRow title="درباره" value={'نسخه ' + appVersion} onPress={() => open('about')} />
+        </ListGroup>
+        <SignOutButton danger onConfirm={signOut} />
+      </View>
     </>
   );
   return (
@@ -74,6 +98,12 @@ export function Storekeeper({
         >
           {page === 'account' ? (
             account
+          ) : page === 'profile' ? (
+            <AccountProfile wide={wide} back={() => open('account')} signOut={signOut} />
+          ) : page === 'support' ? (
+            <>{head('تماس با پشتیبانی')}<Support /></>
+          ) : page === 'about' ? (
+            <>{head('درباره')}<ListGroup><ListRow title="آبزیار" value={'نسخه ' + appVersion} /></ListGroup></>
           ) : page === 'loans' ? (
             <Loans farm={farm} wide={wide} back={() => open('stock')} />
           ) : page === 'guide' ? (
