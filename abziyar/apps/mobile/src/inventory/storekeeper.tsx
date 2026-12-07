@@ -10,6 +10,7 @@ import {
   TAB_BAR_SPACE,
   type TabItem,
   useAz,
+  faDigits,
 } from '@abziyar/ui';
 import { PackageIcon, ListBulletsIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
@@ -19,6 +20,7 @@ import { ThemeCard } from '@/components/theme-choice';
 import { appVersion, Avatar, Support } from '@/morning/account';
 import { DesktopNav } from '@/morning/desktop-nav';
 import { AccountProfile } from '@/morning/profile';
+import { NotificationSettings, Notifications, useInbox } from '@/morning/notifications';
 import { BackButton } from '@abziyar/ui';
 import { formatIranMobile } from '@abziyar/domain';
 import type { WorkspaceNavigation } from '@/morning/use-workspace-navigation';
@@ -52,12 +54,13 @@ export function Storekeeper({
   const wide = width >= 840,
     rail = width >= 600 && !wide;
   const destination = navigation.view.destination;
-  type Page = 'stock' | 'account' | 'loans' | 'guide' | 'profile' | 'support' | 'about';
-  const pages: Page[] = ['account', 'loans', 'guide', 'profile', 'support', 'about'];
+  type Page = 'stock' | 'account' | 'loans' | 'guide' | 'profile' | 'support' | 'about' | 'notifications' | 'notifySettings';
+  const pages: Page[] = ['account', 'loans', 'guide', 'profile', 'support', 'about', 'notifications', 'notifySettings'];
   const page: Page = pages.includes(destination as Page) ? (destination as Page) : 'stock';
   const tab = page === 'stock' || page === 'loans' ? 'stock' : 'account';
   const open = (d: Page) => navigation.patch({ destination: d });
   const person = me.user.fullName ?? me.user.mobile;
+  const unread = useInbox().inbox?.unread ?? 0;
   // On the phone the pages under «بیشتر» go back to it; the desktop menu is always there.
   const head = (title: string) =>
     wide ? <AzText variant="dTitle1" accessibilityRole="header">{title}</AzText> : (
@@ -74,6 +77,7 @@ export function Storekeeper({
         </ListGroup>
         <ListGroup>
           <ListRow title="مزرعه" value={farm.name} onPress={chooseFarm} />
+          <ListRow title="اعلان‌ها" value={unread ? faDigits(unread) + ' تازه' : undefined} onPress={() => open('notifications')} />
           {!wide && <ListRow title="راهنما" onPress={() => open('guide')} />}
         </ListGroup>
         <ThemeCard />
@@ -110,6 +114,14 @@ export function Storekeeper({
             account
           ) : page === 'profile' ? (
             <AccountProfile wide={wide} back={() => open('account')} signOut={signOut} />
+          ) : page === 'notifications' || page === 'notifySettings' ? (
+            <>
+              {(wide || page === 'notifications') && (
+                <Notifications wide={wide} back={() => open('account')} settings={() => open('notifySettings')}
+                  open={() => open('stock')} />
+              )}
+              {page === 'notifySettings' && <NotificationSettings wide={wide} owner={false} back={() => open('notifications')} />}
+            </>
           ) : page === 'support' ? (
             <>{head('تماس با پشتیبانی')}<Support /></>
           ) : page === 'about' ? (
