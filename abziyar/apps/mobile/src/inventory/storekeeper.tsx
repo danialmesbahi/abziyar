@@ -9,6 +9,7 @@ import {
   TabBar,
   TAB_BAR_SPACE,
   type TabItem,
+  useAz,
 } from '@abziyar/ui';
 import { PackageIcon, ListBulletsIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
@@ -47,6 +48,7 @@ export function Storekeeper({
   signOut: () => void;
 }) {
   const { width } = useWindowDimensions();
+  const { c } = useAz();
   const wide = width >= 840,
     rail = width >= 600 && !wide;
   const destination = navigation.view.destination;
@@ -84,7 +86,15 @@ export function Storekeeper({
     </>
   );
   return (
-    <View style={{ flex: 1, flexDirection: 'row' }}>
+    <View
+      style={{
+        flex: 1,
+        flexDirection: 'row',
+        backgroundColor: c.bg,
+        // The same page gradient as the owner's and the expert's, so the sidebar's glass looks the same.
+        backgroundImage: wide || rail ? `linear-gradient(180deg, ${c.bgTint} 0px, ${c.bg} ${wide ? 260 : 300}px)` : undefined,
+      }}
+    >
       {wide ? (
         <DesktopNav keeper farm={farm.name} person={me.user.fullName ?? me.user.mobile} active={page} open={(d) => open(d as never)} farms={chooseFarm} />
       ) : (
