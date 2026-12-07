@@ -696,7 +696,8 @@ function SummaryView({ s, base, wide, put, cycles, fix, again }: {
             {facts.map(([l, v, small]) => (
               <View key={l} style={{ flex: 1, flexBasis: wide ? 0 : '30%', minWidth: wide ? 0 : 96, backgroundColor: c.fill1, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, gap: 2 }}>
                 <AzText variant="footnote" color="text2" style={{ lineHeight: 18 }}>{l}</AzText>
-                <AzText variant="headline" weight={700} tabular style={{ lineHeight: 24 }}>{fa(v)}</AzText>
+                {/* A digits-only line would read left to right and sit at the left; the row keeps it at the start. */}
+                <View style={{ flexDirection: 'row' }}><AzText variant="headline" weight={700} tabular style={{ lineHeight: 24 }}>{fa(v)}</AzText></View>
                 {small ? <AzText variant="caption" weight={400} color="text2" style={{ lineHeight: 16 }}>{small}</AzText> : null}
               </View>
             ))}
