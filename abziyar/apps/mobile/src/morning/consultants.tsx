@@ -33,6 +33,7 @@ import {
   TextField,
   TopBar,
   useAz,
+  Lift,
 } from '@abziyar/ui';
 import { DeskTable } from '@/components/desk-table';
 import { useSession } from '@/auth/session';
@@ -630,7 +631,7 @@ function ConsultantCard({ k, onPress, wide }: { k: Consultant; onPress: () => vo
   const { c } = useAz();
   const full = k.free <= 0;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={k.fullName} onPress={onPress}
+    <Lift accessibilityRole="button" accessibilityLabel={k.fullName} onPress={onPress}
       style={{ opacity: full && !k.acceptsExtra ? 0.6 : 1, flexBasis: wide ? '48%' : undefined, flexGrow: 1 }}>
       <Card gap={14}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -656,7 +657,7 @@ function ConsultantCard({ k, onPress, wide }: { k: Consultant; onPress: () => vo
           </View>
         )}
       </Card>
-    </Pressable>
+    </Lift>
   );
 }
 

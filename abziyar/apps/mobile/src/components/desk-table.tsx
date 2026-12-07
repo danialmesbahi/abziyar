@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
-import { AzText, useAz } from '@abziyar/ui';
+import { View } from 'react-native';
+import { AzText, clear, PressFeedback, useAz } from '@abziyar/ui';
 /** Desktop table (board `.d-table`): 18 radius surface, a 13/600 grey head row and 50 high rows with hairlines. */
 export function DeskTable({
   columns,
@@ -43,15 +43,16 @@ export function DeskTable({
         // A row without its own action stays a plain view, so buttons inside it (م۶-۲ «تأیید») are not nested in a
         // disabled button, which the browser would make unclickable.
         return r.onPress ? (
-          <Pressable
+          <PressFeedback
             key={r.key}
+            scale={0.99}
             onPress={r.onPress}
             accessibilityRole="button"
             accessibilityLabel={r.label}
-            style={({ hovered }: { hovered?: boolean }) => ({ ...box, backgroundColor: r.selected ? c.glassTint : hovered ? c.fill1 : undefined })}
+            style={({ pressed }) => ({ ...box, backgroundColor: r.selected ? c.glassTint : pressed ? c.fill2 : clear(c.fill2) })}
           >
             {content}
-          </Pressable>
+          </PressFeedback>
         ) : (
           <View key={r.key} style={box}>
             {content}

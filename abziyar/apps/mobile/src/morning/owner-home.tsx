@@ -21,6 +21,7 @@ import {
   formatNumber,
   useAz,
   type TabItem,
+  Lift,
 } from '@abziyar/ui';
 import { formatIranMobile } from '@abziyar/domain';
 import { ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from 'phosphor-react-native';
@@ -177,7 +178,7 @@ function OwnerPond({
     : [];
   const pill = <StatusPill tone="neutral" label={status} />;
   return (
-    <Pressable
+    <Lift radius={wide ? 20 : undefined}
       accessibilityRole="button"
       accessibilityLabel={pondName(pond) + '، ' + status}
       onPress={onPress}
@@ -217,7 +218,7 @@ function OwnerPond({
           />
         )}
       </Card>
-    </Pressable>
+    </Lift>
   );
 }
 

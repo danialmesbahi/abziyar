@@ -1,0 +1,10 @@
+/* The whole app scrolls without visible scrollbars, on every page, list, table and sheet (web and desktop). */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}

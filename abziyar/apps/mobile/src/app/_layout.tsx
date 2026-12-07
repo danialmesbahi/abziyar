@@ -1,5 +1,6 @@
 import { useAz, useReducedMotion } from '@abziyar/ui';
 import { ThemeChoiceProvider } from '@/components/theme-choice';
+import './global.css';
 import { useAzFonts } from '@abziyar/ui/fonts';
 import { Stack, useIsFocused } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';

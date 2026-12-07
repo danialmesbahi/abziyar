@@ -1,5 +1,6 @@
 export { useReducedMotion, enterEase, exitEase } from './theme/Motion';
 export { PressFeedback, clear } from './actions/PressFeedback';
+export { Lift } from './actions/Lift';
 // @abziyar/ui — Abziyar React Native components (design system v3.1, final UI v19).
 // Import fonts separately: `import { useAzFonts } from '@abziyar/ui/fonts'`.
 export { AzThemeProvider, AzScheme, useAz, type AzTheme, type SchemePreference } from './theme/ThemeProvider';
