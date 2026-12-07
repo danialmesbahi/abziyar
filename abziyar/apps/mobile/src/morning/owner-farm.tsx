@@ -29,24 +29,26 @@ function receipt(at: string | null, timeZone: string) {
 }
 export function FarmTeam({ farmId, zone, wide }: { farmId: string; zone: string; wide: boolean }) {
   const { authed } = useSession();
-  const [rows, setRows] = useState<Member[] | null>(null);
-  const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
+  // Keyed by request, so a new farm or a retry shows loading without resetting state inside the effect.
+  const key = farmId + ':' + retry;
+  const [result, setResult] = useState<{ key: string; rows?: Member[]; error?: true } | null>(null);
+  const current = result?.key === key ? result : null;
+  const rows = current?.rows ?? null;
+  const error = !!current?.error;
   useEffect(() => {
     let alive = true;
-    setError(false);
-    setRows(null);
     void authed<Member[]>('/me/farms/' + farmId + '/staff')
       .then((data) => {
-        if (alive) setRows(data);
+        if (alive) setResult({ key, rows: data });
       })
       .catch(() => {
-        if (alive) setError(true);
+        if (alive) setResult({ key, error: true });
       });
     return () => {
       alive = false;
     };
-  }, [authed, farmId, retry]);
+  }, [authed, farmId, key]);
   if (error)
     return (
       <Card>

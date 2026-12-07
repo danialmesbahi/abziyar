@@ -39,4 +39,38 @@ jobs:
           cache-dependency-path: abziyar/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
+      - run: pnpm lint
       - run: pnpm test
+
+  design:
+    # Compares the exported web app with the 200 reference frames. The run fails on runtime or behaviour
+    # failures; visual parity is reported in the uploaded scoped-parity.json until all frames match.
+    # Pinned: ubuntu-latest is 26.04, where Playwright 1.58 cannot install Chromium or WebKit.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: abziyar
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: abziyar/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: abziyar/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm exec expo export --platform web --output-dir ../../web-dist
+        working-directory: abziyar/apps/mobile
+        env:
+          EXPO_PUBLIC_API_URL: /api
+      - run: pnpm design:check web-dist design-report ..
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: design-report
+          path: abziyar/design-report
+          retention-days: 14
