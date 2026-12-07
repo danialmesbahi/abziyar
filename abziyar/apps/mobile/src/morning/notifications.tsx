@@ -4,6 +4,7 @@ import {
   ClipboardTextIcon,
   FlagIcon,
   WarningOctagonIcon,
+  UserCircleCheckIcon,
   CheckIcon,
 } from 'phosphor-react-native';
 import {
@@ -31,7 +32,7 @@ import { errorMessage } from '@/utils/api';
 
 export type NoticeItem = {
   id: string;
-  kind: 'alert' | 'day' | 'report';
+  kind: 'alert' | 'day' | 'report' | 'consult';
   farmId: string;
   farmName: string;
   at: string;
@@ -39,7 +40,7 @@ export type NoticeItem = {
   read: boolean;
   detail: {
     pond?: string; oxygen?: number; threshold?: number; actionAt?: string | null; last?: { at: string; oxygen: number } | null;
-    by?: string | null; day?: string; missing?: { task: string; ponds: string[] }[]; entity?: string; resolution?: string | null;
+    by?: string | null; day?: string; status?: 'accepted' | 'declined'; reason?: string | null; payBy?: string | null; requestId?: string; missing?: { task: string; ponds: string[] }[]; entity?: string; resolution?: string | null;
   };
 };
 type Prefs = {
@@ -121,20 +122,27 @@ export function describe(i: NoticeItem) {
       ? { title: 'روز بسته شد، ' + faDigits(count) + ' ثبت ناقص', detail: [what, d.by].filter(Boolean).join(' | '), line: [what, d.by, clock(i.at)].filter(Boolean).join(' | '), action: 'دیدن' }
       : { title: 'ثبت روز کامل است', detail: (d.by ?? '') + ' روز را بست', line: (d.by ?? '') + ' روز را بست | ' + clock(i.at), action: 'دیدن' };
   }
+  if (i.kind === 'consult') {
+    const yes = d.status === 'accepted';
+    const what = yes
+      ? 'پرداخت ماه اول تا ' + (d.payBy ? new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long' }).format(new Date(d.payBy)) + '، ' + clock(d.payBy) : '')
+      : '«' + (d.reason ?? '') + '»';
+    return { title: (d.by ?? 'مشاور') + (yes ? ' درخواست شما را پذیرفت' : ' نپذیرفت'), detail: what, line: what + ' | ' + clock(i.at), action: yes ? 'پرداخت' : 'دیدن' };
+  }
   const what = (entityName[d.entity ?? ''] ?? 'ثبت') + (d.pond ? ' ' + pondName(d.pond) : '');
   return { title: 'گزارش اشتباه از ' + (d.by ?? 'همکار'), detail: what, line: what + ' | ' + clock(i.at), action: 'بررسی' };
 }
 
 function Lead({ item }: { item: NoticeItem }) {
   const { c } = useAz();
-  const Icon = item.kind === 'alert' ? WarningOctagonIcon : item.kind === 'day' ? ClipboardTextIcon : FlagIcon;
+  const Icon = item.kind === 'alert' ? WarningOctagonIcon : item.kind === 'day' ? ClipboardTextIcon : item.kind === 'consult' ? UserCircleCheckIcon : FlagIcon;
   const color = item.kind === 'alert' ? c.crit : item.kind === 'day' ? ((item.detail.missing ?? []).length ? c.warn : c.accentText) : c.accentText;
   return <Icon size={28} color={color} weight="fill" />;
 }
 
 const groups = { all: 'همه', alert: 'هشدار', daily: 'کار روزانه', advisors: 'مشاوران و پرداخت' } as const;
 type Group = keyof typeof groups;
-const inGroup = (i: NoticeItem, g: Group) => g === 'all' || (g === 'alert' ? i.kind === 'alert' : g === 'daily' ? i.kind !== 'alert' : false);
+const inGroup = (i: NoticeItem, g: Group) => g === 'all' || (g === 'alert' ? i.kind === 'alert' : g === 'daily' ? i.kind === 'day' || i.kind === 'report' : i.kind === 'consult');
 
 /**
  * Boards ع۲-۱ (phone, every role) and ع۲-۳ (desktop): the inbox by day, unread in bold with a dot; opening one marks

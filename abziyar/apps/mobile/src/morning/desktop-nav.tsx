@@ -1,6 +1,7 @@
 import { AzText, CountBadge, faDigits, Glass, type AzIcon, useAz } from '@abziyar/ui';
 import { useInbox } from './notifications';
 import {
+  AddressBookIcon,
   BellIcon,
   BrainIcon,
   UsersIcon,
@@ -34,6 +35,7 @@ export type Destination =
   | 'account'
   | 'alerts'
   | 'notifications' | 'notifySettings'
+  | 'consultants'
   | 'review';
 export const destinationTitle = {
   today: 'امروز',
@@ -49,6 +51,7 @@ export const destinationTitle = {
   alerts: 'اعلان‌ها',
   notifications: 'اعلان‌ها',
   notifySettings: 'تنظیم اعلان‌ها',
+  consultants: 'مشاورها',
   review: 'در انتظار بررسی',
 };
 // Web only: the hover tint fades in instead of snapping (react-native-web passes these through to CSS).
@@ -153,7 +156,7 @@ export function DesktopNav({
         {owner ? (
           <>
             {item('کارکنان و گوشی‌ها', UsersIcon, 'staff')}
-            {item('مشاورها', UserCircleIcon)}
+            {item('مشاورها', AddressBookIcon, 'consultants')}
             {item('در انتظار بررسی', TrayIcon, 'review')}
             {item('مزرعه و استخرها', TreeStructureIcon, 'settings')}
             {item('اشتراک آبزیار', CreditCardIcon)}

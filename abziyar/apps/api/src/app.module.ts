@@ -7,6 +7,7 @@ import { DayCloseController } from './me/day-close.controller';
 import { OxygenAlertsController } from './me/oxygen-alerts.controller';
 import { NotesController } from './me/notes.controller';
 import { NotificationsController } from './me/notifications.controller';
+import { ConsultantsController } from './me/consultants.controller';
 import { PondSummaryController } from './me/pond-summary.controller';
 import { ThresholdsController } from './me/thresholds.controller';
 import { PondsController } from './me/ponds.controller';
@@ -22,7 +23,7 @@ export class AppModule {
       module: AppModule,
       global: true,
       imports: [DbModule, AuthModule, SyncModule],
-      controllers: [HealthController, DayCloseController, MeController, InventoryController, OxygenAlertsController, PondSummaryController, StaffController, ThresholdsController, PondsController, NotesController, NotificationsController],
+      controllers: [HealthController, DayCloseController, MeController, InventoryController, OxygenAlertsController, PondSummaryController, StaffController, ThresholdsController, PondsController, NotesController, NotificationsController, ConsultantsController],
       providers: [{ provide: CONFIG, useValue: config }],
       exports: [CONFIG],
     };

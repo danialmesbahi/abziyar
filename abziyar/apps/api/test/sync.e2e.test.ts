@@ -773,3 +773,83 @@ describe('staff invitations (م۵-۱ to م۵-۴)', () => {
     expect(new Set(written.map((c) => c.record.createdBy))).toEqual(new Set([invited.body.id]));
   });
 });
+
+describe('consultants (م۷, م۱۱)', () => {
+  it('an owner asks, the consultant accepts or declines, the owner pays, renews and ends early', async () => {
+    const as = (t: string) => ({ Authorization: `Bearer ${t}` });
+    const base = '/me/farms/' + farmG;
+    const ids = ['+989123330101', '+989123330102', '+989123330103'].map((m) => upsertUserByMobile(db, m));
+    const [sadeghi, kazemi, fallahi] = await Promise.all(ids);
+    const add = (id: string, name: string, specialty: string, capacity: number, extra: boolean) =>
+      admin.query(
+        `insert into consultants (user_id, full_name, specialty, city, years, fee_per_pond, capacity, accepts_extra, verified_at)
+         values ($1, $2, $3, 'بوشهر', 10, 2500000, $4, $5, now())`, [id, name, specialty, capacity, extra]);
+    await add(sadeghi!, 'محمد صادقی', 'کیفیت آب', 10, false);
+    await add(kazemi!, 'نرگس کاظمی', 'کیفیت آب', 2, true);
+    await add(fallahi!, 'مهدی فلاحی', 'کیفیت آب', 6, false);
+    const made = (await http().post(base + '/ponds').set(as(otherToken)).send({ label: 'ک', type: 'earthen', areaM2: 1000, depthM: 1, sections: 4 }).expect(201)).body;
+    const pondIds = made.ponds.map((p: { id: string }) => p.id) as string[];
+
+    await http().get(base + '/consultants').set(as(ownerToken)).expect(403);
+    const list = (await http().get(base + '/consultants').set(as(otherToken)).expect(200)).body.items;
+    expect(list.map((c: { fullName: string }) => c.fullName)).toEqual(['محمد صادقی', 'مهدی فلاحی', 'نرگس کاظمی']);
+    expect(list[0]).toMatchObject({ capacity: 10, used: 0, free: 10, fee: 2500000 });
+
+    const body = { consultantId: kazemi, kind: 'new', pondIds, months: 3, sections: ['water', 'feed'], message: 'رشد کند' };
+    expect((await http().post(base + '/consult-requests').set(as(otherToken)).send(body).expect(409)).body.code).toBe('full');
+    const extra = (await http().post(base + '/consult-requests').set(as(otherToken)).send({ ...body, kind: 'extra' }).expect(201)).body.id;
+    expect((await http().post(base + '/consult-requests').set(as(otherToken)).send({ ...body, consultantId: sadeghi }).expect(409)).body.code).toBe('pond_taken');
+    const kToken = await signIn('+989123330102');
+    await http().post(`/me/consult/requests/${extra}/decline`).set(as(kToken)).send({ reason: 'این ماه ظرفیت اضافه ندارم' }).expect(204);
+    let rs = (await http().get(base + '/consult-requests').set(as(otherToken)).expect(200)).body.requests;
+    expect(rs[0]).toMatchObject({ status: 'declined', declineReason: 'این ماه ظرفیت اضافه ندارم' });
+    expect(rs[0].suggestions.map((c: { fullName: string }) => c.fullName)).toEqual(['محمد صادقی', 'مهدی فلاحی']);
+
+    const sent = (await http().post(base + '/consult-requests').set(as(otherToken)).send({ ...body, consultantId: sadeghi }).expect(201)).body.id;
+    expect((await http().get(base + '/consultants/' + sadeghi).set(as(otherToken)).expect(200)).body).toMatchObject({ used: 4, free: 6 });
+    const sToken = await signIn('+989123330101');
+    await http().post(`/me/consult/requests/${sent}/accept`).set(as(kToken)).expect(409);
+    await http().post(`/me/consult/requests/${sent}/accept`).set(as(sToken)).expect(204);
+    rs = (await http().get(base + '/consult-requests').set(as(otherToken)).expect(200)).body.requests;
+    const accepted = rs.find((r: { id: string }) => r.id === sent);
+    expect(accepted).toMatchObject({ status: 'accepted', ponds: ['کa', 'کb', 'کc', 'کd'] });
+    expect(accepted.payments).toMatchObject([{ month: 1, amount: 10000000, status: 'due' }]);
+    const notes = (await http().get('/me/notifications').set(as(otherToken)).expect(200)).body.items;
+    expect(notes.filter((n: { kind: string }) => n.kind === 'consult').map((n: { detail: { status: string } }) => n.detail.status).sort()).toEqual(['accepted', 'declined']);
+
+    const paid = (await http().post(`${base}/consult-payments/${accepted.payments[0].id}/pay`).set(as(otherToken)).expect(201)).body;
+    expect(paid.tracking).toMatch(/^\d{9}$/);
+    await http().post(`${base}/consult-payments/${accepted.payments[0].id}/pay`).set(as(otherToken)).expect(409);
+    rs = (await http().get(base + '/consult-requests').set(as(otherToken)).expect(200)).body.requests;
+    const active = rs.find((r: { id: string }) => r.id === sent);
+    expect(active.status).toBe('active');
+    expect(active.payments.map((p: { month: number; status: string }) => [p.month, p.status])).toEqual([[1, 'paid'], [2, 'due']]);
+    expect(Date.parse(active.endsAt) - Date.parse(active.startsAt)).toBeGreaterThan(88 * 86400e3);
+
+    const renewal = (await http().post(base + '/consult-requests').set(as(otherToken))
+      .send({ ...body, consultantId: sadeghi, kind: 'renewal', renews: sent, months: 1 }).expect(201)).body.id;
+    await http().post(base + '/consult-requests').set(as(otherToken))
+      .send({ ...body, consultantId: sadeghi, kind: 'renewal', renews: sent, months: 1 }).expect(409);
+    await http().post(`${base}/consult-requests/${sent}/end`).set(as(otherToken)).expect(204);
+    rs = (await http().get(base + '/consult-requests').set(as(otherToken)).expect(200)).body.requests;
+    expect(rs.find((r: { id: string }) => r.id === sent).status).toBe('ended');
+    expect(rs.find((r: { id: string }) => r.id === sent).payments.map((p: { status: string }) => p.status)).toEqual(['paid', 'cancelled']);
+    expect(rs.find((r: { id: string }) => r.id === renewal).status).toBe('cancelled');
+
+    // Deadlines: a request left 3 days unanswered closes, and so does an accepted one left unpaid for 48 hours.
+    const late = (await http().post(base + '/consult-requests').set(as(otherToken)).send({ ...body, consultantId: fallahi }).expect(201)).body.id;
+    await admin.query("update consult_requests set sent_at = now() - interval '4 days' where id = $1", [late]);
+    const again = (await http().post(base + '/consult-requests').set(as(otherToken)).send({ ...body, consultantId: sadeghi }).expect(201)).body.id;
+    await http().post(`/me/consult/requests/${again}/accept`).set(as(sToken)).expect(204);
+    await admin.query("update consult_requests set pay_by = now() - interval '1 minute' where id = $1", [again]);
+    rs = (await http().get(base + '/consult-requests').set(as(otherToken)).expect(200)).body.requests;
+    expect(rs.find((r: { id: string }) => r.id === late)).toMatchObject({ status: 'no_response' });
+    expect(rs.find((r: { id: string }) => r.id === again)).toMatchObject({ status: 'payment_expired' });
+    expect(rs.find((r: { id: string }) => r.id === again).payments[0].status).toBe('cancelled');
+    await http().post(`${base}/consult-requests/${late}/cancel`).set(as(otherToken)).expect(409);
+
+    await http().post(base + '/consult-invites').set(as(otherToken)).send({ mobile: '09121112233' }).expect(204);
+    await http().post(`${base}/consultants/${sadeghi}/watch`).set(as(otherToken)).expect(204);
+    expect((await http().get(base + '/consultants/' + sadeghi).set(as(otherToken)).expect(200)).body.watched).toBe(true);
+  });
+});

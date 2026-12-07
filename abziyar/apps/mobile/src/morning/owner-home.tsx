@@ -23,7 +23,7 @@ import {
 } from '@abziyar/ui';
 import { formatIranMobile } from '@abziyar/domain';
 import { ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from 'phosphor-react-native';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AppState, Pressable, View, useWindowDimensions } from 'react-native';
 import { type Me, useSession } from '@/auth/session';
 import { Inventory, useWarmInventory } from '@/inventory/inventory';
@@ -53,10 +53,12 @@ import {
   type Report,
 } from './corrections';
 import { PondDirectory } from './pond-directory';
+import { Consultants } from './consultants';
 import { PageSkeleton } from '@/components/page-skeleton';
 import { DeskTable } from '@/components/desk-table';
 import type { WorkspaceNavigation } from './use-workspace-navigation';
 
+const NO_PONDS: { id: string; label: string }[] = [];
 type Tab = 'today' | 'ponds' | 'stock' | 'account';
 const tabs: TabItem<Tab>[] = [
   { key: 'today', label: 'امروز', icon: HouseIcon },
@@ -227,6 +229,8 @@ export function OwnerHome({
   const { c } = useAz();
   useWarmInventory(user, farm.id);
   const unread = useInbox().inbox?.unread ?? 0;
+  const [consultDeep, setConsultDeep] = useState(false);
+  const [consultFooter, setConsultFooter] = useState<ReactNode>(null);
   const width = useWindowDimensions().width;
   const wide = width >= 840,
     medium = !wide && width >= 600;
@@ -390,7 +394,7 @@ export function OwnerHome({
       ' | ' +
       (records ? 'ساعت ' + clock(now, context.timeZone) + (wide ? ' | تا این لحظه دریافت شده' : '') : farm.name);
   // م۶-۱ is a task page with its own bottom action, like the expert's forms: no tab bar.
-  const tabBar = !wide && (medium || (!['review', 'profile', 'notifications', 'notifySettings'].includes(destination) && !detail)) && (
+  const tabBar = !wide && (medium || (!['review', 'profile', 'notifications', 'notifySettings'].includes(destination) && !(destination === 'consultants' && consultDeep) && !detail)) && (
     <TabBar
       items={tabs}
       rail={medium}
@@ -423,9 +427,11 @@ export function OwnerHome({
         <Screen
           maxWidth={wide ? undefined : 560}
           gradientHeight={wide ? 260 : 300}
-          bottomSpace={wide || medium || destination === 'review' || detail ? 20 : TAB_BAR_SPACE + 16}
+          bottomSpace={wide || medium || destination === 'review' || detail || (destination === 'consultants' && consultDeep) ? 20 : TAB_BAR_SPACE + 16}
           footer={
-            !wide && detail && context ? (
+            !wide && destination === 'consultants' && consultFooter ? (
+              consultFooter
+            ) : !wide && detail && context ? (
               <OwnerDetailFooter
                 detail={detail}
                 zone={context.timeZone}
@@ -483,10 +489,12 @@ export function OwnerHome({
             <>
               {(wide || destination === 'notifications') && (
                 <Notifications wide={wide} back={() => open('account')} settings={() => open('notifySettings')}
-                  open={(i) => open(i.kind === 'alert' ? 'alerts' : 'today')} />
+                  open={(i) => open(i.kind === 'alert' ? 'alerts' : i.kind === 'consult' ? 'consultants' : 'today')} />
               )}
               {destination === 'notifySettings' && <NotificationSettings wide={wide} owner back={() => open('notifications')} />}
             </>
+          ) : destination === 'consultants' ? (
+            <Consultants farmId={farm.id} ponds={context?.directory ?? context?.ponds ?? NO_PONDS} wide={wide} onDeep={setConsultDeep} footer={setConsultFooter} />
           ) : destination === 'profile' ? (
             <AccountProfile wide={wide} back={() => open('account')} signOut={signOut} />
           ) : destination === 'support' ? (
@@ -517,6 +525,7 @@ export function OwnerHome({
                   <ListRow title="مزرعه" value={farm.name} onPress={onFarms} />
                   <ListRow title="مزرعه و استخرها" onPress={() => open('settings')} />
                   <ListRow title="کارکنان و گوشی‌ها" onPress={() => open('staff')} />
+                  <ListRow title="مشاوران" onPress={() => open('consultants')} />
                   <ListRow title="هشدارها" onPress={() => open('alerts')} />
                   <ListRow title="اعلان‌ها" value={unread ? faDigits(unread) + ' تازه' : undefined} onPress={() => open('notifications')} />
                 </ListGroup>

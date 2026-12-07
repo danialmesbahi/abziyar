@@ -23,7 +23,7 @@ const prefs = z
 const read = z.object({ ids: z.array(z.string().min(1).max(200)).max(200).optional() }).strict();
 
 type Row = {
-  id: string; kind: 'alert' | 'day' | 'report'; farmId: string; farmName: string; at: string; receivedAt: string;
+  id: string; kind: 'alert' | 'day' | 'report' | 'consult'; farmId: string; farmName: string; at: string; receivedAt: string;
   detail: Record<string, unknown>;
 };
 
@@ -79,6 +79,13 @@ export class NotificationsController {
             from record_reports r join mine on mine.farm_id = r.farm_id and mine.role = 'owner'
               left join users u on u.id = r.author_id
             where r.received_at > now() - interval '90 days'
+            union all
+            select 'consult:' || r.id, 'consult', r.farm_id::text, mine.name, to_json(r.responded_at)#>>'{}',
+              to_json(r.responded_at)#>>'{}',
+              jsonb_build_object('requestId', r.id, 'by', c.full_name, 'status', case when r.decline_reason is null then 'accepted' else 'declined' end, 'reason', r.decline_reason, 'payBy', r.pay_by)
+            from consult_requests r join mine on mine.farm_id = r.farm_id and mine.role = 'owner'
+              join consultants c on c.user_id = r.consultant_id
+            where r.responded_at > now() - interval '90 days'
           ) x order by "receivedAt" desc limit 200`)
       ).rows;
       const state = (

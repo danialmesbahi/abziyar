@@ -13,6 +13,8 @@ const schema = z.object({
   KAVENEGAR_API_KEY: z.string().optional(),
   KAVENEGAR_TEMPLATE: z.string().default('abziyar-login'),
   KAVENEGAR_INVITE_TEMPLATE: z.string().default('abziyar-invite'),
+  /** م۷-۵: the bank gateway is not chosen yet (company decision); «dev» marks a payment paid at once, for development. */
+  PAYMENT_GATEWAY: z.enum(['dev', 'none']).default('dev'),
 });
 
 export type Config = z.infer<typeof schema>;
@@ -26,6 +28,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const c = parsed.data;
   if (c.NODE_ENV === 'production' && c.SMS_PROVIDER === 'dev') {
     throw new Error('SMS_PROVIDER=dev is not allowed in production');
+  }
+  if (c.NODE_ENV === 'production' && c.PAYMENT_GATEWAY === 'dev') {
+    throw new Error('PAYMENT_GATEWAY=dev is not allowed in production');
   }
   if (c.SMS_PROVIDER === 'kavenegar' && !c.KAVENEGAR_API_KEY) {
     throw new Error('KAVENEGAR_API_KEY is required when SMS_PROVIDER=kavenegar');

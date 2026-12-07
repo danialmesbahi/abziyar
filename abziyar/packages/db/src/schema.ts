@@ -641,3 +641,87 @@ export const survivalEstimates = pgTable(
     uniqueIndex('survival_estimates_day_uq').on(t.cycleId, t.localDate).where(sql`${t.deletedAt} is null`),
   ],
 );
+
+/**
+ * Boards م۷ and م۱۱: consultants approved by the Abziyar team, what a farm asks of them and what it pays, month by
+ * month. Money goes to Abziyar; the consultant's share is settled outside this table (company decision).
+ */
+export const consultants = pgTable('consultants', {
+  userId: uuid('user_id').primaryKey().references(() => users.id),
+  /** Shown to owners as written by the consultant (ش۴). */
+  fullName: text('full_name').notNull(),
+  specialty: text('specialty').notNull(),
+  /** Tags behind the list filters: «کیفیت آب», «تغذیه», «بیماری». */
+  topics: jsonb('topics').$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  city: text('city').notNull(),
+  years: integer('years'),
+  bio: text('bio'),
+  /** Toman per pond per month, visible only once the team approved it (ت۴-۱). */
+  feePerPond: bigint('fee_per_pond', { mode: 'number' }),
+  capacity: integer('capacity').notNull().default(0),
+  acceptsExtra: boolean('accepts_extra').notNull().default(false),
+  verifiedAt: timestamp('verified_at', { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
+export const consultRequests = pgTable('consult_requests', {
+  id: uuid('id').primaryKey().default(sql`uuidv7()`),
+  farmId: uuid('farm_id').notNull().references(() => farms.id),
+  consultantId: uuid('consultant_id').notNull().references(() => consultants.userId),
+  /** new | extra (more than the free capacity) | renewal (of renews). */
+  kind: text('kind').notNull(),
+  renews: uuid('renews'),
+  pondIds: jsonb('pond_ids').$type<string[]>().notNull(),
+  /** null: until the end of the selected ponds' cycles. */
+  months: integer('months'),
+  sections: jsonb('sections').$type<string[]>().notNull(),
+  message: text('message'),
+  feePerPond: bigint('fee_per_pond', { mode: 'number' }).notNull(),
+  /** pending | declined | no_response | accepted | payment_expired | cancelled | active | ended | completed */
+  status: text('status').notNull().default('pending'),
+  sentAt: timestamp('sent_at', { withTimezone: true }).notNull().defaultNow(),
+  respondedAt: timestamp('responded_at', { withTimezone: true }),
+  declineReason: text('decline_reason'),
+  payBy: timestamp('pay_by', { withTimezone: true }),
+  startsAt: timestamp('starts_at', { withTimezone: true }),
+  endsAt: timestamp('ends_at', { withTimezone: true }),
+  endedAt: timestamp('ended_at', { withTimezone: true }),
+  createdBy: uuid('created_by').notNull().default(sql`app.current_user_id()`).references(() => users.id),
+}, (t) => [
+  index('consult_requests_farm_idx').on(t.farmId),
+  index('consult_requests_consultant_idx').on(t.consultantId),
+  check('consult_requests_kind_ck', sql`${t.kind} IN ('new', 'extra', 'renewal')`),
+  check('consult_requests_months_ck', sql`${t.months} IS NULL OR ${t.months} BETWEEN 1 AND 12`),
+  check('consult_requests_message_ck', sql`${t.message} IS NULL OR length(${t.message}) <= 500`),
+]);
+
+export const consultPayments = pgTable('consult_payments', {
+  id: uuid('id').primaryKey().default(sql`uuidv7()`),
+  requestId: uuid('request_id').notNull().references(() => consultRequests.id),
+  farmId: uuid('farm_id').notNull().references(() => farms.id),
+  month: integer('month').notNull(),
+  amount: bigint('amount', { mode: 'number' }).notNull(),
+  periodFrom: timestamp('period_from', { withTimezone: true }),
+  periodTo: timestamp('period_to', { withTimezone: true }),
+  dueAt: timestamp('due_at', { withTimezone: true }).notNull(),
+  paidAt: timestamp('paid_at', { withTimezone: true }),
+  tracking: text('tracking'),
+  /** due | paid | cancelled */
+  status: text('status').notNull().default('due'),
+}, (t) => [uniqueIndex('consult_payments_month_uq').on(t.requestId, t.month), index('consult_payments_farm_idx').on(t.farmId)]);
+
+/** «وقتی ظرفیت خالی شد خبرم کن» (م۷-۱, م۷-۲). */
+export const consultWatches = pgTable('consult_watches', {
+  farmId: uuid('farm_id').notNull().references(() => farms.id),
+  consultantId: uuid('consultant_id').notNull().references(() => consultants.userId),
+  createdAt: createdAt(),
+}, (t) => [primaryKey({ columns: [t.farmId, t.consultantId] })]);
+
+/** «مشاورتان در آبزیار نیست؟» (م۷-۱): the number an owner gave, for the team to invite by SMS. */
+export const consultInvites = pgTable('consult_invites', {
+  id: uuid('id').primaryKey().default(sql`uuidv7()`),
+  farmId: uuid('farm_id').notNull().references(() => farms.id),
+  mobile: text('mobile').notNull(),
+  createdBy: uuid('created_by').notNull().default(sql`app.current_user_id()`).references(() => users.id),
+  createdAt: createdAt(),
+}, (t) => [uniqueIndex('consult_invites_farm_mobile_uq').on(t.farmId, t.mobile)]);

@@ -90,6 +90,80 @@ async function fixture(req, res, url, inventory) {
     ]).map((i) => ({ ...i, read: Date.parse(i.receivedAt) <= st.readBefore || st.readIds.includes(i.id) || (i.id !== 'alert:6' && i.id !== 'alert:5' && !st.touched) }));
     return json(res, 200, { items, unread: items.filter((i) => !i.read).length, prefs: st.prefs });
   }
+  // Boards م۷ and م۱۱: verified consultants and this farm's requests, in the states the boards show. A GET of
+  // /__consult/expired switches Sadeghi's accepted request to a missed payment (م۱۱-۲).
+  if (url.startsWith('/__consult/')) { inventory.consult = null; inventory.consultState = url.slice(11); return json(res, 200, {}); }
+  const consultRoute = /^\/me\/farms\/[^/]+\/(consultants|consult-requests|consult-payments|consult-invites)(?:\/([^/]+))?(?:\/([a-z]+))?$/.exec(url.split('?')[0]);
+  if (consultRoute) {
+    const [, kind, id, action] = consultRoute;
+    const now = Date.now(), iso = (ms) => new Date(ms).toISOString(), day = 864e5, months = (t, m) => { const d = new Date(t); d.setMonth(d.getMonth() + m); return d.getTime(); };
+    const person = (n, fullName, specialty, city, years, fee, capacity, used, acceptsExtra, extra = {}) => ({
+      id: ids(60 + n), fullName, specialty, topics: [], city, years, bio: null, fee, capacity, used, free: Math.max(0, capacity - used), acceptsExtra,
+      watched: false, farms: 11, activeFarms: 2, ponds: 46, since: '2025-04-10T08:00:00Z', responseHours: 9, history: [], ...extra });
+    const c = inventory.consult ??= (() => {
+      const people = {
+        sadeghi: person(1, 'محمد صادقی', 'کیفیت آب و بیماری', 'بوشهر', 14, 2500000, 10, 6, false),
+        kazemi: person(2, 'نرگس کاظمی', 'تغذیه و رشد', 'هرمزگان', 9, 2000000, 8, 8, true),
+        moradi: person(3, 'حسین مرادی', 'کیفیت آب', 'خوزستان', 20, 3000000, 12, 12, false),
+        nouri: person(4, 'سارا نوری', 'کیفیت آب و تغذیه', 'بوشهر', 11, 2000000, 6, 6, false),
+        fallahi: person(5, 'مهدی فلاحی', 'تغذیه و رشد', 'بوشهر', 8, 2200000, 10, 4, false),
+        sharifi: person(6, 'لیلا شریفی', 'تغذیه و رشد', 'دیلم', 7, 1900000, 8, 4, false),
+      };
+      const pond = (n) => ids(10 + n);
+      const req = (n, k, ponds, status, extra) => ({
+        id: ids(80 + n), consultantId: k.id, kind: 'new', renews: null, pondIds: ponds.map(pond), ponds: ponds.map(String), months: 3,
+        sections: ['water', 'feed', 'mortality', 'biometry'], message: null, fee: k.fee, status, sentAt: iso(now - 2 * day), respondedAt: null,
+        declineReason: null, payBy: null, startsAt: null, endsAt: null, endedAt: null,
+        consultant: { fullName: k.fullName, specialty: k.specialty, city: k.city, fee: k.fee }, payments: [], suggestions: [], ...extra });
+      const start = now - 40 * day, accepted = now - 3600e3, expired = inventory.consultState === 'expired';
+      const nouri = req(1, people.nouri, [3, 6], 'active', { sentAt: iso(start - day), respondedAt: iso(start - 20 * 3600e3), startsAt: iso(start), endsAt: iso(months(start, 3)) });
+      nouri.payments = [1, 2, 3].map((m) => ({ id: ids(90 + m), requestId: nouri.id, month: m, amount: 4000000,
+        periodFrom: m < 3 ? iso(months(start, m - 1)) : null, periodTo: m < 3 ? iso(months(start, m)) : null, dueAt: iso(months(start, m - 1)),
+        paidAt: m < 3 ? iso(months(start, m - 1) + (m === 1 ? 0 : -2 * 3600e3)) : null, tracking: m < 3 ? ['457902618', '458117340'][m - 1] : null, status: m < 3 ? 'paid' : 'due' }));
+      const sadeghi = req(2, people.sadeghi, [1, 2, 4, 5], expired ? 'payment_expired' : 'accepted', {
+        sentAt: iso(accepted - 23.5 * 3600e3), respondedAt: iso(accepted), payBy: iso(expired ? now - 3600e3 : accepted + 48 * 3600e3) });
+      sadeghi.payments = [{ id: ids(95), requestId: sadeghi.id, month: 1, amount: 10000000, periodFrom: null, periodTo: null, dueAt: sadeghi.payBy, paidAt: null, tracking: null, status: expired ? 'cancelled' : 'due' }];
+      const kazemi = req(3, people.kazemi, [1, 2, 4, 5], 'declined', { kind: 'extra', respondedAt: iso(now - 5 * 3600e3), declineReason: 'این ماه ظرفیت اضافه ندارم',
+        suggestions: [people.fallahi, people.sharifi] });
+      const moradi = req(4, people.moradi, [7], 'no_response', { months: 1, sentAt: iso(now - 4 * day), suggestions: [people.sadeghi] });
+      return { people, requests: inventory.consultState === 'fresh' ? [nouri] : [nouri, sadeghi, kazemi, moradi] };
+    })();
+    const all = Object.values(c.people);
+    if (kind === 'consult-invites') { res.writeHead(204); return res.end(); }
+    if (kind === 'consultants') {
+      const k = all.find((x) => x.id === id);
+      if (id && action === 'watch') { if (k) k.watched = true; res.writeHead(204); return res.end(); }
+      if (id) return k ? json(res, 200, k) : json(res, 404, {});
+      const rank = (x) => (x.free > 0 ? 0 : x.acceptsExtra ? 1 : 2);
+      return json(res, 200, { items: [c.people.sadeghi, c.people.kazemi, c.people.moradi, c.people.nouri].sort((a, b) => rank(a) - rank(b) || b.free - a.free) });
+    }
+    if (kind === 'consult-payments' && action === 'pay') {
+      const r = c.requests.find((x) => x.payments.some((p) => p.id === id));
+      const p = r?.payments.find((q) => q.id === id);
+      if (!r || !p || p.status !== 'due') return json(res, 409, { code: 'not_due' });
+      if (p.month === 1) { r.status = 'active'; r.startsAt = iso(now); r.endsAt = r.months ? iso(months(now, r.months)) : null; }
+      const from = Date.parse(r.startsAt);
+      Object.assign(p, { status: 'paid', paidAt: iso(now), tracking: '458221907', periodFrom: iso(months(from, p.month - 1)), periodTo: iso(months(from, p.month)) });
+      if (!r.months || p.month < r.months) r.payments.push({ ...p, id: ids(100 + r.payments.length + c.requests.length * 10), month: p.month + 1, status: 'due', paidAt: null, tracking: null, periodFrom: null, periodTo: null, dueAt: iso(months(from, p.month)) });
+      return json(res, 201, { tracking: p.tracking });
+    }
+    if (kind === 'consult-requests' && id && (action === 'cancel' || action === 'end')) {
+      const r = c.requests.find((x) => x.id === id);
+      if (r) { r.status = action === 'cancel' ? 'cancelled' : 'ended'; r.endedAt = iso(now); r.payments.forEach((p) => { if (p.status === 'due') p.status = 'cancelled'; }); }
+      c.requests.filter((x) => x.renews === id && ['pending', 'accepted'].includes(x.status)).forEach((x) => { x.status = 'cancelled'; });
+      res.writeHead(204); return res.end();
+    }
+    if (kind === 'consult-requests' && req.method === 'POST') {
+      const k = all.find((x) => x.id === body.consultantId);
+      const r = { id: ids(200 + c.requests.length), consultantId: k.id, kind: body.kind, renews: body.renews ?? null, pondIds: body.pondIds,
+        ponds: body.pondIds.map((p) => String(Number(p.slice(-12)) - 10)), months: body.months, sections: body.sections, message: body.message ?? null,
+        fee: k.fee, status: 'pending', sentAt: iso(now), respondedAt: null, declineReason: null, payBy: null, startsAt: null, endsAt: null, endedAt: null,
+        consultant: { fullName: k.fullName, specialty: k.specialty, city: k.city, fee: k.fee }, payments: [], suggestions: [] };
+      c.requests.unshift(r);
+      return json(res, 201, { id: r.id });
+    }
+    if (kind === 'consult-requests') return json(res, 200, { requests: c.requests });
+  }
   if (url === '/me/profile') { inventory[inventory.owner ? 'ownerName' : 'fullName'] = String(body.fullName ?? '').trim(); return json(res, 200, { fullName: inventory.fullName }); }
   if (url === '/auth/mobile/request') {
     if (/0000000[12]$/.test(String(body.mobile ?? '').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, ''))) return json(res, 409, { code: 'mobile_taken' });
