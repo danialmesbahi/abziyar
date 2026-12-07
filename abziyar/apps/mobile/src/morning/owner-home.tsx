@@ -54,6 +54,7 @@ import {
 } from './corrections';
 import { PondDirectory } from './pond-directory';
 import { Consultants } from './consultants';
+import { HistoryImport } from './history-import';
 import { PageSkeleton } from '@/components/page-skeleton';
 import { DeskTable } from '@/components/desk-table';
 import type { WorkspaceNavigation } from './use-workspace-navigation';
@@ -493,6 +494,9 @@ export function OwnerHome({
               )}
               {destination === 'notifySettings' && <NotificationSettings wide={wide} owner back={() => open('notifications')} />}
             </>
+          ) : destination === 'history' ? (
+            <HistoryImport farmId={farm.id} farmName={farm.name} ponds={context?.directory ?? context?.ponds ?? NO_PONDS} wide={wide}
+              back={() => open(wide ? 'settings' : 'account')} />
           ) : destination === 'consultants' ? (
             <Consultants farmId={farm.id} ponds={context?.directory ?? context?.ponds ?? NO_PONDS} wide={wide} onDeep={setConsultDeep} footer={setConsultFooter} />
           ) : destination === 'profile' ? (
@@ -526,6 +530,7 @@ export function OwnerHome({
                   <ListRow title="مزرعه و استخرها" onPress={() => open('settings')} />
                   <ListRow title="کارکنان و گوشی‌ها" onPress={() => open('staff')} />
                   <ListRow title="مشاوران" onPress={() => open('consultants')} />
+                  <ListRow title="سابقه از اکسل" onPress={() => open('history')} />
                   <ListRow title="هشدارها" onPress={() => open('alerts')} />
                   <ListRow title="اعلان‌ها" value={unread ? faDigits(unread) + ' تازه' : undefined} onPress={() => open('notifications')} />
                 </ListGroup>
@@ -592,6 +597,7 @@ export function OwnerHome({
                       wide={wide}
                       adding={addingPond}
                       setAdding={setAddingPond}
+                      importHistory={() => open('history')}
                       onAdded={(text) => {
                         setNotice(text);
                         setRevision((n) => n + 1);

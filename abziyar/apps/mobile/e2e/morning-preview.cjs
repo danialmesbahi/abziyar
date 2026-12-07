@@ -164,6 +164,74 @@ async function fixture(req, res, url, inventory) {
     }
     if (kind === 'consult-requests') return json(res, 200, { requests: c.requests });
   }
+  // Boards م۱۲-۱ to م۱۲-۵: past Excel imports and new ones. A GET of /__history/empty starts with none.
+  if (url.startsWith('/__history/')) { inventory.history = url.slice(11) === 'empty' ? [] : null; return json(res, 200, {}); }
+  const histRoute = /^\/me\/farms\/[^/]+\/history-imports(?:\/([^/]+))?(?:\/([a-z]+))?$/.exec(url.split('?')[0]);
+  if (histRoute) {
+    const [, id, action] = histRoute;
+    const now = Date.now(), iso = (ms) => new Date(ms).toISOString(), day = 864e5;
+    const zero = { ponds: 0, cycles: 0, feeding: 0, water: 0, biometry: 0, harvest: 0, stock: 0 };
+    const problem = (n, where, value, issue, suggestion, draft) => ({ id: 'seed:' + n, sheet: 'انبار', row: n, where, value, issue, suggestion, draft });
+    const stockRec = (kg) => ({ kind: 'stock', pondId: null, date: '2025-10-23', data: { item: 'خوراک ۲', kg } });
+    inventory.history ??= [
+      { id: ids(300), fileName: 'دفتر مزرعه ۱۴۰۴', fileKind: 'xlsx', sheets: 4, sizeBytes: 3_100_000, rowsOk: 2737, rowsWarn: 3, rowsSkipped: 52,
+        createdAt: iso(now - day), revertedAt: null, years: ['1404'], records: [],
+        counts: { ponds: 8, cycles: 9, feeding: 1412, water: 1086, biometry: 96, harvest: 23, stock: 117 },
+        problems: [
+          problem(70, 'انبار، سطر ۷۰', '۱۴۴۰/۰۸/۰۱', 'تاریخ ناممکن', '۱۴۰۴/۰۸/۰۱', { type: 'date', records: [stockRec(40)] }),
+          problem(11, 'انبار، سطر ۱۱', '«۱۲۵-»', 'عدد به شکل متن', 'منفی ۱۲۵ کیلو', { type: 'number', records: [stockRec(0)], target: { rec: 0, key: 'kg' } }),
+          problem(81, 'انبار، سطر ۸۱', '«دو کیسه»', 'عدد خوانده نشد', null, { type: 'number', records: [stockRec(0)], target: { rec: 0, key: 'kg' } }),
+          problem(92, 'انبار، سطر ۹۲', '۱۴۰۴/۱۳/۰۲', 'تاریخ ناممکن', null, { type: 'date', records: [stockRec(35)] }),
+          problem(97, 'انبار، سطر ۹۷', '—', 'تاریخ خالی', null, { type: 'date', records: [stockRec(38)] }),
+          problem(103, 'انبار، سطر ۱۰۳', '«۴۰٫۵-»', 'عدد به شکل متن', 'منفی ۴۰٫۵ کیلو', { type: 'number', records: [stockRec(0)], target: { rec: 0, key: 'kg' } }),
+        ] },
+      { id: ids(301), fileName: 'انبار ۱۴۰۳', fileKind: 'xlsx', sheets: 1, sizeBytes: 410_000, rowsOk: 410, rowsWarn: 0, rowsSkipped: 0,
+        createdAt: iso(now - 5 * day), revertedAt: iso(now - 4 * day), years: [], records: [], counts: zero, problems: [] },
+    ];
+    const h = inventory.history;
+    const out = (x) => ({ ...x, records: undefined, undoUntil: iso(Date.parse(x.createdAt) + 7 * day),
+      canUndo: !x.revertedAt && Date.parse(x.createdAt) > now - 7 * day });
+    const count = (x, recs) => {
+      const c = x.counts;
+      const ponds = new Set(x.records.map((r) => r.pondId).filter(Boolean));
+      for (const r of recs) c[r.kind === 'feeding' ? 'feeding' : r.kind === 'cycle' ? 'cycles' : r.kind] += 1;
+      x.records.push(...recs);
+      recs.forEach((r) => r.pondId && ponds.add(r.pondId));
+      c.ponds = Math.max(c.ponds, ponds.size);
+      const ys = new Set(x.records.filter((r) => r.kind === 'cycle').map((r) => new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { year: 'numeric', timeZone: 'UTC' }).format(new Date(r.data.stockedOn)).replace(/\D/g, '')));
+      if (ys.size) x.years = [...ys].sort();
+    };
+    if (id === 'link') { res.writeHead(204); return res.end(); }
+    if (!id && req.method === 'POST') {
+      const x = { id: ids(310 + h.length), fileName: body.fileName, fileKind: body.fileKind, sheets: body.sheets, sizeBytes: body.sizeBytes,
+        rowsOk: body.rowsOk, rowsWarn: body.rowsWarn, rowsSkipped: body.rowsSkipped, problems: body.problems, createdAt: iso(now), revertedAt: null,
+        years: [], records: [], counts: { ...zero } };
+      count(x, body.records);
+      h.unshift(x);
+      return json(res, 201, out(x));
+    }
+    if (!id) return json(res, 200, { items: h.map(out) });
+    const x = h.find((y) => y.id === id);
+    if (!x) return json(res, 404, {});
+    if (action === 'revert') {
+      if (x.revertedAt) return json(res, 409, { error: 'reverted' });
+      x.revertedAt = iso(now); x.records = []; x.counts = { ...zero };
+      return json(res, 200, out(x));
+    }
+    if (action === 'fix') { x.problems = body.problems; x.rowsOk += body.rowsOk; count(x, body.records); return json(res, 200, out(x)); }
+    if (action === 'cycles') {
+      const cycles = x.records.filter((r) => r.kind === 'cycle');
+      const within = (r, c) => r.pondId === c.pondId && r.date >= c.data.stockedOn && r.date <= (c.data.endedOn ?? '9999');
+      const items = cycles.length ? cycles.map((c) => ({ pondId: c.pondId, pond: String(Number(c.pondId.slice(-12)) - 10), stockedOn: c.data.stockedOn, endedOn: c.data.endedOn,
+        stockedCount: c.data.stockedCount, feedKg: x.records.filter((r) => r.kind === 'feeding' && within(r, c)).reduce((a, r) => a + r.data.kg, 0),
+        lastG: x.records.filter((r) => r.kind === 'biometry' && within(r, c)).map((r) => r.data.avgG).pop() ?? null,
+        harvestKg: x.records.filter((r) => r.kind === 'harvest' && within(r, c)).reduce((a, r) => a + r.data.kg, 0) }))
+        : [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ pondId: ids(10 + n), pond: String(n), stockedOn: '2025-04-21', endedOn: '2025-09-23', stockedCount: n === 5 ? null : 250000,
+          feedKg: 4120 + n * 35, lastG: 18.5 + n / 10, harvestKg: 1250 + n * 40 }));
+      return json(res, 200, { items });
+    }
+    return json(res, 200, out(x));
+  }
   if (url === '/me/profile') { inventory[inventory.owner ? 'ownerName' : 'fullName'] = String(body.fullName ?? '').trim(); return json(res, 200, { fullName: inventory.fullName }); }
   if (url === '/auth/mobile/request') {
     if (/0000000[12]$/.test(String(body.mobile ?? '').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, ''))) return json(res, 409, { code: 'mobile_taken' });

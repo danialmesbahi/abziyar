@@ -853,3 +853,53 @@ describe('consultants (م۷, م۱۱)', () => {
     expect((await http().get(base + '/consultants/' + sadeghi).set(as(otherToken)).expect(200)).body.watched).toBe(true);
   });
 });
+
+describe('history from Excel (م۱۲)', () => {
+  it('an owner imports, fixes the rows left, sees the cycles and takes the import back', async () => {
+    const as = (t: string) => ({ Authorization: `Bearer ${t}` });
+    const base = '/me/farms/' + farmG + '/history-imports';
+    const made = (await http().post('/me/farms/' + farmG + '/ponds').set(as(otherToken)).send({ label: 'ه', type: 'earthen', areaM2: 1000, depthM: 1, sections: 2 }).expect(201)).body;
+    const [p1, p2] = made.ponds.map((p: { id: string }) => p.id) as string[];
+    const records = [
+      { kind: 'cycle', pondId: p1, date: '2025-04-21', data: { stockedOn: '2025-04-21', endedOn: '2025-09-01', stockedCount: 250000 } },
+      { kind: 'cycle', pondId: p2, date: '2025-04-22', data: { stockedOn: '2025-04-22', endedOn: null, stockedCount: null }, warning: 'تعداد ذخیره‌سازی خالی' },
+      { kind: 'feeding', pondId: p1, date: '2025-05-06', data: { kg: 5.5 } },
+      { kind: 'feeding', pondId: p1, date: '2025-05-07', data: { kg: 6 } },
+      { kind: 'water', pondId: p1, date: '2025-05-06', data: { oxygenAm: 3.1, oxygenPm: 2.8 } },
+      { kind: 'biometry', pondId: p1, date: '2025-06-01', data: { avgG: 4.2 } },
+      { kind: 'harvest', pondId: p1, date: '2025-09-01', data: { kg: 1250 } },
+      { kind: 'stock', pondId: null, date: '2025-05-01', data: { item: 'خوراک ۲', kg: -125 } },
+    ];
+    const problems = [{ id: 'انبار:70', sheet: 'انبار', row: 70, where: 'انبار، سطر ۷۰', value: '۱۴۴۰/۰۸/۰۱', issue: 'تاریخ ناممکن', suggestion: '۱۴۰۴/۰۸/۰۱',
+      draft: { kind: 'stock', item: 'خوراک ۲', kg: 40 } }];
+    const body = { fileName: 'دفتر مزرعه ۱۴۰۴', fileKind: 'xlsx', sheets: 4, sizeBytes: 3_100_000, rowsOk: 8, rowsWarn: 1, rowsSkipped: 52, records, problems };
+
+    await http().post(base).set(as(ownerToken)).send(body).expect(403);
+    await http().post(base).set(as(otherToken)).send({ ...body, records: [{ ...records[2], pondId: crypto.randomUUID() }] }).expect(400);
+    await http().post(base).set(as(otherToken)).send({ ...body, records: [{ ...records[2], data: { kg: -1 } }] }).expect(400);
+    const one = (await http().post(base).set(as(otherToken)).send(body).expect(201)).body;
+    expect(one).toMatchObject({ rowsOk: 8, canUndo: true, revertedAt: null, years: ['1404'],
+      counts: { ponds: 2, cycles: 2, feeding: 2, water: 1, biometry: 1, harvest: 1, stock: 1 } });
+    expect(one.problems).toHaveLength(1);
+
+    const cycles = (await http().get(`${base}/${one.id}/cycles`).set(as(otherToken)).expect(200)).body.items;
+    expect(cycles[0]).toMatchObject({ pond: 'هa', stockedCount: 250000, feedKg: 11.5, lastG: 4.2, harvestKg: 1250 });
+
+    const fixed = (await http().post(`${base}/${one.id}/fix`).set(as(otherToken))
+      .send({ rowsOk: 1, problems: [], records: [{ kind: 'stock', pondId: null, date: '2025-10-23', data: { item: 'خوراک ۲', kg: 40 } }] }).expect(200)).body;
+    expect(fixed).toMatchObject({ rowsOk: 9, problems: [], counts: { stock: 2 } });
+    expect((await http().get(base).set(as(otherToken)).expect(200)).body.items.map((i: { id: string }) => i.id)).toEqual([one.id]);
+
+    const back = (await http().post(`${base}/${one.id}/revert`).set(as(otherToken)).expect(200)).body;
+    expect(back).toMatchObject({ canUndo: false, counts: { cycles: 0, feeding: 0, stock: 0 } });
+    expect(back.revertedAt).toBeTruthy();
+    await http().post(`${base}/${one.id}/revert`).set(as(otherToken)).expect(409);
+    await http().post(`${base}/${one.id}/fix`).set(as(otherToken)).send({ rowsOk: 0, problems: [], records: [] }).expect(409);
+
+    // Seven days on, an import stays.
+    const two = (await http().post(base).set(as(otherToken)).send(body).expect(201)).body;
+    await admin.query("update history_imports set created_at = now() - interval '8 days' where id = $1", [two.id]);
+    expect((await http().post(`${base}/${two.id}/revert`).set(as(otherToken)).expect(409)).body.error).toBe('too_late');
+    await http().post(base + '/link').set(as(otherToken)).expect(204);
+  });
+});

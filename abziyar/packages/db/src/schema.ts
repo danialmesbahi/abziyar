@@ -725,3 +725,51 @@ export const consultInvites = pgTable('consult_invites', {
   createdBy: uuid('created_by').notNull().default(sql`app.current_user_id()`).references(() => users.id),
   createdAt: createdAt(),
 }, (t) => [uniqueIndex('consult_invites_farm_mobile_uq').on(t.farmId, t.mobile)]);
+
+/**
+ * Boards م۱۲-۱ to م۱۲-۵: a farm's history from before Abziyar, read from the owner's Excel file. Kept apart from the
+ * daily records: imported rows are locked, carry the «از اکسل» tag, never change today's numbers, and the whole
+ * import can be taken back within 7 days.
+ */
+export const historyImports = pgTable('history_imports', {
+  id: uuid('id').primaryKey().default(sql`uuidv7()`),
+  farmId: uuid('farm_id').notNull().references(() => farms.id),
+  fileName: text('file_name').notNull(),
+  /** xlsx | csv */
+  fileKind: text('file_kind').notNull(),
+  sheets: integer('sheets').notNull(),
+  sizeBytes: integer('size_bytes').notNull(),
+  /** File rows imported (م۱۲-۴ «سطر وارد شد»). */
+  rowsOk: integer('rows_ok').notNull().default(0),
+  /** Rows imported with a warning tag, rows left aside (ponds marked «وارد نشود»). */
+  rowsWarn: integer('rows_warn').notNull().default(0),
+  rowsSkipped: integer('rows_skipped').notNull().default(0),
+  /** Rows still to fix (م۱۲-۳): where in the file, the value, the problem and the suggestion. */
+  problems: jsonb('problems').$type<unknown[]>().notNull().default(sql`'[]'::jsonb`),
+  createdBy: uuid('created_by').notNull().default(sql`app.current_user_id()`).references(() => users.id),
+  createdAt: createdAt(),
+  revertedAt: timestamp('reverted_at', { withTimezone: true }),
+}, (t) => [
+  index('history_imports_farm_idx').on(t.farmId, t.createdAt),
+  check('history_imports_kind_ck', sql`${t.fileKind} IN ('xlsx', 'csv')`),
+]);
+
+export const historyRecords = pgTable('history_records', {
+  id: uuid('id').primaryKey().default(sql`uuidv7()`),
+  importId: uuid('import_id').notNull().references(() => historyImports.id, { onDelete: 'cascade' }),
+  farmId: uuid('farm_id').notNull(),
+  /** null for a feed-store row, which belongs to the farm. */
+  pondId: uuid('pond_id'),
+  /** cycle | feeding | water | biometry | harvest | stock */
+  kind: text('kind').notNull(),
+  localDate: date('local_date', { mode: 'string' }).notNull(),
+  data: jsonb('data').$type<Record<string, unknown>>().notNull(),
+  /** Imported with a warning (م۱۲-۳ note 1). */
+  warning: text('warning'),
+}, (t) => [
+  index('history_records_import_idx').on(t.importId),
+  index('history_records_pond_idx').on(t.farmId, t.pondId, t.localDate),
+  foreignKey({ columns: [t.farmId, t.pondId], foreignColumns: [ponds.farmId, ponds.id] }),
+  check('history_records_kind_ck', sql`${t.kind} IN ('cycle', 'feeding', 'water', 'biometry', 'harvest', 'stock')`),
+  check('history_records_pond_ck', sql`(${t.kind} = 'stock') = (${t.pondId} IS NULL)`),
+]);

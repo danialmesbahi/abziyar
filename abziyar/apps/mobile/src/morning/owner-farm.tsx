@@ -48,6 +48,7 @@ export function FarmOverview({
   adding,
   setAdding,
   onAdded,
+  importHistory,
 }: {
   context: Context;
   farm: Me['farms'][number];
@@ -58,6 +59,8 @@ export function FarmOverview({
   adding: boolean;
   setAdding: (v: boolean) => void;
   onAdded: (text: string) => void;
+  /** م۱۲-۱: the farm's history from before Abziyar, from an Excel file. */
+  importHistory?: () => void;
 }) {
   const ponds = context.directory;
   const counts = ponds ? faDigits(ponds.length) + ' استخر | ' + faDigits(ponds.filter((p) => p.cycleId).length) + ' استخر فعال' : '';
@@ -69,7 +72,10 @@ export function FarmOverview({
             <AzText variant="dTitle1" accessibilityRole="header">مزرعه و استخرها</AzText>
             {!!counts && <AzText variant="subhead" color="text2">{counts}</AzText>}
           </View>
-          {ponds && <Button label="افزودن استخر" size="desk" onPress={() => setAdding(true)} />}
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            {importHistory && <Button kind="secondary" label="وارد کردن سابقه از اکسل" size="desk" onPress={importHistory} />}
+            {ponds && <Button label="افزودن استخر" size="desk" onPress={() => setAdding(true)} />}
+          </View>
         </View>
       )}
       {ponds && (

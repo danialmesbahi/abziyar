@@ -36,6 +36,7 @@ export type Destination =
   | 'alerts'
   | 'notifications' | 'notifySettings'
   | 'consultants'
+  | 'history'
   | 'review';
 export const destinationTitle = {
   today: 'امروز',
@@ -52,6 +53,7 @@ export const destinationTitle = {
   notifications: 'اعلان‌ها',
   notifySettings: 'تنظیم اعلان‌ها',
   consultants: 'مشاورها',
+  history: 'وارد کردن سابقه از اکسل',
   review: 'در انتظار بررسی',
 };
 // Web only: the hover tint fades in instead of snapping (react-native-web passes these through to CSS).
@@ -75,7 +77,8 @@ export function DesktopNav({
   const { c, isNight } = useAz();
   const unread = useInbox().inbox?.unread ?? 0;
   function item(label: string, Icon: AzIcon, d?: Destination) {
-    const on = active === d;
+    // م۱۲: the Excel import is a page of «مزرعه و استخرها».
+    const on = active === d || (d === 'settings' && active === 'history');
     return (
       <Pressable
         accessibilityRole="button"
