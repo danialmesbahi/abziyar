@@ -178,7 +178,7 @@ function OwnerPond({
     : [];
   const pill = <StatusPill tone="neutral" label={status} />;
   return (
-    <Lift radius={wide ? 20 : undefined}
+    <Lift radius={wide ? 20 : undefined} style={wide ? { flexGrow: 1 } : undefined}
       accessibilityRole="button"
       accessibilityLabel={pondName(pond) + '، ' + status}
       onPress={onPress}
@@ -186,7 +186,8 @@ function OwnerPond({
       <Card
         variant={received ? 'plain' : 'soft'}
         gap={wide ? 12 : 10}
-        style={wide ? { paddingHorizontal: 18, borderRadius: 20 } : undefined}
+        // ن۲-۳: cards in one row of the grid are as tall as the tallest, so their tops and edges line up.
+        style={wide ? { paddingHorizontal: 18, borderRadius: 20, flexGrow: 1 } : undefined}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
           <AzText variant="headline">{pondName(pond)}</AzText>
@@ -774,7 +775,7 @@ export function OwnerHome({
                           }}
                         >
                           {ranked.map((pond) => (
-                            <View key={pond.id} style={wide ? { width: cardWidth } : undefined}>
+                            <View key={pond.id} style={wide ? { width: cardWidth, alignSelf: 'stretch' } : undefined}>
                               <OwnerPond
                                 pond={pond}
                                 context={context}
