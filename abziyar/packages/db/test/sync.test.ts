@@ -148,20 +148,18 @@ describe('who writes what', () => {
     ).rejects.toSatisfy((e) => pgErrorCode(e) === '42501');
   });
 
-  it('only the owner starts a cycle', async () => {
-    await expect(
-      withUser(db, hamid, async (tx) =>
+  it('the owner and the farm expert start a cycle (ک۹-۱); someone outside the farm cannot', async () => {
+    const cycle = async (userId: string) => {
+      const [p] = await withUser(db, maryam, (tx) => tx.insert(ponds).values({ farmId: farmS, label: 'c' + userId.slice(-4) }).returning({ id: ponds.id }));
+      const pondId = p!.id;
+      return withUser(db, userId, async (tx) =>
         tx.insert(pondCycles).values({
-          id: await uuid(),
-          farmId: farmS,
-          pondId: pondS,
-          seq: await nextSyncSeq(tx, farmS),
-          occurredAt: at,
-          stockedOn: '2026-05-01',
-          stockedCount: 1000,
+          id: await uuid(), farmId: farmS, pondId, seq: await nextSyncSeq(tx, farmS), occurredAt: at, stockedOn: '2026-05-01', stockedCount: 1000,
         }),
-      ),
-    ).rejects.toSatisfy((e) => pgErrorCode(e) === '42501');
+      );
+    };
+    await expect(cycle(hamid)).resolves.toBeDefined();
+    await expect(cycle(nima)).rejects.toSatisfy((e) => pgErrorCode(e) === '42501');
   });
 
   it('the expert cannot edit their own record', async () => {
@@ -195,7 +193,8 @@ describe('who writes what', () => {
   it('the app role may change only values and sync bookkeeping, never ids, pond, cycle, day or author', async () => {
     const sync = ['deleted_at', 'seq', 'updated_at', 'version'];
     const expected: Record<string, string[]> = {
-      pond_cycles: ['closed_on', 'stocked_count', 'stocked_on', 'target_harvest_g', ...sync],
+      // ک۹-۲: hatchery, batch and starting weight are corrected after the cycle starts.
+      pond_cycles: ['batch', 'closed_on', 'hatchery', 'initial_weight_mg', 'stocked_count', 'stocked_on', 'target_harvest_g', ...sync],
       water_readings: ['oxygen_mg_l', 'temp_c', ...sync],
       feedings: ['feed_kg', ...sync],
       mortalities: ['count', ...sync],

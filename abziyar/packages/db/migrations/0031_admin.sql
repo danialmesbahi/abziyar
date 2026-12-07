@@ -22,6 +22,7 @@ CREATE INDEX "team_log_farm_idx" ON "team_log" USING btree ("farm_id");--> state
 -- each checking is_platform_staff first. They return what support needs (counts, devices, bills, people) and never a
 -- farm's records; looking at those asks a reason and is written to team_log, which the farm's owner can read.
 ALTER TABLE "team_log" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "team_log" FORCE ROW LEVEL SECURITY;
 --> statement-breakpoint
 CREATE POLICY team_log_owner_read ON team_log FOR SELECT TO abziyar_app
   USING (kind = 'look' AND farm_id IN (SELECT app.user_owner_farm_ids()));
