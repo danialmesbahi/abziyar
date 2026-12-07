@@ -20,6 +20,7 @@ import { ThresholdsController } from './me/thresholds.controller';
 import { PondsController } from './me/ponds.controller';
 import { InventoryController } from './me/inventory.controller';
 import { MeController } from './me/me.controller';
+import { AdminController } from './me/admin.controller';
 import { StaffController } from './me/staff.controller';
 import { SyncModule } from './sync/sync.module';
 
@@ -30,7 +31,7 @@ export class AppModule {
       module: AppModule,
       global: true,
       imports: [DbModule, AuthModule, SyncModule],
-      controllers: [HealthController, DayCloseController, MeController, InventoryController, OxygenAlertsController, PondSummaryController, StaffController, ThresholdsController, PondsController, NotesController, NotificationsController, ConsultantsController, HistoryController, AlertHistoryController, SubscriptionController, CycleReportsController, FeedLoansController, ConsultantController, AdvisorController, ConsultAdvisorController],
+      controllers: [HealthController, DayCloseController, MeController, InventoryController, OxygenAlertsController, PondSummaryController, StaffController, ThresholdsController, PondsController, NotesController, NotificationsController, ConsultantsController, HistoryController, AlertHistoryController, SubscriptionController, CycleReportsController, FeedLoansController, ConsultantController, AdvisorController, ConsultAdvisorController, AdminController],
       providers: [{ provide: CONFIG, useValue: config }],
       exports: [CONFIG],
     };

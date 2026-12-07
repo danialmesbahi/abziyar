@@ -2,6 +2,11 @@ import { AzText, CountBadge, faDigits, Glass, type AzIcon, useAz } from '@abziya
 import { useInbox } from './notifications';
 import {
   AddressBookIcon,
+  ArticleIcon,
+  BuildingsIcon,
+  ClockCounterClockwiseIcon,
+  DeviceMobileIcon,
+  UserListIcon,
   ArrowsLeftRightIcon,
   BellIcon,
   BrainIcon,
@@ -45,7 +50,8 @@ export type Destination =
   | 'loans'
   | 'review'
   | 'requests' | 'capacity' | 'earnings' | 'notes'
-  | 'advisor' | 'plan';
+  | 'advisor' | 'plan'
+  | 'customers' | 'users' | 'billing' | 'advisers' | 'payouts' | 'devices' | 'access';
 export const destinationTitle = {
   today: 'امروز',
   advisor: 'مشاور هوشمند',
@@ -72,6 +78,13 @@ export const destinationTitle = {
   capacity: 'پروفایل و ظرفیت',
   earnings: 'دریافتی‌ها',
   notes: 'یادداشت‌های من',
+  customers: 'مشتری‌ها',
+  users: 'کاربران و نقش‌ها',
+  billing: 'استخر فعال و صورتحساب',
+  advisers: 'مشاوران',
+  payouts: 'پرداخت به مشاوران',
+  devices: 'سلامت گوشی‌ها',
+  access: 'سابقه دسترسی',
 };
 // Web only: the hover tint fades in instead of snapping (react-native-web passes these through to CSS).
 const hoverFade = { transitionProperty: 'background-color', transitionDuration: '150ms' } as object;
@@ -85,6 +98,7 @@ export function DesktopNav({
   owner = false,
   keeper = false,
   consultant = false,
+  admin = false,
 }: {
   farm: string;
   person: string;
@@ -96,6 +110,8 @@ export function DesktopNav({
   keeper?: boolean;
   /** The consultant's menu (boards ش۱-۲, ش۱-۷, ش۲-۳, ش۳-۱); `farm` is the farm chosen in «مزرعه‌ها و درخواست‌ها». */
   consultant?: boolean;
+  /** The Abziyar team's panel (boards ت۱ to ت۵); `farm` is «پنل مدیریت آبزیار». */
+  admin?: boolean;
 }) {
   const { c, isNight } = useAz();
   const unread = useInbox().inbox?.unread ?? 0;
@@ -166,7 +182,17 @@ export function DesktopNav({
         </Glass>
       </Pressable>}
       <ScrollView nativeID="expert-desktop-menu" style={{ flex: 1 }} contentContainerStyle={{ gap: 2 }}>
-        {consultant ? (
+        {admin ? (
+          <>
+            {item('مشتری‌ها', BuildingsIcon, 'customers')}
+            {item('کاربران و نقش‌ها', UserListIcon, 'users')}
+            {item('استخر فعال و صورتحساب', ArticleIcon, 'billing')}
+            {item('مشاوران', UsersIcon, 'advisers')}
+            {item('پرداخت به مشاوران', HandCoinsIcon, 'payouts')}
+            {item('سلامت گوشی‌ها', DeviceMobileIcon, 'devices')}
+            {item('سابقه دسترسی', ClockCounterClockwiseIcon, 'access')}
+          </>
+        ) : consultant ? (
           <>
             {item('مزرعه‌ها و درخواست‌ها', TrayIcon, 'requests')}
             {item('پروفایل و ظرفیت', UserCircleIcon, 'capacity')}

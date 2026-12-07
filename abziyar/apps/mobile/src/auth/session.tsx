@@ -23,6 +23,8 @@ export type Me = {
   farms: { id: string; name: string; joinedAt?: string; pondCount?: number; hasStorekeeperRole?: boolean; role: 'owner' | 'farm_expert' | 'storekeeper' }[];
   /** ش۴, ش۱: someone with no farm may be a consultant, or invited to become one. */
   consultant?: 'new' | 'review' | 'fix' | 'verified' | null;
+  /** ت۱ to ت۵: a member of the Abziyar team. */
+  staff?: boolean;
 };
 
 type State = { status: 'loading' } | { status: 'signedOut' } | { status: 'signedIn'; me: Me | null };

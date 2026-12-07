@@ -218,6 +218,13 @@
       "when": 1796649764225,
       "tag": "0030_advisor",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796673297695,
+      "tag": "0031_admin",
+      "breakpoints": true
     }
   ]
 }

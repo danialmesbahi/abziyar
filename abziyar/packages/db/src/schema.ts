@@ -71,6 +71,9 @@ export const users = pgTable('users', {
   /** Abziyar company team (platform admin). */
   isPlatformStaff: boolean('is_platform_staff').notNull().default(false),
   createdAt: createdAt(),
+  /** ت۵-۱ «مسدود کردن»: the team stops this person signing in, with the reason it gave. */
+  blockedAt: timestamp('blocked_at', { withTimezone: true }),
+  blockedReason: text('blocked_reason'),
 });
 
 /**
@@ -193,6 +196,8 @@ export const sessions = pgTable(
   /** What the device last said it still had to send, and when (board م۲-۲ «در صف»). */
   queued: integer('queued'),
   queuedAt: timestamp('queued_at', { withTimezone: true }),
+  /** ت۳-۱: the app version the device last reported with a push. */
+  appVersion: text('app_version'),
   createdAt: createdAt(),
   },
   (t) => [index('sessions_prev_refresh_hash_idx').on(t.prevRefreshHash), index('sessions_user_idx').on(t.userId)],
@@ -968,3 +973,23 @@ export const advisorScenarios = pgTable('advisor_scenarios', {
   createdBy: uuid('created_by').notNull().default(sql`app.current_user_id()`).references(() => users.id),
   createdAt: createdAt(),
 }, (t) => [index('advisor_scenarios_farm_idx').on(t.farmId, t.createdAt)]);
+
+/**
+ * Boards ت۳-۲, ت۳-۳ and ت۵-۱: what the Abziyar team did. «look» rows are each look at a farm's data, with the reason
+ * asked before it; the farm's owner sees them too. Never updated or deleted («غیرقابل حذف»).
+ */
+export const teamLog = pgTable('team_log', {
+  id: uuid('id').primaryKey().default(sql`uuidv7()`),
+  staffId: uuid('staff_id').notNull().references(() => users.id),
+  /** look | consultant | payment | payout | signout | block | customer */
+  kind: text('kind').notNull(),
+  farmId: uuid('farm_id').references(() => farms.id),
+  subjectId: uuid('subject_id').references(() => users.id),
+  what: text('what').notNull(),
+  reason: text('reason'),
+  createdAt: createdAt(),
+}, (t) => [
+  index('team_log_farm_idx').on(t.farmId),
+  check('team_log_kind_ck', sql`${t.kind} IN ('look', 'consultant', 'payment', 'payout', 'signout', 'block', 'customer')`),
+  check('team_log_reason_ck', sql`${t.kind} <> 'look' OR length(trim(${t.reason})) >= 3`),
+]);

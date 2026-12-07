@@ -50,6 +50,43 @@ export type Bill = {
   payment: { tracking: string; paidOn: string; submittedAt: string; confirmedAt: string | null } | null; ponds: BillPond[];
 };
 
+
+type Payment = { tracking: string; paidOn: string; submittedAt: string; confirmedAt: string | null };
+/** Every month's bill since the farm joined, newest first (ع۳-۱; the team's ت۲-۱ reads the same). */
+export function computeBills(joined: string, today: string, cycles: Cycle[], payments: Map<string, Payment>): Bill[] {
+  const bills: Bill[] = [];
+  for (let m = monthOf(joined); m.from <= today; m = monthOf(iso(Date.parse(m.to) + DAY))) {
+    const current = m.to >= today;
+    const last = current ? today : m.to;
+    const ponds = new Map<string, BillPond>();
+    for (const c of cycles) {
+      const from = c.from > m.from ? c.from : m.from;
+      const to = c.to && c.to < last ? c.to : last;
+      if (from > to) continue;
+      const had = ponds.get(c.pondId);
+      const start = c.from > m.from ? c.from : null;
+      const end = c.to && c.to < m.to ? c.to : null;
+      ponds.set(c.pondId, {
+        pondId: c.pondId, label: c.label, days: span(from, to) + (had?.days ?? 0),
+        from: had ? (had.from && start ? (had.from < start ? had.from : start) : null) : start,
+        to: had ? (had.to && end ? (had.to > end ? had.to : end) : null) : end,
+      });
+    }
+    const list = [...ponds.values()].sort((a, b) => a.label.localeCompare(b.label, 'fa', { numeric: true }));
+    if (!list.length && !current) continue;
+    const next = iso(Date.parse(m.to) + DAY);
+    const dueOn = iso(Date.parse(next) + 9 * DAY);
+    const payment = payments.get(m.key) ?? null;
+    bills.push({
+      month: m.key, from: m.from, to: m.to, current, active: list.length, pondDays: list.reduce((s, p) => s + p.days, 0),
+      amount: list.length * POND_MONTH_PRICE, issuedOn: next, dueOn,
+      status: current ? 'current' : payment?.confirmedAt ? 'paid' : payment ? 'waiting' : today > dueOn ? 'overdue' : 'due',
+      payment, ponds: list,
+    });
+  }
+  return bills.reverse();
+}
+
 const pay = z.object({ tracking: z.string().trim().min(3).max(40), paidOn: z.iso.date() });
 
 /**
@@ -84,37 +121,8 @@ export class SubscriptionController {
       ).rows.map((r) => [r.month, r]),
     );
     const today = farm.today;
-    const bills: Bill[] = [];
-    for (let m = monthOf(farm.joined); m.from <= today; m = monthOf(iso(Date.parse(m.to) + DAY))) {
-      const current = m.to >= today;
-      const last = current ? today : m.to;
-      const ponds = new Map<string, BillPond>();
-      for (const c of cycles) {
-        const from = c.from > m.from ? c.from : m.from;
-        const to = c.to && c.to < last ? c.to : last;
-        if (from > to) continue;
-        const had = ponds.get(c.pondId);
-        const start = c.from > m.from ? c.from : null;
-        const end = c.to && c.to < m.to ? c.to : null;
-        ponds.set(c.pondId, {
-          pondId: c.pondId, label: c.label, days: span(from, to) + (had?.days ?? 0),
-          from: had ? (had.from && start ? (had.from < start ? had.from : start) : null) : start,
-          to: had ? (had.to && end ? (had.to > end ? had.to : end) : null) : end,
-        });
-      }
-      const list = [...ponds.values()].sort((a, b) => a.label.localeCompare(b.label, 'fa', { numeric: true }));
-      if (!list.length && !current) continue;
-      const next = iso(Date.parse(m.to) + DAY);
-      const dueOn = iso(Date.parse(next) + 9 * DAY);
-      const payment = payments.get(m.key) ?? null;
-      bills.push({
-        month: m.key, from: m.from, to: m.to, current, active: list.length, pondDays: list.reduce((s, p) => s + p.days, 0),
-        amount: list.length * POND_MONTH_PRICE, issuedOn: next, dueOn,
-        status: current ? 'current' : payment?.confirmedAt ? 'paid' : payment ? 'waiting' : today > dueOn ? 'overdue' : 'due',
-        payment, ponds: list,
-      });
-    }
-    return { price: POND_MONTH_PRICE, account: ABZIYAR_ACCOUNT, today, bills: bills.reverse() };
+    const bills = computeBills(farm.joined, today, cycles, payments);
+    return { price: POND_MONTH_PRICE, account: ABZIYAR_ACCOUNT, today, bills };
   }
 
   @Get()

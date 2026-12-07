@@ -9,6 +9,7 @@ const user = '019bdab0-0000-7000-8000-000000000003';
 const ids = (n) => '019bdab0-0000-7000-8000-' + String(n).padStart(12, '0');
 const { consultantFixture, seedConsultant } = require('./consultant-fixture.cjs');
 const { advisorFixture } = require('./advisor-fixture.cjs');
+const { adminFixture, seedAdmin } = require('./admin-fixture.cjs');
 const json = (res, status, value) => {
   res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
   res.end(JSON.stringify(value));
@@ -51,7 +52,13 @@ async function fixture(req, res, url, inventory) {
     inventory.keeper = /3$/.test(String(body.mobile ?? ''));
     const ending = String(body.mobile ?? '').slice(-1);
     inventory.consultant = { 4: 'new', 5: 'verified', 6: 'fix' }[ending] ? seedConsultant({ 4: 'new', 5: 'verified', 6: 'fix' }[ending]) : null;
+    // A number ending in 7 signs in as the Abziyar team (boards ت۱ to ت۵).
+    inventory.admin = ending === '7' ? seedAdmin() : null;
     return json(res, 200, { challengeId: 'preview', resendIn: 45 });
+  }
+  if (inventory.admin && !url.startsWith('/auth/')) {
+    const r = adminFixture(res, url, body, inventory, json);
+    if (r !== undefined) return r;
   }
   if (inventory.consultant && !url.startsWith('/auth/')) {
     const r = consultantFixture(res, url, body, inventory, json);

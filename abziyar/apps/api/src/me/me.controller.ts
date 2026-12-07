@@ -422,7 +422,7 @@ export class MeController {
   get(@Auth() auth: AccessClaims) {
     return withUser(this.db, auth.userId, async (tx) => {
       const [user] = await tx
-        .select({ id: users.id, mobile: users.mobile, fullName: users.fullName })
+        .select({ id: users.id, mobile: users.mobile, fullName: users.fullName, staff: users.isPlatformStaff })
         .from(users)
         .where(eq(users.id, auth.userId));
       const farmRows = await tx
@@ -443,7 +443,10 @@ export class MeController {
         .orderBy(farms.name);
       // ش۴, ش۱: someone with no farm of their own may be a consultant, or invited to become one.
       const consultant = (await tx.execute<{ state: string | null }>(sql`select app.consultant_state() as state`)).rows[0]?.state ?? null;
-      return { user, farms: farmRows, consultant };
+      // ت۱ to ت۵: the Abziyar team opens its panel.
+      const staff = user?.staff;
+      const me = user && { id: user.id, mobile: user.mobile, fullName: user.fullName };
+      return { user: me, farms: farmRows, consultant, ...(staff ? { staff: true } : {}) };
     });
   }
 

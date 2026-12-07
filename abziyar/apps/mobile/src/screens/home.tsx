@@ -1,5 +1,6 @@
 import { SignOutButton } from '@/components/sign-out-button';
 import { Storekeeper } from '@/inventory/storekeeper';
+import { Admin } from '@/admin/admin';
 import { Consultant } from '@/consultant/consultant';
 import { initialView, useWorkspaceNavigation } from '@/morning/use-workspace-navigation';
 import { OwnerHome } from '@/morning/owner-home';
@@ -41,6 +42,8 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
         onBack={me.farms.length > 1 ? () => choose(null) : undefined}
       />
     );
+  // ت۱ to ت۵: the Abziyar team, who belongs to no farm.
+  if (me && me.staff && !me.farms.length) return <Admin me={me} signOut={signOut} />;
   // ش۱ to ش۴: a consultant has no farm of their own.
   if (me && !me.farms.length && me.consultant) return <Consultant me={me} signOut={signOut} />;
   if (!farm && me && me.farms.length > 1)

@@ -46,7 +46,7 @@ const reasons: Record<string, string> = {
   cycle_open: 'این استخر دوره باز دارد',
 };
 const reasonOf = (r: OpResult) => (r.status === 'rejected' ? reasons[r.reason] ?? 'سرور این ثبت را نپذیرفت' : 'سرور این ثبت را نپذیرفت');
-const entityName: Partial<Record<Entity, string>> = {
+export const entityName: Partial<Record<Entity, string>> = {
   mortalities: 'تلفات',
   water_exchanges: 'تعویض آب',
   pond_notes: 'یادداشت',

@@ -95,7 +95,7 @@ export class SyncService {
       return { protocol: PROTOCOL_VERSION, epoch, results };
     });
     if (sessionId && req.queued != null)
-      await this.db.update(sessions).set({ queued: req.queued, queuedAt: new Date() })
+      await this.db.update(sessions).set({ queued: req.queued, queuedAt: new Date(), ...(req.appVersion ? { appVersion: req.appVersion } : {}) })
         .where(and(eq(sessions.id, sessionId), eq(sessions.userId, userId)));
     return response;
   }
