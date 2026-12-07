@@ -474,11 +474,13 @@ export const feedStockEntries = pgTable('feed_stock_entries', {
   receivedKg: numeric('received_kg', { mode: 'number' }),
   countedKg: numeric('counted_kg', { mode: 'number' }),
   reason: text('reason'),
+  /** Board ب۳: the stock that left or came back with a loan or transfer between farms. */
+  loanId: uuid('loan_id').references((): AnyPgColumn => feedLoans.id),
   createdAt: createdAt(),
 }, t => [
   foreignKey({ columns: [t.farmId, t.itemId], foreignColumns: [feedItems.farmId, feedItems.id] }),
   index('feed_stock_farm_item_idx').on(t.farmId, t.itemId),
-  check('feed_stock_kind_ck', sql`(${t.countedKg} is null and ${t.receivedKg} is not null and ${t.receivedKg} > 0 and ${t.deltaKg} = ${t.receivedKg}) or (${t.receivedKg} is null and ${t.countedKg} is not null and ${t.countedKg} >= 0 and ${t.reason} is not null and length(trim(${t.reason})) > 0)`),
+  check('feed_stock_kind_ck', sql`(${t.loanId} is null and ${t.countedKg} is null and ${t.receivedKg} is not null and ${t.receivedKg} > 0 and ${t.deltaKg} = ${t.receivedKg}) or (${t.loanId} is null and ${t.receivedKg} is null and ${t.countedKg} is not null and ${t.countedKg} >= 0 and ${t.reason} is not null and length(trim(${t.reason})) > 0) or (${t.loanId} is not null and ${t.receivedKg} is null and ${t.countedKg} is null and ${t.deltaKg} <> 0)`),
 ]);
 
 export const feedings = pgTable(
@@ -792,4 +794,66 @@ export const subscriptionPayments = pgTable('subscription_payments', {
   primaryKey({ columns: [t.farmId, t.month] }),
   check('subscription_payments_month_ck', sql`${t.month} ~ '^[0-9]{4}-[0-9]{2}$'`),
   check('subscription_payments_tracking_ck', sql`length(trim(${t.tracking})) between 3 and 40`),
+]);
+
+/**
+ * Boards ب۳-۱ to ب۳-۵: feed lent or moved to another farm, or borrowed from a farm outside Abziyar. A farm in Abziyar is
+ * named by its id and confirms arrival in its own store; names are kept as written so each side can read the other's.
+ */
+export const feedLoans = pgTable('feed_loans', {
+  id: uuid('id').primaryKey(),
+  farmId: uuid('farm_id').notNull().references(() => farms.id),
+  kind: text('kind', { enum: ['loan', 'transfer'] }).notNull(),
+  side: text('side', { enum: ['gave', 'took'] }).notNull(),
+  peerFarmId: uuid('peer_farm_id').references(() => farms.id),
+  peerName: text('peer_name').notNull(),
+  peerPhone: text('peer_phone'),
+  farmName: text('farm_name').notNull(),
+  itemId: uuid('item_id').notNull(),
+  itemName: text('item_name').notNull(),
+  bagKg: numeric('bag_kg', { mode: 'number' }).notNull(),
+  kg: numeric('kg', { mode: 'number' }).notNull(),
+  localDate: date('local_date', { mode: 'string' }).notNull(),
+  dueOn: date('due_on', { mode: 'string' }),
+  createdBy: uuid('created_by').notNull().default(sql`app.current_user_id()`).references(() => users.id),
+  createdByName: text('created_by_name'),
+  createdAt: createdAt(),
+  arrivedAt: timestamp('arrived_at', { withTimezone: true }),
+  arrivedKg: numeric('arrived_kg', { mode: 'number' }),
+  arrivedByName: text('arrived_by_name'),
+  arrivedReason: text('arrived_reason'),
+  arrivedItemId: uuid('arrived_item_id'),
+}, (t) => [
+  foreignKey({ columns: [t.farmId, t.itemId], foreignColumns: [feedItems.farmId, feedItems.id] }),
+  index('feed_loans_peer_idx').on(t.peerFarmId),
+  check('feed_loans_kg_ck', sql`${t.kg} > 0 and (${t.arrivedKg} is null or ${t.arrivedKg} >= 0)`),
+  check('feed_loans_peer_ck', sql`${t.peerFarmId} is null or (${t.side} = 'gave' and ${t.peerFarmId} <> ${t.farmId})`),
+  check('feed_loans_due_ck', sql`${t.kind} = 'loan' or ${t.dueOn} is null`),
+  check('feed_loans_name_ck', sql`length(trim(${t.peerName})) between 1 and 100`),
+]);
+
+/** Boards ب۳-۳ and ب۳-۵: a loan comes back in one or more parts. */
+export const feedLoanReturns = pgTable('feed_loan_returns', {
+  id: uuid('id').primaryKey(),
+  loanId: uuid('loan_id').notNull().references(() => feedLoans.id),
+  kg: numeric('kg', { mode: 'number' }).notNull(),
+  localDate: date('local_date', { mode: 'string' }).notNull(),
+  createdBy: uuid('created_by').notNull().default(sql`app.current_user_id()`).references(() => users.id),
+  createdByName: text('created_by_name'),
+  createdAt: createdAt(),
+}, (t) => [index('feed_loan_returns_loan_idx').on(t.loanId), check('feed_loan_returns_kg_ck', sql`${t.kg} > 0`)]);
+
+/** Boards ب۱-۲ and ب۱-۳: the optional waybill of a delivery, a photo or a PDF. The delivery never waits for it. */
+export const feedStockPhotos = pgTable('feed_stock_photos', {
+  id: uuid('id').primaryKey(),
+  farmId: uuid('farm_id').notNull(),
+  entryId: uuid('entry_id').notNull().references(() => feedStockEntries.id),
+  createdBy: uuid('created_by').notNull().default(sql`app.current_user_id()`).references(() => users.id),
+  mime: text('mime').notNull(),
+  bytes: bytea('bytes').notNull(),
+  createdAt: createdAt(),
+}, t => [
+  index('feed_stock_photos_entry_idx').on(t.entryId),
+  check('feed_stock_photos_mime_ck', sql`${t.mime} in ('image/jpeg','image/png','image/webp','image/heic','application/pdf')`),
+  check('feed_stock_photos_size_ck', sql`octet_length(${t.bytes}) <= 6000000`),
 ]);

@@ -5,19 +5,22 @@ import {
   Controller,
   ForbiddenException,
   Get,
+  HttpCode,
   Inject,
   Param,
   ParseUUIDPipe,
   Post,
+  Put,
   UseGuards,
 } from '@nestjs/common';
-import { type Db, type Tx, farms, feedItems, feedStockEntries, memberships, withUser } from '@abziyar/db';
+import { type Db, type Tx, pgErrorCode, farms, feedItems, feedStockEntries, memberships, withUser } from '@abziyar/db';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { Auth, AuthGuard } from '../auth/auth.guard';
 import type { AccessClaims } from '../auth/tokens';
 import { DB } from '../db/db.module';
 
+const WAYBILL_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'application/pdf']);
 const kg = z.number().min(0).max(10_000_000).multipleOf(0.001);
 const stockEntry = z
   .object({
@@ -83,7 +86,7 @@ export class InventoryController {
         const movements = await tx.execute(sql`
         select * from (
           select e.id::text,i.name,e.local_date::text as day,e.created_at as at,e.delta_kg::float8 as kg,
-            case when e.counted_kg is null then 'received' else 'counted' end as kind,e.reason,u.full_name as actor,
+            case when e.loan_id is not null then 'loan' when e.counted_kg is null then 'received' else 'counted' end as kind,e.reason,u.full_name as actor,
             null::int as meal,null::int as ponds
           from feed_stock_entries e join feed_items i on i.id=e.item_id left join users u on u.id=e.actor_id where e.farm_id=${farm}
           union all
@@ -169,6 +172,38 @@ export class InventoryController {
           reason: reason ?? null,
         });
       return { id };
+    });
+  }
+
+  /** ب۱-۲ «عکس بارنامه», ب۱-۳ «بارنامه»: the optional waybill of the caller's own delivery. Sending it again changes nothing. */
+  @Put('entries/:entryId/waybill/:photoId')
+  @HttpCode(204)
+  async waybill(
+    @Auth() auth: AccessClaims,
+    @Param('farmId', ParseUUIDPipe) farm: string,
+    @Param('entryId', ParseUUIDPipe) entryId: string,
+    @Param('photoId', ParseUUIDPipe) photoId: string,
+    @Body() body: { mime?: unknown; data?: unknown },
+  ) {
+    if (typeof body?.mime !== 'string' || !WAYBILL_MIMES.has(body.mime) || typeof body.data !== 'string')
+      throw new BadRequestException({ reason: 'invalid_photo' });
+    const bytes = Buffer.from(body.data, 'base64');
+    if (!bytes.length || bytes.length > 6_000_000) throw new BadRequestException({ reason: 'photo_too_large' });
+    await withUser(this.db, auth.userId, async (tx) => {
+      const entry = (await tx.execute<{ mine: boolean }>(sql`
+        select actor_id = ${auth.userId}::uuid and received_kg is not null as mine from feed_stock_entries
+        where id = ${entryId}::uuid and farm_id = ${farm}::uuid`)).rows[0];
+      // The delivery is still on its way: the phone tries again after it is sent.
+      if (!entry) throw new ConflictException({ reason: 'entry_pending' });
+      if (!entry.mine) throw new ForbiddenException();
+      try {
+        await tx.execute(sql`
+          insert into feed_stock_photos (id, farm_id, entry_id, mime, bytes)
+          values (${photoId}::uuid, ${farm}::uuid, ${entryId}::uuid, ${body.mime}, ${bytes}) on conflict (id) do nothing`);
+      } catch (e) {
+        if (pgErrorCode(e) === '42501') throw new ForbiddenException();
+        throw e;
+      }
     });
   }
 }

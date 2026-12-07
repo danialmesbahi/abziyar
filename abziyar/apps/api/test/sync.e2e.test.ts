@@ -962,3 +962,56 @@ describe('cycle reports (ع۴)', () => {
     await http().get(`${path}/${crypto.randomUUID()}/records`).auth(ownerToken, { type: 'bearer' }).expect(404);
   });
 });
+
+describe('feed loans (ب۳)', () => {
+  it('lends feed to the owner\'s other farm, which confirms arrival and gives it back in parts', async () => {
+    const owner = (await admin.query("select user_id from memberships where farm_id = $1 and role = 'owner'", [farmF])).rows[0].user_id;
+    const farmB = await withUser(db, owner, (tx) => createFarmWithOwner(tx, { accountName: 'ف', farmName: 'مزرعه بندر' }));
+    const keeper = await upsertUserByMobile(db, '+989123330201');
+    await admin.query("insert into memberships(farm_id,user_id,role) values($1,$3,'storekeeper'),($2,$3,'storekeeper')", [farmF, farmB, keeper]);
+    const kToken = await signIn('+989123330201');
+    const as = { type: 'bearer' as const };
+    const inv = (f: string) => http().get('/me/farms/' + f + '/inventory').auth(kToken, as).expect(200);
+    const day = (await inv(farmF)).body.day as string;
+    const item = { id: uuidv7() };
+    await http().post('/me/farms/' + farmF + '/inventory/entries').auth(kToken, as)
+      .send({ id: item.id, localDate: day, item: { name: 'دانه ۳', bagKg: 25 }, kind: 'received', quantity: 2000 }).expect(201);
+    const waybill = '/me/farms/' + farmF + '/inventory/entries/';
+    await http().put(waybill + uuidv7() + '/waybill/' + uuidv7()).auth(kToken, as).send({ mime: 'application/pdf', data: 'JVBERi0=' }).expect(409);
+    await http().put(waybill + item.id + '/waybill/' + uuidv7()).auth(kToken, as).send({ mime: 'text/plain', data: 'aGk=' }).expect(400);
+    await http().put(waybill + item.id + '/waybill/' + uuidv7()).auth(kToken, as).send({ mime: 'application/pdf', data: 'JVBERi0=' }).expect(204);
+    const base = '/me/farms/' + farmF + '/feed-loans';
+    const list = (await http().get(base).auth(kToken, as).expect(200)).body as { peers: { id: string }[] };
+    expect(list.peers.map((p) => p.id)).toEqual([farmB]);
+    await http().get(base).auth(otherToken, as).expect(403);
+    const loan = { id: uuidv7(), kind: 'loan', peer: { farmId: farmB }, itemId: item.id, kg: 1000, localDate: day, dueOn: day };
+    await http().post(base).auth(expertToken, as).send(loan).expect(403);
+    await http().post(base).auth(kToken, as).send({ ...loan, peer: { farmId: farmG } }).expect(400);
+    await http().post(base).auth(kToken, as).send(loan).expect(201);
+    const stock = async (f: string) => ((await inv(f)).body.items as { name: string; balance: number }[]).find((i) => i.name === 'دانه ۳')?.balance;
+    expect(await stock(farmF)).toBe(1000);
+    const there = '/me/farms/' + farmB + '/feed-loans';
+    type L = { id: string; incoming: boolean; status: string; remaining: number; canReturn: boolean };
+    const incoming = ((await http().get(there).auth(kToken, as).expect(200)).body.loans as L[])[0]!;
+    expect(incoming).toMatchObject({ incoming: true, status: 'transit', canReturn: false });
+    expect(await stock(farmB)).toBeUndefined();
+    await http().post(there + '/' + loan.id + '/arrive').auth(kToken, as).send({ kg: 980 }).expect(400);
+    await http().post(there + '/' + loan.id + '/arrive').auth(kToken, as).send({ kg: 980, reason: 'کیسه پاره' }).expect(200);
+    await http().post(there + '/' + loan.id + '/arrive').auth(kToken, as).send({ kg: 980, reason: 'کیسه پاره' }).expect(403);
+    expect(await stock(farmB)).toBe(980);
+    await http().post(base + '/' + loan.id + '/returns').auth(kToken, as).send({ id: uuidv7(), kg: 100, localDate: day }).expect(403);
+    const back = { id: uuidv7(), kg: 300, localDate: day };
+    await http().post(there + '/' + loan.id + '/returns').auth(kToken, as).send({ ...back, kg: 2000 }).expect(400);
+    const after = (await http().post(there + '/' + loan.id + '/returns').auth(kToken, as).send(back).expect(200)).body.loans as L[];
+    expect(after[0]).toMatchObject({ remaining: 680, status: 'open' });
+    await http().post(there + '/' + loan.id + '/returns').auth(kToken, as).send(back).expect(200);
+    expect(await stock(farmB)).toBe(680);
+    expect(await stock(farmF)).toBe(1300);
+    const moved = (await inv(farmF)).body.movements as { kind: string; reason: string }[];
+    expect(moved.filter((m) => m.kind === 'loan').map((m) => m.reason)).toEqual(expect.arrayContaining(['قرض به مزرعه بندر', 'برگشت قرض از مزرعه بندر']));
+    const outside = { id: uuidv7(), kind: 'loan', side: 'took', peer: { name: 'مزرعه همسایه', phone: '09120000000' }, itemId: item.id, kg: 500, localDate: day };
+    const mine = (await http().post(base).auth(kToken, as).send(outside).expect(201)).body.loans as L[];
+    expect(mine.find((l) => l.id === outside.id)).toMatchObject({ canReturn: true, status: 'open' });
+    expect(await stock(farmF)).toBe(1800);
+  });
+});

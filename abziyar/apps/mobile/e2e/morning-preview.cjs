@@ -45,7 +45,13 @@ async function fixture(req, res, url, inventory) {
   if (url === '/auth/otp/request') {
     // A number ending in 2 signs in as the farm owner of the first sample farm, to see what the expert sent.
     inventory.owner = /2$/.test(String(body.mobile ?? ''));
+    // A number ending in 3 signs in as the store keeper of «مزرعه نمونه» and «مزرعه بندر» (boards ب۱ to ب۳).
+    inventory.keeper = /3$/.test(String(body.mobile ?? ''));
     return json(res, 200, { challengeId: 'preview', resendIn: 45 });
+  }
+  if (inventory.keeper) {
+    const r = keeperFixture(res, url, body, req, inventory, dayAt);
+    if (r !== undefined) return r;
   }
   if (url === '/auth/otp/verify')
     return body.code === '24680' ? json(res, 200, tokens) : json(res, 400, { code: 'otp_wrong' });
@@ -466,11 +472,18 @@ async function fixture(req, res, url, inventory) {
   if (url === inventoryPath + '/entries') {
     if (inventory.entries.has(body.id)) return json(res, 200, { id: body.id });
     const item = inventory.items.find(i => i.id === body.item.id || i.name === body.item.name);
+    if (body.kind === 'counted') {
+      if (!item || item.balance !== body.expectedBalance) return json(res, 409, {});
+      const delta = body.quantity - item.balance;
+      item.balance = body.quantity;
+      inventory.entries.set(body.id, { id: body.id, day: body.localDate, kind: 'counted', at: new Date().toISOString(), name: item.name, kg: delta, reason: body.reason, actor: inventory.keeper ? 'مریم احمدی' : 'علی رضایی' });
+      return json(res, 201, { id: body.id });
+    }
     if (body.kind !== 'received' || !body.quantity) return json(res, 400, {});
     const target = item ?? { id: body.id, name: body.item.name, bagKg: body.item.bagKg, dailyUse: 0, balance: 0 };
     if (!item) inventory.items.push(target);
     target.balance += body.quantity;
-    inventory.entries.set(body.id, { id: body.id, day: body.localDate, kind: 'received', at:new Date().toISOString(), name: target.name, kg: body.quantity, actor: 'علی رضایی' });
+    inventory.entries.set(body.id, { id: body.id, day: body.localDate, kind: 'received', at:new Date().toISOString(), name: target.name, kg: body.quantity, actor: inventory.keeper ? 'مریم احمدی' : 'علی رضایی' });
     return json(res, 201, { id: body.id });
   }
   if (url === inventoryPath) return json(res, 200, {
@@ -686,6 +699,77 @@ function extraPond(inventory, n, cycle) {
       weightKg: sum(moves, 'weightKg'), avgWeightG: moves[0].avgWeightG, sourceStockedOn: day(35), sourceHatchery: 'تکثیر نمونه، بوشهر', sourceCount: 800000,
       feedTotalKg: 520, share: sum(moves, 'count') / sum(all, 'count') } : null };
 }
+const bandar = ids(300);
+/** Boards ب۱ to ب۳: the store keeper's two farms, their loans and the waybills. */
+function keeperFixture(res, url, body, req, inventory, dayAt) {
+  const D = 86_400_000, now = Date.now(), day = dayAt(now), back = (n) => dayAt(now - n * D);
+  if (url === '/me') return json(res, 200, {
+    user: { id: user, mobile: '+989120000003', fullName: 'مریم احمدی' },
+    farms: [{ id: farm, name: 'مزرعه نمونه', pondCount: 8, role: 'storekeeper' }, { id: bandar, name: 'مزرعه بندر', pondCount: 4, role: 'storekeeper' }],
+  });
+  inventory.bandar ??= [
+    { id: ids(310), name: 'خوراک پرورش، دانه ۲', bagKg: 25, balance: 620, dailyUse: 155 },
+    { id: ids(311), name: 'خوراک پرورش، دانه ۳', bagKg: 25, balance: 380, dailyUse: 95 },
+  ];
+  const L = (o) => ({ peerPhone: null, arrived: null, returns: [], dueOn: null, by: 'مریم احمدی', ...o });
+  inventory.loans ??= [
+    L({ id: ids(320), from: farm, to: bandar, toName: 'مزرعه بندر', kind: 'loan', side: 'gave', item: 'خوراک پرورش، دانه ۳', kg: 1000, day, at: new Date(now - 10 * 60e3).toISOString(), dueOn: dayAt(now + 14 * D) }),
+    L({ id: ids(321), from: farm, to: null, toName: 'مزرعه همسایه، آقای باقری', peerPhone: '09171234567', kind: 'loan', side: 'took', item: 'خوراک پرورش، دانه ۲', kg: 500, day: back(9), at: new Date(now - 9 * D).toISOString(), dueOn: dayAt(now + 4 * D), returns: [{ id: ids(330), day: back(3), kg: 200, by: 'مریم احمدی' }] }),
+    L({ id: ids(322), from: farm, to: bandar, toName: 'مزرعه بندر', kind: 'transfer', side: 'gave', item: 'خوراک آغازین', kg: 250, day: back(25), at: new Date(now - 25 * D).toISOString(), arrived: { at: new Date(now - 25 * D + 3 * 3600e3).toISOString(), kg: 250, by: 'رضا موسوی', reason: null } }),
+    L({ id: ids(323), from: farm, to: bandar, toName: 'مزرعه بندر', kind: 'loan', side: 'gave', item: 'خوراک پرورش، دانه ۲', kg: 400, day: back(35), at: new Date(now - 35 * D).toISOString(), dueOn: back(21), arrived: { at: new Date(now - 35 * D).toISOString(), kg: 400, by: 'رضا موسوی', reason: null }, returns: [{ id: ids(331), day: back(22), kg: 400, by: 'رضا موسوی' }] }),
+  ];
+  const names = { [farm]: 'مزرعه نمونه', [bandar]: 'مزرعه بندر' };
+  const stock = (f) => (f === farm ? inventory.items : inventory.bandar);
+  const view = (l, f) => {
+    const mine = l.from === f, transit = !!l.to && !l.arrived;
+    const returned = l.returns.reduce((s, r) => s + r.kg, 0);
+    const remaining = l.kind === 'loan' ? Math.max(0, (l.arrived?.kg ?? l.kg) - returned) : null;
+    return { id: l.id, kind: l.kind, side: mine ? l.side : 'took', incoming: !mine && transit,
+      peer: mine ? { farmId: l.to, name: l.toName, phone: l.peerPhone, inAbziyar: !!l.to } : { farmId: l.from, name: names[l.from], phone: null, inAbziyar: true },
+      item: l.item, bagKg: 25, kg: l.kg, day: l.day, at: l.at, dueOn: l.dueOn, by: l.by, arrived: l.arrived, returned, remaining, returns: l.returns,
+      status: transit ? 'transit' : l.kind === 'loan' && remaining > 0 ? 'open' : l.kind === 'transfer' ? 'arrived' : 'closed',
+      canReturn: l.kind === 'loan' && remaining > 0 && !transit && (l.to ? !mine : true) };
+  };
+  const state = (f) => ({ day, keeper: true, peers: [{ id: f === farm ? bandar : farm, name: names[f === farm ? bandar : farm] }],
+    loans: inventory.loans.filter((l) => l.from === f || l.to === f).sort((a, b) => (a.at < b.at ? 1 : -1)).map((l) => view(l, f)) });
+  const move = (f, name, kg, reason) => {
+    let it = stock(f).find((i) => i.name === name);
+    if (!it) stock(f).push((it = { id: ids(340 + stock(f).length), name, bagKg: 25, balance: 0, dailyUse: 0 }));
+    it.balance += kg;
+    (inventory.loanMoves ??= []).push({ id: 'loan:' + Math.random(), farm: f, day, kind: 'loan', at: new Date().toISOString(), name, kg, reason, actor: 'مریم احمدی' });
+  };
+  const route = /^\/me\/farms\/([^/]+)\/feed-loans(?:\/([^/]+)\/(arrive|returns))?$/.exec(url);
+  if (route) {
+    const f = route[1];
+    if (req.method === 'GET') return json(res, 200, state(f));
+    if (!route[2]) {
+      const item = stock(f).find((i) => i.id === body.itemId);
+      if (!item) return json(res, 400, {});
+      const to = body.peer.farmId ?? null;
+      inventory.loans.push(L({ id: body.id, from: f, to, toName: to ? names[to] : body.peer.name, peerPhone: body.peer.phone ?? null, kind: body.kind, side: body.side ?? 'gave', item: item.name, kg: body.kg, day: body.localDate, at: new Date().toISOString(), dueOn: body.dueOn ?? null }));
+      move(f, item.name, body.side === 'took' ? body.kg : -body.kg, (body.side === 'took' ? 'قرض از ' : body.kind === 'loan' ? 'قرض به ' : 'انتقال به ') + (to ? names[to] : body.peer.name));
+      return json(res, 201, state(f));
+    }
+    const l = inventory.loans.find((x) => x.id === route[2]);
+    if (!l) return json(res, 404, {});
+    if (route[3] === 'arrive') {
+      l.arrived = { at: new Date().toISOString(), kg: body.kg, by: 'مریم احمدی', reason: body.reason ?? null };
+      move(f, l.item, body.kg, (l.kind === 'loan' ? 'قرض از ' : 'انتقال از ') + names[l.from]);
+    } else {
+      l.returns.push({ id: body.id, day: body.localDate, kg: body.kg, by: 'مریم احمدی' });
+      if (l.to) { move(l.to, l.item, -body.kg, 'برگشت قرض به ' + names[l.from]); move(l.from, l.item, body.kg, 'برگشت قرض از ' + l.toName); }
+      else move(f, l.item, l.side === 'gave' ? body.kg : -body.kg, (l.side === 'gave' ? 'برگشت قرض از ' : 'برگشت قرض به ') + l.toName);
+    }
+    return json(res, 200, state(f));
+  }
+  if (/\/inventory\/entries\/[^/]+\/waybill\/[^/]+$/.test(url)) { res.writeHead(204); return res.end(); }
+  if (url === '/me/farms/' + bandar + '/inventory' && req.method === 'GET')
+    return json(res, 200, { asOf: new Date().toISOString(), day, items: inventory.bandar, movements: (inventory.loanMoves ?? []).filter((m) => m.farm === bandar).reverse() });
+  if (url === '/me/farms/' + farm + '/inventory' && req.method === 'GET')
+    return json(res, 200, { asOf: new Date().toISOString(), day, items: inventory.items, movements: [...Array.from(inventory.entries.values()), ...(inventory.loanMoves ?? []).filter((m) => m.farm === farm)].sort((a, b) => (a.at < b.at ? 1 : -1)) });
+  return undefined;
+}
+
 function preview(dist, port) {
   const root = path.resolve(dist);
   const inventory = {

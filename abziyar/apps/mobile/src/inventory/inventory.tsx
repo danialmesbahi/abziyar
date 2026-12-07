@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PlusIcon } from 'phosphor-react-native';
+import { IncomingCard, LoanForm, SelectBox, Window, useLoans } from './feed-loans';
+import { queueWaybill, sendWaybills, WaybillInput, type Waybill } from './waybill';
 import { AppState, Platform, View } from 'react-native';
 import {
   AzText,
@@ -11,6 +13,7 @@ import {
   Chip,
   Facts,
   InlineWarning,
+  InsideSurface,
   latinDigits,
   MotionModal,
   StatTile,
@@ -22,6 +25,7 @@ import {
   SegmentedControl,
   Sheet,
   StatusPill,
+  SyncBar,
   TextField,
 } from '@abziyar/ui';
 import { useSession, type Me } from '@/auth/session';
@@ -36,7 +40,7 @@ type Movement = {
   name: string;
   actor: string | null;
   kg: number;
-  kind: 'received' | 'counted' | 'consumed';
+  kind: 'received' | 'counted' | 'consumed' | 'loan';
   day: string;
   at?: string;
   reason?: string;
@@ -55,7 +59,7 @@ type Entry = {
   expectedBalance?: number;
 };
 type Mode = Entry['kind'];
-const movementName = { received: 'ورود خوراک', counted: 'اصلاح موجودی', consumed: 'مصرف وعده' };
+const movementName = { received: 'ورود خوراک', counted: 'اصلاح موجودی', consumed: 'مصرف وعده', loan: 'قرض و انتقال' };
 const weight = (n: number) => (n < 0 ? 'منفی ' : '') + formatNumber(Math.abs(n));
 /** A typed amount as the board shows it while typing: Persian digits with «٬» thousands («۱٬۲۰۰»). */
 const grouped = (typed: string) => {
@@ -65,7 +69,7 @@ const grouped = (typed: string) => {
 /** Days of feed left at or under which the desktop table marks a feed «کم» (board ب۱-۳: ۶ days is low, ۱۱ is not). */
 const LOW_DAYS = 7;
 const coverage = (item: Item) =>
-  item.dailyUse > 0 ? Math.max(0, Math.floor(item.balance / item.dailyUse)) : null;
+  item.dailyUse > 0 ? Math.max(0, Math.round(item.balance / item.dailyUse)) : null;
 const asDate = (date: string) =>
   new Intl.DateTimeFormat('fa-IR', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(date));
 const clock = (at: string, timeZone?: string) =>
@@ -97,7 +101,11 @@ export function useWarmInventory(user: string, farmId: string) {
   }, [authed, user, farmId]);
 }
 
-export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; user: string; wide: boolean }) {
+/**
+ * The stock page. A store keeper (`keeper`, boards ب۱-۱, ب۱-۳ and ب۳-۲) sees «ورود خوراک» first, feed on its way from
+ * another farm, and the count and loan actions; the expert's page (پ-۵) lists the recent movements instead.
+ */
+export function Inventory({ farm, user, wide, keeper = false, openLoans }: { farm: Me['farms'][number]; user: string; wide: boolean; keeper?: boolean; openLoans?: () => void }) {
   const { authed } = useSession();
   const endpoint = '/me/farms/' + farm.id + '/inventory';
   const scope = 'inventory:' + user + ':' + farm.id;
@@ -113,6 +121,9 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
   const [working, setWorking] = useState(false);
   const [rejectedEntries, setRejectedEntries] = useState<Entry[]>([]);
   const [amending, setAmending] = useState<Entry | null>(null);
+  const [lending, setLending] = useState(false);
+  const [itemSheet, setItemSheet] = useState<string | null>(null);
+  const loans = useLoans(farm.id, keeper);
   const canCount = farm.role === 'storekeeper' || (farm.role === 'farm_expert' && !!farm.hasStorekeeperRole);
   const writable = farm.role === 'farm_expert' || canCount;
   const mounted = useRef(false);
@@ -142,6 +153,7 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
             rejected = op;
           }
         }
+        await sendWaybills(scope, endpoint, authed);
         const result = await authed<InventoryData>(endpoint);
         await write(scope + ':cache', result);
         for (const op of pending) await write(scope + ':pending:' + op.id, null);
@@ -199,7 +211,7 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
     };
   }, [refresh]);
   const submitLock = useRef(false);
-  async function submit(entry: Entry) {
+  async function submit(entry: Entry, waybill?: Waybill | null) {
     if (submitLock.current) return;
     submitLock.current = true;
     setWorking(true);
@@ -209,6 +221,7 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
       } else {
         await write(scope + ':pending:' + entry.id, entry);
       }
+      if (waybill) await queueWaybill(scope, entry.id, waybill);
       if (amending) {
         await write(scope + ':rejected:' + amending.id, null);
         setAmending(null);
@@ -231,14 +244,45 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
     setError('');
     setMode(next);
   };
+  const sendLoan = useCallback(
+    async (to: string, body: object) => {
+      await loans.send(to, body);
+      void refresh();
+    },
+    [loans, refresh],
+  );
+  const incoming = keeper ? (loans.data?.loans ?? []).filter((l) => l.incoming) : [];
+  const openLoanCount = (loans.data?.loans ?? []).filter((l) => l.kind === 'loan' && !l.incoming && (l.status === 'open' || l.status === 'transit')).length;
+  /** ب۳-۲: the stock an incoming delivery will reach once confirmed. */
+  const afterArrival = (item: Item) => {
+    const kg = incoming.filter((l) => l.item === item.name).reduce((s, l) => s + l.kg, 0);
+    return kg ? item.balance + kg : null;
+  };
   const deskActions = wide && data && (
     <View style={{ flexDirection: 'row', gap: 8 }}>
+      {keeper && canCount && data.items.length > 0 && loans.data && (
+        <Button label="انتقال یا قرض" kind="secondary" size="desk" onPress={() => setLending(true)} />
+      )}
       {canCount && data.items.length > 0 && (
         <Button label="شمارش و اصلاح موجودی" kind="secondary" size="desk" onPress={() => openForm('counted')} />
       )}
       {writable && <Button label="ورود خوراک" size="desk" onPress={() => openForm('received')} />}
     </View>
   );
+  const sync = keeper && data && (
+    <SyncBar
+      state={error && /اتصال/.test(error) ? 'offline' : pendingCount ? 'sending' : 'sent'}
+      text={pendingCount ? faDigits(pendingCount) + ' ثبت در صف ارسال' : 'همه رسید | ' + clock(data.asOf, data.timeZone)}
+    />
+  );
+  const low = (item: Item) => {
+    const days = coverage(item);
+    return item.balance < 0 ? (
+      <StatusPill tone="warn" label="منفی" icon={null} />
+    ) : days != null && days < LOW_DAYS ? (
+      <StatusPill tone="warn" label="کم" icon={null} />
+    ) : null;
+  };
   return (
     <>
       <View style={wide ? { flexDirection: 'row', alignItems: 'flex-start', gap: 16 } : undefined}>
@@ -247,7 +291,7 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
           انبار
         </AzText>
         <AzText variant="subhead" color="text2">
-          {wide
+          {wide || keeper
             ? farm.name + (data ? ' | موجودی تا ' + clock(data.asOf, data.timeZone) : '')
             : data
               ? 'موجودی تا ' + clock(data.asOf, data.timeZone) + ' امروز'
@@ -256,6 +300,7 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
       </View>
       {deskActions}
       </View>
+      {!wide && sync}
       {!!error && (
         <View style={{ gap: 8 }}>
           <InlineWarning>{error}</InlineWarning>
@@ -286,9 +331,17 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
           </ListGroup>
         </>
       )}
-      {!!pendingCount && <AzText color="text2">{faDigits(pendingCount) + ' ثبت در صف ارسال'}</AzText>}
+      {!keeper && !!pendingCount && <AzText color="text2">{faDigits(pendingCount) + ' ثبت در صف ارسال'}</AzText>}
       {data && (
         <>
+          {keeper && writable && !wide && (
+            // ب۱-۱: the store keeper's main task heads the page.
+            <Button label="ورود خوراک" icon={PlusIcon} full size="lg" onPress={() => openForm('received')} />
+          )}
+          {incoming.map((l) => (
+            <IncomingCard key={l.id} loan={l} day={loans.data!.day} send={sendLoan} />
+          ))}
+          {incoming.length > 0 && !wide && <SectionHeader title="موجودی" />}
           {data.items.length && wide ? (
             <DeskTable
               columns={[1.4, 1, 1, 1, 1]}
@@ -297,6 +350,8 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
                 const days = coverage(item);
                 return {
                   key: item.id,
+                  onPress: keeper ? () => setItemSheet(item.id) : undefined,
+                  label: item.name,
                   cells: [
                     item.name,
                     weight(item.balance) + ' کیلو',
@@ -315,19 +370,24 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
             <ListGroup>
               {data.items.map((item) => {
                 const days = coverage(item);
+                const after = keeper ? afterArrival(item) : null;
                 return (
                   <ListRow
                     key={item.id}
                     title={item.name}
-                    value={weight(item.balance) + ' کیلوگرم'}
+                    value={weight(item.balance) + (keeper ? ' کیلو' : ' کیلوگرم')}
                     subtitle={
-                      item.balance < 0
-                        ? 'ورود خوراک ثبت نشده؟'
-                        : days == null
-                          ? undefined
-                          : 'کافی برای حدود ' + faDigits(days) + ' روز'
+                      after != null
+                        ? 'بعد از تأیید: ' + weight(after) + ' کیلو'
+                        : item.balance < 0
+                          ? 'ورود خوراک ثبت نشده؟'
+                          : days == null
+                            ? undefined
+                            : 'کافی برای حدود ' + faDigits(days) + ' روز'
                     }
-                    titleEnd={item.balance < 0 ? <StatusPill tone="warn" label="موجودی منفی" icon={null} /> : undefined}
+                    titleEnd={keeper ? low(item) ?? undefined : item.balance < 0 ? <StatusPill tone="warn" label="موجودی منفی" icon={null} /> : undefined}
+                    onPress={keeper ? () => setItemSheet(item.id) : undefined}
+                    chevron={keeper}
                   />
                 );
               })}
@@ -337,17 +397,24 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
               <AzText color="text2">هنوز خوراکی در انبار ثبت نشده است.</AzText>
             </Card>
           )}
+          {keeper && !wide && openLoanCount > 0 && (
+            <ListGroup>
+              <ListRow title="قرض‌های باز" value={faDigits(openLoanCount)} onPress={openLoans} />
+            </ListGroup>
+          )}
           {canCount && !wide && data.items.length > 0 && (
             <Button
               label="شمارش و اصلاح موجودی"
               kind="secondary"
-              onPress={() => {
-                setError('');
-                setMode('counted');
-              }}
+              full={keeper}
+              size={keeper ? 'lg' : undefined}
+              onPress={() => openForm('counted')}
             />
           )}
-          {data.movements.length > 0 && (
+          {keeper && canCount && !wide && data.items.length > 0 && loans.data && (
+            <Button label="انتقال یا قرض به مزرعه دیگر" kind="secondary" full size="lg" onPress={() => setLending(true)} />
+          )}
+          {!keeper && data.movements.length > 0 && (
             <>
               <SectionHeader title="گردش‌های اخیر" />
               {wide ? (
@@ -370,30 +437,11 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
                   })}
                 />
               ) : (
-              <ListGroup>
-                {data.movements.map((m) => {
-                  const round = m.kind === 'consumed' && m.meal != null;
-                  return (
-                    <ListRow
-                      key={m.id}
-                      title={movementName[m.kind] + (round ? ' ' + faDigits(m.meal!) : '')}
-                      value={round ? (m.kg < 0 ? 'منفی ' : '') + formatNumber(Math.abs(m.kg), { decimals: 1 }) : weight(m.kg)}
-                      subtitle={[
-                        round ? (m.ponds ? faDigits(m.ponds) + ' استخر' : null) : shortName(m.name),
-                        m.actor,
-                        when(m, data),
-                        m.reason,
-                      ]
-                        .filter(Boolean)
-                        .join(' | ')}
-                    />
-                  );
-                })}
-              </ListGroup>
+                <Movements list={data.movements} data={data} />
               )}
             </>
           )}
-          {writable && !wide && (
+          {writable && !wide && !keeper && (
             <>
               {/* Phone: the delivery action sits at the bottom of the page (.btn.out full, frame پ-۵). */}
               <View style={{ flexGrow: 1 }} />
@@ -402,10 +450,7 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
                 kind="secondary"
                 icon={PlusIcon}
                 full
-                onPress={() => {
-                  setError('');
-                  setMode('received');
-                }}
+                onPress={() => openForm('received')}
               />
             </>
           )}
@@ -427,9 +472,57 @@ export function Inventory({ farm, user, wide }: { farm: Me['farms'][number]; use
               wide={wide}
             />
           )}
+          {lending && loans.data && (
+            <LoanForm farmId={farm.id} items={data.items} loans={loans.data} wide={wide} close={() => setLending(false)} send={sendLoan} />
+          )}
+          {itemSheet && (
+            <ItemMovements
+              item={data.items.find((i) => i.id === itemSheet)!}
+              data={data}
+              wide={wide}
+              close={() => setItemSheet(null)}
+            />
+          )}
         </>
       )}
     </>
+  );
+}
+
+function Movements({ list, data }: { list: Movement[]; data: InventoryData }) {
+  return (
+    <ListGroup>
+      {list.map((m) => {
+        const round = m.kind === 'consumed' && m.meal != null;
+        return (
+          <ListRow
+            key={m.id}
+            title={movementName[m.kind] + (round ? ' ' + faDigits(m.meal!) : '')}
+            value={round ? (m.kg < 0 ? 'منفی ' : '') + formatNumber(Math.abs(m.kg), { decimals: 1 }) : weight(m.kg)}
+            subtitle={[round ? (m.ponds ? faDigits(m.ponds) + ' استخر' : null) : shortName(m.name), m.actor, when(m, data), m.reason]
+              .filter(Boolean)
+              .join(' | ')}
+          />
+        );
+      })}
+    </ListGroup>
+  );
+}
+
+/** A feed's recent movements, opened from its row in the store keeper's stock list. */
+function ItemMovements({ item, data, wide, close }: { item: Item; data: InventoryData; wide: boolean; close: () => void }) {
+  const list = data.movements.filter((m) => m.name.split('، ').includes(item.name) || m.name === item.name);
+  const body = list.length ? <Movements list={list} data={data} /> : <AzText color="text2">گردشی در روزهای اخیر نیست.</AzText>;
+  if (wide)
+    return (
+      <Window title={item.name} close={close} actions={<Button size="desk" kind="secondary" label="بستن" onPress={close} />}>
+        {body}
+      </Window>
+    );
+  return (
+    <Sheet visible title={item.name} subtitle={weight(item.balance) + ' کیلو'} onClose={close} cancelLabel="بستن">
+      {body}
+    </Sheet>
   );
 }
 
@@ -457,7 +550,7 @@ function StockForm({
   busy: boolean;
   error: string;
   close: () => void;
-  submit: (entry: Entry) => Promise<void>;
+  submit: (entry: Entry, waybill?: Waybill | null) => Promise<void>;
   wide: boolean;
 }) {
   const { c, shadow } = useAz();
@@ -472,6 +565,7 @@ function StockForm({
   const [day, setDay] = useState(original?.kind === 'received' ? original.localDate : data.day);
   const [picker, setPicker] = useState<'item' | 'day' | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
+  const [waybill, setWaybill] = useState<Waybill | null>(null);
   const last = useRef<{ fingerprint: string; id: string } | null>(null);
   const item = data.items.find((i) => i.id === selected);
   const bags = unit === 'bags';
@@ -508,7 +602,7 @@ function StockForm({
       return;
     }
     if (last.current?.fingerprint !== fingerprint) last.current = { fingerprint, id: newId() };
-    void submit({ ...entry, id: last.current.id });
+    void submit({ ...entry, id: last.current.id }, mode === 'received' ? waybill : null);
   }
   // The last week, newest first: «امروز، ۶ آبان», «دیروز، ۵ آبان», «۴ آبان»…
   const days = Array.from({ length: 7 }, (_, i) => new Date(Date.parse(data.day + 'T12:00:00Z') - i * 86400000).toISOString().slice(0, 10));
@@ -522,7 +616,14 @@ function StockForm({
       : mode === 'received'
         ? 'ثبت ورود' + (typed && total > 0 ? ' ' + weight(total) + ' کیلوگرم' : '')
         : 'ثبت اصلاح' + (typed ? ' به ' + weight(total) + ' کیلو' : '');
-  const rows = (
+  const rows = wide ? (
+    <View style={{ flexDirection: 'row', gap: 12 }}>
+      <View style={{ flex: 1 }}><SelectBox label="خوراک" value={itemName} onPress={() => setPicker(picker === 'item' ? null : 'item')} /></View>
+      {mode === 'received' && (
+        <View style={{ flex: 1 }}><SelectBox label="تاریخ رسیدن" value={dateValid ? dayLabel(day) : 'انتخاب کنید'} onPress={() => setPicker(picker === 'day' ? null : 'day')} /></View>
+      )}
+    </View>
+  ) : (
     <ListGroup>
       <ListRow title="خوراک" value={itemName} onPress={() => setPicker(picker === 'item' ? null : 'item')} />
       {mode === 'received' && (
@@ -612,9 +713,12 @@ function StockForm({
         ]}
       />
     ) : (
+      // ب۲-۱ draws these two as cards on the page, not grey tiles of the sheet.
       <View style={{ flexDirection: 'row', gap: 8 }}>
+        <InsideSurface.Provider value="none">
         <StatTile label="در سیستم" value={weight(item.balance) + ' کیلو'} />
         <StatTile label="اختلاف" value={typed ? weight(diff) + ' کیلو' : '—'} />
+        </InsideSurface.Provider>
       </View>
     )
   );
@@ -631,6 +735,7 @@ function StockForm({
   const warn = confirm === fingerprint && differs && (
     <InlineWarning>شمارش بیش از ۵٪ با موجودی سیستم فرق دارد. درست است؟</InlineWarning>
   );
+  const bill = mode === 'received' && !original && <WaybillInput desk={wide} value={waybill} onChange={setWaybill} />;
   const hint = mode === 'counted' && !reason.trim() && typed ? 'یک دلیل بزنید یا بنویسید.' : null;
   if (wide)
     return (
@@ -648,6 +753,7 @@ function StockForm({
             {amountField}
             {countFacts}
             {reasonBlock}
+            {bill}
             {warn}
           </View>
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', paddingTop: 14, paddingHorizontal: 24, paddingBottom: 20 }}>
@@ -668,6 +774,7 @@ function StockForm({
       {countFacts}
       {amountField}
       {reasonBlock}
+      {bill}
       {warn}
       <View style={{ flexGrow: 1 }} />
       <View style={{ gap: 6, paddingTop: 8 }}>

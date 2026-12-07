@@ -197,6 +197,13 @@
       "when": 1796632395760,
       "tag": "0027_subscription_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796640225065,
+      "tag": "0028_feed_loans",
+      "breakpoints": true
     }
   ]
 }

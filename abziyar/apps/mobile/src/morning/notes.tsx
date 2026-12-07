@@ -22,14 +22,14 @@ import { newId } from './use-round';
 
 /** A photo kept on the device until the server has it (ک۴-۳ note 2). `data` is base64 without the data: prefix. */
 type StoredPhoto = { id: string; noteId: string; opKey: string; mime: string; data: string; at: string; sent?: boolean; failed?: boolean };
-type Picked = { id: string; mime: string; data: string };
+export type Picked = { id: string; mime: string; data: string };
 const MAX_SIDE = 1600;
 
 const photoKey = (user: string, farm: string, noteId: string, id: string) => 'note-photo:' + user + ':' + farm + ':' + noteId + ':' + id;
 const uri = (p: { mime: string; data: string }) => 'data:' + p.mime + ';base64,' + p.data;
 
 /** Web: shrink a chosen file to at most 1600 on its long side, as JPEG. */
-async function fromFile(file: File): Promise<Picked | null> {
+export async function fromFile(file: File): Promise<Picked | null> {
   if (!file.type.startsWith('image/')) return null;
   const url = URL.createObjectURL(file);
   try {
@@ -57,7 +57,7 @@ async function fromFile(file: File): Promise<Picked | null> {
  * The phone's own camera (ک۴-۳ note 2). On the web, the file picker (desktop: «انتخاب فایل», ک۴-۵ note 3), which phones
  * open on the camera. Returns null when the person backs out, 'unavailable' when this build has no camera module.
  */
-async function capture(): Promise<Picked | null | 'unavailable'> {
+export async function capture(): Promise<Picked | null | 'unavailable'> {
   if (Platform.OS === 'web') {
     return new Promise((done) => {
       const input = document.createElement('input');
@@ -96,7 +96,7 @@ async function capture(): Promise<Picked | null | 'unavailable'> {
   return { id: newId(), mime: asset.mimeType ?? 'image/jpeg', data: asset.base64 };
 }
 
-function PhotoTile({ label, caption, image, icon, disabled, onPress }: {
+export function PhotoTile({ label, caption, image, icon, disabled, onPress }: {
   label: string; caption?: string; image?: string; icon?: boolean; disabled?: boolean; onPress: () => void;
 }) {
   const { c } = useAz();

@@ -2,6 +2,7 @@ import { AzText, CountBadge, faDigits, Glass, type AzIcon, useAz } from '@abziya
 import { useInbox } from './notifications';
 import {
   AddressBookIcon,
+  ArrowsLeftRightIcon,
   BellIcon,
   BrainIcon,
   UsersIcon,
@@ -39,6 +40,7 @@ export type Destination =
   | 'history'
   | 'subscription'
   | 'reports'
+  | 'loans'
   | 'review';
 export const destinationTitle = {
   today: 'امروز',
@@ -58,6 +60,7 @@ export const destinationTitle = {
   history: 'وارد کردن سابقه از اکسل',
   subscription: 'اشتراک آبزیار',
   reports: 'گزارش دوره‌ها',
+  loans: 'قرض‌ها و انتقال‌ها',
   review: 'در انتظار بررسی',
 };
 // Web only: the hover tint fades in instead of snapping (react-native-web passes these through to CSS).
@@ -70,6 +73,7 @@ export function DesktopNav({
   open,
   farms,
   owner = false,
+  keeper = false,
 }: {
   farm: string;
   person: string;
@@ -77,6 +81,8 @@ export function DesktopNav({
   open: (d: Destination) => void;
   farms?: () => void;
   owner?: boolean;
+  /** The store keeper's menu (boards ب۱-۳, ب۳-۴): «انبار» and «قرض‌ها و انتقال‌ها». */
+  keeper?: boolean;
 }) {
   const { c, isNight } = useAz();
   const unread = useInbox().inbox?.unread ?? 0;
@@ -147,10 +153,11 @@ export function DesktopNav({
         </Glass>
       </Pressable>
       <ScrollView nativeID="expert-desktop-menu" style={{ flex: 1 }} contentContainerStyle={{ gap: 2 }}>
-        {item('امروز', HouseIcon, 'today')}
+        {!keeper && item('امروز', HouseIcon, 'today')}
         {owner && item('مشاور هوشمند', BrainIcon)}
-        {item('استخرها', WavesIcon, 'ponds')}
+        {!keeper && item('استخرها', WavesIcon, 'ponds')}
         {item('انبار', PackageIcon,'stock')}
+        {keeper && item('قرض‌ها و انتقال‌ها', ArrowsLeftRightIcon, 'loans')}
         {owner && item('هشدارها', BellIcon, 'alerts')}
         <AzText
           variant="caption"
@@ -168,6 +175,8 @@ export function DesktopNav({
             {item('مزرعه و استخرها', TreeStructureIcon, 'settings')}
             {item('اشتراک آبزیار', CreditCardIcon, 'subscription')}
           </>
+        ) : keeper ? (
+          item('راهنما', QuestionIcon, 'guide')
         ) : (
           <>
             {item('ثبت‌های امروز', ListChecksIcon, 'records')}
