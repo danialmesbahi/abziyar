@@ -1,4 +1,4 @@
-import { AzText, CountBadge, faDigits, Glass, type AzIcon, useAz } from '@abziyar/ui';
+import { AzText, clear, CountBadge, faDigits, Glass, PressFeedback, type AzIcon, useAz } from '@abziyar/ui';
 import { useInbox } from './notifications';
 import { ThemeToggle } from '@/components/theme-choice';
 import {
@@ -88,7 +88,6 @@ export const destinationTitle = {
   access: 'سابقه دسترسی',
 };
 // Web only: the hover tint fades in instead of snapping (react-native-web passes these through to CSS).
-const hoverFade = { transitionProperty: 'background-color', transitionDuration: '150ms' } as object;
 
 export function DesktopNav({
   farm,
@@ -120,15 +119,15 @@ export function DesktopNav({
     // م۱۲: the Excel import is a page of «مزرعه و استخرها».
     const on = active === d || (d === 'settings' && active === 'history') || (d === 'ponds' && active === 'reports');
     return (
-      <Pressable
+      <PressFeedback
+        scale={0.97}
         accessibilityRole="button"
         accessibilityLabel={label}
         aria-current={on ? 'page' : undefined}
         disabled={!d}
         accessibilityState={{ selected: on, disabled: !d }}
         onPress={() => d && open(d)}
-        style={({ hovered, pressed }: { hovered?: boolean; pressed?: boolean }) => ({
-          ...hoverFade,
+        style={({ pressed }) => ({
           outlineColor: c.focus,
           height: 40,
           paddingHorizontal: 12,
@@ -136,14 +135,14 @@ export function DesktopNav({
           borderRadius: 12,
           flexDirection: 'row',
           alignItems: 'center',
-          backgroundColor: on ? c.glassTint : d && (hovered || pressed) ? c.fill2 : 'transparent',
+          backgroundColor: on ? c.glassTint : d && pressed ? c.fill2 : clear(c.fill2),
         })}
       >
         <Icon size={20} weight={on ? 'fill' : 'regular'} color={on ? c.accentText : c.text2} />
         <AzText variant="dBody" color={d ? 'text' : 'text3'} weight={on ? 600 : 400}>
           {label}
         </AzText>
-      </Pressable>
+      </PressFeedback>
     );
   }
   return (
@@ -159,7 +158,8 @@ export function DesktopNav({
         <View style={{ flex: 1 }} />
         <ThemeToggle />
       </View>
-      {consultant ? null : <Pressable
+      {consultant ? null : <PressFeedback
+        scale={0.96}
         accessibilityRole={farms ? 'button' : undefined}
         disabled={!farms}
         onPress={farms}
@@ -183,7 +183,7 @@ export function DesktopNav({
           </AzText>
           {farms && <CaretDownIcon size={14} color={c.text2} />}
         </Glass>
-      </Pressable>}
+      </PressFeedback>}
       <ScrollView nativeID="expert-desktop-menu" style={{ flex: 1 }} contentContainerStyle={{ gap: 2 }}>
         {admin ? (
           <>
@@ -256,14 +256,14 @@ export function DesktopNav({
           gap: 8,
         }}
       >
-        <Pressable
+        <PressFeedback
+          scale={0.95}
           accessibilityRole="button"
           accessibilityLabel="حساب کاربری"
           onPress={() => open('account')}
-          style={({ hovered, pressed }: { hovered?: boolean; pressed?: boolean }) => ({
-            ...hoverFade,
+          style={({ pressed }) => ({
             borderRadius: 12,
-            backgroundColor: hovered || pressed ? c.fill2 : 'transparent',
+            backgroundColor: pressed ? c.fill2 : clear(c.fill2),
             height: 44,
             flex: 1,
             flexDirection: 'row',
@@ -276,24 +276,24 @@ export function DesktopNav({
           <AzText variant="dBody" weight={600}>
             {person}
           </AzText>
-        </Pressable>
-        <Pressable
+        </PressFeedback>
+        <PressFeedback
+          scale={0.95}
           accessibilityRole="button"
           accessibilityLabel={unread ? 'اعلان‌ها، ' + faDigits(unread) + ' خوانده‌نشده' : 'اعلان‌ها'}
           onPress={() => open('notifications')}
-          style={({ hovered, pressed }: { hovered?: boolean; pressed?: boolean }) => ({
-            ...hoverFade,
+          style={({ pressed }) => ({
             width: 44,
             height: 44,
             borderRadius: 22,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: hovered || pressed ? c.fill2 : 'transparent',
+            backgroundColor: pressed ? c.fill2 : clear(c.fill2),
           })}
         >
           <BellIcon size={22} color={c.text2} />
           {!!unread && <CountBadge count={unread} style={{ position: 'absolute', top: 4, right: 4 }} />}
-        </Pressable>
+        </PressFeedback>
       </View>
     </Glass>
   );
