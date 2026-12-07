@@ -11,6 +11,7 @@ import {
   ListGroup,
   ListRow,
   MotionModal,
+  Reveal,
   SectionHeader,
   SegmentedControl,
   Sheet,
@@ -111,30 +112,46 @@ export function useLoans(farmId: string, enabled = true) {
   return { data, error, reload, send };
 }
 
-/** The desktop select box (board `.d-field` with a caret): label over a 36 box that opens a list. */
-export function SelectBox({ label, value, onPress }: { label: string; value: string; onPress: () => void }) {
-  const { c } = useAz();
+/**
+ * The desktop select box (board `.d-field` with a caret): label over a 36 box. Its list (`menu`) floats under the box
+ * over the rest of the window, so opening it never changes the window's height.
+ */
+export function SelectBox({ label, value, onPress, menu, flex }: { label: string; value: string; onPress: () => void; menu?: ReactNode; flex?: boolean }) {
+  const { c, shadow } = useAz();
+  const open = !!menu;
   return (
-    <FieldFrame desk label={label}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label + '، ' + value}
-        onPress={onPress}
-        style={{ height: size.dField, borderRadius: radius.dField, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.surface, boxShadow: `inset 0 0 0 1px ${c.controlLine}` }}
-      >
-        <AzText variant="dBody" numberOfLines={1} style={{ flex: 1 }}>{value}</AzText>
-        <CaretDownIcon size={14} color={c.text3} />
-      </Pressable>
-    </FieldFrame>
+    // react-native-web gives every View z-index 0, so a row holding an open box must lift itself too (see `lift`).
+    <View style={{ zIndex: open ? 20 : 0, flex: flex ? 1 : undefined }}>
+      <FieldFrame desk label={label}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={label + '، ' + value}
+          aria-expanded={open}
+          onPress={onPress}
+          style={{ height: size.dField, borderRadius: radius.dField, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.surface, boxShadow: `inset 0 0 0 1px ${open ? c.focus : c.controlLine}` }}
+        >
+          <AzText variant="dBody" numberOfLines={1} style={{ flex: 1 }}>{value}</AzText>
+          <CaretDownIcon size={14} color={c.text3} style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }} />
+        </Pressable>
+      </FieldFrame>
+      {open && (
+        <Reveal offset={-6} time={160} style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 6, zIndex: 20 }}>
+          <View style={{ borderRadius: 16, backgroundColor: c.surface, boxShadow: shadow['3'], maxHeight: 280, overflow: 'scroll' as never }}>{menu}</View>
+        </Reveal>
+      )}
+    </View>
   );
 }
+
+/** The z-index for a row that holds an open select box, so its list floats over the rows after it. */
+export const lift = (open: boolean) => (open ? 20 : 0);
 
 /** A desktop window (board `.d-modal`): title, content and the actions at its foot. */
 export function Window({ title, close, keepOpen, actions, children }: { title: string; close: () => void; keepOpen?: boolean; actions: ReactNode; children: ReactNode }) {
   const { c, shadow } = useAz();
   return (
     <MotionModal visible maxWidth={600} onClose={close} keepOpen={keepOpen}>
-      <View style={{ backgroundColor: c.surface, borderRadius: 28, boxShadow: shadow['3'], overflow: 'hidden' }}>
+      <View style={{ backgroundColor: c.surface, borderRadius: 28, boxShadow: shadow['3'] }}>
         <AzText variant="headline" accessibilityRole="header" style={{ fontSize: 19, lineHeight: 28, paddingTop: 22, paddingHorizontal: 24, paddingBottom: 8 }}>
           {title}
         </AzText>
@@ -261,16 +278,15 @@ export function LoanForm({ farmId, items, loans, wide, close, send }: {
           <AzText variant="headline">نوع</AzText>
           <View style={{ width: 340 }}>{kindControl}</View>
         </View>
-        <View style={{ flexDirection: 'row', gap: 12 }}>
-          <View style={{ flex: 1 }}><SelectBox label="به مزرعه" value={outside ? destName : destName + ' | در آبزیار'} onPress={() => toggle('dest')} /></View>
-          <View style={{ flex: 1 }}><SelectBox label="خوراک" value={item?.name ?? '—'} onPress={() => toggle('item')} /></View>
+        <View style={{ flexDirection: 'row', gap: 12, zIndex: lift(picker === 'dest' || picker === 'item') }}>
+          <SelectBox flex label="به مزرعه" value={outside ? destName : destName + ' | در آبزیار'} onPress={() => toggle('dest')} menu={picker === 'dest' && choices} />
+          <SelectBox flex label="خوراک" value={item?.name ?? '—'} onPress={() => toggle('item')} menu={picker === 'item' && choices} />
         </View>
-        {outside && <SelectBox label="جهت" value={sideOptions.find((s) => s.key === side)!.label} onPress={() => toggle('side')} />}
-        {choices}
+        {outside && <SelectBox label="جهت" value={sideOptions.find((s) => s.key === side)!.label} onPress={() => toggle('side')} menu={picker === 'side' && choices} />}
         {outsideFields}
-        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', zIndex: lift(picker === 'due') }}>
           <View style={{ flex: 1 }}>{bagsField}</View>
-          <View style={{ flex: 1 }}>{kind === 'loan' && <SelectBox label="برگشت تا" value={dateLabel(due, true)} onPress={() => toggle('due')} />}</View>
+          {kind === 'loan' ? <SelectBox flex label="برگشت تا" value={dateLabel(due, true)} onPress={() => toggle('due')} menu={picker === 'due' && choices} /> : <View style={{ flex: 1 }} />}
         </View>
         {item && total > 0 && (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -435,8 +451,7 @@ export function ReturnForm({ loans, day, first, wide, close, send }: {
         }
       >
         {!!error && <InlineWarning>{error}</InlineWarning>}
-        <SelectBox label="قرض" value={loan ? label(loan) : '—'} onPress={() => setPicking(!picking)} />
-        {choices}
+        <SelectBox label="قرض" value={loan ? label(loan) : '—'} onPress={() => setPicking(!picking)} menu={choices} />
         {field}
       </Window>
     );

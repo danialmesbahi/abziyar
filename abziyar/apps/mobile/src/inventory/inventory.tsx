@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PlusIcon } from 'phosphor-react-native';
-import { IncomingCard, LoanForm, SelectBox, Window, useLoans } from './feed-loans';
+import { IncomingCard, LoanForm, SelectBox, Window, lift, useLoans } from './feed-loans';
 import { queueWaybill, sendWaybills, WaybillInput, type Waybill } from './waybill';
 import { AppState, Platform, View } from 'react-native';
 import {
@@ -616,21 +616,6 @@ function StockForm({
       : mode === 'received'
         ? 'ثبت ورود' + (typed && total > 0 ? ' ' + weight(total) + ' کیلوگرم' : '')
         : 'ثبت اصلاح' + (typed ? ' به ' + weight(total) + ' کیلو' : '');
-  const rows = wide ? (
-    <View style={{ flexDirection: 'row', gap: 12 }}>
-      <View style={{ flex: 1 }}><SelectBox label="خوراک" value={itemName} onPress={() => setPicker(picker === 'item' ? null : 'item')} /></View>
-      {mode === 'received' && (
-        <View style={{ flex: 1 }}><SelectBox label="تاریخ رسیدن" value={dateValid ? dayLabel(day) : 'انتخاب کنید'} onPress={() => setPicker(picker === 'day' ? null : 'day')} /></View>
-      )}
-    </View>
-  ) : (
-    <ListGroup>
-      <ListRow title="خوراک" value={itemName} onPress={() => setPicker(picker === 'item' ? null : 'item')} />
-      {mode === 'received' && (
-        <ListRow title="تاریخ رسیدن" value={dateValid ? dayLabel(day) : 'انتخاب کنید'} onPress={() => setPicker(picker === 'day' ? null : 'day')} />
-      )}
-    </ListGroup>
-  );
   const choices =
     picker === 'item' ? (
       <ChoiceList
@@ -654,6 +639,21 @@ function StockForm({
         }}
       />
     ) : null;
+  const rows = wide ? (
+    <View style={{ flexDirection: 'row', gap: 12, zIndex: lift(!!picker) }}>
+      <SelectBox flex label="خوراک" value={itemName} onPress={() => setPicker(picker === 'item' ? null : 'item')} menu={picker === 'item' && choices} />
+      {mode === 'received' && (
+        <SelectBox flex label="تاریخ رسیدن" value={dateValid ? dayLabel(day) : 'انتخاب کنید'} onPress={() => setPicker(picker === 'day' ? null : 'day')} menu={picker === 'day' && choices} />
+      )}
+    </View>
+  ) : (
+    <ListGroup>
+      <ListRow title="خوراک" value={itemName} onPress={() => setPicker(picker === 'item' ? null : 'item')} />
+      {mode === 'received' && (
+        <ListRow title="تاریخ رسیدن" value={dateValid ? dayLabel(day) : 'انتخاب کنید'} onPress={() => setPicker(picker === 'day' ? null : 'day')} />
+      )}
+    </ListGroup>
+  );
   const newItem = !item && (
     <>
       <TextField label="نام خوراک" desk={wide} value={name} onChangeText={setName} maxLength={100} />
@@ -742,14 +742,13 @@ function StockForm({
   if (wide)
     return (
       <MotionModal visible maxWidth={600} onClose={close} keepOpen={dirty}>
-        <View accessibilityRole="none" style={{ backgroundColor: c.surface, borderRadius: 28, boxShadow: shadow['3'], overflow: 'hidden' }}>
+        <View accessibilityRole="none" style={{ backgroundColor: c.surface, borderRadius: 28, boxShadow: shadow['3'] }}>
           <AzText variant="headline" accessibilityRole="header" style={{ fontSize: 19, lineHeight: 28, paddingTop: 22, paddingHorizontal: 24, paddingBottom: 8 }}>
             {title}
           </AzText>
           <View style={{ paddingTop: 8, paddingHorizontal: 24, paddingBottom: 16, gap: 14 }}>
             {error ? <InlineWarning>{error}</InlineWarning> : null}
             {rows}
-            {choices}
             {newItem}
             {unitControl}
             {amountField}
