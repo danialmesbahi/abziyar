@@ -1,5 +1,6 @@
 import { AzText, CountBadge, faDigits, Glass, type AzIcon, useAz } from '@abziyar/ui';
 import { useInbox } from './notifications';
+import { ThemeToggle } from '@/components/theme-choice';
 import {
   AddressBookIcon,
   ArticleIcon,
@@ -155,6 +156,8 @@ export function DesktopNav({
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingTop: 8, paddingBottom: 16 }}>
         <Logo size={28} />
         <AzText variant="headline" weight={700} style={{ fontSize: 17, lineHeight: 24 }}>آبزیار</AzText>
+        <View style={{ flex: 1 }} />
+        <ThemeToggle />
       </View>
       {consultant ? null : <Pressable
         accessibilityRole={farms ? 'button' : undefined}

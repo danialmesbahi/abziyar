@@ -1,7 +1,7 @@
 import { AzText, AzThemeProvider, ListGroup, SegmentedControl, useAz, type SchemePreference } from '@abziyar/ui';
-import { CircleHalfIcon } from 'phosphor-react-native';
+import { CircleHalfIcon, MoonIcon, SunIcon } from 'phosphor-react-native';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { useColorScheme, useWindowDimensions, View } from 'react-native';
+import { Pressable, useColorScheme, useWindowDimensions, View } from 'react-native';
 import { read, write } from '@/morning/storage';
 
 const KEY = 'appearance';
@@ -51,5 +51,29 @@ export function ThemeCard() {
           segments={[{ key: 'system', label: 'خودکار' }, { key: 'day', label: 'روز' }, { key: 'night', label: 'شب' }]} />
       </View>
     </ListGroup>
+  );
+}
+
+/**
+ * The sidebar's day/night button, at the end of the Abziyar row: one tap switches to the other theme and keeps it, as «حالت نمایش»
+ * does; «خودکار» is chosen again from there.
+ */
+export function ThemeToggle() {
+  const { choose } = useContext(Ctx);
+  const { c, isNight } = useAz();
+  const Icon = isNight ? SunIcon : MoonIcon;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={isNight ? 'حالت روز' : 'حالت شب'}
+      {...({ title: isNight ? 'حالت روز' : 'حالت شب' } as object)}
+      onPress={() => choose(isNight ? 'day' : 'night')}
+      style={({ hovered, pressed }: { hovered?: boolean; pressed?: boolean }) => ({
+        width: 36, height: 36, marginVertical: -4, borderRadius: 18, alignItems: 'center', justifyContent: 'center',
+        backgroundColor: hovered || pressed ? c.fill2 : 'transparent',
+      })}
+    >
+      <Icon size={20} color={c.text2} />
+    </Pressable>
   );
 }
