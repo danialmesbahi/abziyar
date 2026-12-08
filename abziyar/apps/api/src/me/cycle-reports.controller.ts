@@ -16,7 +16,11 @@ export type CycleReport = {
   survival: number | null; avgG: number | null; fcr: number | null;
   growth: { day: number; v: number }[]; alive: { day: number; v: number }[];
   previous: { survival: number | null; fcr: number | null } | null;
-  /** The smart advisor's harvest forecast against the result (د۴); null until the advisor is built. */
+  /**
+   * The smart advisor's harvest forecast against the result (د۴): the weight it forecast for the final day, from the
+   * forecast made nearest ten days before, times the shrimp it then had alive (stocked × the last survival estimate,
+   * less those already harvested). Null when no forecast or estimate covers the final day.
+   */
   forecast: { kg: number; daysBefore: number } | null;
 };
 
@@ -44,6 +48,7 @@ export class CycleReportsController {
         cycleId: string; pondId: string; pond: string; stockedOn: string; closedOn: string | null; stockedCount: number;
         feedKg: number; harvestKg: number; harvested: number; finalOn: string | null; finalG: number | null;
         bio: { d: string; g: number }[]; est: { d: string; p: number }[];
+        fc: { m: string; f: string; g: number }[]; cut: { d: string; n: number }[];
       }>(sql`
         select c.id::text as "cycleId", c.pond_id::text as "pondId", p.label as pond, c.stocked_on::text as "stockedOn",
           c.closed_on::text as "closedOn", c.stocked_count as "stockedCount",
@@ -58,7 +63,11 @@ export class CycleReportsController {
           coalesce((select jsonb_agg(jsonb_build_object('d', local_date, 'g', avg_weight_g) order by local_date) from biometries b
             where b.farm_id = c.farm_id and b.cycle_id = c.id and b.deleted_at is null), '[]'::jsonb) as bio,
           coalesce((select jsonb_agg(jsonb_build_object('d', local_date, 'p', survival_pct) order by local_date) from survival_estimates s
-            where s.farm_id = c.farm_id and s.cycle_id = c.id and s.deleted_at is null), '[]'::jsonb) as est
+            where s.farm_id = c.farm_id and s.cycle_id = c.id and s.deleted_at is null), '[]'::jsonb) as est,
+          coalesce((select jsonb_agg(jsonb_build_object('m', made_on, 'f', for_day, 'g', weight_g) order by made_on) from advisor_forecasts a
+            where a.farm_id = c.farm_id and a.cycle_id = c.id), '[]'::jsonb) as fc,
+          coalesce((select jsonb_agg(jsonb_build_object('d', local_date, 'n', weight_kg * coalesce(count_per_kg, 1000 / avg_weight_g)) order by local_date)
+            from harvests h where h.farm_id = c.farm_id and h.cycle_id = c.id and h.deleted_at is null), '[]'::jsonb) as cut
         from pond_cycles c join ponds p on p.farm_id = c.farm_id and p.id = c.pond_id
         where c.farm_id = ${farmId}::uuid and c.deleted_at is null
         order by c.stocked_on`)
@@ -71,10 +80,16 @@ export class CycleReportsController {
       if (r.finalOn && r.finalG != null) growth.push({ day: dayNo(r.stockedOn, r.finalOn), v: r.finalG });
       const alive = [{ day: 1, v: 100 }, ...r.est.map((e) => ({ day: dayNo(r.stockedOn, e.d), v: Number(e.p) }))];
       if (r.closedOn && survival != null) alive.push({ day: dayNo(r.stockedOn, r.closedOn), v: Math.round(survival) });
+      const last = r.finalOn ?? r.closedOn;
+      const made = last ? r.fc.filter((f) => f.f === last && f.m < last) : [];
+      const fc = made.sort((a, b) => Math.abs(dayNo(a.m, last!) - 11) - Math.abs(dayNo(b.m, last!) - 11) || (a.m < b.m ? -1 : 1))[0];
+      const est = fc && r.est.filter((e) => e.d <= fc.m).at(-1);
+      const left = est ? (r.stockedCount * Number(est.p)) / 100 - r.cut.filter((h) => h.d < fc.m).reduce((s, h) => s + Number(h.n), 0) : 0;
+      const forecast = fc && left > 0 ? { kg: Math.round((left * Number(fc.g)) / 1000), daysBefore: dayNo(fc.m, last!) - 1 } : null;
       return {
         cycleId: r.cycleId, pondId: r.pondId, pond: r.pond, stockedOn: r.stockedOn, closedOn: r.closedOn, finalOn: r.finalOn,
         days: dayNo(r.stockedOn, end) - 1, year: yearOf(end), stockedCount: r.stockedCount, harvestKg: r.harvestKg, feedKg: r.feedKg,
-        survival, avgG, fcr: r.harvestKg > 0 ? r.feedKg / r.harvestKg : null, growth, alive, previous: null, forecast: null,
+        survival, avgG, fcr: r.harvestKg > 0 ? r.feedKg / r.harvestKg : null, growth, alive, previous: null, forecast,
       };
     });
     for (const r of reports) {

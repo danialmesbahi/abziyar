@@ -960,6 +960,14 @@ describe('cycle reports (ع۴)', () => {
     const records = (await http().get(`${path}/${cycle1}/records`).auth(ownerToken, { type: 'bearer' }).expect(200)).body as { kind: string }[];
     expect(records.some((x) => x.kind === 'harvest')).toBe(true);
     await http().get(`${path}/${crypto.randomUUID()}/records`).auth(ownerToken, { type: 'bearer' }).expect(404);
+    expect((r as unknown as { forecast: unknown }).forecast).toBeNull();
+    // د۴: the advisor's forecast for the final day, from the one made nearest ten days before, times the shrimp alive then.
+    await admin.query(`insert into advisor_forecasts (farm_id, cycle_id, pond_id, made_on, for_day, weight_g)
+      values ($1, $2, $3, '2026-11-21', '2026-11-24', 22), ($1, $2, $3, '2026-11-22', '2026-11-24', 30)`, [farmF, cycle1, pond1]);
+    const fin = create('harvests', { ...day('2026-11-24'), kind: 'final', weightKg: 6000, avgWeightG: 22 });
+    await http().post('/sync/push').auth(expertToken, { type: 'bearer' }).send({ protocol: 1, farmId: farmF, ops: [fin] }).expect(200);
+    const after = (await http().get(path).auth(ownerToken, { type: 'bearer' }).expect(200)).body as { cycles: { cycleId: string; forecast: unknown }[] };
+    expect(after.cycles.find((c) => c.cycleId === cycle1)!.forecast).toEqual({ kg: 6424, daysBefore: 3 });
   });
 });
 
