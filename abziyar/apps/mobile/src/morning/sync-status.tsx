@@ -175,7 +175,7 @@ export function SyncStatusPage({
           <TopBar title="وضعیت ارسال" start={<BackButton label="بیشتر" onPress={back} />} />
         </View>
       )}
-      <Card gap={6} style={wide ? { maxWidth: 640 } : undefined}>
+      <Card gap={6}>
         <AzText variant="caption" color="text2">آخرین ارسال موفق</AzText>
         <AzText variant="title3">{lastLabel}</AzText>
         <AzText variant="footnote" color="text2">{summary}</AzText>

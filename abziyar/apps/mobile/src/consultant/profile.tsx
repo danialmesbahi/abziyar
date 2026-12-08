@@ -155,7 +155,7 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
   if (wide)
     return (
       <Page>
-        <View style={{ width: '100%', maxWidth: 1040, alignSelf: 'center', gap: 20, paddingBottom: 24 }}>
+        <View style={{ width: '100%', gap: 20, paddingBottom: 24 }}>
           <DeskHead title="پروفایل و ظرفیت" sub="آنچه صاحبان مزرعه در فهرست مشاوران می‌بینند" />
           {error}
           <Card style={{ padding: 24 }}>

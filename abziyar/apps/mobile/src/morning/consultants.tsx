@@ -220,7 +220,8 @@ function ConsultantsPage({ farmId, ponds, wide, onDeep }: {
       {!!failure && <InlineWarning>{failure}</InlineWarning>}
     </>
   );
-  const column = (body: ReactNode) => (wide ? <View style={{ width: '100%', maxWidth: 560, gap: 12, flexGrow: 1 }}>{body}</View> : body);
+  // Desktop sub-pages fill the page like every other desktop page (Mahdi: «باید مثل بقیه قسمتا تمام صفحه باشه»).
+  const column = (body: ReactNode) => (wide ? <View style={{ width: '100%', gap: 12, flexGrow: 1 }}>{body}</View> : body);
   const openRequest = (r: Req) => push(['active', 'ended', 'completed'].includes(r.status) ? { v: 'collab', id: r.id } : { v: 'request', id: r.id });
 
   const endDialog = ending && (
