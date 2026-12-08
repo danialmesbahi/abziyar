@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
-import { AzText, Button, faDigits, formatNumber, InlineWarning, MotionModal, NumberField, parseNumber, Sheet, useAz } from '@abziyar/ui';
+import { AzText, Button, faDigits, formatNumber, InlineWarning, MotionModal, NumberField, parseNumber, Sheet, useAz, DESKTOP_MIN } from '@abziyar/ui';
 import type { CriticalNotice } from './critical-delivery';
 import { farmClock, measuredAt } from './model';
 
@@ -24,7 +24,7 @@ export function RecheckForm({
   onSave: (at: string, oxygen: number) => Promise<void>;
   onClose: () => void;
 }) {
-  const wide = useWindowDimensions().width >= 840;
+  const wide = useWindowDimensions().width >= DESKTOP_MIN;
   const { c, shadow } = useAz();
   const [value, setValue] = useState('');
   const [error, setError] = useState('');

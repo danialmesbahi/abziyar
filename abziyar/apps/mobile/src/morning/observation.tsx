@@ -12,7 +12,7 @@ import {
   NumberField,
   parseNumber,
   Sheet,
-  useAz,
+  useAz, DESKTOP_MIN
 } from '@abziyar/ui';
 import { ClockIcon } from 'phosphor-react-native';
 import type { DayPond, DayReport, SyncOp } from '@abziyar/sync';
@@ -30,7 +30,7 @@ type Props = {
 
 export function PondObservation({ kind, pond, report, onSave, onClose }: Props) {
   const loss = kind === 'mortality';
-  const wide = useWindowDimensions().width >= 840;
+  const wide = useWindowDimensions().width >= DESKTOP_MIN;
   const { c, shadow } = useAz();
   const [value, setValue] = useState('');
   const [time, setTime] = useState<string | null>(null);

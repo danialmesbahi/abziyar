@@ -29,7 +29,7 @@ import {
   Progress,
   Screen,
   useAz,
-  Reveal,
+  Reveal, DESKTOP_MIN
 } from '@abziyar/ui';
 import { duration } from '@abziyar/tokens/typed';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -160,7 +160,7 @@ export function MorningWorkspace({
   const saveEntry = useRef<(() => void) | null>(null);
   const submitLock = useRef(false);
   const { width } = useWindowDimensions();
-  const wide = width >= 840;
+  const wide = width >= DESKTOP_MIN;
   const medium = !wide && width >= 600;
   // ک۱۱-۱: the threshold page is a sub-page of «بیشتر» without the tab bar, like the board.
   const showTabs = !wide && (medium || (page === 'today' && view.meal == null && !view.closing && destination !== 'settings' && !['profile', 'notifications', 'notifySettings', 'plan'].includes(destination)));
@@ -283,6 +283,46 @@ export function MorningWorkspace({
     else if (title === 'اکسیژن و دمای عصر') patch({ slot:'evening', page:'entry', editing:null, chooser:false, timePond:null, skipPond:null });
   };
   const TaskPanel = wide ? Card : View;
+  // Desktop «کار بعدی»: one tile per pond for that task (the oxygen rounds: today's entry, a draft, or the last
+  // reading against its threshold; a meal: given today, or yesterday's kilos). Tiles share the card's height.
+  const PondGlance = () => {
+    const meal = nextTask ? mealNumber(nextTask.title) : null;
+    const shown = ponds.slice(0, ponds.length > 8 ? 7 : 8);
+    const tile = (key: string, title: string, line: string, tone: 'text2' | 'ok' | 'warn' | 'crit' | 'accentText', done?: boolean) => (
+      <View key={key} style={{ flexGrow: 1, flexBasis: '22%', minWidth: 120, justifyContent: 'center', gap: 2,
+        paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: c.fill1 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <AzText variant="dBodyStrong">{title}</AzText>
+          {done && <CheckIcon size={14} weight="bold" color={c.ok} />}
+        </View>
+        <AzText variant="dFootnote" color={tone}>{line}</AzText>
+      </View>
+    );
+    return (
+      <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'stretch', gap: 8 }}>
+        {shown.map((p) => {
+          const name = pondTitle(p.label);
+          if (meal) {
+            const today = mealsOn(context.day, meal).some((m) => m.cycleId === p.cycleId);
+            const kg = mealsOn(yesterday, meal).filter((m) => m.cycleId === p.cycleId).reduce((sum, m) => sum + m.kg, 0);
+            return today ? tile(p.id, name, 'داده شد', 'ok', true)
+              : tile(p.id, name, kg > 0 ? 'دیروز ' + formatNumber(kg) + ' کیلو' : 'دیروز ثبت نشد', 'text2');
+          }
+          const row = round.rows[p.id];
+          if (row) {
+            const o = row.form.oxygen ? 'اکسیژن ' + faDigits(row.form.oxygen) : 'اندازه‌گیری نشد';
+            return tile(p.id, name, (nextTask ? 'صبح: ' : '') + o, row.critical ? 'crit' : nextTask ? 'text2' : 'ok', !nextTask);
+          }
+          if (state.unsaved[p.id] || round.scratch[p.id]) return tile(p.id, name, 'پیش‌نویس دارد', 'accentText');
+          const last = p.previous?.oxygen ?? null;
+          if (last == null) return tile(p.id, name, 'اندازهٔ قبلی ندارد', 'text2');
+          const low = p.threshold != null && last < p.threshold;
+          return tile(p.id, name, 'قبلی ' + formatNumber(last, { decimals: 1 }) + (low ? '، زیر آستانه' : ''), low ? 'warn' : 'text2');
+        })}
+        {ponds.length > shown.length && tile('more', '+' + faDigits(ponds.length - shown.length), 'استخر دیگر', 'text2')}
+      </View>
+    );
+  };
   const count = faDigits(completed) + ' از ' + faDigits(ponds.length) + ' استخر';
   const pond =
     ponds.find((p) => p.id === (editing ?? desktopFocus ?? round.current)) ?? remaining[0] ?? ponds[0];
@@ -868,17 +908,22 @@ export function MorningWorkspace({
                   actions={<Button kind="plain" label="مشاهده دور" size="sm" onPress={()=>setPage('review')}/>}>{count + ' | قفل شد'}</Banner>}
                 <View
                   style={{
+                    flexDirection: wide ? 'row' : 'column',
+                    // Side by side only while both keep a readable width; narrower, the lists drop under the card.
+                    flexWrap: wide ? 'wrap' : 'nowrap',
+                    // Side-by-side cards share one height. On the desktop the next task carries a glance at every
+                    // pond for that task, which fills its height with something to read instead of empty space.
+                    alignItems: 'stretch',
                     gap: 16,
                   }}
                 >
-                  {/* Desktop: the next task is one full-width strip (text, then its button at the far end) and the
-                      day's lists sit under it, so no card is stretched tall to match a longer list next to it. */}
                   <Card
                     variant="hero"
-                    gap={wide ? 24 : 10}
-                    style={wide ? { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 24, paddingVertical: 20, borderRadius: 20 } : undefined}
+                    gap={wide ? 16 : 10}
+                    style={wide ? { flexGrow: 1.5, flexShrink: 1, flexBasis: 520, paddingHorizontal: 20, paddingVertical: 18, borderRadius: 20 } : undefined}
                   >
-                    <View style={{ flex: wide ? 1 : undefined, gap: wide ? 8 : 10 }}>
+                    <View style={wide ? { flexDirection: 'row', alignItems: 'flex-start', gap: 16 } : { gap: 10 }}>
+                    <View style={{ flex: wide ? 1 : undefined, gap: wide ? 6 : 10 }}>
                     <AzText variant="caption" color="text3" weight={400}>
                       {nextTask ? 'کار بعدی' : resume ? 'ادامه دور' : anyDraft ? 'دور صبح' : 'کار بعدی'}
                     </AzText>
@@ -918,7 +963,7 @@ export function MorningWorkspace({
                         }
                         size={wide ? 'desk' : 'md'}
                         full={!wide}
-                        style={wide ? { minWidth: 140, alignSelf: 'center' } : undefined}
+                        style={wide ? { minWidth: 120 } : undefined}
                         onPress={() => {
                           if (nextTask) {openTask(nextTask.title);return;}
                           if (resume) focusPond(resumePond.id);
@@ -926,8 +971,10 @@ export function MorningWorkspace({
                         }}
                       />
                     )}
+                    </View>
+                    {wide && ponds.length > 0 && <PondGlance />}
                   </Card>
-                  <View style={{ flexDirection: wide ? 'row' : 'column', alignItems: 'stretch', gap: 16 }}>
+                  <View style={wide ? { flexGrow: 1, flexShrink: 1, flexBasis: 320, gap: 16 } : { gap: 16 }}>
                   {round.submitted && doneMeals.length > 0 && (() => {
                     const rows = ponds.map((p) => round.rows[p.id]).filter(Boolean);
                     const critical = rows.filter((r) => r!.critical);

@@ -51,3 +51,4 @@ export { CriticalScreen, type CriticalScreenProps } from './overlays/CriticalScr
 export { TopBar, LargeTitle } from './navigation/TopBar';
 export { TabBar, tabBarBottom, TAB_BAR_SPACE, type TabItem } from './navigation/TabBar';
 export { Screen } from './navigation/Screen';
+export { DESKTOP_MIN } from './navigation/breakpoints';

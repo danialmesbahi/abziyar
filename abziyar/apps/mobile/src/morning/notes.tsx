@@ -10,7 +10,7 @@ import {
   SectionHeader,
   Sheet,
   TextField,
-  useAz,
+  useAz, DESKTOP_MIN
 } from '@abziyar/ui';
 import { CameraIcon } from 'phosphor-react-native';
 import type { OpResult, SyncOp } from '@abziyar/sync';
@@ -151,7 +151,7 @@ export function PondNote({ pond, user, farm, day, timeZone, onSave, onClose }: {
   pond: NotePond; user: string; farm: string; day: string; timeZone: string;
   onSave: (op: SyncOp) => Promise<void>; onClose: () => void;
 }) {
-  const wide = useWindowDimensions().width >= 840;
+  const wide = useWindowDimensions().width >= DESKTOP_MIN;
   const { c, shadow } = useAz();
   const net = useNet();
   const [text, setText] = useState('');

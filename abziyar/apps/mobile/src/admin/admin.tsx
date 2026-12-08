@@ -1,4 +1,4 @@
-import { AlertDialog, AzText, ListGroup, ListRow, TabBar, type TabItem } from '@abziyar/ui';
+import { AlertDialog, AzText, ListGroup, ListRow, TabBar, type TabItem, DESKTOP_MIN } from '@abziyar/ui';
 import {
   ArticleIcon, BuildingsIcon, ClockCounterClockwiseIcon, DeviceMobileIcon, ListBulletsIcon, SignOutIcon, UserListIcon, UsersIcon,
 } from 'phosphor-react-native';
@@ -34,7 +34,7 @@ const MORE: { key: More; label: string; icon: typeof BuildingsIcon }[] = [
  */
 export function Admin({ me, signOut }: { me: Me; signOut: () => void }) {
   const { width } = useWindowDimensions();
-  const wide = width >= 840, rail = width >= 600 && !wide;
+  const wide = width >= DESKTOP_MIN, rail = width >= 600 && !wide;
   const [page, setPage] = useState<Destination>('customers');
   const [tab, setTab] = useState<Tab>('customers');
   const [more, setMore] = useState<More | null>(null);

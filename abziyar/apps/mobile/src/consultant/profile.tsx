@@ -159,9 +159,10 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
           <DeskHead title="پروفایل و ظرفیت" sub="آنچه صاحبان مزرعه در فهرست مشاوران می‌بینند" />
           {error}
           <Card style={{ padding: 24 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+            {/* Narrow desktop: the support note wraps under the details instead of squeezing them. */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
               <Person large />
-              <View style={{ flex: 1, gap: 6, alignItems: 'flex-start' }}>
+              <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 320, gap: 6, alignItems: 'flex-start' }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                   <AzText variant="dTitle2">{p.fullName}</AzText>
                   <Verified />
@@ -169,14 +170,15 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
                 <AzText variant="dBody" color="text2">{topicsLine(p) + ' | ' + p.city + (p.years != null ? ' | ' + faDigits(p.years) + ' سال سابقه' : '')}</AzText>
                 <AzText variant="dFootnote" color="text2">{'سابقه در آبزیار: ' + historyLine(data)}</AzText>
               </View>
-              <View style={{ alignSelf: 'center', maxWidth: 260 }}>
+              <View style={{ alignSelf: 'center', flexGrow: 0, flexBasis: 220, maxWidth: 260 }}>
                 <AzText variant="dFootnote" color="text3">برای تغییر نام، شهر یا مدرک با پشتیبانی آبزیار تماس بگیرید؛ دوباره بررسی می‌شود.</AzText>
               </View>
             </View>
           </Card>
           {/* Side-by-side cards share one height; the fee card's «دریافتی‌ها» row sits at its foot. */}
-          <View style={{ flexDirection: 'row', gap: 20, alignItems: 'stretch' }}>
-            <Card style={{ flex: 3, padding: 24 }} gap={16}>
+          {/* The two cards stand side by side only while each keeps a readable width; narrower, they stack. */}
+          <View style={{ flexDirection: 'row', gap: 20, alignItems: 'stretch', flexWrap: 'wrap' }}>
+            <Card style={{ flexGrow: 3, flexShrink: 1, flexBasis: 380, padding: 24 }} gap={16}>
               <AzText variant="dTitle3">ظرفیت</AzText>
               <View style={{ flexDirection: 'row', gap: 16 }}>
                 <View style={{ flex: 1 }}><DeskMax label="حداکثر استخر" value={p.maxPonds} floor={Math.max(1, data.load?.ponds ?? 0)} save={(n) => settings.save({ maxPonds: n })} /></View>
@@ -185,7 +187,7 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
               {load}
               {switches}
             </Card>
-            <Card style={{ flex: 2, padding: 24 }} gap={14}>
+            <Card style={{ flexGrow: 2, flexShrink: 1, flexBasis: 300, padding: 24 }} gap={14}>
               <AzText variant="dTitle3">هزینه، هر استخر در ماه</AzText>
               <Line k="هزینه تأییدشده" v={money(p.fee ?? 0) + ' تومان'} />
               <Line k={'دریافتی شما، بعد از سهم ' + percent(data.share)} v={money(net(p.fee ?? 0, data.share)) + ' تومان'} />

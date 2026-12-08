@@ -21,7 +21,7 @@ import {
   formatNumber,
   useAz,
   type TabItem,
-  Lift,
+  Lift, DESKTOP_MIN
 } from '@abziyar/ui';
 import { formatIranMobile } from '@abziyar/domain';
 import { ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from 'phosphor-react-native';
@@ -247,7 +247,7 @@ export function OwnerHome({
   const [consultDeep, setConsultDeep] = useState(false);
   const [consultFooter, setConsultFooter] = useState<ReactNode>(null);
   const width = useWindowDimensions().width;
-  const wide = width >= 840,
+  const wide = width >= DESKTOP_MIN,
     medium = !wide && width >= 600;
   const [context, setContext] = useState<Context | null>(null);
   const [error, setError] = useState('');

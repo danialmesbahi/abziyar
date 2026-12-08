@@ -10,7 +10,7 @@ import {
   TAB_BAR_SPACE,
   type TabItem,
   useAz,
-  faDigits,
+  faDigits, DESKTOP_MIN
 } from '@abziyar/ui';
 import { PackageIcon, ListBulletsIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
@@ -52,7 +52,7 @@ export function Storekeeper({
 }) {
   const { width } = useWindowDimensions();
   const { c } = useAz();
-  const wide = width >= 840,
+  const wide = width >= DESKTOP_MIN,
     rail = width >= 600 && !wide;
   const destination = navigation.view.destination;
   type Page = 'stock' | 'account' | 'loans' | 'guide' | 'profile' | 'support' | 'about' | 'notifications' | 'notifySettings';

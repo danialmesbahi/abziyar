@@ -1,4 +1,4 @@
-import { AlertDialog, AzText, TabBar, type TabItem } from '@abziyar/ui';
+import { AlertDialog, AzText, TabBar, type TabItem, DESKTOP_MIN } from '@abziyar/ui';
 import { PlantIcon, TrayIcon, UserCircleIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
@@ -26,7 +26,7 @@ const tabs: TabItem<Tab>[] = [
  */
 export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
   const { width } = useWindowDimensions();
-  const wide = width >= 840, rail = width >= 600 && !wide;
+  const wide = width >= DESKTOP_MIN, rail = width >= 600 && !wide;
   const c = useConsultant();
   const [tab, setTab] = useState<Tab>('farms');
   const [page, setPage] = useState<Destination>('requests');

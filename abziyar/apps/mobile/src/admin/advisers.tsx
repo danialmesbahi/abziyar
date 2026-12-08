@@ -123,11 +123,12 @@ function Detail({ k, data, back, done }: { k: ConsultantRow; data: Consultants; 
     return (
       <Card gap={16}>
         <AzText variant="subhead" color="text2">{k.name}</AzText>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 24 }}>
+        {/* Label over value, two to a row while they fit: a fixed label column squeezed the values on a narrow desktop. */}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 20, columnGap: 24 }}>
           {facts.map(([a, b]) => (
-            <View key={a} style={{ width: '50%', flexDirection: 'row', gap: 16, paddingEnd: 24 }}>
-              <AzText variant="dBody" color="text2" style={{ width: 260 }}>{a}</AzText>
-              <AzText variant="dBody" style={{ flex: 1 }}>{b}</AzText>
+            <View key={a} style={{ flexGrow: 1, flexBasis: 280, gap: 4 }}>
+              <AzText variant="dFootnote" color="text2">{a}</AzText>
+              <AzText variant="dBody">{b}</AzText>
             </View>
           ))}
         </View>
