@@ -22,6 +22,7 @@ import { InventoryController } from './me/inventory.controller';
 import { MeController } from './me/me.controller';
 import { AdminController } from './me/admin.controller';
 import { StaffController } from './me/staff.controller';
+import { SupportModule } from './support/support.module';
 import { SyncModule } from './sync/sync.module';
 
 @Module({})
@@ -30,7 +31,7 @@ export class AppModule {
     return {
       module: AppModule,
       global: true,
-      imports: [DbModule, AuthModule, SyncModule],
+      imports: [DbModule, AuthModule, SyncModule, SupportModule],
       controllers: [HealthController, DayCloseController, MeController, InventoryController, OxygenAlertsController, PondSummaryController, StaffController, ThresholdsController, PondsController, NotesController, NotificationsController, ConsultantsController, HistoryController, AlertHistoryController, SubscriptionController, CycleReportsController, FeedLoansController, ConsultantController, AdvisorController, ConsultAdvisorController, AdminController],
       providers: [{ provide: CONFIG, useValue: config }],
       exports: [CONFIG],

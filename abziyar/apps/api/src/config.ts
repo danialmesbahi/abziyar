@@ -1,3 +1,4 @@
+import { normalizeIranMobile } from '@abziyar/domain';
 import { z } from 'zod';
 
 const schema = z.object({
@@ -15,6 +16,21 @@ const schema = z.object({
   KAVENEGAR_INVITE_TEMPLATE: z.string().default('abziyar-invite'),
   /** م۷-۵: the bank gateway is not chosen yet (company decision); «dev» marks a payment paid at once, for development. */
   PAYMENT_GATEWAY: z.enum(['dev', 'none']).default('dev'),
+  /** Kavenegar lookup template for app-error notices: token=release, token2=error name, token3=count today. */
+  KAVENEGAR_SUPPORT_TEMPLATE: z.string().default('abziyar-support-alert'),
+  /**
+   * Mobile number of the person on call for app errors. Unset or empty: no SMS
+   * is sent, reports are only stored and logged.
+   */
+  SUPPORT_ONCALL_MOBILE: z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+    z
+      .string()
+      .transform((v, ctx) => normalizeIranMobile(v) ?? (ctx.addIssue({ code: 'custom', message: 'not an Iranian mobile number' }), z.NEVER))
+      .optional(),
+  ),
+  /** The release this server runs (a commit id or tag), shown by GET /health so a rollback can be checked. */
+  RELEASE_ID: z.string().regex(/^[0-9A-Za-z._+-]{1,64}$/).optional(),
 });
 
 export type Config = z.infer<typeof schema>;

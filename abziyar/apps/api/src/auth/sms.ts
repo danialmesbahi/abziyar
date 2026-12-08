@@ -1,12 +1,23 @@
 import { Logger } from '@nestjs/common';
 
-/** Sends the login code. Kavenegar (Iranian SMS gateway) is the planned production provider. */
+/** What the on-call person gets about an app error. No personal or farm data. */
+export type SupportAlert = {
+  /** The app release that failed (build id or version). */
+  release: string;
+  /** The error's short name, e.g. TypeError. */
+  error: string;
+  /** Reports of this error today (Tehran). */
+  count: number;
+};
+
+/** Sends SMS. Kavenegar (Iranian SMS gateway) is the planned production provider. */
 export interface SmsSender {
   sendLoginCode(mobileE164: string, code: string): Promise<void>;
   /** Board ک۱-۱: the farm, the role and the number to sign in with; no code (that is asked in the app). */
   sendInvite(mobileE164: string, farm: string, role: string): Promise<void>;
   /** Board ع۱-۲: tells the old number that sign-in moved to a new one. */
   sendMobileChanged(oldMobileE164: string, newMobileE164: string): Promise<void>;
+  sendSupportAlert(mobileE164: string, alert: SupportAlert): Promise<void>;
 }
 export const SMS = Symbol('SMS');
 
@@ -14,6 +25,7 @@ export const SMS = Symbol('SMS');
 export class DevSmsSender implements SmsSender {
   private readonly log = new Logger('DevSms');
   readonly sent: { mobile: string; code: string }[] = [];
+  readonly alerts: ({ mobile: string } & SupportAlert)[] = [];
 
   async sendLoginCode(mobile: string, code: string): Promise<void> {
     this.sent.push({ mobile, code });
@@ -31,6 +43,11 @@ export class DevSmsSender implements SmsSender {
     this.mobileChanges.push({ old, next });
     this.log.log(`sign-in moved from ${old} to ${next}`);
   }
+
+  async sendSupportAlert(mobile: string, alert: SupportAlert): Promise<void> {
+    this.alerts.push({ mobile, ...alert });
+    this.log.log(`support alert for ${mobile}: ${alert.error} in ${alert.release}, ${alert.count} today`);
+  }
 }
 
 /**
@@ -43,13 +60,26 @@ export class KavenegarSmsSender implements SmsSender {
     private readonly apiKey: string,
     private readonly template: string,
     private readonly inviteTemplate: string,
+    /** Template with three tokens: release, error name, count today. */
+    private readonly supportTemplate: string,
     /** ع۱-۲ notice to the old number; its text needs the company's approval, so it may not exist yet. */
     private readonly mobileChangeTemplate?: string,
   ) {}
 
   async sendLoginCode(mobile: string, code: string): Promise<void> {
-    const receptor = mobile.replace(/^\+98/, '0');
-    await this.lookup({ receptor, token: code, template: this.template });
+    await this.lookup({ receptor: mobile.replace(/^\+98/, '0'), token: code, template: this.template });
+  }
+
+  sendSupportAlert(mobile: string, alert: SupportAlert): Promise<void> {
+    // Lookup tokens may not contain spaces.
+    const clean = (s: string) => s.replace(/[^0-9A-Za-z._-]/g, '').slice(0, 40) || '-';
+    return this.lookup({
+      receptor: mobile.replace(/^\+98/, '0'),
+      token: clean(alert.release),
+      token2: clean(alert.error),
+      token3: String(alert.count),
+      template: this.supportTemplate,
+    });
   }
 
   /** The invitation template (its text needs the company's approval, ک۱-۱): token = sign-in number, token10 = farm, token20 = role. */

@@ -2,16 +2,18 @@ import { useAz, useReducedMotion } from '@abziyar/ui';
 import { ThemeChoiceProvider } from '@/components/theme-choice';
 import './global.css';
 import { useAzFonts } from '@abziyar/ui/fonts';
-import { Stack, useIsFocused } from 'expo-router';
+import { Stack, useIsFocused, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SessionProvider, useSession } from '@/auth/session';
+import { installErrorReporting, setErrorRoute } from '@/utils/error-report';
 import { RouteTransition } from '@/utils/route-transition';
 import { SyncProvider } from '@/sync/sync-provider';
 
 SplashScreen.preventAutoHideAsync();
+installErrorReporting();
 
 if (Platform.OS === 'web' && typeof document !== 'undefined') {
   document.documentElement.dir = 'rtl';
@@ -57,6 +59,8 @@ function Routes() {
   const s = useSession();
   const { c } = useAz();
   const reduced = useReducedMotion();
+  const pathname = usePathname();
+  useEffect(() => setErrorRoute(pathname), [pathname]);
   useEffect(() => {
     if (s.status === 'loading') return;
     SplashScreen.hideAsync();

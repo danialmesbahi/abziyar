@@ -993,3 +993,45 @@ export const teamLog = pgTable('team_log', {
   check('team_log_kind_ck', sql`${t.kind} IN ('look', 'consultant', 'payment', 'payout', 'signout', 'block', 'customer')`),
   check('team_log_reason_ck', sql`${t.kind} <> 'look' OR length(trim(${t.reason})) >= 3`),
 ]);
+
+/**
+ * Uncaught errors reported by the app, already redacted on the phone and again
+ * by the API (no readings, phone numbers, names or ids). Not linked to a user
+ * or farm. The app role may only insert; people read them with the owner role.
+ */
+export const clientErrors = pgTable(
+  'client_errors',
+  {
+    id: uuid('id').primaryKey().default(sql`uuidv7()`),
+    receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }),
+    appVersion: text('app_version').notNull(),
+    build: text('build'),
+    platform: text('platform').notNull(),
+    route: text('route'),
+    message: text('message').notNull(),
+    stack: text('stack'),
+    /** Same error, same release: a hash of version, build, message and first stack frame. */
+    fingerprint: text('fingerprint'),
+  },
+  (t) => [
+    index('client_errors_received_idx').on(t.receivedAt),
+    check('client_errors_size_ck', sql`length(${t.message}) <= 500 and length(coalesce(${t.stack}, '')) <= 4000`),
+  ],
+);
+
+/**
+ * How often each error was reported per Tehran day, and whether the on-call
+ * person was already told about it that day. Only the app.note_client_error,
+ * app.release_client_error_alert and app.prune_client_errors functions touch it.
+ */
+export const clientErrorAlerts = pgTable(
+  'client_error_alerts',
+  {
+    fingerprint: text('fingerprint').notNull(),
+    day: date('day', { mode: 'string' }).notNull(),
+    count: integer('count').notNull().default(0),
+    alertedAt: timestamp('alerted_at', { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.fingerprint, t.day] })],
+);
