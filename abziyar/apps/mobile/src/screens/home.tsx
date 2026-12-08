@@ -8,6 +8,8 @@ import { MorningWorkspace } from '@/morning/workspace';
 import { formatIranMobile } from '@abziyar/domain';
 import { AzText, Button, Card, ListGroup, ListRow, Screen, TopBar, faDigits } from '@abziyar/ui';
 import { View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { read, write } from '@/morning/storage';
 import { useSession, type Me } from '@/auth/session';
 
 import { farmRoleNames } from '@/auth/farm-roles';
@@ -25,6 +27,26 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
   const choose = (farm: string | null) => navigation.patch({ ...initialView, farm });
   const farm =
     me?.farms.find((f) => f.id === selection) ?? (me?.farms.length === 1 ? me.farms[0] : undefined);
+  // Someone in several farms reopens the farm they last worked in; «انتخاب مزرعه» still lists them all.
+  const lastKey = me && me.farms.length > 1 ? 'farm:last:' + me.user.id : null;
+  const [restoring, setRestoring] = useState(lastKey !== null);
+  useEffect(() => {
+    if (!lastKey) return;
+    let alive = true;
+    void read<string>(lastKey)
+      .then((id) => {
+        if (alive && id && me?.farms.some((f) => f.id === id)) navigation.patch({ ...initialView, farm: id });
+      })
+      .catch(() => {})
+      .finally(() => alive && setRestoring(false));
+    return () => void (alive = false);
+    // Only once per account: a later «انتخاب مزرعه» must show the list.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastKey]);
+  useEffect(() => {
+    if (lastKey && selection) void write(lastKey, selection).catch(() => {});
+  }, [lastKey, selection]);
+  if (restoring) return null;
   if (me && farm?.role === 'owner') return <OwnerHome user={me.user.id} key={me.user.id + farm.id}
     farm={farm} person={me.user.fullName?.trim() || formatIranMobile(me.user.mobile)}
     navigation={navigation} signOut={signOut} onFarms={me.farms.length > 1 ? () => choose(null) : undefined} />;

@@ -201,9 +201,11 @@ export function MorningWorkspace({
   const [recheckPond, setRecheckPond] = useState<string | null>(null);
   const [noteSaves, setNoteSaves] = useState(0);
   const { authed } = useSession();
-  useEffect(() => setOfflineAt((v) => (state.connected ? null : v ?? new Date().toISOString())), [state.connected]);
+  // A phone has no browser «offline» event: a request that never reached the server also counts as offline here.
+  const online = state.connected && !net.offlineSince;
+  useEffect(() => setOfflineAt((v) => (online ? null : v ?? net.offlineSince ?? new Date().toISOString())), [online, net.offlineSince]);
   useEffect(() => {
-    if (state.connected) return;
+    if (online) return;
     let active = true;
     const update = () => void pendingCounts(user, farm.id, view.day ?? '').then((v) => active && setQueued(v.total)).catch(() => {});
     update();
@@ -212,7 +214,7 @@ export function MorningWorkspace({
       active = false;
       clearInterval(timer);
     };
-  }, [state.connected, user, farm.id, view.day]);
+  }, [online, user, farm.id, view.day]);
   // ک۱-۵ to ک۱-۷: a phone's first open of this farm downloads what offline work needs, then the intro and notifications.
   if (onboarding.loading) return null;
   if (onboarding.step)
@@ -530,13 +532,13 @@ export function MorningWorkspace({
   };
   // پ-۲: offline with records still on this device shows how many wait and «ارسال» (opens the sync status page).
   const offlineCount = Math.max(waiting, queued);
-  const offlineQueue = !state.connected && offlineCount > 0;
+  const offlineQueue = !online && offlineCount > 0;
   const syncText = net.updateRequired
     ? 'ارسال متوقف است تا اپ به‌روز شود'
     : offlineQueue
     ? 'آفلاین' + (offlineAt ? ' از ' + clockOf(offlineAt) : '') + ' | ' + faDigits(offlineCount) + ' ثبت در صف ارسال'
-    : !state.connected
-    ? 'اتصال قطع است. پیش‌نویس در این مرورگر می‌ماند.'
+    : !online
+    ? 'اتصال قطع است. پیش‌نویس ' + (Platform.OS === 'web' ? 'در این مرورگر' : 'روی این دستگاه') + ' می‌ماند.'
     : rejected
       ? faDigits(rejected) + ' ثبت نیاز به اصلاح دارد'
       : waiting
@@ -552,7 +554,7 @@ export function MorningWorkspace({
                 : 'آنلاین | پیش‌نویسی نیست';
   const status = (
     <SyncBar
-      state={!state.connected ? 'offline' : rejected || net.updateRequired ? 'failed' : waiting ? 'sending' : 'sent'}
+      state={!online ? 'offline' : rejected || net.updateRequired ? 'failed' : waiting ? 'sending' : 'sent'}
       text={syncText}
       {...(offlineQueue && destination !== 'sync' ? { action: 'ارسال', onAction: () => setDestination('sync') } : {})}
     />
