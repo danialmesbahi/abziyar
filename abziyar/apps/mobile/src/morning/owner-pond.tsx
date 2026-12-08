@@ -13,6 +13,7 @@ import {
   StatusPill,
   Stepper,
 } from '@abziyar/ui';
+import { type CycleFacts, fcr as feedConversion, standingBiomassKg } from '@abziyar/domain';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { useSession } from '@/auth/session';
@@ -33,6 +34,13 @@ export type PondSummary = {
   survival: { day: string; pct: number; method: string | null } | null;
   feedTotalKg: number;
   harvestKg: number;
+  /** Inputs of the decided population model; null without an open cycle (and from an older server). */
+  facts?: {
+    stockedBiomassKg: number;
+    harvests: { date: string; weightKg: number; final: boolean; sampleAvgWeightG?: number }[];
+    transfersIn: { date: string; count: number; weightKg: number }[];
+    transfersOut: { date: string; count: number; weightKg: number }[];
+  } | null;
   days: { day: string; morning: number | null; evening: number | null; feedKg: number }[];
   records: Row[];
 };
@@ -53,14 +61,28 @@ const ago = (d: string, today: string) => {
   return n <= 0 ? 'امروز' : n === 1 ? 'دیروز' : faDigits(n) + ' روز پیش';
 };
 
-/** Biomass and feed conversion from their inputs (م۳-۳): count × survival × mean weight, less the harvest. */
+/**
+ * Biomass and feed conversion (م۳-۳) by the decided population model (pop-2.1): shrimp standing = base × survival
+ * − harvested count − moved out; biomass = that × latest mean weight; FCR = feed ÷ weight gained (standing + harvested
+ * + moved out − stocked − moved in). Inputs that cannot give a number show «—», never a made-up zero.
+ */
 export function estimates(s: PondSummary) {
-  const biomass =
-    s.cycle && s.survival && s.biometry
-      ? Math.max(0, (s.cycle.stockedCount * (s.survival.pct / 100) * s.biometry.avgWeightG) / 1000 - s.harvestKg)
-      : null;
-  const fcr = biomass ? s.feedTotalKg / biomass : null;
-  return { biomass, fcr };
+  if (!s.cycle || !s.facts) return { biomass: null, fcr: null, stale: false };
+  const facts: CycleFacts = {
+    stockedCount: s.cycle.stockedCount,
+    ...s.facts,
+    latestSurvival: s.survival ? { date: s.survival.day, fraction: s.survival.pct / 100 } : null,
+    latestBiometry: s.biometry ? { date: s.biometry.day, avgWeightG: s.biometry.avgWeightG } : null,
+    totalFeedKg: s.feedTotalKg,
+  };
+  const b = standingBiomassKg(facts);
+  const f = feedConversion(facts);
+  return {
+    biomass: b.ok ? b.value : null,
+    fcr: f.ok ? f.value : null,
+    // A partial harvest after the last sample: the mean weight may have changed (ک۹-۴).
+    stale: (b.ok && b.flags.includes('needs-fresh-biometry')) || (f.ok && f.flags.includes('needs-fresh-biometry')),
+  };
 }
 
 /** Boards م۳-۱ (phone), م۳-۲ (desktop) and م۳-۳ (the basis of an estimate): one pond over a span, for the owner. */
@@ -176,7 +198,8 @@ export function OwnerPond({
     }
   };
 
-  const { biomass, fcr } = estimates(data);
+  const { biomass, fcr, stale } = estimates(data);
+  const estTag = stale ? 'زیست‌سنجی تازه لازم' : 'تخمینی';
   const threshold = data.pond.threshold;
   const spanLabel =
     'preset' in span
@@ -193,8 +216,8 @@ export function OwnerPond({
       onClose={() => setBasis(null)}
       footnote={
         basis === 'biomass'
-          ? 'زی‌توده = تعداد × بازماندگی × میانگین وزن، منهای برداشت.'
-          : 'ضریب تبدیل = غذای کل دوره ÷ زی‌توده. هر چه کمتر، غذا بهتر به وزن تبدیل شده است.'
+          ? 'زی‌توده = (تعداد × بازماندگی − تعداد برداشت‌شده) × میانگین وزن.' + (stale ? ' بعد از برداشت، زیست‌سنجی تازه عدد را دقیق می‌کند.' : '')
+          : 'ضریب تبدیل = غذای کل دوره ÷ وزنی که اضافه شده (زی‌توده + برداشت − وزن ذخیره‌سازی). هر چه کمتر، غذا بهتر به وزن تبدیل شده است.'
       }
     >
       <View style={{ gap: 16 }}>
@@ -216,7 +239,7 @@ export function OwnerPond({
               subtitle={data.biometry ? 'زیست‌سنجی ' + ago(data.biometry.day, today) : 'ثبت نشده'}
               value={data.biometry ? one(data.biometry.avgWeightG) + ' گرم' : '—'}
             />
-            <ListRow title="برداشت تا امروز" value={formatNumber(data.harvestKg)} />
+            <ListRow title="برداشت تا امروز" value={formatNumber(data.harvestKg) + ' کیلو'} />
           </ListGroup>
         ) : (
           <ListGroup>
@@ -226,6 +249,7 @@ export function OwnerPond({
               subtitle="تخمینی"
               value={biomass == null ? '—' : formatNumber(Math.round(biomass)) + ' کیلوگرم'}
             />
+            <ListRow title="برداشت تا امروز" value={formatNumber(data.harvestKg) + ' کیلو'} />
           </ListGroup>
         )}
       </View>
@@ -310,8 +334,8 @@ export function OwnerPond({
         </View>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           {cell(<StatTile desk label="میانگین وزن" value={data.biometry ? one(data.biometry.avgWeightG) + ' گرم' : '—'} sub={data.biometry ? 'زیست‌سنجی ' + ago(data.biometry.day, today) : 'زیست‌سنجی ثبت نشده'} />)}
-          {tile('biomass', <StatTile desk label="زی‌توده" value={biomassValue('کیلوگرم')} tag="تخمینی" sub={data.survival ? 'بازماندگی ' + faDigits(data.survival.pct) + '٪ | ' + ago(data.survival.day, today) : 'بازماندگی ثبت نشده'} />)}
-          {tile('fcr', <StatTile desk label="ضریب تبدیل غذایی" value={fcrValue} tag="تخمینی" sub={'غذای کل ' + formatNumber(Math.round(data.feedTotalKg)) + ' کیلو'} />)}
+          {tile('biomass', <StatTile desk label="زی‌توده" value={biomassValue('کیلوگرم')} tag={estTag} sub={data.survival ? 'بازماندگی ' + faDigits(data.survival.pct) + '٪ | ' + ago(data.survival.day, today) : 'بازماندگی ثبت نشده'} />)}
+          {tile('fcr', <StatTile desk label="ضریب تبدیل غذایی" value={fcrValue} tag={estTag} sub={'غذای کل ' + formatNumber(Math.round(data.feedTotalKg)) + ' کیلو'} />)}
           {cell(<StatTile desk label="روز دوره" value={faDigits(cycleDays)} sub={'ذخیره‌سازی ' + monthDay(data.cycle.stockedOn)} />)}
         </View>
         <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -374,8 +398,8 @@ export function OwnerPond({
         <AzText variant="footnote" color="text2" style={{ paddingHorizontal: 4 }}>{spanLabel}</AzText>
       )}
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        {tile('biomass', <StatTile label="زی‌توده" value={biomassValue('کیلو')} tag="تخمینی" />)}
-        {tile('fcr', <StatTile label="ضریب تبدیل" value={fcrValue} tag="تخمینی" />)}
+        {tile('biomass', <StatTile label="زی‌توده" value={biomassValue('کیلو')} tag={estTag} />)}
+        {tile('fcr', <StatTile label="ضریب تبدیل" value={fcrValue} tag={estTag} />)}
       </View>
       <OxygenChart days={data.days} today={today} threshold={threshold} height={90} label={oxygenLabel(false)} />
       <FeedChart days={data.days} today={today} height={80} label="غذای روزانه، کیلوگرم" />

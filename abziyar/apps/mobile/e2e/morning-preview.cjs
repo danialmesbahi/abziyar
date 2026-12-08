@@ -484,7 +484,7 @@ async function fixture(req, res, url, inventory) {
     return json(res, 200, {
       day: today, range, pond, cycle: { id: ids(20 + n), stockedOn, stockedCount: 200000 },
       biometry: { day: shift(today, -3), avgWeightG: 12.4 }, survival: { day: shift(today, -10), pct: 75, method: 'cast_net' },
-      feedTotalKg: 2455, harvestKg: 0, days, records: records.slice(0, 300),
+      feedTotalKg: 2455, harvestKg: 0, facts: { stockedBiomassKg: 0, harvests: [], transfersIn: [], transfersOut: [] }, days, records: records.slice(0, 300),
     });
   }
   if (url==='/me/farms/'+farm+'/records') {

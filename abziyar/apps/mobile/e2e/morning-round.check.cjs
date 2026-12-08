@@ -60,7 +60,7 @@ async function run(browserType, base, out) {
     await btn('ثبت دلیل').click();
     await page.getByText('استخر ۴', { exact: true }).waitFor();
     await page.reload();
-    await page.getByText('مزرعه نمونه', { exact: true }).click();
+    // Reopening returns to the farm last worked in; the list shows only on a first open.
     await btn('ادامه').click();
     await page.getByText('استخر ۴', { exact: true }).waitFor();
     await btn('ساعت اندازه‌گیری').click();
@@ -150,7 +150,7 @@ async function run(browserType, base, out) {
       await action('هواده روشن شد').waitFor();
       assert.equal(await action('درست است، ذخیره').count(), 0);
       await q.reload();
-      await farm.click();
+      // Reopening returns to the farm last worked in; the list shows only on a first open.
       await action('هواده روشن شد').click();
       await action('درست است، ذخیره').click();
       await q.getByText('استخر ۲', { exact: true }).waitFor();
@@ -201,7 +201,7 @@ async function run(browserType, base, out) {
       await other.goto(base);
       await other.evaluate(() => sessionStorage.setItem('abziyar.session', 'preview-refresh'));
       await other.reload();
-      await other.getByText('مزرعه نمونه', { exact: true }).click();
+      // Reopening returns to the farm last worked in; the list shows only on a first open.
       await other.getByRole('button', { name: 'ادامه', exact: true }).click();
       const field = { name: 'اکسیژن محلول، میلی‌گرم در لیتر', exact: true };
       await q.getByRole('textbox', field).fill('5.1');

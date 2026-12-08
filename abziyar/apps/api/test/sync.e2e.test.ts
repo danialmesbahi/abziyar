@@ -451,6 +451,7 @@ it('summarises a pond over a chosen span for the owner (boards م۳-۱ to م۳-�
   const { body } = await get({ from: '2026-11-15', to: '2026-11-21' }).expect(200);
   expect(body).toMatchObject({ range: 'custom', cycle: { id: cycle1, stockedOn: '2026-05-01', stockedCount: 400000 }, harvestKg: 0 });
   expect(body.survival).toMatchObject({ day: '2026-11-21', pct: 73 });
+  expect(body.facts).toEqual({ stockedBiomassKg: expect.any(Number), harvests: [], transfersIn: [], transfersOut: [] });
   expect(body.days.map((d: { day: string }) => d.day)).toEqual(['2026-11-15', '2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21']);
   expect(body.days[1]).toMatchObject({ morning: 4.2, evening: null });
   expect(body.days[1].feedKg).toBeGreaterThanOrEqual(12.5);
@@ -969,6 +970,9 @@ describe('cycle reports (ع۴)', () => {
     expect(r.fcr).toBeCloseTo(r.feedKg / 100);
     const records = (await http().get(`${path}/${cycle1}/records`).auth(ownerToken, { type: 'bearer' }).expect(200)).body as { kind: string }[];
     expect(records.some((x) => x.kind === 'harvest')).toBe(true);
+    // The owner's pond page gets the harvest as an input of the population model (count = 100 kg ÷ 20 g = 5000).
+    const pond = (await http().get('/me/farms/' + farmF + '/ponds/' + pond1 + '/summary').auth(ownerToken, { type: 'bearer' }).expect(200)).body;
+    expect(pond.facts.harvests).toEqual([{ date: '2026-11-22', weightKg: 100, final: false, sampleAvgWeightG: 20 }]);
     await http().get(`${path}/${crypto.randomUUID()}/records`).auth(ownerToken, { type: 'bearer' }).expect(404);
     expect((r as unknown as { forecast: unknown }).forecast).toBeNull();
     // د۴: the advisor's forecast for the final day, from the one made nearest ten days before, times the shrimp alive then.

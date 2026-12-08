@@ -47,15 +47,17 @@ export class PondSummaryController {
         ).rows[0];
         if (!pond) throw new NotFoundException();
         const cycle = (
-          await tx.execute<{ id: string; stockedOn: string; stockedCount: number }>(sql`
-            select id, stocked_on::text as "stockedOn", stocked_count as "stockedCount" from pond_cycles
+          await tx.execute<{ id: string; stockedOn: string; stockedCount: number; initialWeightMg: number | null }>(sql`
+            select id, stocked_on::text as "stockedOn", stocked_count as "stockedCount",
+              initial_weight_mg::float8 as "initialWeightMg" from pond_cycles
             where farm_id = ${farmId} and pond_id = ${pondId} and deleted_at is null and closed_on is null
               and stocked_on <= ${farm.day}::date
             order by stocked_on desc limit 1`)
         ).rows[0];
         const threshold = pond.threshold ?? farm.threshold;
-        const base = { day: farm.day, range, pond: { ...pond, threshold }, cycle: cycle ?? null };
-        if (!cycle) return { ...base, biometry: null, survival: null, feedTotalKg: 0, harvestKg: 0, days: [], records: [] };
+        const base = { day: farm.day, range, pond: { ...pond, threshold },
+          cycle: cycle ? { id: cycle.id, stockedOn: cycle.stockedOn, stockedCount: cycle.stockedCount } : null };
+        if (!cycle) return { ...base, biometry: null, survival: null, feedTotalKg: 0, harvestKg: 0, facts: null, days: [], records: [] };
         const span = range === '7' ? 6 : range === '30' ? 29 : null;
         const stocked = sql`${cycle.stockedOn}::date`;
         const from = custom
@@ -103,6 +105,29 @@ export class PondSummaryController {
             select coalesce(sum(weight_kg), 0)::float8 as kg from harvests
             where cycle_id = ${cycle.id} and farm_id = ${farmId} and deleted_at is null`)
         ).rows;
+        // The inputs of the decided population model (pop-2.1, @abziyar/domain population.ts), for biomass and FCR.
+        const harvestRows = (
+          await tx.execute<{ date: string; weightKg: number; avgWeightG: number | null; countPerKg: number | null; final: boolean }>(sql`
+            select local_date::text as date, weight_kg::float8 as "weightKg", avg_weight_g::float8 as "avgWeightG",
+              count_per_kg::float8 as "countPerKg", kind = 'final' as final from harvests
+            where cycle_id = ${cycle.id} and farm_id = ${farmId} and deleted_at is null order by local_date, occurred_at`)
+        ).rows;
+        const moved = (
+          await tx.execute<{ dir: 'in' | 'out'; date: string; count: number; weightKg: number }>(sql`
+            select case when to_cycle_id = ${cycle.id} then 'in' else 'out' end as dir, local_date::text as date, count,
+              weight_kg::float8 as "weightKg" from transfers
+            where farm_id = ${farmId} and deleted_at is null and (cycle_id = ${cycle.id} or to_cycle_id = ${cycle.id})`)
+        ).rows;
+        const facts = {
+          // Post-larvae weigh milligrams: with no stocking weight on record their biomass counts as zero.
+          stockedBiomassKg: (cycle.stockedCount * (cycle.initialWeightMg ?? 0)) / 1e6,
+          harvests: harvestRows.map((h) => ({
+            date: h.date, weightKg: h.weightKg, final: h.final,
+            sampleAvgWeightG: h.avgWeightG ?? (h.countPerKg ? 1000 / h.countPerKg : undefined),
+          })),
+          transfersIn: moved.filter((t) => t.dir === 'in').map(({ date, count, weightKg }) => ({ date, count, weightKg })),
+          transfersOut: moved.filter((t) => t.dir === 'out').map(({ date, count, weightKg }) => ({ date, count, weightKg })),
+        };
         const records = (
           await tx.execute(sql`
             select id, kind, to_json(at)#>>'{}' as at, to_json("receivedAt")#>>'{}' as "receivedAt",
@@ -137,6 +162,7 @@ export class PondSummaryController {
           feedTotalKg: feed?.kg ?? 0,
           // Biomass is what stands in the pond: the harvests of this cycle come off it (م۳-۳).
           harvestKg: harvested?.kg ?? 0,
+          facts,
           days,
           records,
         };
