@@ -232,6 +232,13 @@
       "when": 1796752456689,
       "tag": "0032_client_errors",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796840000000,
+      "tag": "0033_bill_paid_once",
+      "breakpoints": true
     }
   ]
 }

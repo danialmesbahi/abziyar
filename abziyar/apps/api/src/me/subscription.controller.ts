@@ -141,11 +141,15 @@ export class SubscriptionController {
       if (!bill || bill.current) throw new BadRequestException();
       if (bill.status === 'paid') throw new ConflictException('paid');
       if (parsed.data.paidOn > state.today || parsed.data.paidOn < bill.issuedOn) throw new BadRequestException();
-      await tx.execute(sql`
+      // A team confirmation that commits between the read above and this write wins: the paid bill keeps its receipt.
+      const saved = await tx.execute(sql`
         insert into subscription_payments (farm_id, month, tracking, paid_on, amount)
         values (${farmId}::uuid, ${month}, ${parsed.data.tracking}, ${parsed.data.paidOn}::date, ${bill.amount})
         on conflict (farm_id, month) do update set tracking = excluded.tracking, paid_on = excluded.paid_on,
-          amount = excluded.amount, submitted_by = app.current_user_id(), submitted_at = now()`);
+          amount = excluded.amount, submitted_by = app.current_user_id(), submitted_at = now()
+          where subscription_payments.confirmed_at is null
+        returning month`);
+      if (!saved.rows.length) throw new ConflictException('paid');
       return this.bills(tx, farmId, auth.userId);
     });
   }

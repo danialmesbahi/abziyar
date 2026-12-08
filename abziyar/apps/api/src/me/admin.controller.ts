@@ -1,5 +1,5 @@
 import {
-  BadRequestException, Body, Controller, ForbiddenException, Get, HttpCode, Inject, NotFoundException, Param, ParseUUIDPipe, Post,
+  BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, HttpCode, Inject, NotFoundException, Param, ParseUUIDPipe, Post,
   UseGuards,
 } from '@nestjs/common';
 import { type Db, pgErrorCode, type Tx, withUser } from '@abziyar/db';
@@ -159,19 +159,27 @@ export class AdminController {
     });
   }
 
-  /** ت۲-۱ «ثبت پرداخت»: the bank's tracking number for each of the customer's unpaid farms in that month. */
+  /**
+   * ت۲-۱ «ثبت پرداخت»: the bank's tracking number for each of the customer's unpaid farms in that month. It applies once:
+   * the same number again changes nothing, and another number for a month already paid is refused (DAN-23).
+   */
   @Post('billing/:farmId/:month')
   @HttpCode(204)
   async pay(@Auth() auth: AccessClaims, @Param('farmId', ParseUUIDPipe) farmId: string, @Param('month') month: string, @Body() body: unknown) {
     const p = payment.safeParse(body);
     if (!p.success || !/^\d{4}-\d{2}$/.test(month)) throw new BadRequestException();
-    await this.run(auth, async (tx) => {
-      const accounts = await this.json<Account[]>(tx, 'admin_customers');
-      const farm = accounts.flatMap((a) => a.farms).find((f) => f.id === farmId);
-      const bill = farm && this.bills(farm).find((b) => b.month === month && !b.current);
-      if (!bill) throw new NotFoundException();
-      await tx.execute(sql`select app.admin_bill_paid(${farmId}::uuid, ${month}, ${p.data.tracking}, ${p.data.paidOn}::date, ${bill.amount})`);
-    });
+    try {
+      await this.run(auth, async (tx) => {
+        const accounts = await this.json<Account[]>(tx, 'admin_customers');
+        const farm = accounts.flatMap((a) => a.farms).find((f) => f.id === farmId);
+        const bill = farm && this.bills(farm).find((b) => b.month === month && !b.current);
+        if (!bill) throw new NotFoundException();
+        await tx.execute(sql`select app.admin_bill_paid(${farmId}::uuid, ${month}, ${p.data.tracking}, ${p.data.paidOn}::date, ${bill.amount})`);
+      });
+    } catch (e) {
+      if (pgErrorCode(e) === 'AB409') throw new ConflictException({ code: 'paid' });
+      throw e;
+    }
   }
 
   /** ت۳-۱: every phone, with «نسخه قدیمی» behind the newest version seen and «بیش از ۷ روز بی‌ارسال». */
