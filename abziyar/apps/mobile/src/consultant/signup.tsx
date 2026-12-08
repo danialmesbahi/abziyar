@@ -2,9 +2,9 @@ import {
   AzText, BackButton, Button, Card, Chip, faDigits, GlassButton, latinDigits, ListGroup, ListRow, NumberField, Sheet,
   StatusPill, TextField, TopBar, useAz,
 } from '@abziyar/ui';
-import { CheckIcon, InfoIcon, PlusIcon, WarningIcon } from 'phosphor-react-native';
+import { CameraIcon, CheckIcon, InfoIcon, PlusIcon, WarningIcon } from 'phosphor-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { Image, Platform, View } from 'react-native';
+import { Image, Platform, Pressable, View } from 'react-native';
 import { useSession } from '@/auth/session';
 import { pick, type Waybill } from '@/inventory/waybill';
 import { Person, Steps } from '@/morning/consultants';
@@ -41,12 +41,15 @@ function useUploads(reload: () => Promise<unknown>) {
   const { authed } = useSession();
   const [uploads, setUploads] = useState<Partial<Record<FileKind, Upload>>>({});
   const [preview, setPreview] = useState<{ kind: FileKind; picked: Waybill } | null>(null);
+  /** What was sent from this device, to show the chosen photo back (the server keeps no public link to it). */
+  const [sent, setSent] = useState<Partial<Record<FileKind, Waybill>>>({});
   async function send(kind: FileKind, picked: Waybill) {
     setUploads((u) => ({ ...u, [kind]: { state: 'sending', picked } }));
     try {
       await authed('/me/consultant/files/' + kind, { method: 'PUT', body: { mime: picked.mime, data: picked.data } });
       await reload();
       setUploads((u) => ({ ...u, [kind]: undefined }));
+      setSent((x) => ({ ...x, [kind]: picked }));
     } catch {
       setUploads((u) => ({ ...u, [kind]: { state: 'failed', picked } }));
     }
@@ -55,7 +58,7 @@ function useUploads(reload: () => Promise<unknown>) {
     const got = await pick(desk);
     if (got && got !== 'unavailable') setPreview({ kind, picked: got });
   }
-  return { uploads, preview, setPreview, send, choose };
+  return { uploads, sent, preview, setPreview, send, choose };
 }
 
 /** ش۴-۲ note 1: the picture is shown before it is sent, to see that it reads. */
@@ -286,14 +289,8 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
             <Button size="deskSm" kind="secondary" label="خروج" onPress={cancel} />
           </View>
           <Section n={1} done={ok1} title="درباره شما" desc="این‌ها در پروفایل شما به مالک مزرعه نشان داده می‌شود. نام را همان‌طور بنویسید که روی کارت ملی است.">
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-              <Person />
-              <View style={{ gap: 2, flex: 1 }}>
-                <AzText variant="dBodyStrong">عکس پروفایل</AzText>
-                <AzText variant="dFootnote" color="text2">اختیاری؛ عکس چهره کمک می‌کند مالک شما را بشناسد.</AzText>
-              </View>
-              <Button size="deskSm" kind="secondary" label={photo || files.uploads.photo ? 'عوض کردن عکس' : 'افزودن عکس'} onPress={() => void files.choose('photo', true)} />
-            </View>
+            <PhotoPicker has={!!photo} state={files.uploads.photo?.state} picked={files.uploads.photo?.picked ?? files.sent.photo}
+              choose={() => void files.choose('photo', true)} />
             {pairs(
               <TextField desk label="نام و نام خانوادگی" value={draft.fullName} onChangeText={set('fullName')} helper="همان نام روی کارت ملی" error={err(missing1, 'fullName')} />,
               <TextField desk label="شهر" value={draft.city} onChangeText={set('city')} error={err(missing1, 'city')} />,
@@ -373,6 +370,34 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
 }
 
 /** ش۴-۶ note 3: on the desktop a file can be dropped on the documents card; it fills the first one still missing. */
+/** ش۴-۶ photo: a round drop target with a camera, the chosen picture once there is one, and what the file may be. */
+function PhotoPicker({ has, state, picked, choose }: { has: boolean; state?: 'sending' | 'failed'; picked?: Waybill; choose: () => void }) {
+  const { c } = useAz();
+  const [hover, setHover] = useState(false);
+  const image = picked?.mime.startsWith('image/') ? 'data:' + picked.mime + ';base64,' + picked.data : null;
+  const sub = state === 'sending' ? 'در حال بارگذاری…' : state === 'failed' ? 'بارگذاری نشد. دوباره امتحان کنید.'
+    : has ? 'بارگذاری شد. مالک مزرعه این عکس را کنار نام شما می‌بیند.' : 'اختیاری. JPG یا PNG، عکس چهره و روشن.';
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Pressable onPress={choose} onHoverIn={() => setHover(true)} onHoverOut={() => setHover(false)}
+        accessibilityRole="button" accessibilityLabel={has ? 'عوض کردن عکس پروفایل' : 'افزودن عکس پروفایل'}
+        style={{ width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
+          backgroundColor: hover ? c.fill2 : c.fill1, borderWidth: image ? 0 : 1.5, borderStyle: 'dashed', borderColor: hover ? c.accentText : c.controlLine }}>
+        {image ? <Image source={{ uri: image }} style={{ width: 80, height: 80 }} accessibilityIgnoresInvertColors />
+          : has ? <CheckIcon size={28} color={c.accentText} weight="bold" />
+          : <CameraIcon size={28} color={c.accentText} />}
+      </Pressable>
+      <View style={{ flex: 1, gap: 4 }}>
+        <AzText variant="dBodyStrong">عکس پروفایل</AzText>
+        <AzText variant="dFootnote" color={state === 'failed' ? 'crit' : 'text2'}>{sub}</AzText>
+      </View>
+      <View style={{ alignSelf: 'center' }}>
+        <Button size="deskSm" kind="secondary" label={has || picked ? 'عوض کردن' : 'بارگذاری عکس'} loading={state === 'sending'} onPress={choose} />
+      </View>
+    </View>
+  );
+}
+
 /** One part of the desktop form: what it is for on one side, its boxes on the other (settings-page pattern). */
 function Section({ n, title, desc, done, onFile, children }: { n: number; title: string; desc: string; done: boolean; onFile?: (f: Waybill) => void; children: React.ReactNode }) {
   const { c } = useAz();
