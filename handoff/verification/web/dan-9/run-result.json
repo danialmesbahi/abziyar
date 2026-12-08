@@ -1,0 +1,25 @@
+{
+  "pass": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "shots": [
+    "1-offline-saved.png",
+    "1-reopened-at-pond-2.png",
+    "1-review-after-reopen.png",
+    "2-sent-once.png",
+    "3-owner-today.png",
+    "3-owner-pond-3-and-4.png",
+    "3-owner-pond-3-page.png",
+    "4-owner-after-expert.png",
+    "4-second-expert-round.png",
+    "4-second-expert-account.png"
+  ],
+  "notes": [
+    "sends: 2, ops per send: 3, records on the server: 3",
+    "owner today per pond: {\"استخر ۱\":\"ممکن است کامل نباشد / اکسیژن صبح / ۵٫۷ | دیروز ۵٫۲ / غذای امروز\",\"استخر ۲\":\"ممکن است کامل نباشد / اکسیژن صبح / ۶٫۰ | دیروز ۵٫۶ / غذای امروز\",\"استخر ۳\":\"ممکن است کامل نباشد / اکسیژن صبح / اندازه‌گیری نشد / غذای امروز\",\"استخر ۴\":\"نرسیده / آخرین ثبت اکسیژن / ۱۶ آذر / استخر ۵\",\"استخر ۵\":\"نرسیده / آخرین ثبت اکسیژن / ۱۶ آذر / استخر ۶\",\"استخر ۶\":\"نرسیده / آخرین ثبت اکسیژن / ۱۶ آذر / استخر ۸\",\"استخر ۸\":\"نرسیده / آخرین ثبت اکسیژن / ۱۶ آذر / استخر ۷\"}",
+    "skip reason «دستگاه خراب بود» on the owner pond 3 page: not shown"
+  ]
+}
