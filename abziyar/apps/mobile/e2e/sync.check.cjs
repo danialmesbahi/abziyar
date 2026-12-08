@@ -43,6 +43,7 @@ const tokens = { accessToken: 'a', accessExpiresIn: 900, refreshToken: 'r', refr
     if (u.pathname === '/me/farms/' + farm + '/days/2026-12-05') {
       return json(200, { day: '2026-12-05', timeZone: 'Asia/Tehran', ponds: [], inactive: [], rows: [], mortalityThreshold: null, closure: null });
     }
+    if (u.pathname === '/me/farms/' + farm + '/inventory') return json(200, { asOf: '2026-12-05T02:40:00Z', day: '2026-12-05', items: [], movements: [] });
     if (u.pathname === '/sync/pull') {
       const q = Object.fromEntries(u.searchParams);
       pulls.push(q);
