@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm';
 import { Auth, AuthGuard } from '../auth/auth.guard';
 import type { AccessClaims } from '../auth/tokens';
 import { DB } from '../db/db.module';
+import { type CycleFacts, fcr as feedConversion } from '@abziyar/domain';
 
 const DAY = 86_400_000;
 const persianYear = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', { year: 'numeric', timeZone: 'UTC' });
@@ -22,13 +23,17 @@ export type CycleReport = {
    * less those already harvested). Null when no forecast or estimate covers the final day.
    */
   forecast: { kg: number; daysBefore: number } | null;
+  /** The weight gained that the feed conversion ratio divides by; null when it cannot be worked out. */
+  gainedKg: number | null;
 };
 
 /**
  * Boards ع۴-۱ and ع۴-۳: each cycle's four main numbers worked out from its own records. Harvest is the kilos
- * harvested; survival is the shrimp harvested (kilos × count per kilo) over those stocked; weight is the final
- * harvest's; the feed conversion ratio is feed over harvest. A closed cycle's numbers change only when a record of it
- * is corrected. Open cycles are reported up to today.
+ * harvested; weight is the final harvest's. Survival: for a closed cycle the shrimp harvested and moved out (kilos ×
+ * count per kilo) over those stocked and moved in; for an open one the last survival estimate. The feed conversion
+ * ratio follows the decided population model (pop-2.1): feed over the weight gained (standing biomass + harvested +
+ * moved out − stocked − moved in); open cycles get the estimate, closed ones the final figure. A closed cycle's
+ * numbers change only when a record of it is corrected. Open cycles are reported up to today.
  */
 @Controller('me/farms/:farmId')
 @UseGuards(AuthGuard)
@@ -48,7 +53,8 @@ export class CycleReportsController {
         cycleId: string; pondId: string; pond: string; stockedOn: string; closedOn: string | null; stockedCount: number;
         feedKg: number; harvestKg: number; harvested: number; finalOn: string | null; finalG: number | null;
         bio: { d: string; g: number }[]; est: { d: string; p: number }[];
-        fc: { m: string; f: string; g: number }[]; cut: { d: string; n: number }[];
+        fc: { m: string; f: string; g: number }[]; cut: { d: string; n: number; kg: number; final: boolean }[];
+        initialWeightMg: number | null; moves: { d: string; n: number; kg: number; out: boolean }[];
       }>(sql`
         select c.id::text as "cycleId", c.pond_id::text as "pondId", p.label as pond, c.stocked_on::text as "stockedOn",
           c.closed_on::text as "closedOn", c.stocked_count as "stockedCount",
@@ -66,15 +72,38 @@ export class CycleReportsController {
             where s.farm_id = c.farm_id and s.cycle_id = c.id and s.deleted_at is null), '[]'::jsonb) as est,
           coalesce((select jsonb_agg(jsonb_build_object('m', made_on, 'f', for_day, 'g', weight_g) order by made_on) from advisor_forecasts a
             where a.farm_id = c.farm_id and a.cycle_id = c.id), '[]'::jsonb) as fc,
-          coalesce((select jsonb_agg(jsonb_build_object('d', local_date, 'n', weight_kg * coalesce(count_per_kg, 1000 / avg_weight_g)) order by local_date)
-            from harvests h where h.farm_id = c.farm_id and h.cycle_id = c.id and h.deleted_at is null), '[]'::jsonb) as cut
+          coalesce((select jsonb_agg(jsonb_build_object('d', local_date, 'n', weight_kg * coalesce(count_per_kg, 1000 / avg_weight_g),
+              'kg', weight_kg, 'final', kind = 'final') order by local_date)
+            from harvests h where h.farm_id = c.farm_id and h.cycle_id = c.id and h.deleted_at is null), '[]'::jsonb) as cut,
+          c.initial_weight_mg::float8 as "initialWeightMg",
+          coalesce((select jsonb_agg(jsonb_build_object('d', local_date, 'n', count, 'kg', weight_kg, 'out', t.cycle_id = c.id))
+            from transfers t where t.farm_id = c.farm_id and t.deleted_at is null and (t.cycle_id = c.id or t.to_cycle_id = c.id)), '[]'::jsonb) as moves
         from pond_cycles c join ponds p on p.farm_id = c.farm_id and p.id = c.pond_id
         where c.farm_id = ${farmId}::uuid and c.deleted_at is null
         order by c.stocked_on`)
     ).rows;
     const reports: CycleReport[] = rows.map((r) => {
       const end = r.closedOn ?? farm.today;
-      const survival = r.harvested > 0 ? Math.min(100, (r.harvested / r.stockedCount) * 100) : null;
+      const moved = (out: boolean) => r.moves.filter((t) => t.out === out).map((t) => ({ date: t.d, count: Number(t.n), weightKg: Number(t.kg) }));
+      const facts: CycleFacts = {
+        stockedCount: r.stockedCount,
+        // Post-larvae weigh milligrams: with no stocking weight on record their biomass counts as zero.
+        stockedBiomassKg: (r.stockedCount * (r.initialWeightMg ?? 0)) / 1e6,
+        transfersIn: moved(false),
+        transfersOut: moved(true),
+        // A closed cycle stands empty, as after a final harvest (a cycle can also close by moving all of it out).
+        harvests: [...r.cut.map((h) => ({ date: h.d, weightKg: Number(h.kg), count: Number(h.n), final: h.final })),
+          ...(r.closedOn && !r.cut.some((h) => h.final) ? [{ date: r.closedOn, weightKg: 0, count: 0, final: true }] : [])],
+        latestSurvival: r.est.length ? { date: r.est.at(-1)!.d, fraction: Number(r.est.at(-1)!.p) / 100 } : null,
+        latestBiometry: r.bio.length ? { date: r.bio.at(-1)!.d, avgWeightG: Number(r.bio.at(-1)!.g) } : null,
+        totalFeedKg: r.feedKg,
+      };
+      const conversion = feedConversion(facts);
+      const base = r.stockedCount + facts.transfersIn.reduce((s, t) => s + t.count, 0);
+      const out = r.harvested + facts.transfersOut.reduce((s, t) => s + t.count, 0);
+      const survival = r.closedOn
+        ? out > 0 ? Math.min(100, (out / base) * 100) : null
+        : facts.latestSurvival ? facts.latestSurvival.fraction * 100 : null;
       const avgG = r.finalG ?? r.bio.at(-1)?.g ?? null;
       const growth = r.bio.map((b) => ({ day: dayNo(r.stockedOn, b.d), v: Number(b.g) }));
       if (r.finalOn && r.finalG != null) growth.push({ day: dayNo(r.stockedOn, r.finalOn), v: r.finalG });
@@ -89,7 +118,8 @@ export class CycleReportsController {
       return {
         cycleId: r.cycleId, pondId: r.pondId, pond: r.pond, stockedOn: r.stockedOn, closedOn: r.closedOn, finalOn: r.finalOn,
         days: dayNo(r.stockedOn, end) - 1, year: yearOf(end), stockedCount: r.stockedCount, harvestKg: r.harvestKg, feedKg: r.feedKg,
-        survival, avgG, fcr: r.harvestKg > 0 ? r.feedKg / r.harvestKg : null, growth, alive, previous: null, forecast,
+        survival, avgG, fcr: conversion.ok ? conversion.value : null, growth, alive, previous: null, forecast,
+        gainedKg: conversion.ok && conversion.value > 0 ? r.feedKg / conversion.value : null,
       };
     });
     for (const r of reports) {
@@ -99,11 +129,12 @@ export class CycleReportsController {
     const averages: Record<number, { survival: number | null; fcr: number | null }> = {};
     for (const year of new Set(reports.filter((r) => r.closedOn).map((r) => r.year))) {
       const closed = reports.filter((r) => r.closedOn && r.year === year);
-      const kg = closed.reduce((s, r) => s + r.harvestKg, 0);
+      const gained = closed.filter((r) => r.gainedKg != null);
+      const kg = gained.reduce((s, r) => s + r.gainedKg!, 0);
       const stocked = closed.filter((r) => r.survival != null);
       averages[year] = {
         survival: stocked.length ? stocked.reduce((s, r) => s + r.survival! * r.stockedCount, 0) / stocked.reduce((s, r) => s + r.stockedCount, 0) : null,
-        fcr: kg > 0 ? closed.reduce((s, r) => s + r.feedKg, 0) / kg : null,
+        fcr: kg > 0 ? gained.reduce((s, r) => s + r.feedKg, 0) / kg : null,
       };
     }
     return { farm: farm.name, today: farm.today, cycles: reports.reverse(), averages };

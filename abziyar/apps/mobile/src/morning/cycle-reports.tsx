@@ -94,9 +94,9 @@ export function PondCycles({ farmId, pondId, open }: { farmId: string; pondId: s
 function tiles(r: Report, desk: boolean) {
   return [
     <StatTile key="kg" desk={desk} label="محصول" value={kg(r.harvestKg)} sub={r.finalOn ? 'برداشت نهایی ' + dm(r.finalOn) : 'تا امروز'} />,
-    <StatTile key="s" desk={desk} label="بازماندگی" value={pct(r.survival)} sub={num(r.stockedCount) + ' پست‌لارو'} />,
+    <StatTile key="s" desk={desk} label="بازماندگی" value={pct(r.survival)} {...(!r.closedOn && { tag: 'تخمینی' })} sub={num(r.stockedCount) + ' پست‌لارو'} />,
     <StatTile key="g" desk={desk} label="میانگین وزن" value={grams(r.avgG)} sub={r.finalOn ? 'در برداشت' : 'آخرین اندازه'} />,
-    <StatTile key="f" desk={desk} label="ضریب تبدیل غذا" value={ratio(r.fcr)} sub={kg(r.feedKg) + ' غذا'} />,
+    <StatTile key="f" desk={desk} label="ضریب تبدیل غذا" value={ratio(r.fcr)} {...(!r.closedOn && { tag: 'تخمینی' })} sub={kg(r.feedKg) + ' غذا'} />,
   ];
 }
 

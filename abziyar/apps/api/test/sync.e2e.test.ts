@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import type { INestApplication } from '@nestjs/common';
 import { createDb, createFarmWithOwner, type Db, memberships, ponds, upsertUserByMobile, withUser } from '@abziyar/db';
-import { uuidv7 } from '@abziyar/domain';
+import { fcr, uuidv7 } from '@abziyar/domain';
 import { MemoryStore, syncFarm, type Transport } from '@abziyar/sync';
 import { Test } from '@nestjs/testing';
 import pg from 'pg';
@@ -970,18 +970,25 @@ describe('cycle reports (ع۴)', () => {
     const path = '/me/farms/' + farmF + '/cycle-reports';
     await http().get(path).auth(expertToken, { type: 'bearer' }).expect(403);
     const op = create('harvests', { ...day('2026-11-22'), kind: 'partial', weightKg: 100, avgWeightG: 20 });
-    const pushed = (await http().post('/sync/push').auth(expertToken, { type: 'bearer' }).send({ protocol: 1, farmId: farmF, ops: [op] }).expect(200)).body;
-    expect(pushed.results[0].status).toBe('applied');
+    const sample = create('biometries', { ...day('2026-11-22'), sampleCount: 50, avgWeightG: 18 });
+    const pushed = (await http().post('/sync/push').auth(expertToken, { type: 'bearer' }).send({ protocol: 1, farmId: farmF, ops: [op, sample] }).expect(200)).body;
+    expect(pushed.results.map((x: { status: string }) => x.status)).toEqual(['applied', 'applied']);
     const body = (await http().get(path).auth(ownerToken, { type: 'bearer' }).expect(200)).body as { cycles: { cycleId: string; harvestKg: number; feedKg: number; survival: number; avgG: number; fcr: number; closedOn: string | null }[] };
     const r = body.cycles.find((c) => c.cycleId === cycle1)!;
     expect(r).toMatchObject({ harvestKg: 100, avgG: 20, closedOn: null });
-    expect(r.survival).toBeCloseTo(1.25);
-    expect(r.fcr).toBeCloseTo(r.feedKg / 100);
     const records = (await http().get(`${path}/${cycle1}/records`).auth(ownerToken, { type: 'bearer' }).expect(200)).body as { kind: string }[];
     expect(records.some((x) => x.kind === 'harvest')).toBe(true);
     // The owner's pond page gets the harvest as an input of the population model (count = 100 kg ÷ 20 g = 5000).
     const pond = (await http().get('/me/farms/' + farmF + '/ponds/' + pond1 + '/summary').auth(ownerToken, { type: 'bearer' }).expect(200)).body;
     expect(pond.facts.harvests).toEqual([{ date: '2026-11-22', weightKg: 100, final: false, sampleAvgWeightG: 20 }]);
+    // An open cycle: the last survival estimate, and the feed conversion of the population model (pop-2.1), the same
+    // figure the owner's pond page works out from the same records.
+    expect(r.survival).toBe(pond.survival.pct);
+    const expected = fcr({ stockedCount: pond.cycle.stockedCount, ...pond.facts, totalFeedKg: pond.feedTotalKg,
+      latestSurvival: { date: pond.survival.day, fraction: pond.survival.pct / 100 },
+      latestBiometry: pond.biometry && { date: pond.biometry.day, avgWeightG: pond.biometry.avgWeightG } });
+    expect(expected.ok).toBe(true);
+    expect(r.fcr).toBe(expected.ok ? expected.value : null);
     await http().get(`${path}/${crypto.randomUUID()}/records`).auth(ownerToken, { type: 'bearer' }).expect(404);
     expect((r as unknown as { forecast: unknown }).forecast).toBeNull();
     // د۴: the advisor's forecast for the final day, from the one made nearest ten days before, times the shrimp alive then.
