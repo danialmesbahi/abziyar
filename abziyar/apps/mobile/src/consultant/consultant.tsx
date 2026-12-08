@@ -54,7 +54,7 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
   if (!c.data) content = <Page><AzText color="text2">{c.error || ''}</AzText></Page>;
   else if (c.data.state === 'new')
     content = <Signup data={c.data} user={me.user.id} reload={c.load} cancel={() => setLeaving(true)} />;
-  else if (!verified) content = tab === 'profile' || wide ? <Review data={c.data} reload={c.load} /> : (
+  else if (!verified) content = tab === 'profile' || wide ? <Review data={c.data} reload={c.load} exit={() => setLeaving(true)} /> : (
     <Page>
       <AzText variant="largeTitle">{tab === 'farms' ? 'مزرعه‌ها' : 'درخواست‌ها'}</AzText>
       <AzText color="text2">بعد از تأیید پروفایل، مزرعه‌ها و درخواست‌ها این‌جا می‌آیند.</AzText>
@@ -89,9 +89,11 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
         )}
         {content}
       </View>
-      <AlertDialog visible={leaving} title="بیرون رفتن از ثبت‌نام؟" message="نوشته‌ها و مدرک‌های فرستاده‌شده نگه داشته می‌شوند و بعد از ورود دوباره ادامه می‌دهید."
+      <AlertDialog visible={leaving} title={c.data?.state === 'new' ? 'بیرون رفتن از ثبت‌نام؟' : 'خروج از حساب؟'}
+        message={c.data?.state === 'new' ? 'نوشته‌ها و مدرک‌های فرستاده‌شده نگه داشته می‌شوند و بعد از ورود دوباره ادامه می‌دهید.'
+          : 'بررسی پروفایل ادامه دارد. نتیجه با پیامک می‌رسد و با همین شماره دوباره وارد می‌شوید.'}
         onDismiss={() => setLeaving(false)}
-        actions={[{ label: 'خروج', style: 'destructive', onPress: () => (setLeaving(false), signOut()) }, { label: 'ادامه ثبت‌نام', style: 'primary', onPress: () => setLeaving(false) }]} />
+        actions={[{ label: 'خروج', style: 'destructive', onPress: () => (setLeaving(false), signOut()) }, { label: c.data?.state === 'new' ? 'ادامه ثبت‌نام' : 'ماندن', style: 'primary', onPress: () => setLeaving(false) }]} />
     </Frame.Provider>
   );
 }

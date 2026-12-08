@@ -2,7 +2,7 @@ import {
   AzText, BackButton, Button, Card, Chip, faDigits, GlassButton, latinDigits, ListGroup, ListRow, NumberField, Sheet,
   StatusPill, TextField, TopBar, useAz,
 } from '@abziyar/ui';
-import { CameraIcon, CheckIcon, InfoIcon, PlusIcon, WarningIcon } from 'phosphor-react-native';
+import { CameraIcon, CheckIcon, ClockIcon, EnvelopeSimpleIcon, HourglassIcon, InfoIcon, PlusIcon, WarningIcon } from 'phosphor-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Image, Platform, Pressable, View } from 'react-native';
 import { useSession } from '@/auth/session';
@@ -490,7 +490,7 @@ function DropCard({ children, onFile }: { children: React.ReactNode; onFile: (f:
  * ش۴-۴: the profile is with the team; each step with its time and an invitation waiting for the verification.
  * ش۴-۵: one item needs a fix, the team's words above it; the rest stays as it was.
  */
-export function Review({ data, reload }: { data: ConsultantData; reload: () => Promise<unknown> }) {
+export function Review({ data, reload, exit }: { data: ConsultantData; reload: () => Promise<unknown>; exit?: () => void }) {
   const { c } = useAz();
   const { wide } = useFrame();
   const { authed } = useSession();
@@ -510,19 +510,30 @@ export function Review({ data, reload }: { data: ConsultantData; reload: () => P
       </AzText>
     </Card>
   );
+  async function resubmit() {
+    setBusy(true);
+    try {
+      await authed('/me/consultant/resubmit', { method: 'POST', body: {} });
+      await reload();
+    } finally {
+      setBusy(false);
+    }
+  }
+  const sheets = (
+    <PreviewSheet preview={files.preview} close={() => files.setPreview(null)}
+      send={() => {
+        const x = files.preview!;
+        files.setPreview(null);
+        void files.send(x.kind, x.picked);
+      }} />
+  );
+  if (wide) return <ReviewDesk data={data} fix={fix} toFix={toFix} accepted={accepted} files={files} busy={busy} pendingUpload={pendingUpload}
+    resubmit={resubmit} exit={exit} sheets={sheets} />;
   const footer = fix ? (
     <View style={{ gap: 10 }}>
       <AzText variant="footnote" color="text2" align="center">بعد از پایان بارگذاری فعال می‌شود.</AzText>
       <Button full size="lg" label="فرستادن دوباره برای بررسی" disabled={toFix.length > 0 || pendingUpload || busy} loading={busy}
-        onPress={async () => {
-          setBusy(true);
-          try {
-            await authed('/me/consultant/resubmit', { method: 'POST', body: {} });
-            await reload();
-          } finally {
-            setBusy(false);
-          }
-        }} />
+        onPress={() => void resubmit()} />
     </View>
   ) : (
     <Button full size="lg" kind="secondary" label="دیدن پروفایل فرستاده‌شده" onPress={() => setShowing(true)} />
@@ -611,3 +622,124 @@ export function Review({ data, reload }: { data: ConsultantData; reload: () => P
   );
 }
 
+
+/**
+ * ش۴-۴ and ش۴-۵ on the desktop, in the signup's language (ش۴-۶): one centred column, the state in a card on top
+ * with the three steps across it, then what was sent and what is waiting, side by side.
+ */
+function ReviewDesk({ data, fix, toFix, accepted, files, busy, pendingUpload, resubmit, exit, sheets }: {
+  data: ConsultantData; fix: boolean; toFix: typeof DOCS; accepted: typeof DOCS; files: ReturnType<typeof useUploads>; busy: boolean;
+  pendingUpload: boolean; resubmit: () => Promise<void>; exit?: () => void; sheets: React.ReactNode;
+}) {
+  const { c } = useAz();
+  const p = data.profile;
+  const steps = [
+    { done: true, title: 'پروفایل فرستاده شد', sub: p?.submittedAt ? wdm(p.submittedAt) + '، ' + clock(p.submittedAt) : '' },
+    { done: false, now: true, title: fix ? 'نیاز به اصلاح' : 'بررسی هویت و مدرک', sub: 'تیم آبزیار' },
+    { done: false, title: 'در فهرست مشاوران', sub: 'بعد از تأیید' },
+  ];
+  const row = (label: string, value: string) => (
+    <View key={label} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 16, paddingVertical: 10, borderBottomWidth: 1, borderColor: c.border }}>
+      <AzText variant="dBody" color="text2">{label}</AzText>
+      <AzText variant="dBody" style={{ flexShrink: 1 }} align="left">{value}</AzText>
+    </View>
+  );
+  const docRows = DOCS.map((d) => {
+    const f = data.files.find((x) => x.kind === d.kind);
+    if (!f) return null;
+    const needs = f.status === 'fix';
+    const u = files.uploads[d.kind];
+    return (
+      <ListRow key={d.kind} title={d.title.replace(' یا معرفی‌نامه', '')}
+        subtitle={needs ? (u?.state === 'sending' ? 'در حال بارگذاری' : u?.state === 'failed' ? 'بارگذاری نشد | دوباره امتحان کنید' : 'بارگذاری دوباره') : f.status === 'accepted' ? 'پذیرفته شد' : 'در صف بررسی'}
+        titleEnd={needs ? <StatusPill tone="warn" label="نیاز به اصلاح" icon={null} /> : undefined}
+        lead={needs ? <PlusIcon size={20} color={c.accentText} /> : f.status === 'accepted' ? <CheckIcon size={20} color={c.ok} /> : <ClockIcon size={20} color={c.text2} />}
+        chevron={needs} onPress={needs ? () => void files.choose(d.kind, true) : undefined} />
+    );
+  });
+  return (
+    <Page tabs={false}>
+      <View style={{ width: '100%', maxWidth: 1040, alignSelf: 'center', gap: 20, paddingBottom: 24 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 16 }}>
+          <View style={{ flex: 1, gap: 6 }}>
+            <AzText variant="dTitle1" accessibilityRole="header">پروفایل مشاور</AzText>
+            <AzText variant="dBody" color="text2">{fix ? 'تیم آبزیار چند مورد را برای اصلاح برگردانده است.' : 'پروفایل شما فرستاده شده و تیم آبزیار آن را بررسی می‌کند.'}</AzText>
+          </View>
+          {exit ? <Button size="deskSm" kind="secondary" label="خروج" onPress={exit} /> : null}
+        </View>
+
+        <Card style={{ padding: 24 }} gap={22}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+            <View style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: fix ? c.fill2 : c.accentSoft }}>
+              {fix ? <WarningIcon size={26} color={c.warnDot} weight="fill" /> : <HourglassIcon size={26} color={c.accentText} />}
+            </View>
+            <View style={{ flex: 1, gap: 4 }}>
+              <AzText variant="dTitle2">{fix ? (toFix.length > 1 ? faDigits(toFix.length) + ' مورد نیاز به اصلاح دارد' : 'یک مورد نیاز به اصلاح دارد') : 'پروفایل شما در حال بررسی است'}</AzText>
+              <AzText variant="dBody" color="text2">{fix ? (p?.reviewNote ? 'از تیم آبزیار: ' + p.reviewNote : 'مدرک‌های علامت‌خورده را دوباره بارگذاری کنید.') : 'معمولاً تا ۲ روز کاری. نتیجه با پیامک و اعلان می‌رسد.'}</AzText>
+            </View>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+            {steps.map((st, i) => (
+              <View key={st.title} style={{ flex: 1, gap: 10 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center',
+                    backgroundColor: st.done ? c.primary : st.now ? (fix ? c.fill1 : c.accentSoft) : c.fill2, borderWidth: st.now ? 1.5 : 0, borderColor: fix ? c.warnDot : c.accentText }}>
+                    {st.done ? <CheckIcon size={15} color={c.onPrimary} weight="bold" /> : <AzText variant="dFootnote" weight={700} color={st.now ? (fix ? 'warn' : 'accentText') : 'text2'}>{faDigits(String(i + 1))}</AzText>}
+                  </View>
+                  {i < steps.length - 1 ? <View style={{ flex: 1, height: 2, marginHorizontal: 10, borderRadius: 1, backgroundColor: st.done ? c.primary : c.fill2 }} /> : null}
+                </View>
+                <View style={{ gap: 2, paddingEnd: 12 }}>
+                  <AzText variant="dBodyStrong" color={st.done || st.now ? 'text' : 'text2'}>{st.title}</AzText>
+                  <AzText variant="dFootnote" color="text2">{st.sub}</AzText>
+                </View>
+              </View>
+            ))}
+          </View>
+        </Card>
+
+        <View style={{ flexDirection: 'row', gap: 20, alignItems: 'flex-start' }}>
+          <Card style={{ flex: 3, padding: 24 }} gap={4}>
+            <AzText variant="dTitle3" style={{ marginBottom: 6 }}>پروفایل فرستاده‌شده</AzText>
+            {p ? (
+              <>
+                {row('نام', p.fullName)}
+                {row('شهر', p.city)}
+                {row('تخصص', list(p.topics))}
+                {row('سال‌های سابقه', p.years == null ? '—' : faDigits(p.years) + ' سال')}
+                {row('ظرفیت', faDigits(p.maxPonds) + ' استخر از ' + faDigits(p.maxFarms) + ' مزرعه')}
+                {row('هزینه هر استخر در ماه', money(p.feeProposed ?? p.fee ?? 0) + ' تومان')}
+                {row('شبا', p.iban ?? '—')}
+                {p.bio ? <AzText variant="dBody" color="text2" style={{ marginTop: 10 }}>{p.bio}</AzText> : null}
+                <AzText variant="dFootnote" color="text3" style={{ marginTop: 10 }}>تا پایان بررسی فقط خواندنی است.</AzText>
+              </>
+            ) : null}
+          </Card>
+          <View style={{ flex: 2, gap: 20 }}>
+            <Card style={{ padding: 24 }} gap={10}>
+              <AzText variant="dTitle3">مدرک‌ها</AzText>
+              <ListGroup>{docRows}</ListGroup>
+              {fix ? (
+                <View style={{ gap: 8, marginTop: 6 }}>
+                  <Button size="desk" label="فرستادن دوباره برای بررسی" disabled={toFix.length > 0 || pendingUpload || busy} loading={busy} onPress={() => void resubmit()} />
+                  <AzText variant="dFootnote" color="text2">بعد از بارگذاری مدرک‌های علامت‌خورده فعال می‌شود.</AzText>
+                </View>
+              ) : null}
+            </Card>
+            {!fix && data.invitedBy[0] ? (
+              <Card style={{ padding: 24 }} gap={8}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <EnvelopeSimpleIcon size={22} color={c.accentText} />
+                  <AzText variant="dTitle3">{data.invitedBy.length > 1 ? faDigits(data.invitedBy.length) + ' درخواست منتظر شماست' : 'یک درخواست منتظر شماست'}</AzText>
+                </View>
+                <AzText variant="dBody" color="text2">
+                  {list(data.invitedBy.map((i) => (i.owner ? i.owner + '، ' : '') + i.farm)) + ' شما را دعوت کرده است. بعد از تأیید می‌توانید آن را ببینید و پاسخ دهید.'}
+                </AzText>
+              </Card>
+            ) : null}
+          </View>
+        </View>
+      </View>
+      {sheets}
+    </Page>
+  );
+}
