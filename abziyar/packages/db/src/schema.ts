@@ -443,9 +443,27 @@ export const clientErrors = pgTable(
     route: text('route'),
     message: text('message').notNull(),
     stack: text('stack'),
+    /** Same error, same release: a hash of version, build, message and first stack frame. */
+    fingerprint: text('fingerprint'),
   },
   (t) => [
     index('client_errors_received_idx').on(t.receivedAt),
     check('client_errors_size_ck', sql`length(${t.message}) <= 500 and length(coalesce(${t.stack}, '')) <= 4000`),
   ],
+);
+
+/**
+ * How often each error was reported per Tehran day, and whether the on-call
+ * person was already told about it that day. Only the app.note_client_error,
+ * app.release_client_error_alert and app.prune_client_errors functions touch it.
+ */
+export const clientErrorAlerts = pgTable(
+  'client_error_alerts',
+  {
+    fingerprint: text('fingerprint').notNull(),
+    day: date('day', { mode: 'string' }).notNull(),
+    count: integer('count').notNull().default(0),
+    alertedAt: timestamp('alerted_at', { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.fingerprint, t.day] })],
 );

@@ -113,6 +113,13 @@
       "when": 1796719399111,
       "tag": "0015_client_errors",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796731128082,
+      "tag": "0016_client_error_alerts",
+      "breakpoints": true
     }
   ]
 }

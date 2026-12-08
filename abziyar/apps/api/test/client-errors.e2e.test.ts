@@ -84,6 +84,7 @@ describe('client error reports', () => {
         platform: 'ios',
         route: '/farms/<id>/ponds/#',
         message: row.message,
+        fingerprint: expect.stringMatching(/^[0-9a-f]{32}$/),
       },
     ]);
   });
