@@ -644,6 +644,7 @@ async function fixture(req, res, url, inventory) {
   if (url === '/sync/push') {
     // ک۸-۳: PREVIEW_OUTDATED=1 refuses every push the way the server refuses an old app.
     if (process.env.PREVIEW_OUTDATED) return json(res, 426, { code: 'update_required', protocol: 2 });
+    if (process.env.PREVIEW_LOG_PUSH) console.log('push', JSON.stringify(body.ops.map((o) => [o.entity, o.kind, o.opId])));
     const { receipts } = inventory;
     const results = body.ops.map((op) => {
       if (receipts.has(op.opId)) return { ...receipts.get(op.opId), repeated: true };

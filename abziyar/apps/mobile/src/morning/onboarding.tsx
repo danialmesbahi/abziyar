@@ -73,10 +73,15 @@ function Prepare({ user, farm, farmName, done }: { user: string; farm: string; f
   const [offline, setOffline] = useState<'net' | 'server' | null>(null);
   const [attempt, retry] = useState(0);
   const running = useRef(false);
+  // The run outlives a re-render: a parent render that hands over a new «done» must not stop it half way.
+  const finish = useRef(done);
+  finish.current = done;
+  const mounted = useRef(true);
+  useEffect(() => () => void (mounted.current = false), []);
   useEffect(() => {
     if (running.current) return;
     running.current = true;
-    let alive = true;
+    const alive = () => mounted.current;
     void (async () => {
       const key = keyOf.prepared(user, farm);
       const saved = await read<{ done: number; total: number; day?: string }>(key);
@@ -106,20 +111,17 @@ function Prepare({ user, farm, farmName, done }: { user: string; farm: string; f
           }
           doneCount++;
           await write(key, { done: doneCount, total, day });
-          if (!alive) return;
+          if (!alive()) return;
           setProgress(doneCount / total);
         }
-        if (alive) done();
+        if (alive()) finish.current();
       } catch (e) {
-        if (alive) setOffline(e instanceof ApiError && e.status === 0 ? 'net' : 'server');
+        if (alive()) setOffline(e instanceof ApiError && e.status === 0 ? 'net' : 'server');
       } finally {
         running.current = false;
       }
     })();
-    return () => {
-      alive = false;
-    };
-  }, [authed, user, farm, attempt, done]);
+  }, [authed, user, farm, attempt]);
   return (
     <Screen maxWidth={560} contentStyle={{ paddingHorizontal: 16, gap: 16, flexGrow: 1 }}>
       <View style={{ height: 120 }} />
