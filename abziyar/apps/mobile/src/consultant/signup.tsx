@@ -297,10 +297,17 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
           <Section n={1} done={ok1} title="درباره شما" desc="این‌ها در پروفایل شما به مالک مزرعه نشان داده می‌شود. نام را همان‌طور بنویسید که روی کارت ملی است.">
             <PhotoPicker has={!!photo} state={files.uploads.photo?.state} picked={files.uploads.photo?.picked ?? files.sent.photo}
               choose={() => void files.choose('photo', true)} remove={files.dropPhoto} />
-            {pairs(
-              <TextField desk label="نام و نام خانوادگی" value={draft.fullName} onChangeText={set('fullName')} helper="همان نام روی کارت ملی" error={err(missing1, 'fullName')} />,
-              <TextField desk label="شهر" value={draft.city} onChangeText={set('city')} error={err(missing1, 'city')} />,
-            )}
+            <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start' }}>
+              <View style={{ flex: 3 }}>
+                <TextField desk label="نام و نام خانوادگی" value={draft.fullName} onChangeText={set('fullName')} helper="همان نام روی کارت ملی" error={err(missing1, 'fullName')} />
+              </View>
+              <View style={{ flex: 2 }}>
+                <TextField desk label="شهر" value={draft.city} onChangeText={set('city')} error={err(missing1, 'city')} />
+              </View>
+              <View style={{ flex: 1.4 }}>
+                <NumberField desk label="سال‌های سابقه" labelNote="سال" value={draft.years} onChangeValue={(t) => set('years')(t)} validateInteger error={err(missing1, 'years')} />
+              </View>
+            </View>
             <View style={{ gap: 8 }}>
               <AzText variant="dTable" weight={600}>تخصص</AzText>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -311,10 +318,6 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
               </View>
               <AzText variant="dFootnote" color={err(missing1, 'topics') ? 'crit' : 'text2'}>{err(missing1, 'topics') || 'هر چند مورد که کار می‌کنید.'}</AzText>
             </View>
-            {pairs(
-              <NumberField desk label="سال‌های سابقه" labelNote="سال" value={draft.years} onChangeValue={(t) => set('years')(t)} validateInteger error={err(missing1, 'years')} />,
-              null,
-            )}
             <TextField desk label="درباره من، اختیاری" value={draft.bio} onChangeText={set('bio')} multiline multilineHeight={88} maxLength={400}
               helper="چند خط دربارهٔ تجربه‌تان؛ حداکثر ۴۰۰ حرف." />
           </Section>
@@ -415,18 +418,19 @@ function PhotoPicker({ has, state, picked, choose, remove }: { has: boolean; sta
 /** One part of the desktop form: what it is for on one side, its boxes on the other (settings-page pattern). */
 function Section({ n, title, desc, done, onFile, children }: { n: number; title: string; desc: string; done: boolean; onFile?: (f: Waybill) => void; children: React.ReactNode }) {
   const { c } = useAz();
+  // The title and what the part is for sit on top, the boxes take the full width under them: no empty side column.
   const body = (
-    <View style={{ flexDirection: 'row', gap: 28, alignItems: 'flex-start' }}>
-      <View style={{ width: 240, gap: 8 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? c.primary : c.fill2 }}>
-            {done ? <CheckIcon size={16} color={c.onPrimary} weight="bold" /> : <AzText variant="dFootnote" weight={700}>{faDigits(String(n))}</AzText>}
-          </View>
-          <AzText variant="dTitle3" accessibilityRole="header">{title}</AzText>
+    <View style={{ gap: 20 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingBottom: 16, borderBottomWidth: 1, borderColor: c.border }}>
+        <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? c.primary : c.fill2 }}>
+          {done ? <CheckIcon size={16} color={c.onPrimary} weight="bold" /> : <AzText variant="dFootnote" weight={700}>{faDigits(String(n))}</AzText>}
         </View>
-        <AzText variant="dFootnote" color="text2">{desc}</AzText>
+        <View style={{ flex: 1, gap: 4 }}>
+          <AzText variant="dTitle3" accessibilityRole="header">{title}</AzText>
+          <AzText variant="dFootnote" color="text2">{desc}</AzText>
+        </View>
       </View>
-      <View style={{ flex: 1, gap: 18 }}>{children}</View>
+      <View style={{ gap: 18 }}>{children}</View>
     </View>
   );
   return onFile ? <DropCard onFile={onFile}>{body}</DropCard> : <Card style={{ padding: 24 }}>{body}</Card>;
