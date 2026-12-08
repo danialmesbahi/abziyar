@@ -252,37 +252,93 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
 
   // ش۴-۶ note 1: the button stays off until every required box is filled, and says which one is left.
   const deskMissing = Object.values(missing1).find(Boolean) || (needDocs.length ? needDocs[0]!.title + ' هنوز نرسیده است.' : '') || Object.values(missing3).find(Boolean) || '';
-  if (wide)
+  if (wide) {
+    const pairs = (x: React.ReactNode, y: React.ReactNode) => (
+      <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start' }}>
+        <View style={{ flex: 1 }}>{x}</View>
+        <View style={{ flex: 1 }}>{y}</View>
+      </View>
+    );
+    const done = [ok1, !needDocs.length, ok3];
+    const left = done.filter((d) => !d).length;
+    const dropDoc = (f: Waybill) => {
+      const nextDoc = DOCS.find((d) => !docState(data, files.uploads, d.kind).done);
+      if (nextDoc) files.setPreview({ kind: nextDoc.kind, picked: f });
+    };
     return (
-      <Page>
-        <View style={{ width: '100%', maxWidth: 1200, alignSelf: 'center', gap: 20 }}>
-        <DeskHead title="پروفایل مشاور"
-          sub="به‌عنوان مشاور دعوت شده‌اید. سه بخش را پر کنید تا تیم آبزیار بررسی و تأیید کند. پیش‌نویس خودکار نگه داشته می‌شود."
-          end={
-            <View style={{ alignItems: 'flex-end', gap: 6, maxWidth: 320 }}>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                <Button size="desk" kind="secondary" label="خروج" onPress={cancel} />
-                <Button size="desk" label="فرستادن برای بررسی آبزیار" loading={busy} disabled={busy || !!deskMissing} onPress={() => void submit()} />
-              </View>
-              {deskMissing ? <AzText variant="footnote" color="text2">{deskMissing}</AzText> : null}
-              {failed ? <AzText variant="footnote" color="crit">{failed}</AzText> : null}
+      <Page tabs={false}
+        footer={
+          <View style={{ width: '100%', maxWidth: 1040, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 6, borderTopWidth: 1, borderColor: c.border }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <AzText variant="dBodyStrong">{left ? faDigits(String(3 - left)) + ' از ۳ بخش کامل است' : 'همه چیز آماده است'}</AzText>
+              <AzText variant="dFootnote" color={failed ? 'crit' : 'text2'}>{failed || deskMissing || 'آمادهٔ فرستادن برای بررسی آبزیار.'}</AzText>
             </View>
-          } />
-        <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start' }}>
-          <Card style={{ flex: 1 }} gap={14}><AzText variant="footnote" color="text2">۱. درباره شما</AzText>{about}</Card>
-          <DropCard onFile={(f) => {
-            const next = DOCS.find((d) => !docState(data, files.uploads, d.kind).done);
-            if (next) files.setPreview({ kind: next.kind, picked: f });
-          }}>
-            <AzText variant="footnote" color="text2">۲. مدرک‌ها</AzText>
-            {docs}
-          </DropCard>
-          <Card style={{ flex: 1 }} gap={14}><AzText variant="footnote" color="text2">۳. ظرفیت، هزینه و حساب</AzText>{capacity}</Card>
-        </View>
+            <Button size="desk" label="فرستادن برای بررسی" loading={busy} disabled={busy || !!deskMissing} onPress={() => void submit()} />
+          </View>
+        }>
+        <View style={{ width: '100%', maxWidth: 1040, alignSelf: 'center', gap: 20, paddingBottom: 24 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 16 }}>
+            <View style={{ flex: 1, gap: 6 }}>
+              <AzText variant="dTitle1" accessibilityRole="header">پروفایل مشاور</AzText>
+              <AzText variant="dBody" color="text2">به‌عنوان مشاور به آبزیار دعوت شده‌اید. این فرم را پر کنید تا تیم آبزیار مدرک‌ها را بررسی کند. بعد از تأیید، مالک مزرعه می‌تواند از شما مشاوره بخواهد.</AzText>
+              <AzText variant="dFootnote" color="text3">پیش‌نویس خودکار نگه داشته می‌شود.</AzText>
+            </View>
+            <Button size="deskSm" kind="secondary" label="خروج" onPress={cancel} />
+          </View>
+          <Section n={1} done={ok1} title="درباره شما" desc="این‌ها در پروفایل شما به مالک مزرعه نشان داده می‌شود. نام را همان‌طور بنویسید که روی کارت ملی است.">
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              <Person />
+              <View style={{ gap: 2, flex: 1 }}>
+                <AzText variant="dBodyStrong">عکس پروفایل</AzText>
+                <AzText variant="dFootnote" color="text2">اختیاری؛ عکس چهره کمک می‌کند مالک شما را بشناسد.</AzText>
+              </View>
+              <Button size="deskSm" kind="secondary" label={photo || files.uploads.photo ? 'عوض کردن عکس' : 'افزودن عکس'} onPress={() => void files.choose('photo', true)} />
+            </View>
+            {pairs(
+              <TextField desk label="نام و نام خانوادگی" value={draft.fullName} onChangeText={set('fullName')} helper="همان نام روی کارت ملی" error={err(missing1, 'fullName')} />,
+              <TextField desk label="شهر" value={draft.city} onChangeText={set('city')} error={err(missing1, 'city')} />,
+            )}
+            <View style={{ gap: 8 }}>
+              <AzText variant="dTable" weight={600}>تخصص</AzText>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {TOPICS.map((t) => (
+                  <Chip key={t} label={t} selected={draft.topics.includes(t)}
+                    onPress={() => setDraft((d) => ({ ...d, topics: d.topics.includes(t) ? d.topics.filter((x) => x !== t) : [...d.topics, t] }))} />
+                ))}
+              </View>
+              <AzText variant="dFootnote" color={err(missing1, 'topics') ? 'crit' : 'text2'}>{err(missing1, 'topics') || 'هر چند مورد که کار می‌کنید.'}</AzText>
+            </View>
+            {pairs(
+              <NumberField desk label="سال‌های سابقه" labelNote="سال" value={draft.years} onChangeValue={(t) => set('years')(t)} validateInteger error={err(missing1, 'years')} />,
+              null,
+            )}
+            <TextField desk label="درباره من، اختیاری" value={draft.bio} onChangeText={set('bio')} multiline multilineHeight={88} maxLength={400}
+              helper="چند خط دربارهٔ تجربه‌تان؛ حداکثر ۴۰۰ حرف." />
+          </Section>
+          <Section n={2} done={!needDocs.length} title="مدرک‌ها" desc="عکس یا PDF. مدرک‌ها فقط برای تیم آبزیار است و به مالک مزرعه نشان داده نمی‌شود." onFile={dropDoc}>
+            <ListGroup>{DOCS.map(docRow)}</ListGroup>
+            <View style={{ borderWidth: 1, borderStyle: 'dashed', borderColor: c.controlLine, borderRadius: 14, padding: 14, alignItems: 'center' }}>
+              <AzText variant="dFootnote" color="text2">فایل را از رایانه این‌جا بکشید و رها کنید؛ برای اولین مدرکِ نرسیده می‌رود.</AzText>
+            </View>
+          </Section>
+          <Section n={3} done={ok3} title="ظرفیت، هزینه و حساب" desc={'هزینه را برای هر استخر در ماه می‌نویسید. سهم آبزیار ' + percent(data.share) + ' است و بقیه به حساب شما واریز می‌شود.'}>
+            {pairs(
+              <NumberField desk label="حداکثر استخر" labelNote="با هم" value={draft.maxPonds} onChangeValue={(t) => set('maxPonds')(t)} validateInteger error={err(missing3, 'maxPonds')} />,
+              <NumberField desk label="حداکثر مزرعه" value={draft.maxFarms} onChangeValue={(t) => set('maxFarms')(t)} validateInteger error={err(missing3, 'maxFarms')} />,
+            )}
+            {pairs(
+              <NumberField desk label="هزینه هر استخر در ماه" labelNote="تومان" value={draft.fee} grouped validateInteger onChangeValue={(t) => set('fee')(t)} error={err(missing3, 'fee')}
+                helper={fee ? 'دریافتی شما ' + money(net(fee, data.share)) : 'برای هر استخر، هر ماه.'} />,
+              <TextField desk label="شبای حساب" ltr value={ibanShow(draft.iban)} onChangeText={(t) => set('iban')(digits(t).slice(0, 24))}
+                keyboardType="number-pad" placeholder="IR" error={err(missing3, 'iban')}
+                helper={'به نام خود شما' + (draft.fullName.trim() ? '، ' + draft.fullName.trim() : '')} />,
+            )}
+          </Section>
         </View>
         {sheets}
       </Page>
     );
+  }
 
   const next = () => {
     setShown(true);
@@ -317,6 +373,26 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
 }
 
 /** ش۴-۶ note 3: on the desktop a file can be dropped on the documents card; it fills the first one still missing. */
+/** One part of the desktop form: what it is for on one side, its boxes on the other (settings-page pattern). */
+function Section({ n, title, desc, done, onFile, children }: { n: number; title: string; desc: string; done: boolean; onFile?: (f: Waybill) => void; children: React.ReactNode }) {
+  const { c } = useAz();
+  const body = (
+    <View style={{ flexDirection: 'row', gap: 28, alignItems: 'flex-start' }}>
+      <View style={{ width: 240, gap: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? c.primary : c.fill2 }}>
+            {done ? <CheckIcon size={16} color={c.onPrimary} weight="bold" /> : <AzText variant="dFootnote" weight={700}>{faDigits(String(n))}</AzText>}
+          </View>
+          <AzText variant="dTitle3" accessibilityRole="header">{title}</AzText>
+        </View>
+        <AzText variant="dFootnote" color="text2">{desc}</AzText>
+      </View>
+      <View style={{ flex: 1, gap: 18 }}>{children}</View>
+    </View>
+  );
+  return onFile ? <DropCard onFile={onFile}>{body}</DropCard> : <Card style={{ padding: 24 }}>{body}</Card>;
+}
+
 function DropCard({ children, onFile }: { children: React.ReactNode; onFile: (f: Waybill) => void }) {
   const box = useRef<unknown>(null);
   const [over, setOver] = useState(false);
@@ -345,8 +421,8 @@ function DropCard({ children, onFile }: { children: React.ReactNode; onFile: (f:
     };
   }, [onFile]);
   return (
-    <View ref={box as never} style={{ flex: 1, borderRadius: 24, boxShadow: over ? `0 0 0 2px ${c.focus}` : undefined }}>
-      <Card gap={14}>{children}</Card>
+    <View ref={box as never} style={{ borderRadius: 24, boxShadow: over ? `0 0 0 2px ${c.focus}` : undefined }}>
+      <Card gap={14} style={{ padding: 24 }}>{children}</Card>
     </View>
   );
 }
