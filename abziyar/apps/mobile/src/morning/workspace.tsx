@@ -868,17 +868,17 @@ export function MorningWorkspace({
                   actions={<Button kind="plain" label="مشاهده دور" size="sm" onPress={()=>setPage('review')}/>}>{count + ' | قفل شد'}</Banner>}
                 <View
                   style={{
-                    flexDirection: wide ? 'row' : 'column',
-                    // Cards side by side share one height (their bottoms line up); the hero's button sits at its foot.
-                    alignItems: 'stretch',
                     gap: 16,
                   }}
                 >
+                  {/* Desktop: the next task is one full-width strip (text, then its button at the far end) and the
+                      day's lists sit under it, so no card is stretched tall to match a longer list next to it. */}
                   <Card
                     variant="hero"
-                    gap={wide ? 12 : 10}
-                    style={wide ? { flex: 1, paddingHorizontal: 18, borderRadius: 20 } : undefined}
+                    gap={wide ? 24 : 10}
+                    style={wide ? { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 24, paddingVertical: 20, borderRadius: 20 } : undefined}
                   >
+                    <View style={{ flex: wide ? 1 : undefined, gap: wide ? 8 : 10 }}>
                     <AzText variant="caption" color="text3" weight={400}>
                       {nextTask ? 'کار بعدی' : resume ? 'ادامه دور' : anyDraft ? 'دور صبح' : 'کار بعدی'}
                     </AzText>
@@ -906,6 +906,7 @@ export function MorningWorkspace({
                               (wide ? ' | جدول ورود برای همه استخرها' : '')
                           : 'استخری با دوره فعال وجود ندارد.'}
                     </AzText>
+                    </View>
                     {ponds.length > 0 && (!round.submitted || !!nextTask) && (
                       <Button
                         label={
@@ -917,7 +918,7 @@ export function MorningWorkspace({
                         }
                         size={wide ? 'desk' : 'md'}
                         full={!wide}
-                        style={wide ? { alignSelf: 'flex-start', marginTop: 'auto' } : undefined}
+                        style={wide ? { minWidth: 140, alignSelf: 'center' } : undefined}
                         onPress={() => {
                           if (nextTask) {openTask(nextTask.title);return;}
                           if (resume) focusPond(resumePond.id);
@@ -926,6 +927,7 @@ export function MorningWorkspace({
                       />
                     )}
                   </Card>
+                  <View style={{ flexDirection: wide ? 'row' : 'column', alignItems: 'stretch', gap: 16 }}>
                   {round.submitted && doneMeals.length > 0 && (() => {
                     const rows = ponds.map((p) => round.rows[p.id]).filter(Boolean);
                     const critical = rows.filter((r) => r!.critical);
@@ -1015,6 +1017,7 @@ export function MorningWorkspace({
                       برنامه دیگری برای امروز ثبت نشده است.
                     </AzText>
                   )}
+                  </View>
                 </View>
               </>
             )}
