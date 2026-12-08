@@ -1,63 +1,64 @@
- ✓ test/morning-browser.e2e.test.ts > saves a pond in the actual app and reads it as the owner through Postgres and RLS 10350ms
+ ✓ test/morning-browser-second-user.e2e.test.ts > a second user signing in on the same browser sees none of the first user’s unsent round 64634ms
+ ✓ test/morning-browser.e2e.test.ts > saves a pond in the actual app and reads it as the owner through Postgres and RLS 10358ms
+ ✓ test/auth.e2e.test.ts > health > reports ok when the database answers 10ms
+ ✓ test/auth.e2e.test.ts > OTP login > signs in with a 5-digit SMS code and reads /me 24ms
+ ✓ test/auth.e2e.test.ts > OTP login > refuses numbers nobody invited 3ms
+ ✓ test/auth.e2e.test.ts > OTP login > rejects numbers that are not Iranian mobiles 2ms
+ ✓ test/auth.e2e.test.ts > OTP login > makes the user wait before resending 7ms
+ ✓ test/auth.e2e.test.ts > OTP login > locks a code after 5 wrong tries, even if the right one comes next 23ms
+ ✓ test/auth.e2e.test.ts > OTP login > a code works only once 10ms
+ ✓ test/auth.e2e.test.ts > OTP login > an expired code is refused 6ms
+ ✓ test/auth.e2e.test.ts > OTP login > allows at most 5 codes per hour for a number 12ms
+ ✓ test/auth.e2e.test.ts > OTP login > the stored code is hashed, never plain 1ms
+ ✓ test/auth.e2e.test.ts > sessions > rotates the refresh token 11ms
+ ✓ test/auth.e2e.test.ts > sessions > keeps the previous token valid for a short grace period (lost response on a weak link) 6ms
+ ✓ test/auth.e2e.test.ts > sessions > the previous token stops working after the grace period 6ms
+ ✓ test/auth.e2e.test.ts > sessions > a token two rotations old is refused 5ms
+ ✓ test/auth.e2e.test.ts > sessions > logout revokes the session 5ms
+ ✓ test/auth.e2e.test.ts > sessions > lists only my active devices and ends the selected other session immediately 15ms
+ ✓ test/auth.e2e.test.ts > sessions > refuses requests without a valid access token 1ms
+ ✓ test/admin.e2e.test.ts > the Abziyar team panel (ت۱ to ت۵) > is closed to anyone who is not on the team 30ms
+ ✓ test/admin.e2e.test.ts > the Abziyar team panel (ت۱ to ت۵) > creates a customer whose owner then signs in to the farm, and logs a reasoned look the owner can read 29ms
  ✓ test/sync.e2e.test.ts > push and pull > limits the farm staff directory and sync receipts to the active owner 9ms
- ✓ test/sync.e2e.test.ts > push and pull > the owner starts a cycle and the expert records the morning round 18ms
+ ✓ test/sync.e2e.test.ts > push and pull > the owner starts a cycle and the expert records the morning round 19ms
  ✓ test/sync.e2e.test.ts > push and pull > the same op sent twice is applied once and answered the same 10ms
  ✓ test/sync.e2e.test.ts > push and pull > a refused op keeps its reason and does not use up a change number 11ms
  ✓ test/sync.e2e.test.ts > push and pull > pages through changes in order 9ms
- ✓ test/sync.e2e.test.ts > edits > the expert cannot edit; the owner can, once, from the version they saw 18ms
- ✓ test/sync.e2e.test.ts > edits > a delete becomes a tombstone that every phone receives 6ms
- ✓ test/sync.e2e.test.ts > edits > after 48 hours even the owner cannot edit 7ms
+ ✓ test/sync.e2e.test.ts > edits > the expert cannot edit; the owner can, once, from the version they saw 21ms
+ ✓ test/sync.e2e.test.ts > edits > a delete becomes a tombstone that every phone receives 7ms
+ ✓ test/sync.e2e.test.ts > edits > after 48 hours even the owner cannot edit 8ms
  ✓ test/sync.e2e.test.ts > boundaries > another farm’s owner can neither read nor write this farm 6ms
- ✓ test/sync.e2e.test.ts > boundaries > a phone that knew another epoch is told to start over 4ms
+ ✓ test/sync.e2e.test.ts > boundaries > a phone that knew another epoch is told to start over 3ms
  ✓ test/sync.e2e.test.ts > boundaries > an unsupported protocol asks for an update 1ms
  ✓ test/sync.e2e.test.ts > boundaries > a request without a token is refused 1ms
- ✓ test/sync.e2e.test.ts > two phones with the sync engine > records made offline on two phones reach the server once and both phones end up the same 30ms
- ✓ test/sync.e2e.test.ts > two phones with the sync engine > after a server restore the phone starts over and resends what it had sent 21ms
- ✓ test/sync.e2e.test.ts > morning round submission > returns one receipt per pond operation, serializes retries and preserves measurement time 16ms
- ✓ test/sync.e2e.test.ts > pins the accepted farm day, author and submission time for subsequent round rows 11ms
- ✓ test/sync.e2e.test.ts > delivers an independent oxygen alert before submission, merging retries without undoing action or correction 25ms
- ✓ test/sync.e2e.test.ts > lists the oxygen alert in «اعلان‌ها» for the owner, keeps read marks and settings per person (ع۲) 18ms
+ ✓ test/sync.e2e.test.ts > two phones with the sync engine > records made offline on two phones reach the server once and both phones end up the same 31ms
+ ✓ test/sync.e2e.test.ts > two phones with the sync engine > after a server restore the phone starts over and resends what it had sent 22ms
+ ✓ test/sync.e2e.test.ts > morning round submission > returns one receipt per pond operation, serializes retries and preserves measurement time 17ms
+ ✓ test/sync.e2e.test.ts > pins the accepted farm day, author and submission time for subsequent round rows 12ms
+ ✓ test/sync.e2e.test.ts > delivers an independent oxygen alert before submission, merging retries without undoing action or correction 28ms
+ ✓ test/sync.e2e.test.ts > lists the oxygen alert in «اعلان‌ها» for the owner, keeps read marks and settings per person (ع۲) 19ms
  ✓ test/sync.e2e.test.ts > saves the name, moves sign-in to a confirmed new number and signs other devices out (ع۱) 14ms
  ✓ test/sync.e2e.test.ts > serves only published meal targets for the current farm day and active cycle 17ms
  ✓ test/sync.e2e.test.ts > projects the latest dated survival method and restricts corrections to the farm owner 17ms
  ✓ test/sync.e2e.test.ts > summarises a pond over a chosen span for the owner (boards م۳-۱ to م۳-۳) 8ms
  ✓ test/sync.e2e.test.ts > reports and corrections (boards ک۶-۳, ک۶-۴, م۸) > a colleague reports, the owner corrects with a reason within the window, and the history keeps both 30ms
  ✓ test/sync.e2e.test.ts > cycles, harvests and thresholds (boards ک۹, ک۱۱) > the expert starts a cycle, a partial harvest keeps it open and a final one closes it 16ms
- ✓ test/sync.e2e.test.ts > cycles, harvests and thresholds (boards ک۹, ک۱۱) > the owner and the expert set thresholds within range, and the last change is named 10ms
+ ✓ test/sync.e2e.test.ts > cycles, harvests and thresholds (boards ک۹, ک۱۱) > the owner and the expert set thresholds within range, and the last change is named 11ms
  ✓ test/sync.e2e.test.ts > cycles, harvests and thresholds (boards ک۹, ک۱۱) > the owner adds a pond, split into sections, and a taken name is refused (boards م۱۰-۲, م۱۰-۴) 6ms
  ✓ test/sync.e2e.test.ts > cycles, harvests and thresholds (boards ک۹, ک۱۱) > a nursery moves into ponds: each destination starts its cycle, the source closes and its feed is shared (boards ک۱۲) 17ms
  ✓ test/sync.e2e.test.ts > reports the caller's own last receipt for the sent line of frame پ-۱ 12ms
- ✓ test/sync.e2e.test.ts > feed store and recorded meals > counts a delivery or meal once, includes negative stock, and detects a stale recount 35ms
- ✓ test/sync.e2e.test.ts > closes the farm day once with omissions, accepts queued work, and locks new expert entries 24ms
+ ✓ test/sync.e2e.test.ts > feed store and recorded meals > counts a delivery or meal once, includes negative stock, and detects a stale recount 37ms
+ ✓ test/sync.e2e.test.ts > closes the farm day once with omissions, accepts queued work, and locks new expert entries 25ms
  ✓ test/sync.e2e.test.ts > staff invitations (م۵-۱ to م۵-۴) > the owner invites, the colleague signs in, and revoking ends access 19ms
  ✓ test/sync.e2e.test.ts > staff invitations (م۵-۱ to م۵-۴) > a push reports what the phone still holds for the owner's «در صف» 7ms
- ✓ test/sync.e2e.test.ts > staff invitations (م۵-۱ to م۵-۴) > records sent after a revoke wait for the owner (م۶): approve counts them under the author, dismiss keeps them out 29ms
- ✓ test/sync.e2e.test.ts > consultants (م۷, م۱۱) > an owner asks, the consultant accepts or declines, the owner pays, renews and ends early 68ms
- ✓ test/sync.e2e.test.ts > history from Excel (م۱۲) > an owner imports, fixes the rows left, sees the cycles and takes the import back 25ms
+ ✓ test/sync.e2e.test.ts > staff invitations (م۵-۱ to م۵-۴) > records sent after a revoke wait for the owner (م۶): approve counts them under the author, dismiss keeps them out 28ms
+ ✓ test/sync.e2e.test.ts > consultants (م۷, م۱۱) > an owner asks, the consultant accepts or declines, the owner pays, renews and ends early 66ms
+ ✓ test/sync.e2e.test.ts > history from Excel (م۱۲) > an owner imports, fixes the rows left, sees the cycles and takes the import back 27ms
  ✓ test/sync.e2e.test.ts > alert history (م۹) > lists low oxygen, a day over the loss limit and a phone that sent late, for the owner only 6ms
  ✓ test/sync.e2e.test.ts > subscription (ع۳) > bills each month for its active ponds and keeps the owner's deposit until the team confirms it 11ms
- ✓ test/sync.e2e.test.ts > cycle reports (ع۴) > works out harvest, survival, weight and feed conversion from the cycle's records 9ms
- ✓ test/sync.e2e.test.ts > feed loans (ب۳) > lends feed to the owner's other farm, which confirms arrival and gives it back in parts 49ms
- ✓ test/sync.e2e.test.ts > consultant side (ش۱ to ش۴) > an invited consultant sends a profile, then answers, reads the farm, writes notes and sees earnings 56ms
- ✓ test/sync.e2e.test.ts > smart advisor (د۱ to د۴) > makes tomorrow’s plan from 19:00, lets the owner change it, forecasts, compares scenarios and measures itself 50ms
- ✓ test/auth.e2e.test.ts > health > reports ok when the database answers 10ms
- ✓ test/auth.e2e.test.ts > OTP login > signs in with a 5-digit SMS code and reads /me 20ms
- ✓ test/auth.e2e.test.ts > OTP login > refuses numbers nobody invited 2ms
- ✓ test/auth.e2e.test.ts > OTP login > rejects numbers that are not Iranian mobiles 1ms
- ✓ test/auth.e2e.test.ts > OTP login > makes the user wait before resending 3ms
- ✓ test/auth.e2e.test.ts > OTP login > locks a code after 5 wrong tries, even if the right one comes next 12ms
- ✓ test/auth.e2e.test.ts > OTP login > a code works only once 4ms
- ✓ test/auth.e2e.test.ts > OTP login > an expired code is refused 2ms
- ✓ test/auth.e2e.test.ts > OTP login > allows at most 5 codes per hour for a number 7ms
- ✓ test/auth.e2e.test.ts > OTP login > the stored code is hashed, never plain 0ms
- ✓ test/auth.e2e.test.ts > sessions > rotates the refresh token 8ms
- ✓ test/auth.e2e.test.ts > sessions > keeps the previous token valid for a short grace period (lost response on a weak link) 5ms
- ✓ test/auth.e2e.test.ts > sessions > the previous token stops working after the grace period 4ms
- ✓ test/auth.e2e.test.ts > sessions > a token two rotations old is refused 5ms
- ✓ test/auth.e2e.test.ts > sessions > logout revokes the session 4ms
- ✓ test/auth.e2e.test.ts > sessions > lists only my active devices and ends the selected other session immediately 14ms
- ✓ test/auth.e2e.test.ts > sessions > refuses requests without a valid access token 1ms
- ✓ test/admin.e2e.test.ts > the Abziyar team panel (ت۱ to ت۵) > is closed to anyone who is not on the team 29ms
- ✓ test/admin.e2e.test.ts > the Abziyar team panel (ت۱ to ت۵) > creates a customer whose owner then signs in to the farm, and logs a reasoned look the owner can read 28ms
- Test Files  4 passed (4)
-      Tests  61 passed (61)
+ ✓ test/sync.e2e.test.ts > cycle reports (ع۴) > works out harvest, survival, weight and feed conversion from the cycle's records 10ms
+ ✓ test/sync.e2e.test.ts > feed loans (ب۳) > lends feed to the owner's other farm, which confirms arrival and gives it back in parts 50ms
+ ✓ test/sync.e2e.test.ts > consultant side (ش۱ to ش۴) > an invited consultant sends a profile, then answers, reads the farm, writes notes and sees earnings 54ms
+ ✓ test/sync.e2e.test.ts > smart advisor (د۱ to د۴) > makes tomorrow’s plan from 19:00, lets the owner change it, forecasts, compares scenarios and measures itself 52ms
+ Test Files  5 passed (5)
+      Tests  62 passed (62)
