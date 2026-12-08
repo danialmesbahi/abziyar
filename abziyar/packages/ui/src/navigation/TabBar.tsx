@@ -38,6 +38,12 @@ export const TAB_BAR_SPACE = 84;
  * Unselected tabs use the label colour; the selected one is accent on a neutral glass lozenge (no tint).
  * Put it in an absolutely positioned layer over the screen.
  */
+/**
+ * Where each tab bar's lozenge last stood, by its set of tabs. A screen that draws its own tab bar (the consultant's
+ * pages) mounts a new one on every tab change; the new one slides from here instead of appearing on the new tab.
+ */
+const lastAt = new Map<string, { a: number; b: number }>();
+
 export function TabBar<K extends string>({
   items,
   value,
@@ -60,7 +66,9 @@ export function TabBar<K extends string>({
   const [track, setTrack] = useState(0);
   const a = useRef(new Animated.Value(0)).current;
   const b = useRef(new Animated.Value(0)).current;
-  const at = useRef<{ a: number; b: number } | null>(null);
+  const memo = items.map((i) => i.key).join('|');
+  const at = useRef<{ a: number; b: number } | null>(rail ? null : lastAt.get(memo) ?? null);
+  const fresh = useRef(true);
   // iOS and Android read `left` from the start edge in RTL while layout x is physical: read RTL from the
   // layout (first tab on the right) and mirror there. Web keeps the physical x.
   const first = items[0] && frames[items[0].key];
@@ -72,10 +80,18 @@ export function TabBar<K extends string>({
     if (!target) return;
     const from = at.current;
     at.current = target;
+    lastAt.set(memo, target);
+    const first = fresh.current;
+    fresh.current = false;
     if (!from || reduced) {
       a.setValue(target.a);
       b.setValue(target.b);
       return;
+    }
+    // A bar just mounted starts where the previous one left off.
+    if (first) {
+      a.setValue(from.a);
+      b.setValue(from.b);
     }
     const forward = target.a > from.a;
     const edge = (v: Animated.Value, toValue: number, lead: boolean) =>
@@ -83,7 +99,7 @@ export function TabBar<K extends string>({
     const anim = Animated.parallel([edge(a, target.a, !forward), edge(b, target.b, forward)]);
     anim.start();
     return () => anim.stop();
-  }, [target?.a, target?.b, reduced, a, b]);
+  }, [target?.a, target?.b, reduced, a, b, memo]);
   const sliding = !!target;
   const tabs = items.map(({ key, label, icon: Icon, badge, disabled }) => {
     const selected = key === value;
