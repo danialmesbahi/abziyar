@@ -236,8 +236,10 @@ function useNameSave() {
 }
 
 /** Boards ع۱-۱ (phone) and ع۱-۴ (desktop): who I am, my roles and the devices signed in with this account. */
-export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day }: {
+export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, otherRoles = [] }: {
   wide: boolean; back: () => void; signOut: () => void; sendAll?: () => void; user?: string; farm?: string; day?: string;
+  /** Roles that are not a farm membership, such as the consultant's, listed before the farm roles. */
+  otherRoles?: { name: string; sub: string }[];
 }) {
   const s = useSession();
   const { authed } = s;
@@ -343,6 +345,12 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day }
           </Card>
           <Card gap={12} style={{ flex: 1, minWidth: 340 }}>
             <AzText variant="footnote" color="text2">نقش‌ها</AzText>
+            {otherRoles.map((r) => (
+              <View key={r.name} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                <AzText variant="dBody" color="text2">{r.name}</AzText>
+                <AzText variant="dBody">{r.sub}</AzText>
+              </View>
+            ))}
             {roles.map((f) => (
               <View key={f.id} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
                 <AzText variant="dBody" color="text2">{farmRoleNames(f).join('، ')}</AzText>
@@ -398,6 +406,7 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day }
       </ListGroup>
       <SectionHeader title="نقش‌ها" />
       <ListGroup>
+        {otherRoles.map((r) => <ListRow key={r.name} title={r.name} subtitle={r.sub} />)}
         {roles.map((f) => <ListRow key={f.id} title={farmRoleNames(f).join('، ')} subtitle={roleSub(f)} />)}
       </ListGroup>
       <SectionHeader title="دستگاه‌هایی که با این حساب وارد شده‌اند" />

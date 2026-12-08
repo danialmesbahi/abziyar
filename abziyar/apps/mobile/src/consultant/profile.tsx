@@ -257,32 +257,33 @@ function DeskMax({ label, value, floor, save }: { label: string; value: number; 
 
 /**
  * «حساب من» for the consultant on the desktop (the name at the foot of the sidebar), the same grouped page as the
- * other roles' (ع۱-۱ «همین صفحه برای همه نقش‌ها»): who you are, theme, support, about, sign out. The consultant's
+ * other roles' (ع۱-۱ «همین صفحه برای همه نقش‌ها»), full width like theirs: who you are, theme, support, about, sign out. The consultant's
  * profile and capacity stay on their own page.
  */
-export function AccountPage({ signOut }: { signOut: () => void }) {
+export function AccountPage({ data, signOut }: { data: ConsultantData; signOut: () => void }) {
   const s = useSession();
   const me = s.status === 'signedIn' ? s.me : null;
   const [sub, setSub] = useState<'menu' | 'profile' | 'support' | 'about'>('menu');
   const back = () => setSub('menu');
   const head = (title: string) => (
     <View style={{ gap: 8, alignItems: 'flex-start' }}>
-      <Button size="deskSm" kind="plain" label="حساب من" onPress={back} />
+      <Button size="deskSm" kind="plain" label="حساب کاربری" onPress={back} />
       <AzText variant="dTitle1" accessibilityRole="header">{title}</AzText>
     </View>
   );
   return (
     <Page>
-      <View style={{ width: '100%', maxWidth: 640, alignSelf: 'center', gap: 16, paddingBottom: 24 }}>
+      <View style={{ width: '100%', gap: 16, paddingBottom: 24 }}>
         {sub === 'profile' ? (
-          <AccountProfile wide back={back} signOut={signOut} />
+          <AccountProfile wide back={back} signOut={signOut}
+            otherRoles={[{ name: 'مشاور آبزیار', sub: 'تأییدشده' + (data.history?.since ? ' | از ' + year(data.history.since) : '') }]} />
         ) : sub === 'support' ? (
           <>{head('تماس با پشتیبانی')}<Support /></>
         ) : sub === 'about' ? (
           <>{head('درباره')}<ListGroup><ListRow title="آبزیار" value={'نسخه ' + appVersion} /></ListGroup></>
         ) : (
           <>
-            <AzText variant="dTitle1" accessibilityRole="header">حساب من</AzText>
+            <AzText variant="dTitle1" accessibilityRole="header">حساب کاربری</AzText>
             <ListGroup>
               <ListRow title={me?.user.fullName ?? ''} subtitle={'مشاور | ⁦' + (me ? formatIranMobile(me.user.mobile) : '') + '⁩'} lead={<Avatar />} chevron
                 onPress={() => setSub('profile')} />

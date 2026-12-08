@@ -68,7 +68,7 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
       page === 'capacity' ? <ProfilePage data={c.data} send={send} openEarnings={() => setPage('earnings')} signOut={signOut} />
       : page === 'earnings' ? <EarningsPage person={person} />
       : page === 'notes' ? <NotesPage person={person} />
-      : page === 'account' ? <AccountPage key={accountKey} signOut={signOut} />
+      : page === 'account' ? <AccountPage key={accountKey} data={c.data} signOut={signOut} />
       : (page === 'today' || page === 'ponds') && farm ? <FarmToday key={farm.id + page} r={farm} pondsOnly={page === 'ponds'} />
       : <RequestsDesk data={c.data} send={send} person={person} openFarm={openFarm} />;
   } else if (opened) content = <RequestPhone data={c.data} r={opened} send={send} back={() => setOpened(null)} />;
