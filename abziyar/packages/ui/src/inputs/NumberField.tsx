@@ -7,7 +7,7 @@ import { AzText, textStyle } from '../primitives/AzText';
 import { ring } from '../primitives/shadow';
 import { Button } from '../actions/Button';
 import { cleanNumberInput, parseNumber } from '../format/digits';
-import { FieldFrame, INPUT_RESET, type FieldFrameProps } from './Field';
+import { FieldBox, FieldFrame, INPUT_RESET, useFieldFocus, type FieldFrameProps } from './Field';
 
 export interface NumberFieldProps extends Omit<FieldFrameProps, 'children' | 'warning' | 'after'> {
   /** The text as shown (Persian digits, «٫»). Keep it in state and pass it back. */
@@ -87,6 +87,7 @@ export function NumberField({
   desk,
 }: NumberFieldProps) {
   const { c } = useAz();
+  const box = useFieldFocus(inputRef);
   const [focus, setFocus] = useState(false);
   const edge = error
     ? ring(2, c.crit)
@@ -129,7 +130,7 @@ export function NumberField({
         ) : null
       }
     >
-      <View
+      <FieldBox focus={box.focus} disabled={locked}
         style={{
           // Desktop (desk): the 36 d-field with its radius, like TextField desk.
           height: compact || desk ? size.dField : big ? size.fieldNumber : size.field,
@@ -143,7 +144,7 @@ export function NumberField({
         }}
       >
         <TextInput
-          ref={inputRef}
+          ref={box.ref}
           value={value}
           placeholder={placeholder}
           placeholderTextColor={c.text3}
@@ -188,7 +189,7 @@ export function NumberField({
         ) : null}
         {!compact && !unitInLabel && <View style={{ flex: 1 }} />}
         {trailing}
-      </View>
+      </FieldBox>
     </FieldFrame>
   );
 }

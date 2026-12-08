@@ -4,7 +4,7 @@ import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText, textStyle } from '../primitives/AzText';
 import { ring } from '../primitives/shadow';
-import { FieldFrame, INPUT_RESET, type FieldFrameProps } from './Field';
+import { FieldBox, FieldFrame, INPUT_RESET, useFieldFocus, type FieldFrameProps } from './Field';
 
 export interface TextFieldProps
   extends Omit<TextInputProps, 'style' | 'editable'>,
@@ -45,9 +45,11 @@ export function TextField({
   multilineHeight = 112,
   onFocus,
   onBlur,
+  ref: outerRef,
   ...input
 }: TextFieldProps) {
   const { c } = useAz();
+  const box = useFieldFocus(outerRef);
   const [focus, setFocus] = useState(false);
   const edge = error
     ? ring(2, c.crit)
@@ -61,7 +63,7 @@ export function TextField({
   const h = desk ? size.dField : size.field;
   return (
     <FieldFrame desk={desk} label={label} labelNote={labelNote} helper={helper} error={error} warning={warning}>
-      <View
+      <FieldBox focus={box.focus} disabled={disabled || readOnly}
         style={{
           minHeight: multiline ? multilineHeight : h,
           borderRadius: desk ? radius.dField : radius.md,
@@ -77,6 +79,7 @@ export function TextField({
       >
         <TextInput
           {...input}
+          ref={box.ref}
           multiline={multiline}
           editable={!disabled && !readOnly}
           accessibilityLabel={input.accessibilityLabel ?? label}
@@ -129,7 +132,7 @@ export function TextField({
             {unit}
           </AzText>
         ) : null}
-      </View>
+      </FieldBox>
     </FieldFrame>
   );
 }

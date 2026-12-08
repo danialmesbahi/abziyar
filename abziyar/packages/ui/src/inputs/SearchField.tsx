@@ -1,5 +1,5 @@
 import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
-import { INPUT_RESET } from './Field';
+import { FieldBox, INPUT_RESET, useFieldFocus } from './Field';
 import { MagnifyingGlassIcon, XCircleIcon } from 'phosphor-react-native';
 import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
@@ -8,11 +8,13 @@ import { textStyle } from '../primitives/AzText';
 /** Capsule search, 40 on phones (36 on desktop), grey fill, magnifier at the start, clear button when filled. */
 export function SearchField({ value, onChangeText, placeholder, desk, ...rest }: Omit<TextInputProps, 'style'> & { value: string; onChangeText: (t: string) => void; desk?: boolean }) {
   const { c } = useAz();
+  const box = useFieldFocus();
   return (
-    <View style={{ height: desk ? size.dField : size.search, borderRadius: radius.pill, backgroundColor: c.fill1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: desk ? 12 : 14 }}>
+    <FieldBox focus={box.focus} style={{ height: desk ? size.dField : size.search, borderRadius: radius.pill, backgroundColor: c.fill1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: desk ? 12 : 14 }}>
       <MagnifyingGlassIcon size={18} color={c.text2} />
       <TextInput
         {...rest}
+        ref={box.ref}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
@@ -27,6 +29,6 @@ export function SearchField({ value, onChangeText, placeholder, desk, ...rest }:
           <XCircleIcon size={18} color={c.text3} weight="fill" />
         </Pressable>
       ) : null}
-    </View>
+    </FieldBox>
   );
 }

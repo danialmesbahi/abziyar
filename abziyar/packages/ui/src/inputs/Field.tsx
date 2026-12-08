@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Platform, View, type TextStyle } from 'react-native';
+import { useCallback, useRef, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { Platform, Pressable, View, type PressableProps, type StyleProp, TextInput, type TextStyle, type ViewStyle } from 'react-native';
 import { WarningIcon } from 'phosphor-react-native';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText } from '../primitives/AzText';
@@ -67,3 +67,31 @@ export const INPUT_RESET: TextStyle = {
   // the browser focus ring (outline-style auto ignores width); RN's type only lists solid/dotted/dashed
   ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null),
 };
+
+/**
+ * The whole box of an input takes the tap, not only the line of text in it: padding, unit and empty space focus
+ * the input too. Keeps a ref given from outside working.
+ */
+type Input = ComponentRef<typeof TextInput>;
+export function useFieldFocus(outer?: Ref<Input>) {
+  const inner = useRef<Input | null>(null);
+  const ref = useCallback(
+    (el: Input | null) => {
+      inner.current = el;
+      if (typeof outer === 'function') outer(el);
+      else if (outer) (outer as { current: Input | null }).current = el;
+    },
+    [outer],
+  );
+  return { ref, focus: () => inner.current?.focus() };
+}
+
+/** The box around an input: a press anywhere in it focuses the input. Not a tab stop of its own. */
+export function FieldBox({ focus, style, children, disabled }: { focus: () => void; style: StyleProp<ViewStyle>; children: ReactNode; disabled?: boolean } & Pick<PressableProps, 'testID'>) {
+  return (
+    <Pressable onPress={disabled ? undefined : focus} accessible={false} focusable={false} importantForAccessibility="no"
+      style={[style, Platform.OS === 'web' ? ({ cursor: disabled ? 'default' : 'text' } as unknown as ViewStyle) : null]}>
+      {children}
+    </Pressable>
+  );
+}
