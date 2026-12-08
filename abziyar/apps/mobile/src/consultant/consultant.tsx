@@ -7,7 +7,7 @@ import { DesktopNav, type Destination } from '@/morning/desktop-nav';
 import { useConsultant, type Request } from './data';
 import { EarningsPage } from './earnings';
 import { FarmToday, NotesPage } from './farm';
-import { ProfilePage } from './profile';
+import { AccountPage, ProfilePage } from './profile';
 import { FarmsPhone, RequestPhone, RequestsDesk, RequestsPhone } from './requests';
 import { Review, Signup } from './signup';
 import { Frame, Page } from './ui';
@@ -30,6 +30,8 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
   const c = useConsultant();
   const [tab, setTab] = useState<Tab>('farms');
   const [page, setPage] = useState<Destination>('requests');
+  // Choosing «حساب من» again from the sidebar returns to its menu, like the other roles.
+  const [accountKey, setAccountKey] = useState(0);
   const [farm, setFarm] = useState<Request | null>(null);
   const [opened, setOpened] = useState<Request | null>(null);
   const [earnings, setEarnings] = useState(false);
@@ -66,7 +68,7 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
       page === 'capacity' ? <ProfilePage data={c.data} send={send} openEarnings={() => setPage('earnings')} signOut={signOut} />
       : page === 'earnings' ? <EarningsPage person={person} />
       : page === 'notes' ? <NotesPage person={person} />
-      : page === 'account' ? <ProfilePage data={c.data} send={send} openEarnings={() => setPage('earnings')} signOut={signOut} />
+      : page === 'account' ? <AccountPage key={accountKey} signOut={signOut} />
       : (page === 'today' || page === 'ponds') && farm ? <FarmToday key={farm.id + page} r={farm} pondsOnly={page === 'ponds'} />
       : <RequestsDesk data={c.data} send={send} person={person} openFarm={openFarm} />;
   } else if (opened) content = <RequestPhone data={c.data} r={opened} send={send} back={() => setOpened(null)} />;
@@ -83,7 +85,7 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
     <Frame.Provider value={{ wide, rail, bar: c.data?.state === 'new' ? null : bar }}>
       <View style={{ flex: 1, flexDirection: 'row' }}>
         {nav ? (
-          <DesktopNav consultant farm={farm?.farm ?? ''} person={person} active={page} open={(d) => setPage(d)} />
+          <DesktopNav consultant farm={farm?.farm ?? ''} person={person} active={page} open={(d) => { if (d === 'account') setAccountKey((k) => k + 1); setPage(d); }} />
         ) : (
           rail && c.data?.state !== 'new' && !wide && bar
         )}

@@ -6,6 +6,10 @@ import { ClockIcon, HandCoinsIcon } from 'phosphor-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { SignOutButton } from '@/components/sign-out-button';
+import { useSession } from '@/auth/session';
+import { appVersion, Avatar, Support } from '@/morning/account';
+import { AccountProfile } from '@/morning/profile';
+import { formatIranMobile } from '@abziyar/domain';
 import { Bar, Person, Verified } from '@/morning/consultants';
 import { errorText, list, money, net, percent, useRead, when, year, type ConsultantData, type Earnings } from './data';
 import { Caption, DeskHead, Page, useFrame } from './ui';
@@ -141,38 +145,48 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
   );
   const error = settings.error ? <AzText variant="footnote" color="crit">{settings.error}</AzText> : null;
 
+  // Desktop, in the signup's language (ش۴-۶): one centred column, who you are on top, then capacity and fee side by side.
   if (wide)
     return (
       <Page>
-        <DeskHead title="پروفایل و ظرفیت" sub="آنچه صاحبان مزرعه در فهرست مشاوران می‌بینند" />
-        {error}
-        <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start' }}>
-          <Card style={{ flex: 1 }} gap={12}>
-            <AzText variant="footnote" color="text2">هویت</AzText>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <Person />
-              <View style={{ flex: 1, gap: 4, alignItems: 'flex-start' }}>
-                <AzText variant="title3" weight={700}>{p.fullName}</AzText>
-                <Verified />
+        <View style={{ width: '100%', maxWidth: 1040, alignSelf: 'center', gap: 20, paddingBottom: 24 }}>
+          <DeskHead title="پروفایل و ظرفیت" sub="آنچه صاحبان مزرعه در فهرست مشاوران می‌بینند" />
+          {error}
+          <Card style={{ padding: 24 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+              <Person large />
+              <View style={{ flex: 1, gap: 6, alignItems: 'flex-start' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <AzText variant="dTitle2">{p.fullName}</AzText>
+                  <Verified />
+                </View>
+                <AzText variant="dBody" color="text2">{topicsLine(p) + ' | ' + p.city + (p.years != null ? ' | ' + faDigits(p.years) + ' سال سابقه' : '')}</AzText>
+                <AzText variant="dFootnote" color="text2">{'سابقه در آبزیار: ' + historyLine(data)}</AzText>
+              </View>
+              <View style={{ alignSelf: 'center', maxWidth: 260 }}>
+                <AzText variant="dFootnote" color="text3">برای تغییر نام، شهر یا مدرک با پشتیبانی آبزیار تماس بگیرید؛ دوباره بررسی می‌شود.</AzText>
               </View>
             </View>
-            <AzText variant="footnote" color="text2">{topicsLine(p) + ' | ' + p.city + (p.years != null ? ' | ' + faDigits(p.years) + ' سال سابقه' : '')}</AzText>
-            <AzText variant="footnote" color="text2">{'سابقه در آبزیار: ' + historyLine(data)}</AzText>
-            <Button size="deskSm" kind="secondary" label="ویرایش پروفایل" disabled accessibilityHint="ویرایش نام یا مدرک دوباره به بررسی آبزیار می‌رود؛ هنوز ساخته نشده است." />
           </Card>
-          <Card style={{ flex: 1 }} gap={12}>
-            <AzText variant="footnote" color="text2">ظرفیت</AzText>
-            <DeskMax label="حداکثر استخر" value={p.maxPonds} floor={Math.max(1, data.load?.ponds ?? 0)} save={(n) => settings.save({ maxPonds: n })} />
-            <DeskMax label="حداکثر مزرعه" value={p.maxFarms} floor={Math.max(1, data.load?.farms ?? 0)} save={(n) => settings.save({ maxFarms: n })} />
-            {load}
-            {switches}
-          </Card>
-          <Card style={{ flex: 1 }} gap={12}>
-            <AzText variant="footnote" color="text2">هزینه، هر استخر در ماه</AzText>
-            <Line k="هزینه تأییدشده" v={money(p.fee ?? 0) + ' تومان'} />
-            <Line k="دریافتی شما" v={money(net(p.fee ?? 0, data.share)) + ' تومان'} />
-            {pending || <Button size="deskSm" kind="secondary" label="پیشنهاد هزینه تازه" onPress={() => setSheet('fee')} />}
-          </Card>
+          <View style={{ flexDirection: 'row', gap: 20, alignItems: 'flex-start' }}>
+            <Card style={{ flex: 3, padding: 24 }} gap={16}>
+              <AzText variant="dTitle3">ظرفیت</AzText>
+              <View style={{ flexDirection: 'row', gap: 16 }}>
+                <View style={{ flex: 1 }}><DeskMax label="حداکثر استخر" value={p.maxPonds} floor={Math.max(1, data.load?.ponds ?? 0)} save={(n) => settings.save({ maxPonds: n })} /></View>
+                <View style={{ flex: 1 }}><DeskMax label="حداکثر مزرعه" value={p.maxFarms} floor={Math.max(1, data.load?.farms ?? 0)} save={(n) => settings.save({ maxFarms: n })} /></View>
+              </View>
+              {load}
+              {switches}
+            </Card>
+            <Card style={{ flex: 2, padding: 24 }} gap={14}>
+              <AzText variant="dTitle3">هزینه، هر استخر در ماه</AzText>
+              <Line k="هزینه تأییدشده" v={money(p.fee ?? 0) + ' تومان'} />
+              <Line k={'دریافتی شما، بعد از سهم ' + percent(data.share)} v={money(net(p.fee ?? 0, data.share)) + ' تومان'} />
+              {pending || <View style={{ alignItems: 'flex-start' }}><Button size="deskSm" kind="secondary" label="پیشنهاد هزینه تازه" onPress={() => setSheet('fee')} /></View>}
+              <View style={{ height: 1, backgroundColor: c.border, marginVertical: 2 }} />
+              <ListRow title="دریافتی‌ها" subtitle="پرداخت‌ها و صورت‌حساب‌ها" chevron onPress={openEarnings} lead={<HandCoinsIcon size={22} color={c.accentText} />} />
+            </Card>
+          </View>
         </View>
         {sheets}
       </Page>
@@ -238,5 +252,50 @@ function DeskMax({ label, value, floor, save }: { label: string; value: number; 
         if (!bad && n !== value) void save(n).catch(() => setText(faDigits(value)));
         else if (bad) setText(faDigits(value));
       }} />
+  );
+}
+
+/**
+ * «حساب من» for the consultant on the desktop (the name at the foot of the sidebar), the same grouped page as the
+ * other roles' (ع۱-۱ «همین صفحه برای همه نقش‌ها»): who you are, theme, support, about, sign out. The consultant's
+ * profile and capacity stay on their own page.
+ */
+export function AccountPage({ signOut }: { signOut: () => void }) {
+  const s = useSession();
+  const me = s.status === 'signedIn' ? s.me : null;
+  const [sub, setSub] = useState<'menu' | 'profile' | 'support' | 'about'>('menu');
+  const back = () => setSub('menu');
+  const head = (title: string) => (
+    <View style={{ gap: 8, alignItems: 'flex-start' }}>
+      <Button size="deskSm" kind="plain" label="حساب من" onPress={back} />
+      <AzText variant="dTitle1" accessibilityRole="header">{title}</AzText>
+    </View>
+  );
+  return (
+    <Page>
+      <View style={{ width: '100%', maxWidth: 640, alignSelf: 'center', gap: 16, paddingBottom: 24 }}>
+        {sub === 'profile' ? (
+          <AccountProfile wide back={back} signOut={signOut} />
+        ) : sub === 'support' ? (
+          <>{head('تماس با پشتیبانی')}<Support /></>
+        ) : sub === 'about' ? (
+          <>{head('درباره')}<ListGroup><ListRow title="آبزیار" value={'نسخه ' + appVersion} /></ListGroup></>
+        ) : (
+          <>
+            <AzText variant="dTitle1" accessibilityRole="header">حساب من</AzText>
+            <ListGroup>
+              <ListRow title={me?.user.fullName ?? ''} subtitle={'مشاور | ⁦' + (me ? formatIranMobile(me.user.mobile) : '') + '⁩'} lead={<Avatar />} chevron
+                onPress={() => setSub('profile')} />
+            </ListGroup>
+            <ThemeCard />
+            <ListGroup>
+              <ListRow title="تماس با پشتیبانی" chevron onPress={() => setSub('support')} />
+              <ListRow title="درباره" value={'نسخه ' + appVersion} chevron onPress={() => setSub('about')} />
+            </ListGroup>
+            <SignOutButton danger onConfirm={signOut} />
+          </>
+        )}
+      </View>
+    </Page>
   );
 }
