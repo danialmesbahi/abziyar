@@ -133,8 +133,8 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
   };
   const needDocs = DOCS.filter((d) => !d.optional && !docState(data, files.uploads, d.kind).done);
   const missing3 = {
-    maxPonds: Number(draft.maxPonds) >= 1 ? '' : 'حداکثر استخر را بنویسید.',
-    maxFarms: Number(draft.maxFarms) >= 1 ? '' : 'حداکثر مزرعه را بنویسید.',
+    maxPonds: Number(digits(draft.maxPonds)) >= 1 ? '' : 'حداکثر استخر را بنویسید.',
+    maxFarms: Number(digits(draft.maxFarms)) >= 1 ? '' : 'حداکثر مزرعه را بنویسید.',
     fee: fee >= 1 ? '' : 'هزینه هر استخر را بنویسید.',
     iban: ibanOf(draft.iban) ? '' : 'شبا ۲۴ رقم بعد از IR است.',
   };
@@ -241,7 +241,7 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
       <NumberField label={picker === 'maxPonds' ? 'چند استخر را با هم می‌پذیرید؟' : 'از چند مزرعه؟'} value={draft[picker]} autoFocus validateInteger
         onChangeValue={(t) => set(picker)(t)} onSubmitEditing={() => setPicker(null)} returnKeyType="done" />
       <View style={{ flexGrow: 1 }} />
-      <Button full size="lg" label="تأیید" disabled={!(Number(draft[picker]) >= 1)} onPress={() => setPicker(null)} />
+      <Button full size="lg" label="تأیید" disabled={!(Number(digits(draft[picker])) >= 1)} onPress={() => setPicker(null)} />
     </Sheet>
   );
   const sheets = (
