@@ -27,6 +27,7 @@ export const rejection = {
   edit_window_passed: 'مهلت اصلاح گذشته است.',
   unknown_pond_or_cycle: 'استخر یا دوره در دسترس نیست.',
   cycle_open: 'این استخر دورهٔ باز دارد.',
+  clock_ahead: 'ساعت گوشی جلوتر از ساعت واقعی است. ساعت گوشی را درست کنید و دوباره بفرستید.',
 } satisfies Record<import('@abziyar/sync').RejectReason, string>;
 const columns = ['استخر', 'اکسیژن', 'دما', 'ساعت', 'وضعیت'];
 const cellStyles: ViewStyle[] = [40, 100, 44, 40].map((width) => ({

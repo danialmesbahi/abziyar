@@ -318,6 +318,16 @@ describe('morning round submission', () => {
   });
 });
 
+it('accepts a phone clock a few minutes ahead and names a clock far ahead', async () => {
+  const data = (ahead: number) => ({ ...day('2026-11-26'), roundId: uuidv7(), slot: 'evening', oxygenMgL: 5.1, tempC: 29,
+    submittedAt: new Date(Date.now() + ahead).toISOString() });
+  const row = (ahead: number) => ({ ...create('water_readings', data(ahead)), occurredAt: '2026-11-26T18:00:00+03:30' });
+  const r = await push(expertToken, farmF, [row(2 * 60_000)]).expect(200);
+  expect(r.body.results[0]).toMatchObject({ status: 'applied' });
+  const far = await push(expertToken, farmF, [row(60 * 60_000)]).expect(200);
+  expect(far.body.results[0]).toMatchObject({ status: 'rejected', reason: 'clock_ahead' });
+});
+
 it('pins the accepted farm day, author and submission time for subsequent round rows', async () => {
   const submittedAt = '2026-11-25T07:00:00+03:30';
   const data = {...day('2026-11-25'), roundId:uuidv7(), submittedAt, slot:'morning', oxygenMgL:5.5, tempC:28.5};

@@ -44,6 +44,7 @@ const reasons: Record<string, string> = {
   unknown_pond_or_cycle: 'این استخر دوره باز ندارد',
   edit_window_passed: 'مهلت اصلاح گذشته است',
   cycle_open: 'این استخر دوره باز دارد',
+  clock_ahead: 'ساعت گوشی جلوتر است؛ ساعت را درست کنید و دوباره بفرستید',
 };
 const reasonOf = (r: OpResult) => (r.status === 'rejected' ? reasons[r.reason] ?? 'سرور این ثبت را نپذیرفت' : 'سرور این ثبت را نپذیرفت');
 export const entityName: Partial<Record<Entity, string>> = {

@@ -73,6 +73,7 @@ const reasons: Record<string, string> = {
   duplicate_slot: 'برای همین استخر و همین نوبت ثبت دیگری حساب شده است',
   unknown_pond_or_cycle: 'این استخر یا دوره دیگر نیست',
   round_mismatch: 'با دور همان روز جور نیست',
+  clock_ahead: 'ساعت گوشی ثبت‌کننده جلوتر از ساعت واقعی بود',
 };
 const people = (rows: Held[]) => [...new Set(rows.map((h) => h.name ?? 'همکار پیشین'))].join(' و ');
 

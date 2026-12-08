@@ -78,7 +78,11 @@ export const REJECT_REASONS = [
   'unknown_pond_or_cycle',
   /** ک۹: the pond already has an open cycle (started on another phone). */
   'cycle_open',
+  /** The phone's clock is ahead of real time by more than CLOCK_GRACE_MS, so the round's times cannot be trusted. */
+  'clock_ahead',
 ] as const;
+/** A phone clock this far ahead of the server is still accepted (minutes of drift are common). */
+export const CLOCK_GRACE_MS = 5 * 60_000;
 export type RejectReason = (typeof REJECT_REASONS)[number];
 
 export type OpResult =

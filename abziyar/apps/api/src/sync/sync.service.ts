@@ -27,6 +27,7 @@ import {
 } from '@abziyar/db';
 import {
   type Change,
+  CLOCK_GRACE_MS,
   ENTITIES,
   type Entity,
   MAX_CHANGES_PER_PULL,
@@ -302,7 +303,8 @@ export class SyncService {
   private async roundProblem(tx: Tx, user: string, farm: string, op: SyncOp, data: Record<string, unknown>): Promise<RejectReason | null> {
     const submitted = Date.parse(String(data.submittedAt));
     const occurred = Date.parse(op.occurredAt);
-    if (!Number.isFinite(submitted) || !Number.isFinite(occurred) || submitted > Date.now()) return 'invalid_data';
+    if (!Number.isFinite(submitted) || !Number.isFinite(occurred)) return 'invalid_data';
+    if (submitted > Date.now() + CLOCK_GRACE_MS) return 'clock_ahead';
     const [settings] = await tx.select({ zone: farms.timeZone }).from(farms).where(eq(farms.id, farm));
     if (!settings || new Intl.DateTimeFormat('sv-SE', {timeZone:settings.zone}).format(occurred) !== data.localDate) return 'invalid_data';
     const [first] = await tx.select({ owner:waterReadings.createdBy, day:waterReadings.localDate,
