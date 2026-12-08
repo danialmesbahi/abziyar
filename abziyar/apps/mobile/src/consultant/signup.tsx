@@ -250,14 +250,21 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
     </>
   );
 
+  // ش۴-۶ note 1: the button stays off until every required box is filled, and says which one is left.
+  const deskMissing = Object.values(missing1).find(Boolean) || (needDocs.length ? needDocs[0]!.title + ' هنوز نرسیده است.' : '') || Object.values(missing3).find(Boolean) || '';
   if (wide)
     return (
       <Page>
-        <DeskHead title="پروفایل مشاور" sub="پیش‌نویس خودکار نگه داشته می‌شود"
+        <View style={{ width: '100%', maxWidth: 1200, alignSelf: 'center', gap: 20 }}>
+        <DeskHead title="پروفایل مشاور"
+          sub="به‌عنوان مشاور دعوت شده‌اید. سه بخش را پر کنید تا تیم آبزیار بررسی و تأیید کند. پیش‌نویس خودکار نگه داشته می‌شود."
           end={
-            <View style={{ alignItems: 'flex-end', gap: 6 }}>
-              <Button size="desk" label="فرستادن برای بررسی آبزیار" loading={busy} disabled={busy} onPress={() => void submit()} />
-              {shown && firstMissing ? <AzText variant="footnote" color="crit">{firstMissing}</AzText> : null}
+            <View style={{ alignItems: 'flex-end', gap: 6, maxWidth: 320 }}>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Button size="desk" kind="secondary" label="خروج" onPress={cancel} />
+                <Button size="desk" label="فرستادن برای بررسی آبزیار" loading={busy} disabled={busy || !!deskMissing} onPress={() => void submit()} />
+              </View>
+              {deskMissing ? <AzText variant="footnote" color="text2">{deskMissing}</AzText> : null}
               {failed ? <AzText variant="footnote" color="crit">{failed}</AzText> : null}
             </View>
           } />
@@ -271,6 +278,7 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
             {docs}
           </DropCard>
           <Card style={{ flex: 1 }} gap={14}><AzText variant="footnote" color="text2">۳. ظرفیت، هزینه و حساب</AzText>{capacity}</Card>
+        </View>
         </View>
         {sheets}
       </Page>
