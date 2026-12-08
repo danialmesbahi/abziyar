@@ -335,7 +335,7 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, 
           </View>
           <Button size="desk" kind="secondary" label="خروج از حساب" onPress={onSignOut} />
         </View>
-        <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <View style={{ flexDirection: 'row', gap: 16, alignItems: 'stretch', flexWrap: 'wrap' }}>
           <Card gap={12} style={{ flex: 1, minWidth: 340 }}>
             <AzText variant="footnote" color="text2">مشخصات</AzText>
             <TextField label="نام" desk value={nameEdit ?? currentName} onChangeText={setNameEdit}

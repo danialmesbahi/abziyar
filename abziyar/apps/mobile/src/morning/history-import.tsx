@@ -407,7 +407,7 @@ function Wizard({ farmId, ponds, label, past, openPast, done }: {
     return (
       <View style={{ gap: 20 }}>
         <Steps step={2} />
-        <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start' }}>
+        <View style={{ flexDirection: 'row', gap: 16, alignItems: 'stretch' }}>
           <Panel style={{ flex: 1.6, minWidth: 0 }}>
             <AzText variant="subhead" color="text2" style={{ fontSize: 14 }}>{'برگه ' + s.name + ' | ' + faDigits(info.sheets.length) + ' برگه'}</AzText>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

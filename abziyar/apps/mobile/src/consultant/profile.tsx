@@ -174,7 +174,8 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
               </View>
             </View>
           </Card>
-          <View style={{ flexDirection: 'row', gap: 20, alignItems: 'flex-start' }}>
+          {/* Side-by-side cards share one height; the fee card's «دریافتی‌ها» row sits at its foot. */}
+          <View style={{ flexDirection: 'row', gap: 20, alignItems: 'stretch' }}>
             <Card style={{ flex: 3, padding: 24 }} gap={16}>
               <AzText variant="dTitle3">ظرفیت</AzText>
               <View style={{ flexDirection: 'row', gap: 16 }}>
@@ -189,7 +190,7 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
               <Line k="هزینه تأییدشده" v={money(p.fee ?? 0) + ' تومان'} />
               <Line k={'دریافتی شما، بعد از سهم ' + percent(data.share)} v={money(net(p.fee ?? 0, data.share)) + ' تومان'} />
               {pending || <View style={{ alignItems: 'flex-start' }}><Button size="deskSm" kind="secondary" label="پیشنهاد هزینه تازه" onPress={() => setSheet('fee')} /></View>}
-              <View style={{ height: 1, backgroundColor: c.border, marginVertical: 2 }} />
+              <View style={{ height: 1, backgroundColor: c.border, marginTop: 'auto', marginBottom: 2 }} />
               <ListRow title="دریافتی‌ها" subtitle="پرداخت‌ها و صورت‌حساب‌ها" chevron onPress={openEarnings} lead={<HandCoinsIcon size={22} color={c.accentText} />} />
             </Card>
           </View>

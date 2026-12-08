@@ -869,7 +869,8 @@ export function MorningWorkspace({
                 <View
                   style={{
                     flexDirection: wide ? 'row' : 'column',
-                    alignItems: wide ? 'flex-start' : 'stretch',
+                    // Cards side by side share one height (their bottoms line up); the hero's button sits at its foot.
+                    alignItems: 'stretch',
                     gap: 16,
                   }}
                 >
@@ -916,7 +917,7 @@ export function MorningWorkspace({
                         }
                         size={wide ? 'desk' : 'md'}
                         full={!wide}
-                        style={wide ? { alignSelf: 'flex-start' } : undefined}
+                        style={wide ? { alignSelf: 'flex-start', marginTop: 'auto' } : undefined}
                         onPress={() => {
                           if (nextTask) {openTask(nextTask.title);return;}
                           if (resume) focusPond(resumePond.id);

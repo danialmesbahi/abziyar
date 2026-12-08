@@ -89,7 +89,7 @@ export function PlanPage({ farmId, base, owner, wide, back, openForecast }: {
           <AzText variant="subhead" color="text2">{dayName(p.day) + ' | آماده در ' + faDigits(p.readyAt) + ' | تا وعده اول ' + (p.tomorrow ? 'فردا' : 'امروز') + ' قابل تغییر'}</AzText>
         </View>
         {empty || (
-          <View style={{ flexDirection: 'row', gap: 20, alignItems: 'flex-start' }}>
+          <View style={{ flexDirection: 'row', gap: 20, alignItems: 'stretch' }}>
             <View style={{ flex: 2.4, gap: 10 }}>
               <DeskTable columns={[0.8, 1, 1.2, 1.1, 1, 0.7]}
                 head={['استخر', 'برنامه غذای امروز، کیلو', 'غذای فردا، کیلو', 'اکسیژن شب، میلی‌گرم در لیتر', 'هواده', 'اطمینان']}

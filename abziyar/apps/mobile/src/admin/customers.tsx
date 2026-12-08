@@ -185,7 +185,7 @@ function NewCustomer({ close, done }: { close: () => void; done: () => void }) {
     </>
   );
   const invite = (
-    <View style={{ flexDirection: wide ? 'row' : 'column', gap: 24, alignItems: 'flex-start' }}>
+    <View style={{ flexDirection: wide ? 'row' : 'column', gap: 24, alignItems: 'stretch' }}>
       <Card gap={12} style={wide ? { flex: 1 } : undefined}>
         <AzText variant="headline" weight={700}>خلاصه</AzText>
         {[['مالک', d.owner.trim() + ' | ' + (e164(d.mobile) ? phone(e164(d.mobile)!) : '')], ['مزرعه', d.farm.trim() + ' | ' + place],
