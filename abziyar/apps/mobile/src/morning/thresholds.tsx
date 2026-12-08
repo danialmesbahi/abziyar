@@ -44,8 +44,9 @@ const shortDate = (at: string, timeZone?: string) =>
 const pondName = (label: string) => pondTitle(label);
 
 function useThresholds(farm: string) {
-  const { authed } = useSession();
-  const [data, setData] = useState<Data | null>(null);
+  const { authed, peek } = useSession();
+  // Back on «تنظیم مزرعه», the last thresholds show at once while they refresh.
+  const [data, setData] = useState<Data | null>(() => peek<Data>('/me/farms/' + farm + '/thresholds'));
   const [error, setError] = useState('');
   const load = useCallback(() => {
     void authed<Data>('/me/farms/' + farm + '/thresholds')

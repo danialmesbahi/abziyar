@@ -148,8 +148,10 @@ const inGroup = (i: NoticeItem, g: Group) => g === 'all' || (g === 'alert' ? i.k
  * Boards ع۲-۱ (phone, every role) and ع۲-۳ (desktop): the inbox by day, unread in bold with a dot; opening one marks
  * it read and goes to its page.
  */
-export function Notifications({ wide, back, open, settings }: {
+export function Notifications({ wide, back, open, settings, advisors = true }: {
   wide: boolean; back: () => void; open: (item: NoticeItem) => void; settings: () => void;
+  /** «مشاوران و پرداخت» as a filter; the store keeper has nothing to do with consultants or payments. */
+  advisors?: boolean;
 }) {
   const { c } = useAz();
   const { inbox, error, load, markRead } = useInbox();
@@ -171,7 +173,7 @@ export function Notifications({ wide, back, open, settings }: {
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-          {(Object.keys(groups) as Group[]).map((g) => <Chip key={g} label={groups[g]} selected={group === g} onPress={() => setGroup(g)} />)}
+          {(Object.keys(groups) as Group[]).filter((g) => advisors || g !== 'advisors').map((g) => <Chip key={g} label={groups[g]} selected={group === g} onPress={() => setGroup(g)} />)}
         </View>
         {!!error && <InlineWarning>{error}</InlineWarning>}
         {inbox && (shown.length ? (

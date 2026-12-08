@@ -119,7 +119,7 @@ export function Storekeeper({
             <>
               {(wide || page === 'notifications') && (
                 <Notifications wide={wide} back={() => open('account')} settings={() => open('notifySettings')}
-                  open={() => open('stock')} />
+                  open={() => open('stock')} advisors={false} />
               )}
               {page === 'notifySettings' && <NotificationSettings wide={wide} owner={false} back={() => open('notifications')} />}
             </>
