@@ -99,6 +99,17 @@ describe('client error reports', () => {
     }
   });
 
+  it('a report kept offline and sent twice (answer lost) is stored and announced once', async () => {
+    const id = '0196a3b2-7c1d-7e2f-8a3b-000000000001';
+    const before = notices.length;
+    const a = await http().post('/client-errors').send({ ...fake, id, message: 'Error: offline' }).expect(202);
+    const b = await http().post('/client-errors').send({ ...fake, id, message: 'Error: offline' }).expect(202);
+    expect([a.body.id, b.body.id]).toEqual([id, id]);
+    const { rows } = await owner.query('select count(*)::int as n from client_errors where id = $1', [id]);
+    expect(rows[0].n).toBe(1);
+    expect(notices.length - before).toBe(1);
+  });
+
   it('refuses a version label that could carry other text', async () => {
     await http().post('/client-errors').send({ ...fake, appVersion: 'مزرعه 4.2' }).expect(400);
     await http().post('/client-errors').send({ ...fake, platform: 'toaster' }).expect(400);

@@ -8,6 +8,8 @@ import { CLIENT_ERROR_NOTIFIER, type ClientErrorNotifier } from './notify';
 
 /** Generous input sizes: the server trims after redacting, so a long report is not refused. */
 const ClientErrorBody = z.object({
+  /** Made on the phone, so a report sent again after a lost answer is stored once. */
+  id: z.uuid().optional(),
   message: z.string().min(1).max(5_000),
   stack: z.string().max(50_000).nullish(),
   // Version and build are plain release labels («0.1.0», a commit id): nothing else fits.
@@ -45,7 +47,7 @@ export class ClientErrorsController {
 
     // Redacted again here: an old or modified app may send raw text.
     const row = {
-      id: uuidv7(),
+      id: body.id ?? uuidv7(),
       receivedAt: new Date(),
       occurredAt: body.occurredAt ? new Date(body.occurredAt) : null,
       appVersion: body.appVersion,
@@ -56,7 +58,9 @@ export class ClientErrorsController {
       stack: body.stack ? redactErrorText(body.stack, { stack: true }) : null,
     };
     // No RETURNING: the app role may insert reports but not read them.
-    await this.db.insert(clientErrors).values(row);
+    const inserted = await this.db.insert(clientErrors).values(row).onConflictDoNothing();
+    // A report sent again (the phone missed our 202): accepted, but nobody is told twice.
+    if (inserted.rowCount === 0) return { id: row.id };
 
     try {
       await this.notify({
