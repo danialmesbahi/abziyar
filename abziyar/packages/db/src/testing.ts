@@ -33,3 +33,5 @@ export async function createTestDatabase(dbName: string): Promise<{ appUrl: stri
   await runMigrations(ownerUrl);
   return { appUrl: url('abziyar_app', appPassword), ownerUrl };
 }
+
+export { bootstrap } from './bootstrap';

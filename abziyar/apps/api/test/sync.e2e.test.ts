@@ -223,6 +223,15 @@ describe('boundaries', () => {
     expect(p.body.changes[0].seq).toBe(1);
   });
 
+  it('a phone whose cursor is past the last change is told to start over, even with the same epoch', async () => {
+    const now = await pull(expertToken, { farmId: farmF, after: 0 }).expect(200);
+    const p = await pull(expertToken, { farmId: farmF, after: now.body.next + 50, epoch: now.body.epoch }).expect(200);
+    expect(p.body).toMatchObject({ epochChanged: true, epoch: now.body.epoch });
+    expect(p.body.changes[0].seq).toBe(1);
+    const same = await pull(expertToken, { farmId: farmF, after: now.body.next, epoch: now.body.epoch }).expect(200);
+    expect(same.body).toMatchObject({ epochChanged: false, changes: [] });
+  });
+
   it('an unsupported protocol asks for an update', async () => {
     const r = await push(expertToken, farmF, [create('feedings', { ...day(), meal: 6, feedKg: 1 })], 99).expect(426);
     expect(r.body.code).toBe('update_required');

@@ -87,7 +87,7 @@ export class SyncService {
     const response = await withUser(this.db, userId, async (tx) => {
       const held = await this.revokedEpoch(tx, req.farmId);
       if (held) return { protocol: PROTOCOL_VERSION, epoch: held, results: await this.hold(tx, req) };
-      const epoch = await this.epoch(tx, req.farmId);
+      const { epoch } = await this.epoch(tx, req.farmId);
       const role = await this.role(tx, userId, req.farmId);
       // Serialize retries before reading their receipts, including concurrent requests.
       await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${req.farmId}, 0))`);
@@ -115,8 +115,10 @@ export class SyncService {
       this.db,
       userId,
       async (tx) => {
-        const serverEpoch = await this.epoch(tx, farmId);
-        const epochChanged = epoch !== undefined && epoch !== serverEpoch;
+        const { epoch: serverEpoch, seq } = await this.epoch(tx, farmId);
+        // A cursor past the farm's last change means the server went back to a
+        // backup without a new epoch: the phone must start over all the same.
+        const epochChanged = (epoch !== undefined && epoch !== serverEpoch) || after > seq;
         const from = epochChanged ? 0 : after;
         // Each table gives its first take+1 changes after the cursor; the
         // smallest take of their union are the farm's next changes.
@@ -152,11 +154,11 @@ export class SyncService {
     }
   }
 
-  /** The farm's epoch; also proves the user is a member (RLS hides other farms). */
-  private async epoch(tx: Tx, farmId: string): Promise<string> {
-    const [s] = await tx.select({ epoch: farmSync.epoch }).from(farmSync).where(eq(farmSync.farmId, farmId));
+  /** The farm's epoch and last change number; also proves the user is a member (RLS hides other farms). */
+  private async epoch(tx: Tx, farmId: string): Promise<{ epoch: string; seq: number }> {
+    const [s] = await tx.select({ epoch: farmSync.epoch, seq: farmSync.seq }).from(farmSync).where(eq(farmSync.farmId, farmId));
     if (!s) throw new ForbiddenException({ code: 'not_a_member' });
-    return s.epoch;
+    return s;
   }
 
   /** The farm's epoch when this user's access to it was revoked; null for members and strangers. */

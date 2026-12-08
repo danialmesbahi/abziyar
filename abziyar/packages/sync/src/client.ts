@@ -71,7 +71,7 @@ export async function syncFarm(farmId: string, store: LocalStore, transport: Tra
       const res = await transport.push({ protocol: PROTOCOL_VERSION, farmId, ops });
       const answered = new Set(res.results.map((r) => r.opId));
       if (!ops.every((o) => answered.has(o.opId))) throw new Error('server did not answer every op');
-      const known = (await store.cursor(farmId)).epoch;
+      const { epoch: known, after } = await store.cursor(farmId);
       await store.saveResults(farmId, res.results);
       for (const r of res.results) {
         if (r.status === 'applied') report.applied++;
@@ -79,7 +79,10 @@ export async function syncFarm(farmId: string, store: LocalStore, transport: Tra
         else if (r.status === 'conflict') report.conflicts++;
         else report.held++;
       }
-      if (known !== null && res.epoch !== known) {
+      // A new change numbered at or below our cursor: the server went back to a
+      // backup without a new epoch, so changes we already pulled are gone there.
+      const behind = res.results.some((r) => r.status === 'applied' && !r.repeated && r.seq <= after);
+      if ((known !== null && res.epoch !== known) || behind) {
         await restartOnce(res.epoch);
         epochMoved = true;
         break;

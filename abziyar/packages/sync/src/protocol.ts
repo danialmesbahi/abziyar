@@ -98,7 +98,8 @@ export type Change = { entity: Entity; seq: number; record: Record<string, unkno
 export type PullResponse = {
   protocol: number;
   epoch: string;
-  /** True when the phone's epoch is not the server's: drop the cursor, pull from 0, resend pending ops. */
+  /** True when the phone's epoch is not the server's, or its cursor is past the server's last change
+   * (restored without a new epoch): drop the cursor, pull from 0, resend pending ops. */
   epochChanged: boolean;
   changes: Change[];
   /** Pass as `after` on the next pull. */
