@@ -425,3 +425,27 @@ export const survivalEstimates = pgTable(
     uniqueIndex('survival_estimates_day_uq').on(t.cycleId, t.localDate).where(sql`${t.deletedAt} is null`),
   ],
 );
+
+/**
+ * Uncaught errors reported by the app, already redacted on the phone and again
+ * by the API (no readings, phone numbers, names or ids). Not linked to a user
+ * or farm. The app role may only insert; people read them with the owner role.
+ */
+export const clientErrors = pgTable(
+  'client_errors',
+  {
+    id: uuid('id').primaryKey().default(sql`uuidv7()`),
+    receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }),
+    appVersion: text('app_version').notNull(),
+    build: text('build'),
+    platform: text('platform').notNull(),
+    route: text('route'),
+    message: text('message').notNull(),
+    stack: text('stack'),
+  },
+  (t) => [
+    index('client_errors_received_idx').on(t.receivedAt),
+    check('client_errors_size_ck', sql`length(${t.message}) <= 500 and length(coalesce(${t.stack}, '')) <= 4000`),
+  ],
+);

@@ -12,6 +12,8 @@ const schema = z.object({
   SMS_PROVIDER: z.enum(['dev', 'kavenegar']).default('dev'),
   KAVENEGAR_API_KEY: z.string().optional(),
   KAVENEGAR_TEMPLATE: z.string().default('abziyar-login'),
+  /** The release this server runs (a commit id or tag), shown by GET /health so a rollback can be checked. */
+  RELEASE_ID: z.string().regex(/^[0-9A-Za-z._+-]{1,64}$/).optional(),
 });
 
 export type Config = z.infer<typeof schema>;
