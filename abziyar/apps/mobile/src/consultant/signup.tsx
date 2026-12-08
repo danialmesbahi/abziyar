@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Image, Platform, Pressable, View } from 'react-native';
 import { useSession } from '@/auth/session';
 import { pick, type Waybill } from '@/inventory/waybill';
-import { Person, Steps } from '@/morning/consultants';
+import { Steps } from '@/morning/consultants';
 import { read, write } from '@/morning/storage';
 import { list, money, net, percent, TOPICS, wdm, clock, type ConsultantData, type FileKind } from './data';
 import { Caption, DeskHead, Page, useFrame } from './ui';
@@ -168,11 +168,8 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
   const photo = data.files.find((f) => f.kind === 'photo');
   const about = (
     <>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-        <Person large={!wide} />
-        <Button size={wide ? 'deskSm' : 'sm'} kind="secondary" label={photo || files.uploads.photo ? 'عکس انتخاب شد' : 'افزودن عکس'}
-          onPress={() => void files.choose('photo', wide)} />
-      </View>
+      <PhotoPicker has={!!photo} state={files.uploads.photo?.state} picked={files.uploads.photo?.picked ?? files.sent.photo}
+        choose={() => void files.choose('photo', wide)} remove={files.dropPhoto} />
       <TextField desk={wide} label="نام و نام خانوادگی" value={draft.fullName} onChangeText={set('fullName')} autoFocus={!wide}
         helper="دقیقاً همان نام روی کارت ملی" error={err(missing1, 'fullName')} />
       <TextField desk={wide} label="شهر" value={draft.city} onChangeText={set('city')} error={err(missing1, 'city')} />
@@ -296,7 +293,7 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
           </View>
           <Section n={1} done={ok1} title="درباره شما" desc="این‌ها در پروفایل شما به مالک مزرعه نشان داده می‌شود. نام را همان‌طور بنویسید که روی کارت ملی است.">
             <PhotoPicker has={!!photo} state={files.uploads.photo?.state} picked={files.uploads.photo?.picked ?? files.sent.photo}
-              choose={() => void files.choose('photo', true)} remove={files.dropPhoto} />
+              choose={() => void files.choose('photo', true)} remove={files.dropPhoto} desk />
             <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start' }}>
               <View style={{ flex: 3 }}>
                 <TextField desk label="نام و نام خانوادگی" value={draft.fullName} onChangeText={set('fullName')} helper="همان نام روی کارت ملی" error={err(missing1, 'fullName')} />
@@ -380,36 +377,55 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
 
 /** ش۴-۶ note 3: on the desktop a file can be dropped on the documents card; it fills the first one still missing. */
 /** ش۴-۶ photo: a round drop target with a camera, the chosen picture once there is one, and what the file may be. */
-function PhotoPicker({ has, state, picked, choose, remove }: { has: boolean; state?: 'sending' | 'failed'; picked?: Waybill; choose: () => void; remove: () => Promise<void> }) {
+function PhotoPicker({ has, state, picked, choose, remove, desk }: { has: boolean; state?: 'sending' | 'failed'; picked?: Waybill; choose: () => void; remove: () => Promise<void>; desk?: boolean }) {
   const { c } = useAz();
   const [hover, setHover] = useState(false);
   const [removing, setRemoving] = useState<'' | 'busy' | 'failed'>('');
   const image = picked?.mime.startsWith('image/') ? 'data:' + picked.mime + ';base64,' + picked.data : null;
   const sub = removing === 'failed' ? 'حذف نشد. دوباره امتحان کنید.' : state === 'sending' ? 'در حال بارگذاری…' : state === 'failed' ? 'بارگذاری نشد. دوباره امتحان کنید.'
     : has ? 'بارگذاری شد. مالک مزرعه این عکس را کنار نام شما می‌بیند.' : 'اختیاری. JPG یا PNG، عکس چهره و روشن.';
-  return (
+  const s = desk ? 80 : 72;
+  const circle = (
+    <Pressable onPress={choose} onHoverIn={() => setHover(true)} onHoverOut={() => setHover(false)}
+      accessibilityRole="button" accessibilityLabel={has ? 'عوض کردن عکس پروفایل' : 'افزودن عکس پروفایل'}
+      style={({ pressed }) => ({ width: s, height: s, borderRadius: s / 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
+        backgroundColor: hover || pressed ? c.fill2 : c.fill1, borderWidth: image ? 0 : 1.5, borderStyle: 'dashed', borderColor: hover ? c.accentText : c.controlLine })}>
+      {image ? <Image source={{ uri: image }} style={{ width: s, height: s }} accessibilityIgnoresInvertColors />
+        : has ? <CheckIcon size={26} color={c.accentText} weight="bold" />
+        : <CameraIcon size={26} color={c.accentText} />}
+    </Pressable>
+  );
+  const buttons = (
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      <Button size={desk ? 'deskSm' : 'sm'} kind="secondary" label={has ? 'عوض کردن' : 'بارگذاری عکس'} loading={state === 'sending'} onPress={choose} />
+      {has && state !== 'sending' ? (
+        <Button size={desk ? 'deskSm' : 'sm'} kind="destructive" label="حذف" loading={removing === 'busy'}
+          onPress={() => {
+            setRemoving('busy');
+            remove().then(() => setRemoving(''), () => setRemoving('failed'));
+          }} />
+      ) : null}
+    </View>
+  );
+  const text = (
+    <>
+      <AzText variant={desk ? 'dBodyStrong' : 'headline'}>عکس پروفایل</AzText>
+      <AzText variant={desk ? 'dFootnote' : 'footnote'} color={state === 'failed' || removing === 'failed' ? 'crit' : 'text2'}>{sub}</AzText>
+    </>
+  );
+  // Desktop: one line with the buttons at the end. Phone: the buttons go under the words, so nothing is squeezed.
+  return desk ? (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
-      <Pressable onPress={choose} onHoverIn={() => setHover(true)} onHoverOut={() => setHover(false)}
-        accessibilityRole="button" accessibilityLabel={has ? 'عوض کردن عکس پروفایل' : 'افزودن عکس پروفایل'}
-        style={{ width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
-          backgroundColor: hover ? c.fill2 : c.fill1, borderWidth: image ? 0 : 1.5, borderStyle: 'dashed', borderColor: hover ? c.accentText : c.controlLine }}>
-        {image ? <Image source={{ uri: image }} style={{ width: 80, height: 80 }} accessibilityIgnoresInvertColors />
-          : has ? <CheckIcon size={28} color={c.accentText} weight="bold" />
-          : <CameraIcon size={28} color={c.accentText} />}
-      </Pressable>
-      <View style={{ flex: 1, gap: 4 }}>
-        <AzText variant="dBodyStrong">عکس پروفایل</AzText>
-        <AzText variant="dFootnote" color={state === 'failed' || removing === 'failed' ? 'crit' : 'text2'}>{sub}</AzText>
-      </View>
-      <View style={{ alignSelf: 'center', flexDirection: 'row', gap: 8 }}>
-        {has && state !== 'sending' ? (
-          <Button size="deskSm" kind="destructive" label="حذف" loading={removing === 'busy'}
-            onPress={() => {
-              setRemoving('busy');
-              remove().then(() => setRemoving(''), () => setRemoving('failed'));
-            }} />
-        ) : null}
-        <Button size="deskSm" kind="secondary" label={has ? 'عوض کردن' : 'بارگذاری عکس'} loading={state === 'sending'} onPress={choose} />
+      {circle}
+      <View style={{ flex: 1, gap: 4 }}>{text}</View>
+      <View style={{ alignSelf: 'center' }}>{buttons}</View>
+    </View>
+  ) : (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      {circle}
+      <View style={{ flex: 1, gap: 4, alignItems: 'flex-start' }}>
+        {text}
+        <View style={{ marginTop: 6 }}>{buttons}</View>
       </View>
     </View>
   );
