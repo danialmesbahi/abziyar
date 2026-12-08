@@ -135,11 +135,17 @@ export function TabBar<K extends string>({
   });
   if (rail)
     return (
-      <Glass radius={26} style={{ width: 92, marginStart: 12, marginTop: 4 + statusBand(insets.top, win.width, win.height), marginBottom: 12 + homeIndicatorBand(insets.bottom, win.width, win.height) }}>
+      // The rail paints its own strip of the page background (c.bg under the bg-tint gradient, as the pages and the
+      // desktop sidebar do), so its glass and the strip around it match the page next to it in every role. A page that
+      // did not paint that background (the consultant's, the admin's) left the strip flat and darker.
+      <View style={[{ zIndex: 1, paddingStart: 12, backgroundColor: c.bg },
+        Platform.OS === 'web' ? ({ backgroundImage: `linear-gradient(180deg, ${c.bgTint} 0px, ${c.bg} 300px)` } as object) : null]}>
+      <Glass radius={26} style={{ width: 92, flex: 1, marginTop: 4 + statusBand(insets.top, win.width, win.height), marginBottom: 12 + homeIndicatorBand(insets.bottom, win.width, win.height) }}>
         <View accessibilityRole="tablist" style={{ alignItems: 'center', gap: 6, paddingTop: 12 }}>
           {tabs}
         </View>
       </Glass>
+      </View>
     );
   return (
     <View
