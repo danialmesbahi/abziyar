@@ -37,7 +37,7 @@ const historyLine = (data: ConsultantData) => {
   const h = data.history!;
   return faDigits(h.farms) + ' مزرعه | ' + faDigits(h.ponds) + ' استخر' + (h.since ? ' | از ' + year(h.since) : '');
 };
-const consultantRole = (data: ConsultantData) =>
+export const consultantRole = (data: ConsultantData) =>
   ({ name: 'مشاور آبزیار', sub: 'تأییدشده' + (data.history?.since ? ' | از ' + year(data.history.since) : '') });
 const free = (data: ConsultantData) => Math.max(0, data.profile!.maxPonds - (data.load?.ponds ?? 0));
 const nowLine = (data: ConsultantData) =>
@@ -292,7 +292,15 @@ function DeskMax({ label, value, floor, save }: { label: string; value: number; 
  * other roles' (ع۱-۱ «همین صفحه برای همه نقش‌ها»), full width like theirs: who you are, theme, support, about, sign out. The consultant's
  * profile and capacity stay on their own page.
  */
-export function AccountPage({ data, signOut }: { data: ConsultantData; signOut: () => void }) {
+export function AccountPage({ signOut, role, otherRoles, support = true }: {
+  signOut: () => void;
+  /** The role on the person row, e.g. مشاور or تیم آبزیار. */
+  role: string;
+  /** Roles that are not a farm membership, for the «نقش‌ها» card. */
+  otherRoles: { name: string; sub: string }[];
+  /** The Abziyar team is the support: it has no «تماس با پشتیبانی» row. */
+  support?: boolean;
+}) {
   const s = useSession();
   const me = s.status === 'signedIn' ? s.me : null;
   const [sub, setSub] = useState<'menu' | 'profile' | 'support' | 'about'>('menu');
@@ -307,8 +315,7 @@ export function AccountPage({ data, signOut }: { data: ConsultantData; signOut: 
     <Page>
       <View style={{ width: '100%', gap: 16, paddingBottom: 24 }}>
         {sub === 'profile' ? (
-          <AccountProfile wide back={back} signOut={signOut}
-            otherRoles={[consultantRole(data)]} />
+          <AccountProfile wide back={back} signOut={signOut} otherRoles={otherRoles} />
         ) : sub === 'support' ? (
           <>{head('تماس با پشتیبانی')}<Support /></>
         ) : sub === 'about' ? (
@@ -317,12 +324,12 @@ export function AccountPage({ data, signOut }: { data: ConsultantData; signOut: 
           <>
             <AzText variant="dTitle1" accessibilityRole="header">حساب کاربری</AzText>
             <ListGroup>
-              <ListRow title={me?.user.fullName ?? ''} subtitle={'مشاور | ⁦' + (me ? formatIranMobile(me.user.mobile) : '') + '⁩'} lead={<Avatar />} chevron
+              <ListRow title={me?.user.fullName ?? ''} subtitle={role + ' | ⁦' + (me ? formatIranMobile(me.user.mobile) : '') + '⁩'} lead={<Avatar />} chevron
                 onPress={() => setSub('profile')} />
             </ListGroup>
             <ThemeCard />
             <ListGroup>
-              <ListRow title="تماس با پشتیبانی" chevron onPress={() => setSub('support')} />
+              {support && <ListRow title="تماس با پشتیبانی" chevron onPress={() => setSub('support')} />}
               <ListRow title="درباره" value={'نسخه ' + appVersion} chevron onPress={() => setSub('about')} />
             </ListGroup>
             <SignOutButton danger onConfirm={signOut} />

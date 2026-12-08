@@ -7,7 +7,7 @@ import { DesktopNav, type Destination } from '@/morning/desktop-nav';
 import { useConsultant, type Request } from './data';
 import { EarningsPage } from './earnings';
 import { FarmToday, NotesPage } from './farm';
-import { AccountPage, ProfilePage } from './profile';
+import { AccountPage, consultantRole, ProfilePage } from './profile';
 import { FarmsPhone, RequestPhone, RequestsDesk, RequestsPhone } from './requests';
 import { Review, Signup } from './signup';
 import { Frame, Page } from './ui';
@@ -68,7 +68,7 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
       page === 'capacity' ? <ProfilePage data={c.data} send={send} openEarnings={() => setPage('earnings')} signOut={signOut} />
       : page === 'earnings' ? <EarningsPage person={person} />
       : page === 'notes' ? <NotesPage person={person} />
-      : page === 'account' ? <AccountPage key={accountKey} data={c.data} signOut={signOut} />
+      : page === 'account' ? <AccountPage key={accountKey} role="مشاور" otherRoles={[consultantRole(c.data)]} signOut={signOut} />
       : (page === 'today' || page === 'ponds') && farm ? <FarmToday key={farm.id + page} r={farm} pondsOnly={page === 'ponds'} />
       : <RequestsDesk data={c.data} send={send} person={person} openFarm={openFarm} />;
   } else if (opened) content = <RequestPhone data={c.data} r={opened} send={send} back={() => setOpened(null)} />;
