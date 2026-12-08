@@ -55,7 +55,8 @@ function consultantFixture(res, url, body, state, json) {
       ...(s.state === 'verified' && { load: load(), history: { farms: 9, ponds: 41, since: '2025-04-01T00:00:00Z' }, requests: s.requests }) });
   const file = /^\/me\/consultant\/files\/(\w+)$/.exec(url);
   if (file) {
-    s.files = [...s.files.filter((f) => f.kind !== file[1]), { kind: file[1], mime: body.mime, status: 'pending' }];
+    // A DELETE (no body) takes the photo away; a PUT replaces the file.
+    s.files = [...s.files.filter((f) => f.kind !== file[1]), ...(body?.mime ? [{ kind: file[1], mime: body.mime, status: 'pending' }] : [])];
     return json(res, 204, {});
   }
   if (url === '/me/consultant/submit') {

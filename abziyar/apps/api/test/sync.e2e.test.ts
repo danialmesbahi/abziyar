@@ -1070,6 +1070,11 @@ describe('consultant side (ش۱ to ش۴)', () => {
     const png = { mime: 'image/png', data: Buffer.from('png').toString('base64') };
     await http().put('/me/consultant/files/passport').set(as(cToken)).send(png).expect(400);
     for (const kind of ['id_front', 'id_back', 'degree']) await http().put('/me/consultant/files/' + kind).set(as(cToken)).send(png).expect(204);
+    await http().put('/me/consultant/files/photo').set(as(cToken)).send(png).expect(204);
+    expect((await http().get('/me/consultant').set(as(cToken)).expect(200)).body.files.map((f: { kind: string }) => f.kind)).toContain('photo');
+    await http().delete('/me/consultant/files/photo').set(as(cToken)).expect(204);
+    await http().delete('/me/consultant/files/degree').set(as(cToken)).expect(404);
+    expect((await http().get('/me/consultant').set(as(cToken)).expect(200)).body.files.map((f: { kind: string }) => f.kind).sort()).toEqual(['degree', 'id_back', 'id_front']);
     await http().post('/me/consultant/submit').set(as(cToken)).send(profile).expect(204);
     await http().post('/me/consultant/submit').set(as(cToken)).send(profile).expect(403);
     const sent = (await http().get('/me/consultant').set(as(cToken)).expect(200)).body;

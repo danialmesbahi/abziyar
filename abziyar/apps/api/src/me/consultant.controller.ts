@@ -1,5 +1,5 @@
 import {
-  BadRequestException, Body, Controller, ForbiddenException, Get, HttpCode, Inject, Param, ParseUUIDPipe, Post, Put,
+  BadRequestException, Body, Controller, ForbiddenException, Get, HttpCode, Inject, Param, ParseUUIDPipe, Post, Put, Delete,
   UseGuards,
 } from '@nestjs/common';
 import { type Db, pgErrorCode, type Tx, withUser } from '@abziyar/db';
@@ -113,6 +113,13 @@ export class ConsultantController {
     const bytes = Buffer.from(body.data, 'base64');
     if (!bytes.length || bytes.length > 6_000_000) throw new BadRequestException();
     await this.run(() => withUser(this.db, auth.userId, (tx) => tx.execute(sql`select app.consultant_file_put(${kind}, ${body.mime as string}, ${bytes})`)));
+  }
+
+  /** ش۴-۶: the optional profile photo can be taken away; documents are only replaced. */
+  @Delete('consultant/files/photo')
+  @HttpCode(204)
+  async dropPhoto(@Auth() auth: AccessClaims) {
+    await this.run(() => withUser(this.db, auth.userId, (tx) => tx.execute(sql`select app.consultant_photo_delete()`)));
   }
 
   /** ش۴-۳, ش۴-۶: the three steps go to the team's queue (ت۴-۱) together. */

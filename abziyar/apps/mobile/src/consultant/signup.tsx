@@ -58,7 +58,13 @@ function useUploads(reload: () => Promise<unknown>) {
     const got = await pick(desk);
     if (got && got !== 'unavailable') setPreview({ kind, picked: got });
   }
-  return { uploads, sent, preview, setPreview, send, choose };
+  async function dropPhoto() {
+    setUploads((u) => ({ ...u, photo: undefined }));
+    await authed('/me/consultant/files/photo', { method: 'DELETE' });
+    setSent((x) => ({ ...x, photo: undefined }));
+    await reload();
+  }
+  return { uploads, sent, preview, setPreview, send, choose, dropPhoto };
 }
 
 /** ش۴-۲ note 1: the picture is shown before it is sent, to see that it reads. */
@@ -290,7 +296,7 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
           </View>
           <Section n={1} done={ok1} title="درباره شما" desc="این‌ها در پروفایل شما به مالک مزرعه نشان داده می‌شود. نام را همان‌طور بنویسید که روی کارت ملی است.">
             <PhotoPicker has={!!photo} state={files.uploads.photo?.state} picked={files.uploads.photo?.picked ?? files.sent.photo}
-              choose={() => void files.choose('photo', true)} />
+              choose={() => void files.choose('photo', true)} remove={files.dropPhoto} />
             {pairs(
               <TextField desk label="نام و نام خانوادگی" value={draft.fullName} onChangeText={set('fullName')} helper="همان نام روی کارت ملی" error={err(missing1, 'fullName')} />,
               <TextField desk label="شهر" value={draft.city} onChangeText={set('city')} error={err(missing1, 'city')} />,
@@ -371,11 +377,12 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
 
 /** ش۴-۶ note 3: on the desktop a file can be dropped on the documents card; it fills the first one still missing. */
 /** ش۴-۶ photo: a round drop target with a camera, the chosen picture once there is one, and what the file may be. */
-function PhotoPicker({ has, state, picked, choose }: { has: boolean; state?: 'sending' | 'failed'; picked?: Waybill; choose: () => void }) {
+function PhotoPicker({ has, state, picked, choose, remove }: { has: boolean; state?: 'sending' | 'failed'; picked?: Waybill; choose: () => void; remove: () => Promise<void> }) {
   const { c } = useAz();
   const [hover, setHover] = useState(false);
+  const [removing, setRemoving] = useState<'' | 'busy' | 'failed'>('');
   const image = picked?.mime.startsWith('image/') ? 'data:' + picked.mime + ';base64,' + picked.data : null;
-  const sub = state === 'sending' ? 'در حال بارگذاری…' : state === 'failed' ? 'بارگذاری نشد. دوباره امتحان کنید.'
+  const sub = removing === 'failed' ? 'حذف نشد. دوباره امتحان کنید.' : state === 'sending' ? 'در حال بارگذاری…' : state === 'failed' ? 'بارگذاری نشد. دوباره امتحان کنید.'
     : has ? 'بارگذاری شد. مالک مزرعه این عکس را کنار نام شما می‌بیند.' : 'اختیاری. JPG یا PNG، عکس چهره و روشن.';
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
@@ -389,10 +396,17 @@ function PhotoPicker({ has, state, picked, choose }: { has: boolean; state?: 'se
       </Pressable>
       <View style={{ flex: 1, gap: 4 }}>
         <AzText variant="dBodyStrong">عکس پروفایل</AzText>
-        <AzText variant="dFootnote" color={state === 'failed' ? 'crit' : 'text2'}>{sub}</AzText>
+        <AzText variant="dFootnote" color={state === 'failed' || removing === 'failed' ? 'crit' : 'text2'}>{sub}</AzText>
       </View>
-      <View style={{ alignSelf: 'center' }}>
-        <Button size="deskSm" kind="secondary" label={has || picked ? 'عوض کردن' : 'بارگذاری عکس'} loading={state === 'sending'} onPress={choose} />
+      <View style={{ alignSelf: 'center', flexDirection: 'row', gap: 8 }}>
+        {has && state !== 'sending' ? (
+          <Button size="deskSm" kind="destructive" label="حذف" loading={removing === 'busy'}
+            onPress={() => {
+              setRemoving('busy');
+              remove().then(() => setRemoving(''), () => setRemoving('failed'));
+            }} />
+        ) : null}
+        <Button size="deskSm" kind="secondary" label={has ? 'عوض کردن' : 'بارگذاری عکس'} loading={state === 'sending'} onPress={choose} />
       </View>
     </View>
   );
