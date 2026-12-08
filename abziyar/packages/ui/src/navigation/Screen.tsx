@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -10,6 +10,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { GlassSurface } from '../primitives/GlassScene';
 import { useAz } from '../theme/ThemeProvider';
 
@@ -53,6 +54,34 @@ function useFooterBottom(insetBottom: number, width: number, height: number) {
   return 16 + (keyboard ? 0 : insetBottom);
 }
 
+const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+/** The colour `t` of the way from `a` to `b` (both #RRGGBB). */
+const mix = (a: string, b: string, t: number) => {
+  const [x, y] = [hex(a), hex(b)];
+  return '#' + x.map((v, i) => Math.round(v + (y[i]! - v) * t).toString(16).padStart(2, '0')).join('');
+};
+
+/**
+ * Where scrolling content meets a bar that stays put (the header above, the footer below, the status bar), it fades
+ * out over 20 points in the page's own colour at that height instead of being cut by a hard edge (Mahdi, 9 Dec 2026).
+ */
+function EdgeFade({ color, edge }: { color: string; edge: 'top' | 'bottom' }) {
+  const id = 'fade-' + edge + useId().replace(/[^a-zA-Z0-9]/g, '');
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', start: 0, end: 0, height: 20, [edge]: 0 }}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id={id} x1="0" y1={edge === 'top' ? '0' : '1'} x2="0" y2={edge === 'top' ? '1' : '0'}>
+            <Stop offset="0" stopColor={color} stopOpacity={1} />
+            <Stop offset="1" stopColor={color} stopOpacity={0} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+    </View>
+  );
+}
+
 /**
  * Phone screen background: bg-tint at the top fading to bg by 300, so the glass bars have something to refract.
  * `scroll` wraps the content in a ScrollView with the final UI padding (8 16 16) and a gap of 16.
@@ -85,6 +114,17 @@ export function Screen({
   const { width, height } = useWindowDimensions();
   const footerBottom = useFooterBottom(insets.bottom, width, height);
   const bg = grey ? undefined : `linear-gradient(180deg, ${c.bgTint} 0px, ${c.bg} ${gradientHeight}px)`;
+  // The scroll area's top on the page (under the status band and `top`), and whether content runs under either edge.
+  const [scrollTop, setScrollTop] = useState(0);
+  // Updated only when an edge changes, so scrolling does not re-render the page.
+  const [under, setUnder] = useState({ top: false, bottom: false });
+  const box = useRef({ viewport: 0, content: 0, offset: 0 });
+  const measure = () => {
+    const { viewport, content, offset } = box.current;
+    const next = { top: offset > 0, bottom: content - offset - viewport > 1 };
+    setUnder((u) => (u.top === next.top && u.bottom === next.bottom ? u : next));
+  };
+  const topColor = grey ? c.bg : mix(c.bgTint, c.bg, Math.min(1, Math.max(0, scrollTop / gradientHeight)));
   const pad: StyleProp<ViewStyle> = [
     // Tablet-width web keeps the board's 34 home band under the last row (phones keep theirs under the tab bar).
     // flexGrow: a short page fills the screen like .p-content (flex: 1), so a spacer can push an action to the bottom.
@@ -101,17 +141,26 @@ export function Screen({
         enabled={!scroll || !!footer}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
+        onLayout={(e) => setScrollTop(e.nativeEvent.layout.y)}
       >
         {scroll ? (
-          <ScrollView
-            // Avoid a forced GPU layer that changes how translucent content blends with the web gradient.
-            style={Platform.OS === 'web' ? { transform: 'none' } : undefined}
-            contentContainerStyle={pad}
-            keyboardShouldPersistTaps="handled"
-            automaticallyAdjustKeyboardInsets={!footer}
-          >
-            {children}
-          </ScrollView>
+          <View style={{ flex: 1 }}>
+            <ScrollView
+              // Avoid a forced GPU layer that changes how translucent content blends with the web gradient.
+              style={Platform.OS === 'web' ? { transform: 'none' } : undefined}
+              contentContainerStyle={pad}
+              keyboardShouldPersistTaps="handled"
+              automaticallyAdjustKeyboardInsets={!footer}
+              scrollEventThrottle={32}
+              onLayout={(e) => { box.current.viewport = e.nativeEvent.layout.height; measure(); }}
+              onContentSizeChange={(_, h) => { box.current.content = h; measure(); }}
+              onScroll={(e) => { box.current.offset = e.nativeEvent.contentOffset.y; measure(); }}
+            >
+              {children}
+            </ScrollView>
+            {under.top && <EdgeFade edge="top" color={topColor} />}
+            {footer && under.bottom && <EdgeFade edge="bottom" color={c.bg} />}
+          </View>
         ) : (
           <View style={[{ flex: 1 }, pad]}>{children}</View>
         )}
