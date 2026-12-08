@@ -30,7 +30,7 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
   const c = useConsultant();
   const [tab, setTab] = useState<Tab>('farms');
   const [page, setPage] = useState<Destination>('requests');
-  // Choosing «حساب من» again from the sidebar returns to its menu, like the other roles.
+  // Choosing «حساب کاربری» (sidebar) or «پروفایل» (tab) again returns to its first page, like the other roles.
   const [accountKey, setAccountKey] = useState(0);
   const [farm, setFarm] = useState<Request | null>(null);
   const [opened, setOpened] = useState<Request | null>(null);
@@ -50,7 +50,7 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
   useEffect(() => {
     if (wide && firstActive) setFarm((f) => f ?? firstActive);
   }, [wide, firstActive]);
-  const bar = <TabBar items={tabs} value={tab} onChange={(t) => (setTab(t), setFarm(null), setOpened(null), setEarnings(false))} rail={rail} />;
+  const bar = <TabBar items={tabs} value={tab} onChange={(t) => (t === 'profile' && setAccountKey((k) => k + 1), setTab(t), setFarm(null), setOpened(null), setEarnings(false))} rail={rail} />;
 
   let content;
   if (!c.data) content = <Page><AzText color="text2">{c.error || ''}</AzText></Page>;
@@ -76,7 +76,7 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
   else if (tab === 'requests') content = <RequestsPhone data={c.data} open={setOpened} />;
   else if (tab === 'profile')
     content = earnings ? <EarningsPage person={person} back={() => setEarnings(false)} />
-      : <ProfilePage data={c.data} send={send} openEarnings={() => setEarnings(true)} signOut={signOut} />;
+      : <ProfilePage key={accountKey} data={c.data} send={send} openEarnings={() => setEarnings(true)} signOut={signOut} />;
   else content = <FarmsPhone data={c.data} openFarm={setFarm} />;
 
   // Before the verification the desktop has no menu: nothing is there to see yet (ش۴-۶ note 1).

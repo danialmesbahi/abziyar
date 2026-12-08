@@ -236,10 +236,12 @@ function useNameSave() {
 }
 
 /** Boards ع۱-۱ (phone) and ع۱-۴ (desktop): who I am, my roles and the devices signed in with this account. */
-export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, otherRoles = [] }: {
+export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, otherRoles = [], backLabel = 'بیشتر' }: {
   wide: boolean; back: () => void; signOut: () => void; sendAll?: () => void; user?: string; farm?: string; day?: string;
   /** Roles that are not a farm membership, such as the consultant's, listed before the farm roles. */
   otherRoles?: { name: string; sub: string }[];
+  /** The phone back button's label: the page this one was opened from. */
+  backLabel?: string;
 }) {
   const s = useSession();
   const { authed } = s;
@@ -391,7 +393,7 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, 
   return (
     <View style={{ gap: 12 }}>
       <View style={{ marginHorizontal: -16, marginTop: -2, marginBottom: -4 }}>
-        <TopBar title="حساب من" start={<BackButton label="بیشتر" onPress={back} />} />
+        <TopBar title="حساب من" start={<BackButton label={backLabel} onPress={back} />} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <Avatar large />

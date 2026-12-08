@@ -1,5 +1,5 @@
 import {
-  AzText, Button, Card, faDigits, latinDigits, ListGroup, ListRow, NumberField, Sheet, Switch, useAz,
+  AzText, BackButton, Button, Card, faDigits, latinDigits, ListGroup, ListRow, NumberField, Sheet, Switch, useAz,
 } from '@abziyar/ui';
 import { ThemeCard } from '@/components/theme-choice';
 import { ClockIcon, HandCoinsIcon } from 'phosphor-react-native';
@@ -37,6 +37,8 @@ const historyLine = (data: ConsultantData) => {
   const h = data.history!;
   return faDigits(h.farms) + ' مزرعه | ' + faDigits(h.ponds) + ' استخر' + (h.since ? ' | از ' + year(h.since) : '');
 };
+const consultantRole = (data: ConsultantData) =>
+  ({ name: 'مشاور آبزیار', sub: 'تأییدشده' + (data.history?.since ? ' | از ' + year(data.history.since) : '') });
 const free = (data: ConsultantData) => Math.max(0, data.profile!.maxPonds - (data.load?.ponds ?? 0));
 const nowLine = (data: ConsultantData) =>
   'الان: ' + faDigits(data.load?.ponds ?? 0) + ' از ' + faDigits(data.profile!.maxPonds) + ' استخر | ' + faDigits(data.load?.farms ?? 0) + ' از ' + faDigits(data.profile!.maxFarms) + ' مزرعه';
@@ -107,6 +109,10 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
   const earnings = useRead<Earnings>(wide ? null : '/me/consultant/earnings');
   const ready = earnings.data?.items.filter((i) => i.state === 'ready').reduce((s, i) => s + i.net, 0) ?? 0;
   const toggle = (k: 'acceptsExtra' | 'listed') => void settings.save({ [k]: !p[k] }).catch(() => {});
+  // On the phone this tab is also the account page (no sidebar name to open it from), like the other roles' «بیشتر».
+  const [sub, setSub] = useState<'main' | 'account' | 'support' | 'about'>('main');
+  const me = useSession();
+  const mobile = me.status === 'signedIn' ? me.me?.user.mobile ?? '' : '';
   const switches = (
     <ListGroup>
       <ListRow title="درخواست بیشتر از ظرفیت" subtitle="وقتی پر هستید هم صاحب مزرعه بتواند درخواست بفرستد"
@@ -192,6 +198,21 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
       </Page>
     );
 
+  const main = () => setSub('main');
+  if (sub === 'account')
+    return (
+      <Page>
+        <AccountProfile wide={false} back={main} backLabel="پروفایل" signOut={signOut} otherRoles={[consultantRole(data)]} />
+      </Page>
+    );
+  if (sub !== 'main')
+    return (
+      <Page>
+        <View style={{ alignItems: 'flex-start' }}><BackButton label="پروفایل" onPress={main} /></View>
+        <AzText variant="largeTitle" accessibilityRole="header">{sub === 'support' ? 'تماس با پشتیبانی' : 'درباره'}</AzText>
+        {sub === 'support' ? <Support /> : <ListGroup><ListRow title="آبزیار" value={'نسخه ' + appVersion} /></ListGroup>}
+      </Page>
+    );
   return (
     <Page>
       <AzText variant="largeTitle" accessibilityRole="header">پروفایل</AzText>
@@ -224,8 +245,16 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
         <ListRow title="سال‌های سابقه" subtitle="نوشته خودتان؛ با همین توضیح دیده می‌شود" value={p.years != null ? faDigits(p.years) + ' سال' : '—'} />
         <ListRow title="سابقه در آبزیار" value={historyLine(data)} />
       </ListGroup>
+      <Caption>حساب</Caption>
+      <ListGroup>
+        <ListRow title="مشخصات و دستگاه‌ها" subtitle={'⁦' + formatIranMobile(mobile) + '⁩'} lead={<Avatar />} chevron onPress={() => setSub('account')} />
+      </ListGroup>
       <ThemeCard />
-      <SignOutButton onConfirm={signOut} />
+      <ListGroup>
+        <ListRow title="تماس با پشتیبانی" chevron onPress={() => setSub('support')} />
+        <ListRow title="درباره" value={'نسخه ' + appVersion} chevron onPress={() => setSub('about')} />
+      </ListGroup>
+      <SignOutButton danger onConfirm={signOut} />
       {sheets}
     </Page>
   );
@@ -276,7 +305,7 @@ export function AccountPage({ data, signOut }: { data: ConsultantData; signOut: 
       <View style={{ width: '100%', gap: 16, paddingBottom: 24 }}>
         {sub === 'profile' ? (
           <AccountProfile wide back={back} signOut={signOut}
-            otherRoles={[{ name: 'مشاور آبزیار', sub: 'تأییدشده' + (data.history?.since ? ' | از ' + year(data.history.since) : '') }]} />
+            otherRoles={[consultantRole(data)]} />
         ) : sub === 'support' ? (
           <>{head('تماس با پشتیبانی')}<Support /></>
         ) : sub === 'about' ? (
