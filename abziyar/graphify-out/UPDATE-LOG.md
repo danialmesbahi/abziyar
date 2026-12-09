@@ -43,3 +43,6 @@
 
 ## 2026-12-09 — tomorrow's feed shown as a forecast
 - «برنامه غذای فردا آماده است» → «پیش‌بینی غذای فردا» (entry card, plan page titles and back labels, desktop nav, owner home, notifications, consultant farm). Plan page note moved under the summary: «این فقط پیش‌بینی است، نه دستور…».
+
+## 2026-12-09 — sheets slide down when their form is removed
+- MotionModal (web): a form closed by unmounting (`{open && <Form/>}`) plays its exit on an inert still copy of the window, so «انصراف» takes every sheet down instead of dropping it at once.

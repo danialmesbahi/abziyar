@@ -1,7 +1,7 @@
 # Graph Report - abziyar  (2026-12-09)
 
 ## Corpus Check
-- 435 files · ~568,157 words
+- 435 files · ~568,395 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .woff2 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cc72aae3`
+- Built from commit: `5bea69dd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -639,16 +639,16 @@ Nodes (36): Props, RouteTransition(), colors, duration, easing, shadows, space, 
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `faDigits()` connect `owner.tsx` to `consultants.tsx`, `workspace.tsx`, `signup.tsx`, `subscription.tsx`, `NumberField`, `notes.tsx`, `history-parse.ts`, `sync-status.tsx`, `ref_react`, `Sheet`, `AzText`, `thresholds.tsx`, `AzText`, `owner-pond.tsx`, `pond-charts.tsx`, `pond-entry.tsx`, `DailyRecords`, `ui/src/index.ts`, `cycle-reports.tsx`, `use-round.ts`, `MorningWorkspace`, `theme-choice.tsx`, `cycle-forms.tsx`, `MealRound`, `useAz`, `corrections.tsx`, `model.ts`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
 - **What connects `expo/tsconfig.base`, `RFC-9562` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Db` be split into smaller, more focused modules?**
   _Cohesion score 0.04432455305194118 - nodes in this community are weakly interconnected._
 - **Why does `withUser()` connect `AccessClaims` to `Db`, `restore-drill.e2e.test.ts`, `Tx`, `advisor.controller.ts`, `CycleReportsController`, `schema.ts`, `.record`, `AccessClaims`, `FeedLoansController`, `.correct`, `history.controller.ts`, `admin.controller.ts`, `.invite`, `.farm`, `.close`, `.set`, `.summary`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
 - **Should `AccessClaims` be split into smaller, more focused modules?**
   _Cohesion score 0.0408483896307934 - nodes in this community are weakly interconnected._
-- **Why does `useAz()` connect `useAz` to `owner.tsx`, `consultants.tsx`, `workspace.tsx`, `signup.tsx`, `subscription.tsx`, `NumberField`, `notes.tsx`, `history-parse.ts`, `ref_react`, `Sheet.tsx`, `screens/verify.tsx`, `Sheet`, `AzText`, `thresholds.tsx`, `AzText`, `pond-charts.tsx`, `pond-entry.tsx`, `DailyRecords`, `ui/src/index.ts`, `cycle-reports.tsx`, `use-round.ts`, `MorningWorkspace`, `theme-choice.tsx`, `cycle-forms.tsx`, `MealRound`, `main.tsx`, `corrections.tsx`, `ring`, `model.ts`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+- **Why does `AccessClaims` connect `AccessClaims` to `Db`, `advisor.controller.ts`, `schema.ts`, `.push`, `.record`, `AccessClaims`, `AuthService`, `FeedLoansController`, `history.controller.ts`, `.correct`, `admin.controller.ts`, `.invite`, `.add`, `.farm`, `.close`, `.set`, `.summary`?**
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
 - **Should `restore-drill.e2e.test.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.035382308845577214 - nodes in this community are weakly interconnected._

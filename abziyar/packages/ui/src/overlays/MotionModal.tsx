@@ -90,6 +90,39 @@ export function MotionModal({ visible, onClose, sheet = false, maxWidth, keepOpe
         setPresented(false);
       };
   };
+  // Most forms close by being removed (`{open && <Form />}`), which would drop the sheet at once instead of sliding it
+  // down (Mahdi 2026-12-09: «انصراف» did not take the sheet down). A still copy of the open window plays the exit.
+  const exit = useRef(() => {});
+  exit.current = () => {
+    const scrim = scrimNode.current, panel = panelNode.current;
+    if (!web || !visible || !scrim || !panel || played.current === false) return;
+    let root: HTMLElement = scrim;
+    while (root.parentElement && root.parentElement !== document.body) root = root.parentElement;
+    if (!root.parentElement) return;
+    const path = (node: HTMLElement) => {
+      const steps: number[] = [];
+      for (let n = node; n !== root; n = n.parentElement!) steps.unshift([...n.parentElement!.children].indexOf(n));
+      return steps;
+    };
+    const at = (base: Element, steps: number[]) => steps.reduce<Element | undefined>((n, i) => n?.children[i], base) as HTMLElement | undefined;
+    const scrimPath = path(scrim), panelPath = path(panel);
+    const copy = root.cloneNode(true) as HTMLElement;
+    copy.style.pointerEvents = 'none';
+    copy.setAttribute('aria-hidden', 'true');
+    copy.setAttribute('inert', '');
+    copy.querySelectorAll('[data-testid],[id]').forEach((n) => { n.removeAttribute('data-testid'); n.removeAttribute('id'); });
+    document.body.appendChild(copy);
+    const timing: KeyframeAnimationOptions = {
+      duration: sheet && !reduced ? duration.slow : duration.base,
+      easing: 'cubic-bezier(' + easing.exit.join(',') + ')',
+      fill: 'both',
+    };
+    at(copy, scrimPath)?.animate([{ opacity: 1 }, { opacity: 0 }], timing);
+    const motion = at(copy, panelPath)?.animate(slide ? [{ translate: '0 0' }, { translate: '0 100%' }] : [{ opacity: 1 }, { opacity: 0 }], timing);
+    if (motion) motion.onfinish = () => copy.remove();
+    else copy.remove();
+  };
+  useLayoutEffect(() => () => exit.current(), []);
   const scrimRef = (node: unknown) => {
     scrimNode.current = (node as HTMLElement | null) ?? null;
     if (web && visible) play(true);
