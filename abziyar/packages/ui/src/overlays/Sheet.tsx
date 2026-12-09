@@ -8,6 +8,7 @@ import { useAz } from '../theme/ThemeProvider';
 import { Glass } from '../primitives/Glass';
 import { AzText } from '../primitives/AzText';
 import { PressFeedback } from '../actions/PressFeedback';
+import { Button } from '../actions/Button';
 import { InsideSurface } from '../surfaces/nesting';
 import { hasSheetBarButton, SheetBarButton } from './SheetBarButton';
 
@@ -225,6 +226,10 @@ function SheetAction({
   onPress?: () => void;
 }) {
   const { c } = useAz();
+  // Web (Mahdi, 2026-12-09): the sheet's «انصراف»/«ثبت» are the app's ordinary buttons there; the glass capsule is for the phone app only.
+  if (Platform.OS === 'web')
+    // Wrapped, so the bar's own column places it at its edge (the Button's own alignSelf put «ثبت» against the title).
+    return <View><Button label={label} kind={strong ? 'primary' : 'secondary'} size="sm" disabled={disabled} onPress={onPress} /></View>;
   const text = (
     <AzText
       variant="headline"
