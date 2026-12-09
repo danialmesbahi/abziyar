@@ -206,7 +206,7 @@ export function PondNote({ pond, user, farm, day, timeZone, onSave, onClose }: {
   async function save() {
     if (!valid || lock.current) return;
     const at = measuredAt(day, farmClock(timeZone).time, timeZone);
-    if (!at) return setError('ساعت ثبت را بررسی کنید.');
+    if (!at) return setError('ساعت را درست کنید؛ نمی‌شود بعد از الان باشد.');
     lock.current = true;
     setBusy(true);
     const opId = newId(), noteId = newId();
@@ -216,7 +216,7 @@ export function PondNote({ pond, user, farm, day, timeZone, onSave, onClose }: {
         data: { pondId: pond.id, cycleId: pond.cycleId, localDate: day, body: text.trim() },
       });
     } catch {
-      setError('ثبت روی دستگاه انجام نشد. وضعیت روز و فضای ذخیره‌سازی را بررسی کنید.');
+      setError('ثبت نشد. شاید روز بسته شده یا حافظهٔ گوشی پر است. دوباره امتحان کنید.');
       lock.current = false;
       setBusy(false);
       return;
@@ -366,7 +366,7 @@ export function PondNotes({ user, farm, pondId, timeZone, authed, refresh }: {
         if (r?.op.kind !== 'create' || r.op.entity !== 'pond_notes' || r.op.data.pondId !== pondId) continue;
         if (r.result?.status === 'applied') continue;
         local.push({ id: r.op.recordId, body: String(r.op.data.body), at: r.op.occurredAt ?? '', actor: null,
-          queued: true, photos: (photos.get(r.op.recordId) ?? []).map((p) => ({ id: p.id, image: p.data ? uri(p) : undefined, status: 'در صف ارسال' })) });
+          queued: true, photos: (photos.get(r.op.recordId) ?? []).map((p) => ({ id: p.id, image: p.data ? uri(p) : undefined, status: 'هنوز فرستاده نشده' })) });
       }
       let server: ServerNote[] = [];
       try {
@@ -378,7 +378,7 @@ export function PondNotes({ user, farm, pondId, timeZone, authed, refresh }: {
         const queued = mine.filter((p) => !p.sent && !p.failed && !n.photos.includes(p.id));
         return { id: n.id, body: n.body, at: n.at, actor: n.actor, queued: false, photos: [
           ...n.photos.map((id) => ({ id, status: '' })),
-          ...queued.map((p) => ({ id: p.id, image: p.data ? uri(p) : undefined, status: 'در صف ارسال' })),
+          ...queued.map((p) => ({ id: p.id, image: p.data ? uri(p) : undefined, status: 'هنوز فرستاده نشده' })),
         ] };
       })].sort((a, b) => b.at.localeCompare(a.at));
       if (alive) setNotes(all);
@@ -406,7 +406,7 @@ export function PondNotes({ user, farm, pondId, timeZone, authed, refresh }: {
               </View>
             )}
             <AzText variant="footnote" color="text2">
-              {[n.actor, when(n.at), n.queued && 'در صف ارسال'].filter(Boolean).join(' | ')}
+              {[n.actor, when(n.at), n.queued && 'هنوز فرستاده نشده'].filter(Boolean).join(' | ')}
             </AzText>
           </View>
         ))}

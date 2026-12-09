@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 // is rejected by the test server, then a new request repairs that real record.
 async function captureSubmittedRound(page, shot) {
   const button = name => page.getByRole('button', { name, exact: true });
-  const oxygen = page.getByRole('textbox', { name: 'اکسیژن محلول، میلی‌گرم در لیتر', exact: true });
+  const oxygen = page.getByRole('textbox', { name: 'اکسیژن آب، میلی‌گرم در لیتر', exact: true });
   const temp = page.getByRole('textbox', { name: 'دمای آب، درجه سانتی‌گراد', exact: true });
   const clock = minute => page.clock.setSystemTime(new Date('2026-10-28T06:' + minute + ':00+03:30'));
   await button('شروع').click();

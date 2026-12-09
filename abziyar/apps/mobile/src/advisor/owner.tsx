@@ -115,7 +115,7 @@ function OverviewPage({ base, farmName, h, setH, wide, go, ro, back }: {
                     course(r), 'روز ' + faDigits(r.harvestDay) + ' | ' + tons(r.harvestKg), best(r),
                   ],
                 })),
-                ...d.waiting.map((w) => ({ key: w.pondId, cells: [pond(w.label), 'داده کافی نیست', '—', '—', '—'] })),
+                ...d.waiting.map((w) => ({ key: w.pondId, cells: [pond(w.label), 'ثبت‌ها هنوز کم است', '—', '—', '—'] })),
                 ...d.idle.map((l) => ({ key: 'i' + l, cells: [pond(l), 'بدون دوره', '—', '—', '—'] })),
               ]} />
           </>
@@ -162,7 +162,7 @@ function OverviewPage({ base, farmName, h, setH, wide, go, ro, back }: {
           {!!(rest.length || d.waiting.length) && <AzText variant="footnote" color="text2" weight={600}>{'طبق برنامه، وزن ' + horizonAt(h)}</AzText>}
           <ListGroup>
             {rest.map((r) => <ListRow key={r.pondId} title={pond(r.label)} value={n1(r.weightAt) + ' گرم'} onPress={() => go({ kind: 'pond', id: r.pondId })} />)}
-            {d.waiting.map((w) => <ListRow key={w.pondId} title={pond(w.label)} value="داده کافی نیست" />)}
+            {d.waiting.map((w) => <ListRow key={w.pondId} title={pond(w.label)} value="ثبت‌ها هنوز کم است" />)}
           </ListGroup>
           {!!d.idle.length && <AzText variant="footnote" color="text2">{d.idle.map((l) => pond(l)).join('، ') + ' دوره ندارد.'}</AzText>}
           <ListGroup>

@@ -14,9 +14,11 @@ export interface ActionTileItem {
 
 /**
  * «ثبت تازه» actions as Contacts-style tiles (Dani 2026-11-12): white tile 72, bold Phosphor icon 24
- * and a 13 label, both accent-text, no disc behind the icon. Three columns on phones.
+ * and a 13 label, both accent-text, no disc behind the icon. Up to three columns on phones, rows kept even.
  */
-export function ActionTiles({ items, columns = 3 }: { items: ActionTileItem[]; columns?: number }) {
+export function ActionTiles({ items, columns: asked }: { items: ActionTileItem[]; columns?: number }) {
+  // At most three across, spread evenly over the rows: four tiles make a 2×2 grid, never three and one alone.
+  const columns = asked ?? Math.ceil(items.length / Math.ceil(items.length / 3));
   const rows: ActionTileItem[][] = [];
   for (let i = 0; i < items.length; i += columns) rows.push(items.slice(i, i + columns));
   return (

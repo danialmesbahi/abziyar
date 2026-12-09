@@ -56,7 +56,7 @@ export function PondObservation({ kind, pond, report, onSave, onClose }: Props) 
   const history = loss
     ? [
         pond.previousLoss == null ? 'قبلی ندارد' : 'دیروز: ' + kg(pond.previousLoss),
-        report.mortalityThreshold != null ? 'آستانه روزانه ' + kg(report.mortalityThreshold) : '',
+        report.mortalityThreshold != null ? 'حد هشدار روزانه ' + kg(report.mortalityThreshold) : '',
         wide && total,
       ]
     : [
@@ -76,7 +76,7 @@ export function PondObservation({ kind, pond, report, onSave, onClose }: Props) 
     if (!valid || lock.current) return;
     const at = measuredAt(report.day, time ?? now(), report.timeZone);
     if (!at) {
-      setError('ساعت ثبت را بررسی کنید.');
+      setError('ساعت را درست کنید؛ نمی‌شود بعد از الان باشد.');
       return;
     }
     if (unusual && !consent) {
@@ -102,7 +102,7 @@ export function PondObservation({ kind, pond, report, onSave, onClose }: Props) 
       onClose();
     } catch {
       setAsking(false);
-      setError('ثبت روی دستگاه انجام نشد. وضعیت روز و فضای ذخیره‌سازی را بررسی کنید.');
+      setError('ثبت نشد. شاید روز بسته شده یا حافظهٔ گوشی پر است. دوباره امتحان کنید.');
     } finally {
       lock.current = false;
       setBusy(false);
@@ -223,7 +223,7 @@ export function PondObservation({ kind, pond, report, onSave, onClose }: Props) 
             ? formatNumber(number) +
               ' کیلو در استخر ' +
               faDigits(pond.label) +
-              '، بالاتر از آستانه روزانه ' +
+              '، بیشتر از حد هشدار روزانه ' +
               kg(report.mortalityThreshold ?? 0) +
               (pond.previousLoss == null ? '' : ' و دیروز ' + kg(pond.previousLoss)) +
               '. ' +

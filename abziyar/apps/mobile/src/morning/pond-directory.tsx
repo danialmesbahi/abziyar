@@ -151,7 +151,7 @@ export function PondDirectory({
       <ListRow
         title="اندازه‌گیری دوباره"
         value={recheck ? rtlRun(decimal(recheck.oxygen) + ' | ' + clock(recheck.at)) : 'هنوز نه'}
-        subtitle={alert.resolvedAt ? 'به آستانه رسید' : 'هنوز زیر ' + decimal(alert.threshold) + ' | بعدی ' + clock(nextRecheck(alert))}
+        subtitle={alert.resolvedAt ? 'به حد هشدار رسید' : 'هنوز زیر ' + decimal(alert.threshold) + ' | بعدی ' + clock(nextRecheck(alert))}
         onPress={openRecheck && !alert.resolvedAt ? () => openRecheck(p.id) : undefined}
       />
     );
@@ -172,7 +172,7 @@ export function PondDirectory({
     const moved = p.transferIn;
     const movedFact = moved && 'از ' + pondTitle(moved.from) + '، ' + dateLabel(moved.day);
     const opNote = <>
-      {queued?.pond === p.id && <AzText variant="footnote" color="text2">{queued.kind === 'transfer' ? 'جابه‌جایی در صف ارسال است.' : 'برداشت در صف ارسال است.'}</AzText>}
+      {queued?.pond === p.id && <AzText variant="footnote" color="text2">{queued.kind === 'transfer' ? 'جابه‌جایی هنوز فرستاده نشده؛ با وصل شدن اینترنت خودش می‌رود.' : 'برداشت هنوز فرستاده نشده؛ با وصل شدن اینترنت خودش می‌رود.'}</AzText>}
       {opError?.pond === p.id && <InlineWarning>{opError.text}</InlineWarning>}
     </>;
     const banner = stale && <StaleBanner onBiometry={biometry?.canRecord ? () => setForm({ kind: 'biometry', n: (form?.n ?? 0) + 1 }) : undefined} />;
@@ -288,7 +288,7 @@ export function PondDirectory({
           {recheckRow}
           <ListRow
             title="وعده‌ها"
-            value={mealCount || 'داده‌ای در دسترس نیست'}
+            value={mealCount || 'ثبت نشده'}
             subtitle={held ? 'وعده ' + faDigits(held.meal) + ' نگه داشته شد' : undefined}
           />
           <ListRow title="تلفات" value={p.mortalities == null ? 'ثبت نشده' : formatNumber(p.mortalities, { decimals: Number.isInteger(p.mortalities) ? 0 : 1 }) + ' کیلو'}
@@ -410,7 +410,7 @@ export function PondDirectory({
                 }
               />
               {recheckRow}
-              <ListRow title="وعده‌ها" value={mealCount || 'داده‌ای در دسترس نیست'} />
+              <ListRow title="وعده‌ها" value={mealCount || 'ثبت نشده'} />
               <ListRow title="تلفات" onPress={observe ? () => observe('mortality',p.id) : undefined} value={p.mortalities == null ? 'ثبت نشده' : formatNumber(p.mortalities, { decimals: Number.isInteger(p.mortalities) ? 0 : 1 }) + ' کیلو'} />
             </ListGroup>
             {biometry ? <PondBiometry key={p.cycleId} pond={p} day={context.day} wide={wide} {...biometry}/> : <>

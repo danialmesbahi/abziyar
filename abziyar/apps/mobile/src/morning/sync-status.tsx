@@ -32,13 +32,13 @@ export type QueueItem = {
 };
 const reasons: Record<string, string> = {
   day_closed: 'ثبت این روز بسته شده است',
-  invalid_data: 'عدد واردشده پذیرفتنی نیست',
+  invalid_data: 'این عدد درست نیست',
   not_allowed: 'اجازه این ثبت را ندارید',
-  not_found: 'این ثبت روی سرور پیدا نشد',
+  not_found: 'این ثبت پیدا نشد',
   already_exists: 'این ثبت پیش‌تر انجام شده است',
   duplicate_slot: 'این ثبت پیش‌تر انجام شده است',
   after_submission: 'دور پیش‌تر ثبت شده است',
-  round_mismatch: 'با دور ثبت‌شده جور نیست',
+  round_mismatch: 'مال دور امروز نیست',
   before_stocking: 'تاریخ پیش از ذخیره‌سازی استخر است',
   cycle_closed: 'این استخر دوره باز ندارد',
   unknown_pond_or_cycle: 'این استخر دوره باز ندارد',
@@ -46,7 +46,7 @@ const reasons: Record<string, string> = {
   cycle_open: 'این استخر دوره باز دارد',
   clock_ahead: 'ساعت گوشی جلوتر است؛ ساعت را درست کنید و دوباره بفرستید',
 };
-const reasonOf = (r: OpResult) => (r.status === 'rejected' ? reasons[r.reason] ?? 'سرور این ثبت را نپذیرفت' : 'سرور این ثبت را نپذیرفت');
+const reasonOf = (r: OpResult) => (r.status === 'rejected' ? reasons[r.reason] ?? 'این ثبت قبول نشد' : 'این ثبت قبول نشد');
 export const entityName: Partial<Record<Entity, string>> = {
   mortalities: 'تلفات',
   water_exchanges: 'تعویض آب',
@@ -166,8 +166,8 @@ export function SyncStatusPage({
   const lastLabel = !last ? 'هنوز ارسالی نرسیده'
     : farmClock(context.timeZone, new Date(last)).day === context.day ? 'امروز ' + clock(last) : receiptLabel(last, context.timeZone, context.day);
   const records = (items?.queued ?? []).reduce((n, i) => n + (i.count ?? 1), 0);
-  const onPhone = records ? faDigits(records) + ' ثبت روی ' + (Platform.OS === 'web' ? 'این مرورگر' : 'گوشی') : 'ثبتی در صف نیست';
-  const summary = (offline && net.offlineSince ? 'آفلاین از ' + clock(net.offlineSince) + ' | ' : '') + onPhone;
+  const onPhone = records ? faDigits(records) + ' ثبت روی ' + (Platform.OS === 'web' ? 'این مرورگر' : 'گوشی') : 'همه چیز فرستاده شده';
+  const summary = (offline && net.offlineSince ? 'بدون اینترنت از ' + clock(net.offlineSince) + ' | ' : '') + onPhone;
   return (
     <View style={{ gap: 16 }}>
       {!wide && (
@@ -200,7 +200,7 @@ export function SyncStatusPage({
       )}
       {!!items?.queued.length && (
         <View style={{ gap: 8, maxWidth: wide ? 640 : undefined }}>
-          <SectionHeader title="در صف ارسال" />
+          <SectionHeader title="هنوز فرستاده نشده" />
           <ListGroup>
             {items.queued.map((i) => (
               <ListRow key={i.key} title={i.title} subtitle={i.sub} />

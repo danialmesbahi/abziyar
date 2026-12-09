@@ -69,7 +69,7 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue, 
     }
     const run = () =>
       void load().catch(() => {
-        if (active) setError('خواندن بیومتری این دستگاه ممکن نشد.');
+        if (active) setError('بیومتری‌های این گوشی باز نشد.');
       });
     run();
     const timer = setInterval(run, 10000);
@@ -127,7 +127,7 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue, 
       setForm(false);
       setError('');
     } catch {
-      setError('ذخیره بیومتری ممکن نشد. دوباره تلاش کنید.');
+      setError('بیومتری ذخیره نشد. دوباره امتحان کنید.');
     } finally {
       guard.current = false;
       setBusy(false);

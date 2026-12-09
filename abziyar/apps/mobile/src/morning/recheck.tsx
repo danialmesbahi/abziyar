@@ -43,14 +43,14 @@ export function RecheckForm({
   async function save() {
     if (!valid || lock.current) return;
     const at = measuredAt(day, farmClock(timeZone).time, timeZone);
-    if (!at) return setError('ساعت ثبت را بررسی کنید.');
+    if (!at) return setError('ساعت را درست کنید؛ نمی‌شود بعد از الان باشد.');
     lock.current = true;
     setBusy(true);
     try {
       await onSave(at, number);
       onClose();
     } catch {
-      setError('ثبت روی دستگاه انجام نشد. فضای ذخیره‌سازی را بررسی کنید.');
+      setError('ثبت نشد. شاید حافظهٔ گوشی پر است. دوباره امتحان کنید.');
     } finally {
       lock.current = false;
       setBusy(false);
@@ -60,7 +60,7 @@ export function RecheckForm({
     <>
       <NumberField
         autoFocus
-        label="اکسیژن محلول"
+        label="اکسیژن آب"
         unit="میلی‌گرم در لیتر"
         unitInLabel
         big={!wide}
@@ -74,8 +74,8 @@ export function RecheckForm({
       />
       <AzText variant="footnote" color="text2">
         {valid && number >= notice.threshold
-          ? 'بالای آستانه است؛ با ثبت، هشدار بسته می‌شود.'
-          : 'تا اکسیژن بالای آستانه نرود، هشدار باز می‌ماند و ۳۰ دقیقه بعد دوباره اندازه بگیرید.'}
+          ? 'از حد هشدار بالاتر است. با ثبت، هشدار تمام می‌شود.'
+          : 'تا اکسیژن از حد هشدار بالاتر نرود، هشدار می‌ماند. ۳۰ دقیقه بعد دوباره اندازه بگیرید.'}
       </AzText>
       {!!error && <InlineWarning>{error}</InlineWarning>}
       <View style={{ flexGrow: 1 }} />
