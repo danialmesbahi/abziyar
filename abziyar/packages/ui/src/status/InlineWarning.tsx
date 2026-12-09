@@ -33,7 +33,7 @@ export function InlineWarning({ kind = 'warn', children, retry, retryLabel = 'د
           minHeight: 48,
           paddingVertical: 6,
           paddingStart: 12,
-          paddingEnd: 6,
+          paddingEnd: 2,
           borderRadius: radius.card,
           // Mahdi, 2026-12-09: the pale warning fill (brown at night) did not suit the app; the banner is a card like
           // every other, and only the glyph carries the warning colour.
@@ -43,7 +43,8 @@ export function InlineWarning({ kind = 'warn', children, retry, retryLabel = 'د
         <Icon size={20} color={col} weight="fill" />
         <AzText variant="dTable" color="text" style={{ flex: 1, lineHeight: 20 }}>{children}</AzText>
         {/* Wrapped: the Button's own alignSelf would pin it to the top of the row. */}
-        <View><Button kind="secondary" size="sm" label={retryLabel} onPress={retry} /></View>
+        {/* Mahdi, 2026-12-09: a framed capsule looked clumsy here; like iOS it is a plain brand-blue text button. */}
+        <View><Button kind="plain" label={retryLabel} onPress={retry} /></View>
       </View>
     );
   return (
