@@ -6,3 +6,4 @@
 - 2026-12-09: AST update: switching the round slot keeps the page (no skeleton flash when opening a pond).
 - 2026-12-09: AST update: pond page two-card layout on desktop and tablet.
 - 2026-12-09: AST update: pond page rebuilt in the pond-page style (section labels, grouped rows with inline fields, desktop header actions).
+- 2026-12-09: AST update: pond page header and full width on tablet too.

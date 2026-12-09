@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/sync.e2e.test.ts": {
-    "mtime": 1796824159.3395905,
-    "seen": 1796824256.865919,
-    "ast_hash": "02ccb4b4bc36fa1e85cf3f730123090c",
+    "mtime": 1796825687.3570366,
+    "seen": 1796826028.786103,
+    "ast_hash": "351c23e6b1664f387fda423a7a5ea97c",
     "semantic_hash": ""
   },
   "apps/api/tsconfig.json": {
@@ -966,9 +966,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/morning/pond-entry.tsx": {
-    "mtime": 1796825537.9922593,
-    "seen": 1796825670.3346949,
-    "ast_hash": "57ca922a8e8d447e423303b52ea3e9e2",
+    "mtime": 1796825996.8039942,
+    "seen": 1796826028.7882085,
+    "ast_hash": "19a024f7e8ba77c87c91aaf8156cc97c",
     "semantic_hash": ""
   },
   "apps/mobile/src/morning/pond-survival.tsx": {
@@ -1026,9 +1026,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/morning/thresholds.tsx": {
-    "mtime": 1796806985.1519709,
-    "seen": 1796821935.2644117,
-    "ast_hash": "d219e6eeefd1fab6a3d1d1f910208f4a",
+    "mtime": 1796825687.3570366,
+    "seen": 1796826028.788491,
+    "ast_hash": "94e46430ee72a754998f67fd70f5019f",
     "semantic_hash": ""
   },
   "apps/mobile/src/morning/time-wheel.tsx": {
@@ -1068,9 +1068,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/morning/workspace.tsx": {
-    "mtime": 1796825611.0414348,
-    "seen": 1796825670.334993,
-    "ast_hash": "74e7b02ba8c5e08dae6e6e46ddf521e4",
+    "mtime": 1796825963.3486073,
+    "seen": 1796826028.7886033,
+    "ast_hash": "5c6784e92beac145ec82fea87dd43d6d",
     "semantic_hash": ""
   },
   "apps/mobile/src/screens/home.tsx": {
@@ -1434,9 +1434,9 @@
     "semantic_hash": ""
   },
   "packages/db/migrations/meta/_journal.json": {
-    "mtime": 1796807230.9679854,
-    "seen": 1796821935.2644584,
-    "ast_hash": "34bcd6d36059d26b8e3f0c1d420d2add",
+    "mtime": 1796825687.3570366,
+    "seen": 1796826028.7898204,
+    "ast_hash": "956e52ea88d1263971ba38e6042c430a",
     "semantic_hash": ""
   },
   "packages/db/package.json": {
@@ -2361,6 +2361,12 @@
     "mtime": 1796824355.0995975,
     "seen": 1796824854.6346266,
     "ast_hash": "3ab094b945eda8f922d6260dc9cf6915",
+    "semantic_hash": ""
+  },
+  "packages/db/migrations/meta/0037_snapshot.json": {
+    "mtime": 1796825687.3570366,
+    "seen": 1796826028.7898185,
+    "ast_hash": "3fdb66588667fc9fd7d74052d1db7192",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

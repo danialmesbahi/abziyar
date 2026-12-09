@@ -153,7 +153,7 @@ export function PondEntry({
   /** The one-pond page (each pond sent on its own): grouped rows instead of the round's big fields. */
   const list = !!extras && !wide;
   const slotTitle = context.slot === 'evening' ? 'اکسیژن و دمای عصر' : 'اکسیژن و دمای صبح';
-  const small = (el: React.ReactNode) => <View style={{ width: desk ? 160 : 112 }}>{el}</View>;
+  const small = (el: React.ReactNode) => <View style={{ width: desk ? 140 : 112 }}>{el}</View>;
   const one = (n: number) => faDigits(formatNumber(n, { decimals: 1 }));
   const typedMeals = () => {
     const out: Record<number, number> = {};
@@ -409,7 +409,7 @@ export function PondEntry({
     // that needs «درست است؟» falls back to the full field, where the question has room.
     const rowMode = list && !needs;
     const control = (
-      <View style={wide ? roundColumns[field] : rowMode ? { width: desk ? 160 : 112 } : undefined}>
+      <View style={wide ? roundColumns[field] : rowMode ? { width: desk ? 140 : 112 } : undefined}>
         <NumberField
           compact={wide || rowMode}
           desk={rowMode && desk ? true : undefined}

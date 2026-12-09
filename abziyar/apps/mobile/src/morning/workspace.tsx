@@ -699,7 +699,7 @@ export function MorningWorkspace({
                     onPress={() => saveEntry.current?.()}
                   />
   );
-  const header = wide ? undefined : page === 'today' ? (
+  const header = wide || (medium && liveCommit && page === 'entry') ? undefined : page === 'today' ? (
     <LargeTitle title="امروز" subtitle={date + ' | ' + farm.name} />
   ) : (
     <TopBar
@@ -886,10 +886,10 @@ export function MorningWorkspace({
             top={header}
             bottomSpace={bottomSpace}
             footer={
-              !wide && page === 'review' && !round.submitted ? reviewFooter : !wide && entryPhone && pond && entryButton(false)
+              !wide && page === 'review' && !round.submitted ? reviewFooter : !wide && !(medium && liveCommit) && entryPhone && pond && entryButton(false)
             }
             gradientHeight={wide ? 260 : 300}
-            maxWidth={wide ? undefined : medium && entryPhone && liveCommit ? 900 : 560}
+            maxWidth={wide || (medium && entryPhone && liveCommit) ? undefined : 560}
             contentStyle={{
               flexGrow: 1,
               // Board ک۲-۹ packs the review page at 12.
@@ -1163,7 +1163,7 @@ export function MorningWorkspace({
               : <>{!wide && <View style={{ flexGrow: 1 }} />}<Button kind="secondary" size={wide?'desk':'md'} full={!wide} label="پایان ثبت امروز" onPress={()=>{dayReport.refresh();patch({closing:true});}}/></>)}
             {(page === 'entry' || reviewDialog) && pond && (
               <>
-                {wide && liveCommit && (
+                {(wide || medium) && liveCommit && (
                   // The pond page's own desktop header (پ-۸): back, the pond as the page title, the day under it.
                   <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
                     <BackButton label="امروز" onPress={home} />

@@ -1,17 +1,17 @@
 # Graph Report - abziyar  (2026-12-09)
 
 ## Corpus Check
-- 427 files · ~549,842 words
+- 429 files · ~563,194 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .woff2 1)
 
 ## Summary
-- 3674 nodes · 12400 edges · 163 communities (113 shown, 50 thin omitted)
+- 3680 nodes · 12381 edges · 157 communities (109 shown, 48 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 123 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8040cb18`
+- Built from commit: `59607e09`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,9 +21,9 @@
 - app.module.ts
 - owner.tsx
 - consultants.tsx
-- ListGroup
+- consultant/profile.tsx
 - Card
-- daily-records.tsx
+- Chip
 - workspace.tsx
 - DeskTable
 - schema.ts
@@ -34,12 +34,12 @@
 - api/package.json
 - design-reference.check.cjs
 - admin.controller.ts
-- corrections.controller.ts
+- sync.module.ts
 - AuthService
-- owner-home.tsx
+- ListGroup
 - history.controller.ts
 - subscription.tsx
-- useReducedMotion
+- RouteTransition
 - ref_react_native
 - .add
 - errorMessage
@@ -49,32 +49,32 @@
 - db/package.json
 - population.ts
 - morning-preview.cjs
-- useRound
+- support.tsx
 - Card
-- faDigits
+- feed-loans.tsx
 - thresholds.tsx
-- ConsultantsController
-- PondEntry
+- testing.ts
+- record.ts
 - expo
 - useAz
-- theme-choice.tsx
-- owner-pond.tsx
+- users.tsx
+- DailyRecords
 - feed-sheet.ts
-- TabBar.tsx
+- MotionModal
 - sync-provider.tsx
 - syncFarm
 - check
 - playwright
-- meal-round.tsx
+- inventory.tsx
 - .farm
-- Banner
-- formatNumber
+- HealthController
+- SubscriptionController
 - motion.check.cjs
 - sync.check.cjs
 - cycle-reports.tsx
-- .report
-- queueItems
-- notifications.tsx
+- normalizeIranMobile
+- expo-file-system
+- expo-image-picker
 - entities.ts
 - load-fonts.web.ts
 - rollback.test.ts
@@ -82,16 +82,16 @@
 - MealRound
 - error-report.ts
 - tokens/src/index.ts
-- today-board.tsx
+- phosphor-react-native@3.0.6
 - @abziyar/tokens@workspace:*
 - tokens/package.json
-- @abziyar/ui@workspace:*
+- react-native-safe-area-context@~5.11.1
 - SyncOp
 - expo-crypto
 - ref_react
 - dependencies
 - formatNumber
-- ThemeProvider.tsx
+- react-native-web@~0.21.4
 - view.test.ts
 - typed.test.ts
 - FeedLoansController
@@ -101,14 +101,12 @@
 - Props
 - sync/package.json
 - morning-round.check.cjs
-- FeedSheetController
+- feed-sheet.data.ts
 - ui/package.json
 - NotesController
 - .invite
 - compilerOptions
-- OxygenAlertsController
 - .close
-- expo-glass-effect@~58.0.5
 - domain/package.json
 - peerDependencies
 - .push
@@ -124,7 +122,6 @@
 - KavenegarSmsSender
 - CycleReportsController
 - compilerOptions
-- expo-secure-store
 - token-store.web.ts
 - mobile/tsconfig.json
 - SheetBarButton.ios.tsx
@@ -138,7 +135,6 @@
 - scripts
 - Props
 - AlertHistoryController
-- expo-status-bar@~58.0.5
 - metro.config.js
 - Props
 - db/tsconfig.json
@@ -146,7 +142,6 @@
 - peerDependenciesMeta
 - @abziyar/ui
 - ui/tsconfig.json
-- @tanstack/react-query
 - Run locally
 - @abziyar/domain@workspace:*
 - expo-glass-effect
@@ -163,7 +158,6 @@
 - Sync
 - expo-symbols@~58.0.5
 - MorningWorkspace
-- expo-constants
 - @expo-google-fonts/vazirmatn@^0.4.1
 - react-native-gesture-handler@~3.3.0
 - expo-image
@@ -178,93 +172,93 @@
 - react-native-worklets@0.13.0
 
 ## God Nodes (most connected - your core abstractions)
-1. `AzText()` - 302 edges
-2. `faDigits()` - 266 edges
-3. `useAz()` - 244 edges
-4. `Button()` - 180 edges
+1. `AzText()` - 296 edges
+2. `faDigits()` - 263 edges
+3. `useAz()` - 242 edges
+4. `Button()` - 177 edges
 5. `AccessClaims` - 138 edges
-6. `ListGroup()` - 138 edges
-7. `ListRow()` - 138 edges
+6. `ListGroup()` - 136 edges
+7. `ListRow()` - 136 edges
 8. `Auth` - 130 edges
 9. `withUser()` - 123 edges
-10. `useSession()` - 104 edges
+10. `useSession()` - 105 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Records` --references--> `createOp()`  [INFERRED]
+  docs/sync.md → apps/mobile/src/sync/record.ts
 - `The phone` --references--> `LocalStore`  [INFERRED]
   docs/sync.md → packages/sync/src/client.ts
-- `Records` --references--> `createOp()`  [INFERRED]
+- `The phone` --references--> `createOp()`  [INFERRED]
   docs/sync.md → apps/mobile/src/sync/record.ts
 - `The phone` --references--> `viewRecords()`  [INFERRED]
   docs/sync.md → packages/sync/src/view.ts
 - `The phone` --references--> `InvalidRecord`  [INFERRED]
   docs/sync.md → apps/mobile/src/sync/record.ts
-- `Working in this repo` --references--> `notComputable()`  [INFERRED]
-  CONTRIBUTING.md → packages/domain/src/result.ts
 
 ## Import Cycles
 - 2-file cycle: `apps/mobile/src/morning/account.tsx -> apps/mobile/src/morning/profile.tsx -> apps/mobile/src/morning/account.tsx`
 
-## Communities (163 total, 50 thin omitted)
+## Communities (157 total, 48 thin omitted)
 
 ### Community 0 - "app.module.ts"
-Cohesion: 0.05
-Nodes (73): MobileChange, MobileConfirm, Refresh, RequestCode, VerifyCode, AuthedRequest, AuthGuard, AuthModule (+65 more)
+Cohesion: 0.04
+Nodes (73): MobileChange, MobileConfirm, Refresh, RequestCode, VerifyCode, AuthedRequest, AuthGuard, TokenService (+65 more)
 
 ### Community 1 - "AccessClaims"
 Cohesion: 0.04
-Nodes (10): Auth, AccessClaims, AdminController, planTargets(), ConsultantController, mask(), MeController, NotificationsController (+2 more)
+Nodes (12): Auth, AccessClaims, ConsultAdvisorController, ConsultantController, mask(), ConsultantsController, consultantSql(), MeController (+4 more)
 
 ### Community 2 - "app.module.ts"
 Cohesion: 0.03
-Nodes (62): AppModule, DevSmsSender, loadConfig(), schema, app, config, POND_MONTH_PRICE, ClientErrorNotice (+54 more)
+Nodes (79): AppModule, TokenPair, DevSmsSender, SMS, SmsSender, SupportAlert, hashOtp(), newOtpCode() (+71 more)
 
 ### Community 3 - "owner.tsx"
 Cohesion: 0.07
-Nodes (67): Accuracy, change(), clockFa(), CONFIDENCE, dayName(), dm(), fmt(), Horizon (+59 more)
+Nodes (68): Accuracy, change(), CONFIDENCE, dayName(), dm(), fmt(), Horizon, horizonAt() (+60 more)
 
 ### Community 4 - "consultants.tsx"
 Cohesion: 0.06
-Nodes (57): addMonths(), answerBy(), clock, Consultant, ConsultantCard(), ConsultantsPage(), act(), cancel() (+49 more)
+Nodes (56): addMonths(), answerBy(), clock, Consultant, ConsultantCard(), ConsultantsPage(), act(), cancel() (+48 more)
 
-### Community 5 - "ListGroup"
-Cohesion: 0.08
-Nodes (51): Admin(), More, MORE, Tab, tabs, AdvisorEntry(), AdvisorRow(), farmRoleNames() (+43 more)
+### Community 5 - "consultant/profile.tsx"
+Cohesion: 0.05
+Nodes (63): More, MORE, Tab, tabs, farmRoleNames(), names, Me, Logo() (+55 more)
 
 ### Community 6 - "Card"
 Cohesion: 0.07
-Nodes (81): Consultant(), Tab, tabs, clock, ConsultantData, daysLeft(), dm, dmClock() (+73 more)
+Nodes (64): DeskTable(), Consultant(), ConsultantData, daysLeft(), dmClock(), Earnings, errorText(), FileKind (+56 more)
 
-### Community 7 - "daily-records.tsx"
+### Community 7 - "Chip"
 Cohesion: 0.08
-Nodes (35): Alert, AlertHistory(), again(), figures(), hours(), limit(), name(), title() (+27 more)
+Nodes (31): Alert, AlertHistory(), again(), figures(), hours(), limit(), name(), title() (+23 more)
 
 ### Community 8 - "workspace.tsx"
-Cohesion: 0.06
-Nodes (7): destinationTitle, roundColumns, DESK_PEERS, ExpertTab, expertTabs, Page, PHONE_PEERS
+Cohesion: 0.03
+Nodes (86): Meal, prefix(), reasons, Row, Send, applyNoticeReceipt(), CriticalNotice, nextRecheck() (+78 more)
 
 ### Community 9 - "DeskTable"
-Cohesion: 0.08
-Nodes (51): AdvisersPage(), Detail(), DOC, docs(), kind(), proposed(), sent(), Tab (+43 more)
+Cohesion: 0.10
+Nodes (41): AdvisersPage(), Detail(), DOC, docs(), kind(), proposed(), sent(), Tab (+33 more)
 
 ### Community 10 - "schema.ts"
 Cohesion: 0.05
-Nodes (71): Model, reasonFor(), SyncTable, http(), push(), signIn(), createDb(), createFarmWithOwner() (+63 more)
+Nodes (62): planTargets(), Model, reasonFor(), SyncTable, nextSyncSeq(), pgConstraint(), pgErrorMessage(), accounts (+54 more)
 
 ### Community 11 - "customers.tsx"
-Cohesion: 0.08
-Nodes (49): area(), CustomerPhone(), CustomersPage(), ponds(), depth(), digits(), Draft, e164() (+41 more)
+Cohesion: 0.11
+Nodes (24): area(), CustomerPhone(), CustomersPage(), ponds(), depth(), digits(), Draft, e164() (+16 more)
 
 ### Community 12 - "ui/src/index.ts"
-Cohesion: 0.08
-Nodes (49): ColorName, radius, size, ActionTile(), ActionTileItem, ActionTiles(), ButtonKind, ButtonProps (+41 more)
+Cohesion: 0.05
+Nodes (92): DeskMax(), Props, ColorName, colors, duration, easing, radius, shadows (+84 more)
 
 ### Community 13 - "AzText"
-Cohesion: 0.07
-Nodes (64): Pick(), head(), PhotoPicker(), OpenLoans(), Local, PondBiometry(), top(), header() (+56 more)
+Cohesion: 0.06
+Nodes (66): Pick(), head(), Authed, ConsultNote(), FarmNote, DropCard(), Section(), head() (+58 more)
 
 ### Community 14 - "history-import.tsx"
-Cohesion: 0.05
-Nodes (80): applyAnswers(), clean(), Counts, Cycle, CyclesView(), count(), span(), dm() (+72 more)
+Cohesion: 0.06
+Nodes (60): applyAnswers(), clean(), Counts, Cycle, span(), errorMessage(), submit(), Page (+52 more)
 
 ### Community 15 - "api/package.json"
 Cohesion: 0.05
@@ -275,132 +269,132 @@ Cohesion: 0.07
 Nodes (39): assessAcceptance(), motionCases, assert, verifyAuthentication(), assessBoards(), comparePixels(), readVisibleValues(), blocksBelow() (+31 more)
 
 ### Community 17 - "admin.controller.ts"
-Cohesion: 0.05
-Nodes (37): Account, customer, decision, Farm, fmt, look, median(), mobile (+29 more)
+Cohesion: 0.07
+Nodes (29): Account, AdminController, customer, decision, Farm, fmt, look, median() (+21 more)
 
-### Community 18 - "corrections.controller.ts"
-Cohesion: 0.09
-Nodes (15): correction, CorrectionsController, FIELDS, Kind, kinds, numbers(), report, TABLES (+7 more)
+### Community 18 - "sync.module.ts"
+Cohesion: 0.15
+Nodes (4): AuthModule, CorrectionsController, numbers(), SyncModule
 
 ### Community 19 - "AuthService"
 Cohesion: 0.11
 Nodes (6): AuthController, AuthService, fail(), newRefreshToken(), sha256(), AUTH
 
-### Community 20 - "owner-home.tsx"
-Cohesion: 0.11
-Nodes (23): useWarmInventory(), Consultants, OwnerDetail, Report, useReports(), useOwnerDay(), OwnerCriticalProtocol(), clock() (+15 more)
+### Community 20 - "ListGroup"
+Cohesion: 0.05
+Nodes (61): AdvisorEntry(), AdvisorRow(), PageSkeleton(), AccountPage(), useWarmInventory(), Storekeeper(), Avatar(), Support() (+53 more)
 
 ### Community 21 - "history.controller.ts"
 Cohesion: 0.12
 Nodes (15): Counts, create, day, extra, fix, HistoryController, kg, parse() (+7 more)
 
 ### Community 22 - "subscription.tsx"
-Cohesion: 0.24
-Nodes (16): Bill, BillPond, days(), dm(), due(), money(), monthName(), MONTHS (+8 more)
+Cohesion: 0.23
+Nodes (17): Rows(), Bill, BillPond, days(), dm(), due(), money(), monthName() (+9 more)
 
-### Community 23 - "useReducedMotion"
-Cohesion: 0.11
-Nodes (21): Props, RouteTransition(), duration, easing, AnimatedPressable, Lift(), hasNativeSegmented, NativeSegmented() (+13 more)
+### Community 23 - "RouteTransition"
+Cohesion: 0.14
+Nodes (3): RouteTransition(), CheckboxProps, SwitchProps
 
 ### Community 24 - "ref_react_native"
-Cohesion: 0.10
-Nodes (23): Frame(), SheetAction(), SheetPanel(), SheetProps, hasSheetBarButton, SheetBarButton(), Blur(), useGlassMode() (+15 more)
+Cohesion: 0.08
+Nodes (16): App(), only, q, TurboModuleRegistry, SCREENS, Blur(), useGlassMode(), BlurProps (+8 more)
 
 ### Community 26 - "errorMessage"
-Cohesion: 0.07
-Nodes (31): Verify(), Aurora(), Blob, Pool(), useDrift(), AuthFrame(), RememberBrowser(), Ripple() (+23 more)
+Cohesion: 0.09
+Nodes (29): Verify(), Aurora(), Blob, Pool(), useDrift(), AuthFrame(), RememberBrowser(), Ripple() (+21 more)
 
 ### Community 27 - "advisor.controller.ts"
 Cohesion: 0.13
-Nodes (21): ADVISOR, avg(), clamp(), daysBetween(), feedRate(), ForecastPoint, Horizon, horizonDays() (+13 more)
+Nodes (21): day(), addDays(), ADVISOR, avg(), clamp(), daysBetween(), Forecast, ForecastPoint (+13 more)
 
 ### Community 29 - "corrections.tsx"
-Cohesion: 0.13
-Nodes (33): clockAt(), CorrectionForm(), save(), start(), dayMonth(), dayWord(), deadline(), DeadlineRow() (+25 more)
+Cohesion: 0.05
+Nodes (67): clockAt(), Correctable, correctable(), CorrectionForm(), save(), start(), dayMonth(), dayWord() (+59 more)
 
 ### Community 30 - "db/package.json"
 Cohesion: 0.07
 Nodes (31): dependencies, drizzle-orm@^0.45.4, pg@^8.23.1, devDependencies, drizzle-kit@^0.31.11, tsx@^4.23.15, @types/node@^22.20.5, @types/pg@^8.23.1 (+23 more)
 
 ### Community 31 - "population.ts"
-Cohesion: 0.13
-Nodes (25): population(), Checking a screen against the final design, Working in this repo, baseCount(), Biometry, CycleFacts, deadCount(), fcr() (+17 more)
+Cohesion: 0.14
+Nodes (24): population(), Checking a screen against the final design, Working in this repo, baseCount(), Biometry, deadCount(), fcr(), Harvest (+16 more)
 
 ### Community 32 - "morning-preview.cjs"
-Cohesion: 0.14
-Nodes (23): adminFixture(), at(), ids(), seedAdmin(), tehranDay(), consultantFixture(), ids(), iso() (+15 more)
+Cohesion: 0.12
+Nodes (27): adminFixture(), at(), ids(), seedAdmin(), tehranDay(), consultantFixture(), ids(), iso() (+19 more)
 
-### Community 33 - "useRound"
-Cohesion: 0.22
-Nodes (11): addRecheck(), applyNoticeReceipt(), latestNotice(), openAlerts(), openNotice(), pendingNotices(), RECHECK_MINUTES, updateNotice() (+3 more)
+### Community 33 - "support.tsx"
+Cohesion: 0.15
+Nodes (24): Admin(), ago(), clock, Device, Devices, LogRow, Look, version() (+16 more)
 
 ### Community 34 - "Card"
-Cohesion: 0.11
-Nodes (22): FileKind, TOPICS, digits(), DOCS, docState(), Draft, DropCard(), EMPTY (+14 more)
+Cohesion: 0.08
+Nodes (37): clock, dm, wdm, EarningsPage(), Item, monthName(), period(), status() (+29 more)
 
-### Community 35 - "faDigits"
-Cohesion: 0.06
-Nodes (77): ChangeForm(), critical(), NoteForm(), num(), PondCard(), DeskMax(), MaxSheet(), addDays() (+69 more)
+### Community 35 - "feed-loans.tsx"
+Cohesion: 0.08
+Nodes (51): addDays(), ArrivalForm(), between(), cache, clock(), dateLabel(), DUE, IncomingCard() (+43 more)
 
 ### Community 36 - "thresholds.tsx"
-Cohesion: 0.16
-Nodes (25): Data, DeskThresholds(), commit(), current(), input(), key(), lastOf(), text() (+17 more)
+Cohesion: 0.21
+Nodes (19): DeskThresholds(), commit(), current(), input(), key(), lastOf(), remove(), text() (+11 more)
 
-### Community 38 - "PondEntry"
+### Community 37 - "testing.ts"
 Cohesion: 0.16
-Nodes (23): importDraft(), object(), reasons, text(), emptyForm(), inspect(), reading(), SkipReason (+15 more)
+Nodes (10): setup(), vitest, ProvidedContext, bootstrap(), migrationsFolder, runMigrations(), createTestDatabase(), setup() (+2 more)
+
+### Community 38 - "record.ts"
+Cohesion: 0.18
+Nodes (14): checked(), deleteOp(), InvalidRecord, newId(), updateOp(), useSync(), Change numbers, Epoch: server restored from backup (+6 more)
 
 ### Community 39 - "expo"
 Cohesion: 0.07
 Nodes (29): backgroundColor, foregroundImage, adaptiveIcon, package, predictiveBackGestureEnabled, reactCompiler, typedRoutes, expo (+21 more)
 
 ### Community 40 - "useAz"
-Cohesion: 0.16
-Nodes (19): Band, Pt, ScenarioChart(), TrendChart(), axisDates(), ChartCard(), CycleChart(), Day (+11 more)
+Cohesion: 0.13
+Nodes (25): Band, Pt, ScenarioChart(), TrendChart(), clockFa(), follow(), axisDates(), ChartCard() (+17 more)
 
-### Community 41 - "theme-choice.tsx"
-Cohesion: 0.14
-Nodes (16): Logo(), Ctx, Mini(), OPTIONS, Pal, pop, ThemeToggle(), Tile() (+8 more)
+### Community 41 - "users.tsx"
+Cohesion: 0.22
+Nodes (13): phone(), ROLE, UserRow, ended(), Filter, FILTERS, role(), state() (+5 more)
 
-### Community 42 - "owner-pond.tsx"
-Cohesion: 0.10
-Nodes (27): Correctable, correctable(), Target, ago(), between(), estimates(), methods, monthDay() (+19 more)
+### Community 42 - "DailyRecords"
+Cohesion: 0.24
+Nodes (7): DailyRecords(), load(), reported(), reportOf(), setRows(), summary(), number()
 
 ### Community 43 - "feed-sheet.ts"
-Cohesion: 0.13
-Nodes (22): FeedSheet, Input, loadFeedSheet(), removedOn(), weightOn(), sheetTargets(), div(), farmHarvest() (+14 more)
+Cohesion: 0.17
+Nodes (16): feedRate(), div(), farmHarvest(), FEEDING_TABLE, feedingPercent(), feedSheet(), harvestedCount(), nextSuggestedKg() (+8 more)
 
-### Community 44 - "TabBar.tsx"
+### Community 44 - "MotionModal"
 Cohesion: 0.15
-Nodes (16): FRAME, INSETS, hex(), homeIndicatorBand(), mix(), statusBand(), useFooterBottom(), hoverFade (+8 more)
+Nodes (11): FRAME, INSETS, hex(), homeIndicatorBand(), mix(), useFooterBottom(), CriticalScreen(), MotionModal() (+3 more)
 
 ### Community 45 - "sync-provider.tsx"
-Cohesion: 0.13
-Nodes (9): localDb(), MIGRATIONS, SqliteStore, Ctx, FarmSyncStatus, localStore(), SyncProblem, SyncProvider() (+1 more)
+Cohesion: 0.11
+Nodes (16): localDb(), MIGRATIONS, Refused, SqliteStore, Ctx, FarmSyncStatus, localStore(), SyncProblem (+8 more)
+
+### Community 46 - "syncFarm"
+Cohesion: 0.29
+Nodes (3): LocalStore, syncFarm(), Change
 
 ### Community 47 - "check"
 Cohesion: 0.07
 Nodes (27): env, runs-on, services, steps, timeout-minutes, concurrency, cancel-in-progress, group (+19 more)
 
 ### Community 48 - "playwright"
-Cohesion: 0.09
-Nodes (22): devDependencies, playwright@1.58.2, turbo@^2.11.11, typescript@~6.0.3, engines, node, typescript, name (+14 more)
+Cohesion: 0.08
+Nodes (24): { chromium }, devDependencies, playwright@1.58.2, turbo@^2.11.11, typescript@~6.0.3, engines, node, typescript (+16 more)
 
-### Community 49 - "meal-round.tsx"
+### Community 49 - "inventory.tsx"
 Cohesion: 0.04
-Nodes (86): InventoryData, save(), Meal, reasons, Row, Send, fromAny(), pick() (+78 more)
+Nodes (82): Entry, submit(), InventoryData, Item, Mode, Movement, movementName, REASONS (+74 more)
 
 ### Community 50 - ".farm"
-Cohesion: 0.17
-Nodes (4): actionTitle(), AdvisorController, ConsultAdvisorController, Tx
-
-### Community 51 - "Banner"
-Cohesion: 0.14
-Nodes (10): App(), only, q, Fixture(), TurboModuleRegistry, SCREENS, Skeleton(), Toast() (+2 more)
-
-### Community 52 - "formatNumber"
-Cohesion: 0.16
-Nodes (21): asDate(), clock(), coverage(), Entry, Inventory(), low(), submit(), Item (+13 more)
+Cohesion: 0.28
+Nodes (3): actionTitle(), AdvisorController, Tx
 
 ### Community 53 - "motion.check.cjs"
 Cohesion: 0.15
@@ -412,79 +406,63 @@ Nodes (17): dist, { execSync }, fs, http, out, path, server, types (+9 more)
 
 ### Community 55 - "cycle-reports.tsx"
 Cohesion: 0.20
-Nodes (26): Authed, compare(), CycleReport(), CycleReports(), dm(), esc(), make(), forecast() (+18 more)
+Nodes (26): Authed, compare(), CycleReport(), CycleReports(), dm(), esc(), ExportSheet(), make() (+18 more)
 
-### Community 56 - ".report"
-Cohesion: 0.18
-Nodes (4): clientErrorFingerprint(), ClientErrorsController, tehranDay(), ClientErrorNotifier
-
-### Community 57 - "queueItems"
-Cohesion: 0.33
-Nodes (6): queueItems(), clock(), name(), span(), reasonOf(), refused()
-
-### Community 58 - "notifications.tsx"
-Cohesion: 0.09
-Nodes (31): Ctx, Session, SessionProvider(), State, Tokens, changed(), clock(), dayHeader() (+23 more)
+### Community 56 - "normalizeIranMobile"
+Cohesion: 0.12
+Nodes (13): schema, clientErrorFingerprint(), ClientErrorsController, tehranDay(), ClientErrorNotifier, formatIranMobile(), normalizeIranMobile(), toAsciiDigits() (+5 more)
 
 ### Community 59 - "entities.ts"
 Cohesion: 0.08
 Nodes (22): biometryFields, day, ENTITIES, feedingFields, harvestFields, harvestKinds, id, legacy (+14 more)
 
 ### Community 61 - "rollback.test.ts"
-Cohesion: 0.17
-Nodes (11): Authed, Transport, PullResponse, PushResponse, create(), current(), day, previous() (+3 more)
+Cohesion: 0.11
+Nodes (18): expo-constants@~58.0.16, Authed, FakeServer, op(), uuid(), Transport, MAX_OPS_PER_PUSH, PullResponse (+10 more)
 
 ### Community 62 - "component-motion.check.cjs"
 Cohesion: 0.12
 Nodes (12): assert, { chromium, webkit }, fs, main(), measure(), path, { pathToFileURL }, from (+4 more)
 
 ### Community 63 - "MealRound"
-Cohesion: 0.16
-Nodes (22): deliver(), MealRound(), historyOf(), itemName(), openFeed(), previous(), put(), readOnlyRow() (+14 more)
+Cohesion: 0.13
+Nodes (27): MealRound(), historyOf(), itemName(), openFeed(), previous(), put(), readOnlyRow(), ready() (+19 more)
 
 ### Community 64 - "error-report.ts"
-Cohesion: 0.07
-Nodes (26): BUILD, ErrorUtilsLike, flushErrorReports(), GlobalHandler, installErrorReporting(), PLATFORMS, RejectionTracker, Report (+18 more)
+Cohesion: 0.09
+Nodes (18): BUILD, ErrorUtilsLike, flushErrorReports(), GlobalHandler, installErrorReporting(), PLATFORMS, RejectionTracker, Report (+10 more)
 
 ### Community 65 - "tokens/src/index.ts"
 Cohesion: 0.12
 Nodes (16): color(), colorMaps, colors, DESIGN_SYSTEM_VERSION, duration, fontFamily, Plain, radius (+8 more)
-
-### Community 66 - "today-board.tsx"
-Cohesion: 0.60
-Nodes (4): one(), Pond, PondList(), pondMeals()
 
 ### Community 68 - "tokens/package.json"
 Cohesion: 0.11
 Nodes (19): description, devDependencies, @types/node@^22.20.5, vitest@^5.1.0, exports, ./typed, @types/node, vitest (+11 more)
 
 ### Community 70 - "SyncOp"
-Cohesion: 0.20
-Nodes (8): OpOutcome, SyncService, Tx, OpResult, parseOpData(), PushRequest, RejectReason, SyncOp
+Cohesion: 0.21
+Nodes (6): OpOutcome, SyncService, Tx, OpResult, parseOpData(), RejectReason
 
 ### Community 72 - "ref_react"
-Cohesion: 0.18
-Nodes (8): RootLayout(), Routes(), webLayout(), WebRoute(), ThemeChoiceProvider(), choose(), RouteTransition(), useAzFonts()
+Cohesion: 0.11
+Nodes (20): RootLayout(), Routes(), webLayout(), WebRoute(), Ctx, Session, SessionProvider(), State (+12 more)
 
 ### Community 73 - "dependencies"
-Cohesion: 0.10
-Nodes (20): dependencies, expo-file-system@~58.0.16, expo-image-picker@~58.0.10, expo-localization@~58.0.5, expo-router@~58.0.31, expo-system-ui@~58.0.7, phosphor-react-native@3.0.6, react-dom@19.3.0 (+12 more)
+Cohesion: 0.11
+Nodes (19): dependencies, expo-blur@~58.0.6, expo-glass-effect@~58.0.5, expo-localization@~58.0.5, expo-router@~58.0.31, expo-secure-store@~58.0.3, expo-status-bar@~58.0.5, expo-system-ui@~58.0.7 (+11 more)
 
 ### Community 74 - "formatNumber"
-Cohesion: 0.06
-Nodes (68): ConsultNote(), save(), nextRecheck(), Access, cell(), DateField(), dateLabel(), decimal() (+60 more)
-
-### Community 75 - "ThemeProvider.tsx"
-Cohesion: 0.17
-Nodes (12): colors, shadows, space, type, usage, zIndex, Palette, ThemeName (+4 more)
+Cohesion: 0.07
+Nodes (75): Local, PondBiometry(), load(), save(), Access, cell(), DateField(), dateLabel() (+67 more)
 
 ### Community 76 - "view.test.ts"
-Cohesion: 0.15
-Nodes (14): Refused, Morning rounds, Push: `POST /sync/push`, OutboxStatus, Entity, QueuedOp, ServerRecord, applied() (+6 more)
+Cohesion: 0.24
+Nodes (8): Morning rounds, Push: `POST /sync/push`, QueuedOp, applied(), create(), del(), opId(), update()
 
 ### Community 77 - "typed.test.ts"
-Cohesion: 0.16
-Nodes (13): here, render(), SOURCE, TARGET, contrast(), luminance(), over(), parseColor() (+5 more)
+Cohesion: 0.17
+Nodes (12): here, render(), SOURCE, TARGET, contrast(), luminance(), over(), parseColor() (+4 more)
 
 ### Community 79 - ".record"
 Cohesion: 0.17
@@ -499,8 +477,12 @@ Cohesion: 0.14
 Nodes (15): dependencies, zod@^4.6.7, devDependencies, vitest@^5.1.0, vitest, zod, main, name (+7 more)
 
 ### Community 84 - "morning-round.check.cjs"
-Cohesion: 0.10
-Nodes (18): assert, { chromium, webkit }, { once }, run(), { chromium }, assert, { chromium, webkit }, fs (+10 more)
+Cohesion: 0.15
+Nodes (12): assert, { chromium, webkit }, fs, main(), { once }, path, run(), assert (+4 more)
+
+### Community 85 - "feed-sheet.data.ts"
+Cohesion: 0.12
+Nodes (8): FeedSheetController, FeedSheet, Input, loadFeedSheet(), removedOn(), weightOn(), sheetTargets(), SheetDay
 
 ### Community 86 - "ui/package.json"
 Cohesion: 0.15
@@ -522,17 +504,13 @@ Nodes (12): devDependencies, vitest@^5.1.0, vitest, main, name, private, scripts
 Cohesion: 0.15
 Nodes (13): expo-blur@~58.0.6, expo-font@~58.0.12, @expo/ui@~58.0.28, react@19.3.0, expo-blur, expo-font, @expo/ui, react (+5 more)
 
-### Community 96 - "MemoryStore"
-Cohesion: 0.18
-Nodes (6): clonePhone(), MemoryStore, FakeServer, op(), uuid(), Change
-
 ### Community 97 - "ref_node_assert"
 Cohesion: 0.33
 Nodes (7): assert, captureDayAndMeasurements(), captureQueuedLogout(), assert, captureRole(), assert, captureSubmittedRound()
 
 ### Community 99 - "protocol.ts"
-Cohesion: 0.09
-Nodes (23): withReceipts(), Row, Entry, LocalRecord, SyncReport, createData, entity, updateData (+15 more)
+Cohesion: 0.10
+Nodes (20): Entry, LocalRecord, SyncReport, createData, entity, updateData, CLOCK_GRACE_MS, createOp (+12 more)
 
 ### Community 101 - "advisor-fixture.cjs"
 Cohesion: 0.36
@@ -544,7 +522,7 @@ Nodes (15): devDependencies, react-dom@19.3.0, react-native-web@~0.21.4, @types/
 
 ### Community 103 - "advisor.controller.ts"
 Cohesion: 0.14
-Nodes (25): horizon(), LEVER_KEYS, LIMITS, overviewOf(), pondOf(), consultFarm(), ensurePlan(), FarmPonds (+17 more)
+Nodes (24): horizon(), LEVER_KEYS, LIMITS, overviewOf(), pondOf(), consultFarm(), ensurePlan(), FarmPonds (+16 more)
 
 ### Community 104 - "tasks"
 Cohesion: 0.22
@@ -639,8 +617,8 @@ Cohesion: 0.67
 Nodes (3): react-native-safe-area-context@~5.11.1, react-native-safe-area-context, react-native-safe-area-context@*
 
 ### Community 140 - "faDigits"
-Cohesion: 0.12
-Nodes (30): useSession(), PageSkeleton(), useLoans(), Loans(), amount(), dated(), Held, kind() (+22 more)
+Cohesion: 0.13
+Nodes (29): useSession(), amount(), dated(), Held, kind(), one(), people(), pondName() (+21 more)
 
 ### Community 141 - "react-native-svg"
 Cohesion: 0.67
@@ -648,35 +626,35 @@ Nodes (3): react-native-svg@15.16.0, react-native-svg, react-native-svg@*
 
 ### Community 144 - "mobile/package.json"
 Cohesion: 0.10
-Nodes (21): expo-blur@~58.0.6, expo-haptics@~58.0.8, expo-linking@~58.0.17, expo-splash-screen@~58.0.14, react@19.3.0, react-native-web@~0.21.4, devDependencies, @types/react@~19.3.0 (+13 more)
+Nodes (21): @abziyar/ui@workspace:*, expo-haptics@~58.0.8, expo-linking@~58.0.17, expo-splash-screen@~58.0.14, react@19.3.0, react-dom@19.3.0, devDependencies, @types/react@~19.3.0 (+13 more)
 
 ### Community 149 - "MorningWorkspace"
 Cohesion: 0.11
-Nodes (27): signalFeedback(), nextPond(), operation(), MorningWorkspace(), aeratorOn(), entryButton(), home(), mealNumber() (+19 more)
+Nodes (31): addRecheck(), latestNotice(), openNotice(), updateNotice(), signalFeedback(), nextPond(), operation(), receiptLabel() (+23 more)
 
 ### Community 158 - "expo-sqlite"
-Cohesion: 0.38
-Nodes (4): expo-sqlite@~58.0.17, readSqliteDraft(), readLegacy(), expo-sqlite
+Cohesion: 0.50
+Nodes (3): expo-sqlite@~58.0.17, readLegacy(), expo-sqlite
 
 ## Knowledge Gaps
 - **2 isolated node(s):** `expo/tsconfig.base`, `RFC-9562`
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1173 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **50 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **48 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `withUser()` connect `AccessClaims` to `app.module.ts`, `app.module.ts`, `.summary`, `ConsultantsController`, `SyncOp`, `advisor.controller.ts`, `CycleReportsController`, `schema.ts`, `FeedLoansController`, `.record`, `admin.controller.ts`, `.farm`, `corrections.controller.ts`, `history.controller.ts`, `.invite`, `.add`, `.close`, `.set`?**
-  _High betweenness centrality (0.047) - this node is a cross-community bridge._
+- **Why does `useAz()` connect `AzText` to `owner.tsx`, `consultants.tsx`, `consultant/profile.tsx`, `Card`, `Chip`, `workspace.tsx`, `DeskTable`, `customers.tsx`, `faDigits`, `ui/src/index.ts`, `history-import.tsx`, `ListGroup`, `subscription.tsx`, `errorMessage`, `corrections.tsx`, `Card`, `feed-loans.tsx`, `useAz`, `users.tsx`, `DailyRecords`, `MotionModal`, `inventory.tsx`, `cycle-reports.tsx`, `MealRound`, `ref_react`, `formatNumber`?**
+  _High betweenness centrality (0.048) - this node is a cross-community bridge._
 - **What connects `expo/tsconfig.base`, `RFC-9562` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `app.module.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.045454545454545456 - nodes in this community are weakly interconnected._
-- **Why does `faDigits()` connect `faDigits` to `owner.tsx`, `consultants.tsx`, `ListGroup`, `Card`, `daily-records.tsx`, `DeskTable`, `customers.tsx`, `faDigits`, `AzText`, `history-import.tsx`, `ui/src/index.ts`, `owner-home.tsx`, `subscription.tsx`, `useReducedMotion`, `corrections.tsx`, `Card`, `thresholds.tsx`, `useAz`, `theme-choice.tsx`, `owner-pond.tsx`, `TabBar.tsx`, `meal-round.tsx`, `formatNumber`, `cycle-reports.tsx`, `queueItems`, `notifications.tsx`, `MealRound`, `today-board.tsx`, `formatNumber`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+  _Cohesion score 0.042249766759962684 - nodes in this community are weakly interconnected._
+- **Why does `faDigits()` connect `useAz` to `owner.tsx`, `consultants.tsx`, `consultant/profile.tsx`, `Card`, `Chip`, `workspace.tsx`, `DeskTable`, `customers.tsx`, `ui/src/index.ts`, `AzText`, `history-import.tsx`, `faDigits`, `ListGroup`, `MorningWorkspace`, `subscription.tsx`, `corrections.tsx`, `support.tsx`, `Card`, `feed-loans.tsx`, `users.tsx`, `DailyRecords`, `inventory.tsx`, `cycle-reports.tsx`, `MealRound`, `formatNumber`?**
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **Should `AccessClaims` be split into smaller, more focused modules?**
-  _Cohesion score 0.04324127906976744 - nodes in this community are weakly interconnected._
-- **Why does `useAz()` connect `useAz` to `owner.tsx`, `consultants.tsx`, `ListGroup`, `Card`, `daily-records.tsx`, `DeskTable`, `customers.tsx`, `faDigits`, `AzText`, `history-import.tsx`, `ui/src/index.ts`, `owner-home.tsx`, `subscription.tsx`, `useReducedMotion`, `ref_react_native`, `errorMessage`, `corrections.tsx`, `Card`, `faDigits`, `thresholds.tsx`, `theme-choice.tsx`, `TabBar.tsx`, `meal-round.tsx`, `Banner`, `formatNumber`, `cycle-reports.tsx`, `notifications.tsx`, `MealRound`, `ref_react`, `formatNumber`, `ThemeProvider.tsx`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+  _Cohesion score 0.04133738601823708 - nodes in this community are weakly interconnected._
+- **Why does `withUser()` connect `AccessClaims` to `app.module.ts`, `app.module.ts`, `.summary`, `SyncOp`, `advisor.controller.ts`, `CycleReportsController`, `schema.ts`, `FeedLoansController`, `.record`, `admin.controller.ts`, `.farm`, `sync.module.ts`, `feed-sheet.data.ts`, `history.controller.ts`, `.invite`, `.add`, `.close`, `.set`?**
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
 - **Should `app.module.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.02819047619047619 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.02928444104914693 - nodes in this community are weakly interconnected._
