@@ -29,7 +29,8 @@ import {
   Progress,
   Screen,
   useAz,
-  Reveal, DESKTOP_MIN
+  Reveal, DESKTOP_MIN,
+  parseNumber,
 } from '@abziyar/ui';
 import { duration } from '@abziyar/tokens/typed';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -417,6 +418,21 @@ export function MorningWorkspace({
         }
         return { ...base, submitted: true, submittedAt: at, rows };
       });
+      // The morning's losses and biometries (pond-entry extras) go with the round.
+      if (view.slot !== 'evening') {
+        for (const p of ponds) {
+          const f = round.rows[p.id]?.form;
+          if (!f || f.reason) continue;
+          const at = round.rows[p.id]!.occurredAt;
+          const base = { pondId: p.id, cycleId: p.cycleId, localDate: context.day };
+          const loss = f.lossKg?.trim() ? parseNumber(f.lossKg) : null;
+          const g = f.bioG?.trim() ? parseNumber(f.bioG) : null;
+          const n = f.bioN?.trim() ? Math.round(parseNumber(f.bioN)) : null;
+          if (loss != null && loss > 0) await dayReport.enqueue({ ...createOp('mortalities', { ...base, weightKg: loss }), occurredAt: at });
+          if (g != null && g > 0 && n != null && n >= 1)
+            await dayReport.enqueue({ ...createOp('biometries', { ...base, sampleCount: n, avgWeightG: g }), occurredAt: at });
+        }
+      }
       signalFeedback('roundSubmitted');
       setConfirmPartial(false);
     } catch {
@@ -1220,11 +1236,7 @@ export function MorningWorkspace({
                             if (next) oxygenInputs.current.get(next)?.focus();
                           }
                         }}
-                        onExtras={dayReport.report && !closed ? async ({ lossKg, bio, occurredAt }) => {
-                          const base = { pondId: p.id, cycleId: p.cycleId, localDate: context.day };
-                          if (lossKg != null) await dayReport.enqueue({ ...createOp('mortalities', { ...base, weightKg: lossKg }), occurredAt });
-                          if (bio) await dayReport.enqueue({ ...createOp('biometries', { ...base, sampleCount: bio.count, avgWeightG: bio.avgG }), occurredAt });
-                        } : undefined}
+                        extras={!!dayReport.report && !closed}
                         onCancel={() => {
                           setEditing(null);
                           resetForm((n) => n + 1);

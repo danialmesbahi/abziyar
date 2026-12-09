@@ -92,13 +92,18 @@ export function RoundReview({
             : form?.reason
               ? 'اندازه‌گیری نشد'
               : 'وارد شد';
+        // Morning extras (pond-entry): shown so the expert checks them before the round is sent.
+        const extra = [
+          form?.lossKg?.trim() ? 'تلفات ' + formatNumber(reading(form.lossKg), { decimals: 1 }) + ' کیلو' : '',
+          form?.bioG?.trim() ? 'بیومتری ' + formatNumber(reading(form.bioG), { decimals: 2 }) + ' گرم' : '',
+        ].filter(Boolean).join(' | ');
         const values = [
           faDigits(pond.label),
           form?.oxygen ? formatNumber(reading(form.oxygen), { decimals: 1 }) : '—',
           form?.temp ? formatNumber(reading(form.temp), { decimals: 1 }) : '—',
           // Board ک۲-۹ writes «۶:۱۰», without the leading zero.
           form?.time ? faDigits(form.time.replace(/^0(?=\d:)/, '')) : '—',
-          status,
+          extra ? status + ' | ' + extra : status,
         ];
         return (
           <Pressable
