@@ -63,7 +63,7 @@ import { CycleReport, CycleReports, PondCycles } from './cycle-reports';
 import { FeedSheetPanel } from './feed-sheet';
 import { HistoryImport } from './history-import';
 import { PageSkeleton } from '@/components/page-skeleton';
-import { useRead } from '@/consultant/data';
+import { useRead, useWarmRead } from '@/consultant/data';
 import { DeskTable } from '@/components/desk-table';
 import type { WorkspaceNavigation } from './use-workspace-navigation';
 
@@ -373,6 +373,8 @@ export function OwnerHome({
   // م۲-۳: once the day is closed, each pond's unfinished tasks; a pond with gaps comes first.
   const gaps = (p: DirectoryPond) => (closedDay ? closedDay.rows.filter((r) => r.missing.includes(p.id)).map((r) => r.task) : undefined);
   useWarmPonds(farm.id, (directory ?? []).map((p) => p.id));
+  useWarmRead('/me/farms/' + farm.id + '/consultants');
+  useWarmRead('/me/farms/' + farm.id + '/history-imports');
   const ranked = [...(directory ?? [])].sort((a, b) => {
     const priority = (p: DirectoryPond) =>
       closedDay && p.cycleId && gaps(p)!.length ? -1 : critical(p, context!) ? 0 : hasRecords(p) ? 1 : p.cycleId ? 2 : 3;

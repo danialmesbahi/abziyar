@@ -28,3 +28,5 @@
 - 2026-12-09: pond page on a phone stacks each field under its title (FieldRow column when not desk); «اندازه‌گیری نشد» moved from the header into the readings group as its last row (PondEntry openSkip). Kept round no longer reports a storage fault for a keystroke queued across a slot switch. PondList shows «استخری با دوره فعال وجود ندارد.» when empty. e2e: morning-round and workspace-navigation rewritten for the per-pond flow; motion check drops the old round table/review cases and asserts the pond page opens without an entrance. AST update.
 
 - 2026-12-09: «درست است؟» on oxygen/temperature stays inside the pond page's row (FieldRow `after`, shared InlineWarning + Button) instead of falling back to the full field; inventory-meal e2e check follows the per-pond meals. AST update.
+
+- 2026-12-09: owner's «پیدا کردن مشاور» and «سابقه از اکسل» open drawn: owner home warms both lists (useWarmRead) and HistoryImport starts from peek. Crawler (owner + expert desktop, 300 ms latency, back buttons included) finds no page drawn twice. AST update.

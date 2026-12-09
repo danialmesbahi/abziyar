@@ -83,14 +83,15 @@ function errorMessage(e: unknown) {
 export function HistoryImport({ farmId, farmName, ponds, wide, back }: {
   farmId: string; farmName: string; ponds: { id: string; label: string }[]; wide: boolean; back: () => void;
 }) {
-  const { authed } = useSession();
+  const { authed, peek } = useSession();
   const [stack, setStack] = useState<Page[]>([wide ? { v: 'wizard' } : { v: 'home' }]);
   const page = stack.at(-1)!;
   const push = (p: Page) => setStack((s) => [...s, p]);
   const pop = () => (stack.length > 1 ? setStack((s) => s.slice(0, -1)) : back());
-  const [items, setItems] = useState<Summary[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const base = `/me/farms/${farmId}/history-imports`;
+  // Warmed by the owner's home, so the page opens drawn; the load below refreshes it in place.
+  const [items, setItems] = useState<Summary[] | null>(() => peek<{ items: Summary[] }>(base)?.items ?? null);
+  const [error, setError] = useState<string | null>(null);
   const load = useCallback(
     () => authed<{ items: Summary[] }>(base).then((r) => setItems(r.items), (e) => setError(errorMessage(e))),
     [authed, base],
