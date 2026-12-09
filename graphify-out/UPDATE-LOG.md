@@ -153,3 +153,7 @@
 
 - Added the farm workbook's formulas (feed-sheet.ts and its replay test against the Excel values, the feed-sheet API and the 0036 migration for the Abziyar team's inputs) and the extraction note product/calculations/excel-feed-sheet-formulas.fa.md. The advisor's feeding table now comes from the workbook.
 - Ran the AST update (`graphify update .`); it also caught the code changes on the branch since 2026-12-05. The saved graph contains 8,112 nodes, 21,135 edges, 359 communities, 879 represented source files and 76 hyperedges. The new note entered structurally; its semantic extraction waits for the next `/graphify . --update` run, as the graphify skill was not installed in this session.
+
+### 2026-12-09 — farm workbook panels
+
+- Added the owner's «جدول غذادهی (اکسل)» panel on the pond page (feed-sheet.tsx), the farm harvest totals in the cycle reports and the who-enters-what map in the extraction note. AST update: 8,158 nodes, 21,118 edges, 366 communities, 880 represented source files and 76 hyperedges. The note's semantic extraction still waits for `/graphify . --update`.

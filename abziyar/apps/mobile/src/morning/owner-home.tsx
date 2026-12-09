@@ -61,6 +61,7 @@ import { Subscription, SubscriptionReminder } from './subscription';
 import { Advisor } from '@/advisor/owner';
 import { AdvisorEntry, AdvisorRow } from '@/advisor/entry';
 import { CycleReport, CycleReports, PondCycles } from './cycle-reports';
+import { FeedSheetPanel } from './feed-sheet';
 import { HistoryImport } from './history-import';
 import { PageSkeleton } from '@/components/page-skeleton';
 import { useRead } from '@/consultant/data';
@@ -679,6 +680,10 @@ export function OwnerHome({
                           }
                     }
                   />
+                  {(() => {
+                    const open = context?.ponds.find((p) => p.id === directoryPond)?.cycleId;
+                    return open ? <FeedSheetPanel key={open} farmId={farm.id} cycleId={open} canEdit wide={wide} /> : null;
+                  })()}
                   <PondCycles farmId={farm.id} pondId={directoryPond} open={(id) => { setReportFocus(id); if (wide) open('reports'); else setReport(id); }} />
                   </>
                 ) : destination === 'ponds' ? (

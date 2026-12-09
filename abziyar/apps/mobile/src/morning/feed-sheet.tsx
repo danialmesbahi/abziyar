@@ -1,0 +1,133 @@
+import { useCallback, useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { AzText, Button, InlineWarning, NumberField, SectionHeader, Sheet, StatTile, faDigits, formatNumber, parseNumber } from '@abziyar/ui';
+import { useSession } from '@/auth/session';
+import { DeskTable } from '@/components/desk-table';
+import { errorMessage } from '@/utils/api';
+
+/** One row of the farm workbook («غذادهی روزانه»), as GET …/cycles/:id/feed-sheet returns it (feed-sheet.ts). */
+type Day = {
+  date: string; day: number; feedKg: number; feedToDateKg: number; fcr: number | null; feedingFcr: number | null;
+  biomassKg: number | null; weightG: number | null; measured: boolean; count: number | null; nextWeightG: number | null;
+  feedingPct: number | null; suggestedKg: number | null; variancePct: number | null; targetFeedKg: number | null;
+};
+type Input = { d: string; feedingFcr: number | null; fcr: number | null; feedingPct: number | null; nextWeightG: number | null;
+  targetGainG: number | null; targetDays: number | null; by: string | null };
+type Sheet = { pond: string; stockedCount: number; days: Day[]; tomorrowKg: number | null; inputs: Input[] };
+
+const n = (v: number | null, d = 0) => (v == null ? '—' : faDigits(formatNumber(v, { decimals: d })));
+const dm = (day: string) => new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(day));
+
+const FIELDS = [
+  ['feedingFcr', 'FCR غذادهی', 'از این روز تا تغییر بعدی'],
+  ['fcr', 'FCR (دستی)', 'به جای میانگین FCR غذادهی، از این روز'],
+  ['feedingPct', 'درصد غذادهی (دستی)', 'به جای جدول، از این روز'],
+  ['nextWeightG', 'پیش‌بینی بیومتری فردا (دستی)', 'گرم، فقط همین روز'],
+  ['targetGainG', 'هدف رشد', 'گرم'],
+  ['targetDays', 'در چند روز', 'روز'],
+] as const;
+type Key = (typeof FIELDS)[number][0];
+
+/**
+ * The farm workbook of one open cycle, worked out from what each person records: the expert's feed, biometry,
+ * harvest and losses, and the team's numbers. The owner (and Abziyar staff) set the team's numbers by tapping a day.
+ */
+export function FeedSheetPanel({ farmId, cycleId, canEdit, wide }: { farmId: string; cycleId: string; canEdit: boolean; wide: boolean }) {
+  const session = useSession();
+  const authed = session.status === 'signedIn' ? session.authed : null;
+  const path = '/me/farms/' + farmId + '/cycles/' + cycleId + '/feed-sheet';
+  const [sheet, setSheet] = useState<Sheet | null>(() => session.peek<Sheet>(path));
+  const [error, setError] = useState<string | null>(null);
+  const [edit, setEdit] = useState<string | null>(null);
+  const [values, setValues] = useState<Record<Key, string>>({} as Record<Key, string>);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    if (!authed) return;
+    try {
+      setSheet(await authed<Sheet>(path));
+      setError(null);
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }, [authed, path]);
+  useEffect(() => void load(), [load]);
+
+  const open = (date: string) => {
+    const i = sheet?.inputs.find((x) => String(x.d).slice(0, 10) === date);
+    setValues(Object.fromEntries(FIELDS.map(([k]) => [k, i?.[k] != null ? faDigits(String(i[k])) : ''])) as Record<Key, string>);
+    setEdit(date);
+  };
+  const save = async () => {
+    if (!authed || !edit) return;
+    setBusy(true);
+    try {
+      const body = Object.fromEntries(FIELDS.map(([k]) => [k, values[k]?.trim() ? parseNumber(values[k]) : null]));
+      await authed(path, { method: 'PUT', body: { day: edit, ...body } });
+      setEdit(null);
+      await load();
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!sheet) return error ? <InlineWarning>{error}</InlineWarning> : null;
+  const today = sheet.days.at(-1);
+  const rows = [...sheet.days].reverse();
+  return (
+    <View style={{ gap: 12 }}>
+      <SectionHeader title="جدول غذادهی (اکسل)" />
+      {!!error && <InlineWarning>{error}</InlineWarning>}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <StatTile label="غذای پیشنهادی فردا" value={n(sheet.tomorrowKg, 1)} unit="کیلو" />
+        <StatTile label="بیومس" value={n(today?.biomassKg ?? null)} unit="کیلو" />
+        <StatTile label="تعداد" value={n(today?.count ?? null)} />
+        <StatTile label="بیومتری" value={n(today?.weightG ?? null, 2)} unit="گرم" />
+        <StatTile label="FCR" value={n(today?.fcr ?? null, 2)} />
+        <StatTile label="مجموع غذا" value={n(today?.feedToDateKg ?? null)} unit="کیلو" />
+      </View>
+      {wide ? (
+        <DeskTable
+          columns={[1, 0.5, 0.8, 0.9, 0.8, 0.7, 0.7, 0.7, 0.9, 0.9, 1, 1, 0.9]}
+          head={['تاریخ', 'روز', 'غذا', 'پیشنهادی', 'مغایرت', 'درصد', 'FCR', 'FCR غذادهی', 'بیومتری', 'پیش‌بینی', 'بیومس', 'تعداد', 'هدف رشد']}
+          rows={rows.map((r) => ({
+            key: r.date,
+            label: dm(r.date),
+            onPress: canEdit ? () => open(r.date) : undefined,
+            cells: [
+              dm(r.date), faDigits(r.day), n(r.feedKg, 1), n(r.suggestedKg, 1), r.variancePct == null ? '—' : n(r.variancePct) + '٪',
+              n(r.feedingPct, 2), n(r.fcr, 2), n(r.feedingFcr, 2), n(r.weightG, 2) + (r.measured ? ' ●' : ''), n(r.nextWeightG, 2),
+              n(r.biomassKg), n(r.count), r.targetFeedKg == null ? '—' : n(r.targetFeedKg, 1) + ' کیلو',
+            ],
+          }))}
+        />
+      ) : (
+        <DeskTable
+          columns={[1, 0.8, 0.9, 0.8, 0.9]}
+          head={['تاریخ', 'غذا', 'پیشنهادی', 'مغایرت', 'بیومتری']}
+          rows={rows.slice(0, 14).map((r) => ({
+            key: r.date,
+            label: dm(r.date),
+            onPress: canEdit ? () => open(r.date) : undefined,
+            cells: [dm(r.date), n(r.feedKg, 1), n(r.suggestedKg, 1), r.variancePct == null ? '—' : n(r.variancePct) + '٪',
+              n(r.weightG, 2) + (r.measured ? ' ●' : '')],
+          }))}
+        />
+      )}
+      <AzText variant="footnote" color="text2">
+        ● بیومتری اندازه‌گیری‌شده. غذا، بیومتری، برداشت و تلفات از ثبت کارشناس می‌آیند؛ FCR غذادهی، درصد و هدف رشد را تیم ابزیار یا مالک تعیین می‌کند{canEdit ? ' (روی روز بزنید)' : ''}.
+      </AzText>
+      <Sheet visible={!!edit} onClose={() => !busy && setEdit(null)} cancelLabel="انصراف" keepOpen={busy}
+        title="عددهای تیم" subtitle={edit ? dm(edit) : undefined}>
+        <View style={{ gap: 12 }}>
+          {FIELDS.map(([k, label, note]) => (
+            <NumberField key={k} label={label} labelNote={note} value={values[k] ?? ''} decimals={k === 'targetDays' ? 0 : 2} big={false}
+              onChangeValue={(t) => setValues((v) => ({ ...v, [k]: t }))} />
+          ))}
+          <Button full size="lg" label="ذخیره" disabled={busy} loading={busy} onPress={() => void save()} />
+        </View>
+      </Sheet>
+    </View>
+  );
+}
