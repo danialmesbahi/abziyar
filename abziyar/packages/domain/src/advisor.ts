@@ -1,3 +1,4 @@
+import { feedingPercent } from './feed-sheet';
 import type { IsoDate } from './population';
 
 /**
@@ -64,9 +65,12 @@ export interface AdvisorPond {
 
 export const cycleDay = (p: Pick<AdvisorPond, 'stockedOn'>, d: IsoDate) => daysBetween(p.stockedOn, d) + 1;
 
-/** Feed as a share of the standing biomass per day, by average weight (a common shrimp feeding table). */
+/**
+ * Feed as a share of the standing biomass per day, by average weight: the farm workbook's feeding table (QT:QU of
+ * «غذادهی روزانه», see feed-sheet.ts), which replaced the provisional common table on 2026-12-09.
+ */
 export function feedRate(g: number) {
-  return g < 1 ? 0.1 : g < 3 ? 0.07 : g < 5 ? 0.05 : g < 10 ? 0.04 : g < 15 ? 0.03 : g < 20 ? 0.025 : 0.02;
+  return feedingPercent(g) / 100;
 }
 
 /** د۴-۱: what is still missing before the advisor speaks for this pond. */

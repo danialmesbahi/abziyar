@@ -36,6 +36,7 @@ import { Auth, AuthGuard } from '../auth/auth.guard';
 import type { AccessClaims } from '../auth/tokens';
 import { DB } from '../db/db.module';
 import { PLAN_READY, planTargets } from './advisor.data';
+import { sheetTargets } from './feed-sheet.data';
 
 /** Who am I, and on which farms with which role. Read through RLS as the user. */
 type Model = {
@@ -360,8 +361,12 @@ export class MeController {
       const cycles = new Set(active.map((p) => p.cycleId));
       const published = dailySchedule?.day === farm.day && Array.isArray(dailySchedule.publishedFeedTargets)
         ? dailySchedule.publishedFeedTargets
-        // ک۳-۱: otherwise the smart advisor's plan for today (د۱), split evenly over its meals.
-        : await planTargets(tx, farmId, farm.day);
+        // ک۳-۱: otherwise the smart advisor's plan for today (د۱), split evenly over its meals, and for the ponds it has
+        // no plan for, the farm workbook's suggested feed (غذای پیشنهادی, feed-sheet.ts).
+        : await (async () => {
+            const plan = await planTargets(tx, farmId, farm.day);
+            return [...plan, ...(await sheetTargets(tx, farmId, farm.day, new Set(plan.map((t) => t.cycleId))))];
+          })();
       const feedTargets = published.filter((target) =>
             target && cycles.has(target.cycleId) && Number.isInteger(target.meal) && target.meal >= 1 &&
             target.meal <= 12 && Number.isFinite(target.kg) && target.kg > 0 && target.kg <= 5000);
