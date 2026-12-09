@@ -302,13 +302,13 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, 
   const revokeDialog = (
     <AlertDialog
       visible={!!target}
-      title={target === 'others' ? 'خروج همه دستگاه‌های دیگر؟' : 'خروج این دستگاه از حساب؟'}
-      message={target === 'others' ? 'همه دستگاه‌ها جز همین یکی دوباره باید وارد شوند.' : undefined}
+      title={target === 'others' ? 'همهٔ دستگاه‌های دیگر بیرون شوند؟' : 'این دستگاه از حساب شما بیرون شود؟'}
+      message={target === 'others' ? 'روی همهٔ آن‌ها باید دوباره با کد پیامکی وارد شد. همین دستگاه وارد می‌ماند.' : 'برای استفادهٔ دوباره روی آن دستگاه، باید دوباره با کد پیامکی وارد شد.'}
       onDismiss={() => setTarget(null)}
       actions={[
         { label: 'انصراف', style: 'default', onPress: () => setTarget(null) },
         {
-          label: target === 'others' ? 'خروج همه دستگاه‌های دیگر' : 'خروج این دستگاه',
+          label: target === 'others' ? 'بله، همه بیرون شوند' : 'بله، بیرون شود',
           style: 'destructive',
           onPress: () => {
             const t = target;
@@ -325,88 +325,48 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, 
   const changed = () => { setMobileOpen(false); reload((n) => n + 1); };
   if (mobileOpen && !wide) return <MobileChange wide={false} current={currentMobile} onClose={() => setMobileOpen(false)} onDone={changed} />;
 
-  if (wide) {
-    const others = (devices ?? []).filter((d) => !d.current);
-    return (
-      <View style={{ gap: 16 }}>
-        <PageHeader title="حساب من" sub={'از نام بالای ستون کناری باز می‌شود'} actions={<Button size="desk" kind="secondary" label="خروج از حساب" onPress={onSignOut} />} />
-        <View style={{ flexDirection: 'row', gap: 16, alignItems: 'stretch', flexWrap: 'wrap' }}>
-          <Card gap={12} style={{ flex: 1, minWidth: 340 }}>
-            <AzText variant="footnote" color="text2">مشخصات</AzText>
-            <TextField label="نام" desk value={nameEdit ?? currentName} onChangeText={setNameEdit}
-              onBlur={() => { if (nameEdit != null) void commitName(nameEdit).then((ok) => { if (ok) setNameEdit(null); }); }}
-              error={nameError || undefined}
-              helper={'با بیرون آمدن از خانه ذخیره می‌شود' + (savedAt ? ' | ذخیره شد ' + clock(savedAt) : '')} />
-            <TextField label="شماره موبایل" desk readOnly confirmedNumber ltr value={formatIranMobile(currentMobile)} />
-            <Button size="desk" kind="secondary" full label="عوض کردن شماره" onPress={() => setMobileOpen(true)} />
-          </Card>
-          <Card gap={12} style={{ flex: 1, minWidth: 340 }}>
-            <AzText variant="footnote" color="text2">نقش‌ها</AzText>
-            {otherRoles.map((r) => (
-              <View key={r.name} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-                <AzText variant="dBody" color="text2">{r.name}</AzText>
-                <AzText variant="dBody">{r.sub}</AzText>
-              </View>
-            ))}
-            {roles.map((f) => (
-              <View key={f.id} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-                <AzText variant="dBody" color="text2">{farmRoleNames(f).join('، ')}</AzText>
-                <AzText variant="dBody">{roleSub(f)}</AzText>
-              </View>
-            ))}
-            {roles.some((f) => f.role === 'owner') && (
-              <AzText variant="footnote" color="text2">مالکیت مزرعه را فقط تیم آبزیار جابه‌جا می‌کند.</AzText>
-            )}
-          </Card>
-        </View>
-        <Card gap={12}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <AzText variant="dTitle2">دستگاه‌ها</AzText>
-            {others.length > 0 && <Button size="deskSm" kind="secondary" label="خروج از همه دستگاه‌های دیگر" onPress={() => setTarget('others')} />}
-          </View>
-          {!!error && <InlineWarning>{error}</InlineWarning>}
-          {devices && (
-            <DeskTable columns={[3, 3, 2, 1]} head={['دستگاه', 'نوع', 'آخرین فعالیت', '']}
-              rows={devices.map((d) => {
-                const { kind, name: dn } = device(d.label);
-                return {
-                  key: d.id,
-                  cells: [dn, kind + (d.current ? ' | ' + (Platform.OS === 'web' ? 'همین مرورگر' : 'همین گوشی') : ''),
-                    d.current ? 'الان' : seen(d.lastSeenAt ?? d.createdAt),
-                    d.current ? '' : <Button size="deskSm" kind="plain" label="خروج" onPress={() => setTarget(d)} />],
-                };
-              })} />
-          )}
-        </Card>
-        {mobileOpen && <MobileChange wide current={currentMobile} onClose={() => setMobileOpen(false)} onDone={changed} />}
-        {revokeDialog}
-        {leaveDialog}
-      </View>
-    );
-  }
-
+  // Mahdi, 2026-12-09: the people using this are 40 and older, some much older. One plain column on the phone and the
+  // laptop alike: who you are, what you can change (each with its own button), your farms, the devices signed in with
+  // your account, and leaving the account at the end. No hints that need explaining.
+  const others = (devices ?? []).filter((d) => !d.current);
+  const here = Platform.OS === 'web' ? 'همین مرورگر' : 'همین گوشی';
+  const small = wide ? 'deskSm' : 'sm';
   return (
-    <View style={{ gap: 12 }}>
-      <View style={{ marginHorizontal: -16, marginTop: -2, marginBottom: -4 }}>
-        <TopBar title="حساب من" start={<BackButton label={backLabel} onPress={back} />} />
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+    <View style={{ gap: 12, flexGrow: 1, maxWidth: wide ? 720 : undefined }}>
+      {wide ? (
+        <PageHeader title="حساب من" sub="نام و شماره شما، مزرعه‌هایتان و دستگاه‌هایی که با حساب شما وارد شده‌اند" />
+      ) : (
+        <View style={{ marginHorizontal: -16, marginTop: -2, marginBottom: -4 }}>
+          <TopBar title="حساب من" start={<BackButton label={backLabel} onPress={back} />} />
+        </View>
+      )}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 4 }}>
         <Avatar large />
-        <View>
+        <View style={{ flex: 1, gap: 2 }}>
           <AzText variant="title2">{shownName}</AzText>
-          <AzText variant="footnote" color="text2">{roleNames}</AzText>
+          <AzText variant={wide ? 'dBody' : 'subhead'} color="text2">{roleNames}</AzText>
         </View>
       </View>
+      <SectionHeader title="اطلاعات شما" />
       <ListGroup>
-        <ListRow title="نام" value={shownName} onPress={() => setNameEdit(currentName)} />
-        <ListRow title="شماره موبایل" value={'⁦' + formatIranMobile(currentMobile) + '⁩'} onPress={() => setMobileOpen(true)} />
+        <ListRow title="نام" subtitle={shownName} end={<Button kind="secondary" size={small} label="تغییر نام" onPress={() => setNameEdit(currentName)} />} />
+        <ListRow title="شماره موبایل" subtitle={'\u200f⁦' + formatIranMobile(currentMobile) + '⁩'}
+          end={<Button kind="secondary" size={small} label="تغییر شماره" onPress={() => setMobileOpen(true)} />} />
       </ListGroup>
-      <SectionHeader title="نقش‌ها" />
+      {savedAt && <AzText variant="footnote" color="text2">{'نام ذخیره شد، ساعت ' + clock(savedAt)}</AzText>}
+      <SectionHeader title="مزرعه‌ها و نقش شما" />
       <ListGroup>
         {otherRoles.map((r) => <ListRow key={r.name} title={r.name} subtitle={r.sub} />)}
-        {roles.map((f) => <ListRow key={f.id} title={farmRoleNames(f).join('، ')} subtitle={roleSub(f)} />)}
+        {roles.map((f) => (
+          <ListRow key={f.id} title={f.name}
+            subtitle={[farmRoleNames(f).join('، '), f.joinedAt ? 'از ' + longDay(f.joinedAt) : '', f.invitedBy ? 'با دعوت ' + f.invitedBy : ''].filter(Boolean).join(' | ')} />
+        ))}
       </ListGroup>
-      <SectionHeader title="دستگاه‌هایی که با این حساب وارد شده‌اند" />
+      {roles.some((f) => f.role === 'owner') && (
+        <AzText variant="footnote" color="text2">برای دادن مزرعه به شخص دیگر، با پشتیبانی آبزیار تماس بگیرید.</AzText>
+      )}
+      <SectionHeader title="دستگاه‌هایی که با حساب شما وارد شده‌اند" />
+      <AzText variant="footnote" color="text2">اگر دستگاهی را نمی‌شناسید، «بیرون کردن» را بزنید تا دیگر به حساب شما دسترسی نداشته باشد.</AzText>
       {!!error && (
         <>
           <InlineWarning>{error}</InlineWarning>
@@ -419,23 +379,22 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, 
             const { kind, name: dn } = device(d.label);
             return (
               <ListRow key={d.id}
-                title={d.current ? (Platform.OS === 'web' ? 'همین مرورگر' : 'این گوشی') : dn}
-                subtitle={d.current
-                  ? [dn, 'آخرین ارسال ' + clock(new Date(d.lastSeenAt ?? d.createdAt))].join(' | ')
-                  : [kind, seen(d.lastSeenAt ?? d.createdAt)].join(' | ')}
-                value={d.current ? undefined : 'خروج'}
-                onPress={d.current ? undefined : () => setTarget(d)} />
+                title={d.current ? here : dn}
+                subtitle={d.current ? [dn, 'همین الان در حال استفاده'].join(' | ') : [kind, 'آخرین استفاده: ' + seen(d.lastSeenAt ?? d.createdAt)].join(' | ')}
+                end={d.current ? undefined : <Button kind="secondary" size={small} label="بیرون کردن" onPress={() => setTarget(d)} />} />
             );
           })}
         </ListGroup>
       )}
+      {others.length > 1 && <Button kind="secondary" size={small} label="بیرون کردن همهٔ دستگاه‌های دیگر" onPress={() => setTarget('others')} />}
       <View style={{ flexGrow: 1, minHeight: 24 }} />
       <SignOutAction danger onPress={onSignOut} />
-      <Sheet visible={nameEdit != null} title="نام" cancelLabel="انصراف" doneLabel="ذخیره" height={300}
+      {mobileOpen && wide && <MobileChange wide current={currentMobile} onClose={() => setMobileOpen(false)} onDone={changed} />}
+      <Sheet visible={nameEdit != null} title="تغییر نام" cancelLabel="انصراف" doneLabel="ذخیره" height={300}
         doneDisabled={!nameEdit || nameEdit.trim().length < 2}
         onClose={() => { setNameEdit(null); setNameError(''); }}
         onDone={() => void commitName(nameEdit ?? '').then((ok) => { if (ok) setNameEdit(null); })}>
-        <TextField label="نام" value={nameEdit ?? ''} onChangeText={(v) => { setNameEdit(v); setNameError(''); }} autoFocus
+        <TextField label="نام و نام خانوادگی" desk={wide} value={nameEdit ?? ''} onChangeText={(v) => { setNameEdit(v); setNameError(''); }} autoFocus
           error={nameError || undefined} helper="همکاران و صاحب مزرعه شما را با این نام می‌بینند." />
         <View style={{ flexGrow: 1 }} />
         <View />

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -39,7 +39,16 @@ export function statusBand(insetTop: number, width: number, height: number) {
   return Platform.OS === 'web' && width < 840 && height >= 640 ? Math.max(insetTop, 16) : insetTop;
 }
 
-function useFooterBottom(insetBottom: number, width: number, height: number) {
+/**
+ * True inside a shell whose phone tab bar floats over the page (AppShell, ShellPage). Mahdi, 2026-12-09: the tab bar
+ * never disappears on the phone, so every Screen keeps its content and its bottom action above it by itself.
+ */
+export const PhoneBarShown = createContext(false);
+
+/** Bottom of a footer that sits above the floating tab bar: the bar's own bottom, its 62 height and a 12 gap. */
+const ABOVE_BAR = 62 + 12;
+
+function useFooterBottom(insetBottom: number, width: number, height: number, bar = false) {
   const [keyboard, setKeyboard] = useState(false);
   useEffect(() => {
     if (Platform.OS === 'web') return;
@@ -50,6 +59,7 @@ function useFooterBottom(insetBottom: number, width: number, height: number) {
       hide.remove();
     };
   }, []);
+  if (bar && !keyboard) return Math.max(21, insetBottom - 13) + ABOVE_BAR;
   if (Platform.OS === 'web') return 16 + homeIndicatorBand(insetBottom, width, height);
   return 16 + (keyboard ? 0 : insetBottom);
 }
@@ -112,7 +122,10 @@ export function Screen({
   const { c } = useAz();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const footerBottom = useFooterBottom(insets.bottom, width, height);
+  const bar = useContext(PhoneBarShown);
+  // The content always clears the floating tab bar (84 band + 16), whatever the page asked for.
+  if (bar && !footer) bottomSpace = Math.max(bottomSpace, 84 + 16);
+  const footerBottom = useFooterBottom(insets.bottom, width, height, bar);
   const bg = grey ? undefined : `linear-gradient(180deg, ${c.bgTint} 0px, ${c.bg} ${gradientHeight}px)`;
   // The scroll area's top on the page (under the status band and `top`), and whether content runs under either edge.
   const [scrollTop, setScrollTop] = useState(0);

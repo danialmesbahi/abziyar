@@ -111,12 +111,12 @@ export function FarmToday({ r, back, pondsOnly, openPond }: { r: Request; back?:
     );
   if (advisor)
     return (
-      <Page tabs={false}>
+      <Page>
         <Advisor consult={r.id} farmId={r.farmId} farmName={r.farm} wide={false} home={() => setAdvisor(false)} />
       </Page>
     );
   return (
-    <Page tabs={false}>
+    <Page>
       <TopBar title={r.farm} start={back && <BackButton label="مزرعه‌ها" onPress={back} />} />
       {body}
     </Page>
@@ -246,7 +246,7 @@ export function NotesPage({ person, back }: { person: string; back?: () => void 
       </Page>
     );
   return (
-    <Page tabs={!back}>
+    <Page>
       {back ? <TopBar title="یادداشت‌های من" start={<BackButton label="مزرعه‌ها" onPress={back} />} /> : <AzText variant="largeTitle">یادداشت‌های من</AzText>}
       {chips}
       <ListGroup>
