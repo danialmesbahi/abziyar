@@ -7,6 +7,8 @@ import { useAz } from '../theme/ThemeProvider';
 import { AzText } from '../primitives/AzText';
 import { faDigits } from '../format/digits';
 import { hasNativeSegmented, NativeSegmented } from './NativeSegmented';
+import { useShell } from '../navigation/AppShell';
+import { ring } from '../primitives/shadow';
 
 export interface Segment<K extends string> {
   key: K;
@@ -37,8 +39,11 @@ export function SegmentedControl<K extends string>(props: { segments: Segment<K>
   return <DrawnSegmented {...props} />;
 }
 
-function DrawnSegmented<K extends string>({ segments, value, onChange, desk }: { segments: Segment<K>[]; value: K; onChange: (k: K) => void; desk?: boolean }) {
+function DrawnSegmented<K extends string>({ segments, value, onChange, desk: asked }: { segments: Segment<K>[]; value: K; onChange: (k: K) => void; desk?: boolean }) {
   const { c, shadow } = useAz();
+  // Mahdi, 2026-12-09: on the laptop the control is as wide as its choices, not a bar across the whole page,
+  // and the chosen one stands out with a hairline, so every filter on desktop looks the same without a page deciding it.
+  const desk = useShell().wide || !!asked;
   const h = desk ? size.dSegmented : size.segmented;
   const reduced = useReducedMotion();
   // One white thumb slides under the chosen segment (physical x from layout, so it is right in RTL too).
@@ -70,11 +75,11 @@ function DrawnSegmented<K extends string>({ segments, value, onChange, desk }: {
     return () => anim.stop();
   }, [target?.x, target?.width, reduced, x, width]);
   return (
-    <View accessibilityRole="tablist" onLayout={(e) => setTrack(e.nativeEvent.layout.width)} style={{ height: h, flexDirection: 'row', backgroundColor: c.segTrack, borderRadius: radius.pill, padding: 3, gap: 2 }}>
+    <View accessibilityRole="tablist" onLayout={(e) => setTrack(e.nativeEvent.layout.width)} style={{ height: h, flexDirection: 'row', backgroundColor: c.segTrack, borderRadius: radius.pill, padding: 3, gap: 2, alignSelf: desk ? 'flex-start' : 'stretch' }}>
       {target ? (
         <Animated.View
           pointerEvents="none"
-          style={{ position: 'absolute', top: 3, bottom: 3, left: x, width, borderRadius: radius.pill, backgroundColor: c.segThumb, boxShadow: shadow.seg }}
+          style={{ position: 'absolute', top: 3, bottom: 3, left: x, width, borderRadius: radius.pill, backgroundColor: c.segThumb, boxShadow: ring(1, c.controlLine) + ', ' + shadow.seg }}
         />
       ) : null}
       {segments.map((s) => {
@@ -93,7 +98,8 @@ function DrawnSegmented<K extends string>({ segments, value, onChange, desk }: {
               setFrames((f) => (f[key]?.x === layout.x && f[key]?.width === layout.width ? f : { ...f, [key]: { x: layout.x, width: layout.width } }));
             }}
             style={{
-              flex: 1,
+              flex: desk ? undefined : 1,
+              minWidth: desk ? 88 : undefined,
               borderRadius: radius.pill,
               // Until the layout is known the chosen segment paints its own thumb, so the first frame is never empty.
               backgroundColor: on && !target ? c.segThumb : 'transparent',
@@ -102,10 +108,10 @@ function DrawnSegmented<K extends string>({ segments, value, onChange, desk }: {
               alignItems: 'center',
               justifyContent: 'center',
               gap: 5,
-              paddingHorizontal: 8,
+              paddingHorizontal: desk ? 18 : 8,
             }}
           >
-            <AzText variant={desk ? 'dTable' : 'subhead'} weight={on ? 700 : 500} color={s.disabled ? 'textDisabled' : 'text'} numberOfLines={1}>
+            <AzText variant={desk ? 'dTable' : 'subhead'} weight={on ? 700 : 500} color={s.disabled ? 'textDisabled' : on ? 'text' : 'text2'} numberOfLines={1}>
               {s.label}
             </AzText>
             {s.count !== undefined ? (

@@ -20,6 +20,7 @@ import {
   faDigits,
   formatNumber,
   useAz,
+  PageHeader,
 } from '@abziyar/ui';
 import { CaretDownIcon, InfoIcon } from 'phosphor-react-native';
 import { useSession } from '@/auth/session';
@@ -169,16 +170,10 @@ export function CycleReports({ farmId, farmName, focus }: { farmId: string; farm
   const closedCount = (state?.cycles ?? []).filter((c) => c.year === y && c.closedOn).length;
   return (
     <View style={{ gap: 20 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
-        <View style={{ gap: 4 }}>
-          <AzText variant="dTitle1" accessibilityRole="header">گزارش دوره‌ها</AzText>
-          <AzText variant="subhead" color="text2">{farmName + (y ? ' | ' + faDigits(closedCount) + ' دوره بسته‌شده در ' + faDigits(y) : '')}</AzText>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
+      <PageHeader title="گزارش دوره‌ها" sub={farmName + (y ? ' | ' + faDigits(closedCount) + ' دوره بسته‌شده در ' + faDigits(y) : '')} actions={<>
           <Button kind="secondary" size="desk" label="خروجی Excel" disabled={!rows.length} onPress={() => setExporting('excel')} />
           <Button size="desk" label="خروجی PDF" disabled={!rows.length} onPress={() => setExporting('pdf')} />
-        </View>
-      </View>
+      </>} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Chip label={y ? faDigits(y) : 'سال'} icon={CaretDownIcon} onPress={() => setPicking('year')} />
         <Chip label="دوره‌های بسته‌شده" selected={closed} onPress={() => setClosed((x) => !x)} />

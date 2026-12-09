@@ -4,6 +4,7 @@ import { clear, PressFeedback } from '../actions/PressFeedback';
 import { CaretLeftIcon, CheckIcon } from 'phosphor-react-native';
 import { radius } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
+import { CheckMark } from '../inputs/Checkbox';
 import { AzText } from '../primitives/AzText';
 import type { AzIcon } from '../primitives/icon';
 import { useInsideSurface } from './nesting';
@@ -73,7 +74,7 @@ export interface ListRowProps {
   chevron?: boolean;
   /** Single choice: iOS trailing checkmark instead of radio circles. */
   checked?: boolean;
-  /** Done task: accent tick at the start of the row (final UI «امروز» lists). */
+  /** Task row (final UI «امروز» lists): the app's round mark at the start, empty while open and filled when done. */
   done?: boolean;
   /** Pale selected background (only for selected rows and table cells; never pastel elsewhere). */
   selected?: boolean;
@@ -88,7 +89,8 @@ export function ListRow({ title, subtitle, value, icon: Icon, lead, titleEnd, en
   const showChevron = chevron ?? (!!onPress && checked === undefined && !end);
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46, paddingVertical: 10, paddingHorizontal: 16, backgroundColor: !onPress && selected ? c.accentSoft : undefined }}>
-      {done ? <View style={{ minWidth: 30, alignItems: 'center' }}><CheckIcon size={22} color={c.accentText} weight="bold" /></View> : null}
+      {/* Rows of a task list always keep the mark's place, so ticking one never moves its text (Mahdi, 2026-12-09). */}
+      {done !== undefined ? <View style={{ minWidth: 30, alignItems: 'center' }}><CheckMark on={done} /></View> : null}
       {lead ?? (Icon ? <View style={{ minWidth: 30, alignItems: 'center' }}><Icon size={22} color={disabled ? c.textDisabled : c.accentText} /></View> : null)}
       <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>

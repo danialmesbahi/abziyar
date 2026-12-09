@@ -24,7 +24,7 @@ export { TextField, type TextFieldProps } from './inputs/TextField';
 export { NumberField, type NumberFieldProps } from './inputs/NumberField';
 export { SegmentedControl, type Segment } from './inputs/SegmentedControl';
 export { Switch } from './inputs/Switch';
-export { Checkbox } from './inputs/Checkbox';
+export { Checkbox, CheckMark } from './inputs/Checkbox';
 export { SelectBox, lift } from './inputs/SelectBox';
 export { Chip } from './inputs/Chip';
 export { SearchField } from './inputs/SearchField';
@@ -32,7 +32,7 @@ export { Stepper } from './inputs/Stepper';
 
 export { Card, type CardProps } from './surfaces/Card';
 export { ListGroup, ListRow, SectionHeader, GroupFooter, SelectCircle, ChoiceList, MultiChoiceList, type ListRowProps } from './surfaces/List';
-export { StatTile, Facts, type Fact, type Tone } from './surfaces/Stats';
+export { StatTile, Facts, LabelValue, type Fact, type Tone } from './surfaces/Stats';
 export { InsideSurface, useInsideSurface } from './surfaces/nesting';
 
 export { StatusPill, type PillTone } from './status/StatusPill';
@@ -55,3 +55,4 @@ export { TabBar, tabBarBottom, TAB_BAR_SPACE, type TabItem } from './navigation/
 export { Screen } from './navigation/Screen';
 export { DESKTOP_MIN, RAIL_MIN } from './navigation/breakpoints';
 export { AppShell, ShellPage, useShell } from './navigation/AppShell';
+export { PageHeader } from './navigation/PageHeader';

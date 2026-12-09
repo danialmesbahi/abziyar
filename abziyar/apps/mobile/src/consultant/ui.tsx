@@ -1,4 +1,4 @@
-import { AzText, ShellPage, useAz } from '@abziyar/ui';
+import { AzText, PageHeader, ShellPage, useAz } from '@abziyar/ui';
 import { InfoIcon } from 'phosphor-react-native';
 import { createContext, useContext, type ReactNode } from 'react';
 import { View } from 'react-native';
@@ -15,15 +15,7 @@ export function Page({ children, footer, tabs = true }: { children: ReactNode; f
 
 /** The desktop page head: title, the grey line under it, and actions at the far end. */
 export function DeskHead({ title, sub, end }: { title: string; sub?: string; end?: ReactNode }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 16 }}>
-      <View style={{ gap: 4, flex: 1 }}>
-        <AzText variant="dTitle1" accessibilityRole="header">{title}</AzText>
-        {sub ? <AzText variant="subhead" color="text2">{sub}</AzText> : null}
-      </View>
-      {end}
-    </View>
-  );
+  return <PageHeader title={title} sub={sub} actions={end} />;
 }
 
 /** A grey line with the blue info mark (ش۱-۲ notes 2 and 3, ش۱-۴ «آخرین داده»). */

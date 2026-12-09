@@ -13,6 +13,7 @@ import {
   StatusPill,
   faDigits,
   formatNumber,
+  PageHeader,
 } from '@abziyar/ui';
 import { CaretDownIcon, CloudArrowUpIcon, WarningIcon } from 'phosphor-react-native';
 import { useSession } from '@/auth/session';
@@ -148,13 +149,7 @@ export function AlertHistory({ farmId, wide, zone, openPond }: {
     }
     return (
       <View style={{ gap: 20 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
-          <View style={{ gap: 4 }}>
-            <AzText variant="dTitle1" accessibilityRole="header">هشدارها</AzText>
-            <AzText variant="subhead" color="text2">{faDigits(openCount) + ' هشدار باز | ۳۰ روز گذشته'}</AzText>
-          </View>
-          <Button kind="secondary" size="desk" label="خروجی جدول" onPress={exportRows} disabled={!shown.length} />
-        </View>
+        <PageHeader title="هشدارها" sub={faDigits(openCount) + ' هشدار باز | ۳۰ روز گذشته'} actions={<Button kind="secondary" size="desk" label="خروجی جدول" onPress={exportRows} disabled={!shown.length} />} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {segments.map((s) => (
             <Chip key={s.key} label={s.label} selected={filter === s.key} onPress={() => setFilter(s.key)} />
