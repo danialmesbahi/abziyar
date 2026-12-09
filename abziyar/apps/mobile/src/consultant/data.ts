@@ -94,11 +94,23 @@ export function useConsultant() {
   return { data, error, load, send };
 }
 
-/** One GET, kept while the page is open. */
+/** Asks for a GET in the background once, so the page that needs it later opens drawn instead of loading. */
+export function useWarmRead(path: string | null) {
+  const { authed, peek } = useSession();
+  useEffect(() => {
+    if (!path || peek(path)) return;
+    const timer = setTimeout(() => void authed(path).catch(() => {}), 1500);
+    return () => clearTimeout(timer);
+  }, [authed, peek, path]);
+}
+
+/** One GET, kept while the page is open. A page seen before shows its last data first, then refreshes it. */
 export function useRead<T>(path: string | null) {
-  const { authed } = useSession();
-  const [data, setData] = useState<T | null>(null);
+  const { authed, peek } = useSession();
+  const [data, setData] = useState<T | null>(() => (path ? peek<T>(path) : null));
   const [error, setError] = useState('');
+  const [shown, setShown] = useState(path);
+  if (shown !== path) { setShown(path); setData(path ? peek<T>(path) : null); }
   const load = useCallback(() => {
     if (path) authed<T>(path).then((d) => (setData(d), setError(''))).catch(() => setError('اطلاعات نیامد. دوباره امتحان کنید.'));
   }, [authed, path]);

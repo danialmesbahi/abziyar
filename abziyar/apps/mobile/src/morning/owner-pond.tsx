@@ -14,7 +14,7 @@ import {
   Stepper,
 } from '@abziyar/ui';
 import { type CycleFacts, fcr as feedConversion, standingBiomassKg, survivalFraction } from '@abziyar/domain';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { useSession } from '@/auth/session';
 import { DeskTable } from '@/components/desk-table';
@@ -92,6 +92,26 @@ export function estimates(s: PondSummary) {
 }
 
 /** Boards م۳-۱ (phone), م۳-۲ (desktop) and م۳-۳ (the basis of an estimate): one pond over a span, for the owner. */
+const summaryPath = (farmId: string, pondId: string, query: string) => '/me/farms/' + farmId + '/ponds/' + pondId + '/summary?' + query;
+
+/** Fetches each pond's 7-day page in the background once the list is on screen, so opening a pond never shows a loading page. */
+export function useWarmPonds(farmId: string, pondIds: string[]) {
+  const { authed, peek } = useSession();
+  const asked = useRef(new Set<string>());
+  const ids = pondIds.join(',');
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      for (const id of ids ? ids.split(',') : []) {
+        const path = summaryPath(farmId, id, 'range=7');
+        if (asked.current.has(path) || peek(path)) continue;
+        asked.current.add(path);
+        authed(path).catch(() => asked.current.delete(path));
+      }
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [authed, peek, farmId, ids]);
+}
+
 export function OwnerPond({
   farmId,
   pondId,
@@ -114,9 +134,10 @@ export function OwnerPond({
   onNotice?: (text: string) => void;
 }) {
   const [editing, setEditing] = useState<Target | null>(null);
-  const { authed } = useSession();
+  const { authed, peek } = useSession();
   const [span, setSpan] = useState<Span>({ preset: '7' });
-  const [data, setData] = useState<PondSummary | null>(null);
+  // A pond opened before (or warmed from the list) draws at once; the fetch below only refreshes it in place.
+  const [data, setData] = useState<PondSummary | null>(() => peek<PondSummary>(summaryPath(farmId, pondId, 'range=7')));
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
   const [basis, setBasis] = useState<'biomass' | 'fcr' | null>(null);
@@ -128,7 +149,7 @@ export function OwnerPond({
   useEffect(() => {
     let alive = true;
     setFailed(false);
-    void authed<PondSummary>('/me/farms/' + farmId + '/ponds/' + pondId + '/summary?' + query)
+    void authed<PondSummary>(summaryPath(farmId, pondId, query))
       .then((s) => alive && setData(s))
       .catch(() => alive && setFailed(true));
     return () => {

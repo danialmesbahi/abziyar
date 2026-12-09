@@ -98,16 +98,20 @@ export function DailyRecords({
   /** A record's page replaces the list page: the parent hides its own title and back button meanwhile. */
   onDetailChange?: (open: boolean) => void;
 }) {
-  const { authed } = useSession();
-  // Rows seen earlier this session show at once on return; the fetch below then refreshes them.
+  const { authed, peek } = useSession();
+  // Rows seen earlier this session (or warmed by the home page) show at once; the fetch below then refreshes them.
   const memoKey = user + ':' + farm + ':' + context.day;
-  const [rows, setRowsState] = useState<RecordData[]>(() => seenRows.get(memoKey) ?? []);
+  const warm = () => {
+    const snap = peek<Snapshot>('/me/farms/' + farm + '/records');
+    return snap?.day === context.day ? [...snap.rows].sort((a, b) => b.at.localeCompare(a.at)) : undefined;
+  };
+  const [rows, setRowsState] = useState<RecordData[]>(() => seenRows.get(memoKey) ?? warm() ?? []);
   const setRows = (next: RecordData[]) => {
     seenRows.set(memoKey, next);
     setRowsState(next);
   };
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(() => !seenRows.has(memoKey));
+  const [loading, setLoading] = useState(() => !seenRows.has(memoKey) && !warm());
   const [filter, setFilter] = useState<Filter>('all');
   const [selected, select] = useState<string | null>(null);
   const [reload, refresh] = useState(0);

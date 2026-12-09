@@ -1,5 +1,6 @@
 import { SignOutButton } from '@/components/sign-out-button';
 import { AdvisorEntry } from '@/advisor/entry';
+import { useWarmRead } from '@/consultant/data';
 import { PlanPage } from '@/advisor/plan';
 import { CheckIcon, ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from 'phosphor-react-native';
 import {
@@ -142,6 +143,7 @@ export function MorningWorkspace({
   const meals = useMealReceipts(user, farm.id, state.loaded?.context.day);
   const sendAll = () => { void state.send(); meals.refresh(); dayReport.refresh(); };
   useWarmInventory(user, farm.id);
+  useWarmRead('/me/farms/' + farm.id + '/records');
   const onboarding = useOnboarding(user, farm.id);
   const net = useNet();
   const roundState = state.loaded?.round;
