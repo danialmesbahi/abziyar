@@ -2,7 +2,7 @@ import { SignOutButton } from '@/components/sign-out-button';
 import { registerPonds } from '@/navigation/url';
 import { NotFoundPage, usePageMissing } from '@/screens/not-found';
 import { ThemeCard } from '@/components/theme-choice';
-import { AzText, Banner, BackButton, GlassButton, TopBar, Button, Card, AppShell, LargeTitle, ListGroup, ListRow, Screen, StatusPill, SyncBar, TAB_BAR_SPACE, TabBar, faDigits, formatNumber, type TabItem, Lift, useShell, EmptyState, ClipboardTextIcon } from '@abziyar/ui';
+import { InlineWarning, AzText, Banner, BackButton, GlassButton, TopBar, Button, Card, AppShell, LargeTitle, ListGroup, ListRow, Screen, StatusPill, SyncBar, TAB_BAR_SPACE, TabBar, faDigits, formatNumber, type TabItem, Lift, useShell, EmptyState, ClipboardTextIcon } from '@abziyar/ui';
 import { formatIranMobile } from '@abziyar/domain';
 import { ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from '@abziyar/ui';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -463,6 +463,8 @@ export function OwnerHome({
                 start={<BackButton label={pondBack.label} onPress={pondBack.onPress} />}
                 end={<GlassButton label="بازه" showLabel onPress={() => setRangeAsk((n) => n + 1)} />}
               />
+            ) : destination === 'consultants' && !consultDeep ? (
+              <TopBar title="مشاوران" start={<BackButton label="بیشتر" onPress={() => open('account')} />} />
             ) : accountPage && destination !== 'profile' ? (
               <TopBar
                 title={title}
@@ -578,12 +580,7 @@ export function OwnerHome({
                 </View>
               )}
               {error && (
-                <Card>
-                  <AzText color="text2" accessibilityLiveRegion="polite">
-                    {error}
-                  </AzText>
-                  <Button label="دوباره" kind="secondary" onPress={() => setRevision((n) => n + 1)} />
-                </Card>
+                <InlineWarning retry={() => setRevision((n) => n + 1)}>{error}</InlineWarning>
               )}
               {!context && !error && (
                 <PageSkeleton wide={wide} label="در حال دریافت اطلاعات مزرعه…" />

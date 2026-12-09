@@ -108,8 +108,7 @@ export function AlertHistory({ farmId, wide, zone, openPond }: {
   ];
   const problem = error && (
     <View style={{ gap: 8 }}>
-      <InlineWarning>{error}</InlineWarning>
-      <Button kind="plain" label="دوباره" onPress={() => void load()} />
+      <InlineWarning retry={() => void load()}>{error}</InlineWarning>
     </View>
   );
   const empty = items && !shown.length && (

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { DESKTOP_MIN } from './breakpoints';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -22,12 +23,12 @@ import { useAz } from '../theme/ThemeProvider';
  */
 /**
  * Bottom safe area; phone- and tablet-width web reserves the 34 home-indicator band the board draws (`.p-home`,
- * no real inset there). Desktop widths (840 and up) have none.
+ * no real inset there). Desktop widths (DESKTOP_MIN and up) have none.
  */
 export function homeIndicatorBand(insetBottom: number, width: number, height: number) {
   // A short window means the keyboard has the bottom (phone under 640, tablet under 900).
   const full = height >= (width < 600 ? 640 : 900);
-  return Platform.OS === 'web' && width < 840 && full ? Math.max(insetBottom, 34) : insetBottom;
+  return Platform.OS === 'web' && width < DESKTOP_MIN && full ? Math.max(insetBottom, 34) : insetBottom;
 }
 
 /**
@@ -36,7 +37,8 @@ export function homeIndicatorBand(insetBottom: number, width: number, height: nu
  * instead of tight under the browser bar. The tablet rail starts 4 under the same band.
  */
 export function statusBand(insetTop: number, width: number, height: number) {
-  return Platform.OS === 'web' && width < 840 && height >= 640 ? Math.max(insetTop, 16) : insetTop;
+  // Mahdi, 2026-12-09: the tablet layout now runs up to DESKTOP_MIN; at 840-1023 the page and rail touched the top.
+  return Platform.OS === 'web' && width < DESKTOP_MIN && height >= 640 ? Math.max(insetTop, 16) : insetTop;
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { AzText, clear, PressFeedback, useAz } from '@abziyar/ui';
 /** Desktop table (board `.d-table`): 18 radius surface, a 13/600 grey head row and 50 high rows with hairlines. */
@@ -12,24 +12,29 @@ export function DeskTable({
   rows: { key: string; cells: ReactNode[]; sub?: string; onPress?: () => void; label?: string; selected?: boolean }[];
 }) {
   const { c } = useAz();
-  const cell = (i: number) => ({ flex: columns[i], flexBasis: 0, minWidth: 0 });
+  // A narrow table (a phone) uses the smaller number size and tighter gaps, and a cell never draws into the next one:
+  // it keeps to one line and clips (Mahdi 2026-12-09: «۰٪۱۲۶,۸۷۷٫۷» ran across two columns).
+  const [width, setWidth] = useState(0);
+  const narrow = width > 0 && width < 560;
+  const gap = narrow ? 8 : 12, pad = narrow ? 12 : 16;
+  const cell = (i: number) => ({ flex: columns[i], flexBasis: 0, minWidth: 0, overflow: 'hidden' as const });
   return (
-    <View style={{ backgroundColor: c.surface, borderRadius: 18, overflow: 'hidden' }}>
-      <View style={{ flexDirection: 'row', gap: 12, paddingVertical: 11, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: c.border }}>
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ backgroundColor: c.surface, borderRadius: 18, overflow: 'hidden' }}>
+      <View style={{ flexDirection: 'row', gap, paddingVertical: 11, paddingHorizontal: pad, borderBottomWidth: 1, borderColor: c.border }}>
         {head.map((h, i) => (
-          <AzText key={h} variant="footnote" weight={600} color="text3" style={cell(i)}>
+          <AzText key={h} variant="footnote" weight={600} color="text3" numberOfLines={1} style={cell(i)}>
             {h}
           </AzText>
         ))}
       </View>
       {rows.map((r, n) => {
-        const box = { paddingVertical: 8, paddingHorizontal: 16, minHeight: 50, justifyContent: 'center' as const, borderTopWidth: n ? 1 : 0, borderColor: c.border };
+        const box = { paddingVertical: 8, paddingHorizontal: pad, minHeight: 50, justifyContent: 'center' as const, borderTopWidth: n ? 1 : 0, borderColor: c.border };
         const content = (
           <>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap }}>
             {r.cells.map((v, i) => (
               <View key={i} style={[cell(i), { alignItems: 'flex-start' }]}>
-                {typeof v === 'string' ? <AzText variant="dBody">{v}</AzText> : v}
+                {typeof v === 'string' ? <AzText variant={narrow ? 'subhead' : 'dBody'} numberOfLines={1} style={{ maxWidth: '100%' }}>{v}</AzText> : v}
               </View>
             ))}
           </View>

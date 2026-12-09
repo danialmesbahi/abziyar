@@ -281,8 +281,7 @@ export function MorningWorkspace({
         {state.error ? (
           <>
             <AzText variant="largeTitle">امروز</AzText>
-            <AzText>{state.error}</AzText>
-            <Button label="تلاش دوباره" onPress={state.reload} />
+            <InlineWarning retry={state.reload}>{state.error}</InlineWarning>
             <>
         {onBack && <Button kind="plain" label="انتخاب مزرعه" onPress={onBack} />}
         <SignOutButton onConfirm={signOut} />
@@ -454,12 +453,6 @@ export function MorningWorkspace({
       if (g != null && g > 0 && n != null && n >= 1)
         await dayReport.enqueue({ ...createOp('biometries', { ...base, sampleCount: n, avgWeightG: g }), occurredAt: row.occurredAt });
     }
-    const m: Record<number, number> = {};
-    for (const meal of pondMeals(context, p, sentMeals)) {
-      const t = f.meals?.[meal.n]?.trim();
-      if (!meal.done && t && parseNumber(t) > 0) m[meal.n] = parseNumber(t);
-    }
-    await sendMeals(p, m);
   }
   async function save(pond: Pond, row: Row) {
     if(closed)throw new Error('day_closed');
@@ -712,14 +705,14 @@ export function MorningWorkspace({
       {...(offlineQueue && destination !== 'sync' ? { action: 'ارسال', onAction: () => setDestination('sync') } : {})}
     />
   );
-  const entryButton = (desk: boolean) => pond && (
+  const entryButton = (desk: boolean) => pond && !(liveCommit && round.rows[pond.id]?.op && round.rows[pond.id]?.receipt?.status !== 'rejected') && (
     <Button
                     size={desk ? 'desk' : 'lg'}
                     label={
                       state.errorKind === 'storage'
                         ? 'دوباره'
                         : liveCommit
-                          ? round.rows[pond.id]?.op && round.rows[pond.id]?.receipt?.status !== 'rejected' ? 'ثبت وعده‌ها' : 'ثبت ' + pondTitle(pond.label)
+                          ? 'ثبت ' + pondTitle(pond.label)
                         : round.submitted
                           ? (round.rows[pond.id] ? 'ثبت دوباره استخر ' : 'ثبت استخر ') + faDigits(pond.label)
                         : editing || round.rows[pond.id]
@@ -788,6 +781,7 @@ export function MorningWorkspace({
       }}
     />
   );
+  const subPage = !wide && !recordOpen && !['today', 'account', 'profile', 'notifications', 'notifySettings', 'plan', 'ponds', 'stock', 'settings', 'sync'].includes(destination);
   // ک۱-۶ note 1: on the phone «بیشتر، راهنما» opens the intro again.
   if (destination === 'guide' && !wide) return <Intro close={() => openDestination('account')} />;
   return (
@@ -805,23 +799,23 @@ export function MorningWorkspace({
               close={home} onSubmitted={meals.refresh}/>
         ) : destination !== 'today' ? (
           <Screen
+            // Mahdi, 2026-12-09: a sub-page of «بیشتر» on the phone has the same top bar as every inner page (the round
+            // back button and the centred title on one row), not a back button above a large title.
+            top={subPage ? <TopBar title={destinationTitle[destination]} start={<BackButton label="بیشتر" onPress={() => openDestination('account')} />} /> : undefined}
             gradientHeight={wide ? 260 : 300}
             bottomSpace={bottomSpace}
             maxWidth={wide ? undefined : 560}
             contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: wide ? 26 : 2 }}
           >
-            {!wide && !recordOpen && !['account', 'profile', 'notifications', 'notifySettings', 'plan'].includes(destination) && destination !== 'ponds' && destination !== 'stock' && destination !== 'settings' && destination !== 'sync' && (
-              <BackButton label="بیشتر" onPress={() => openDestination('account')} />
-            )}
             {destination === 'stock' ? <Inventory farm={farm} user={user} wide={wide}/> : destination === 'ponds' ? (
               <PondDirectory notes={{authed,user,farm:farm.id,refresh:noteSaves}} biometry={{user,farm:farm.id,canRecord:!closed && !!dayReport.report,enqueue:dayReport.enqueue}} observe={closed || !dayReport.report ? undefined : (kind,pond)=>patch({observation:{kind,pond}})} recheck={closed || view.day ? undefined : setRecheckPond} context={context} round={round} wide={wide} selected={view.directoryPond}
                 open={(directoryPond) => patch({ directoryPond })} reload={state.reload} />
             ) : (destination === 'records' && recordOpen) || destination === 'settings' || ['profile', 'notifications', 'notifySettings', 'plan'].includes(destination) || (destination === 'sync' && !wide) ? null : (
             // Phone: final UI .p-large (title, 2 to the grey line, 10 + 8 to the content); desktop keeps the 16 gap.
             <View style={{ gap: wide ? 16 : 2, marginBottom: wide ? 0 : 2 }}>
-            <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header" style={wide ? undefined : { letterSpacing: -0.2 }}>
+            {!subPage && <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header" style={wide ? undefined : { letterSpacing: -0.2 }}>
               {!wide && destination === 'account' ? 'بیشتر' : destinationTitle[destination]}
-            </AzText>
+            </AzText>}
             {['records','sync','settings','guide','alerts'].includes(destination) && <AzText variant="subhead" color="text2">{date + ' | ' + farm.name}</AzText>}
             </View>
             )}
@@ -1191,12 +1185,6 @@ export function MorningWorkspace({
                     </View>
                   </View>
                 )}
-                {!entryWide && liveCommit && (
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <Chip label="اکسیژن و دمای صبح" selected={view.slot !== 'evening'} onPress={() => patch({ slot: 'morning' })} />
-                    <Chip label="اکسیژن و دمای عصر" selected={view.slot === 'evening'} onPress={() => patch({ slot: 'evening' })} />
-                  </View>
-                )}
                 {!entryWide && !liveCommit && (
                   <Progress
                     label={
@@ -1313,6 +1301,12 @@ export function MorningWorkspace({
                         savedRevision={savedRow?.pond === p.id ? savedRow.revision : 0}
                         skipOpen={skipPond === p.id}
                         openSkip={liveCommit ? () => { Keyboard.dismiss(); setSkipPond(p.id); } : undefined}
+                        slotSwitch={!entryWide && liveCommit ? (
+                          <View style={{ flexDirection: 'row', gap: 8 }}>
+                            <Chip label="صبح" accessibilityLabel="اکسیژن و دمای صبح" selected={view.slot !== 'evening'} onPress={() => patch({ slot: 'morning' })} />
+                            <Chip label="عصر" accessibilityLabel="اکسیژن و دمای عصر" selected={view.slot === 'evening'} onPress={() => patch({ slot: 'evening' })} />
+                          </View>
+                        ) : undefined}
                         timeOpen={view.timePond === p.id}
                         setTimeOpen={(open) => patch({ timePond: open ? p.id : null })}
                         closeSkip={() => setSkipPond(null)}
@@ -1354,7 +1348,6 @@ export function MorningWorkspace({
                         }}
                         onMeals={async (m) => {
                           await sendMeals(p, m);
-                          home();
                         }}
                         onCancel={() => {
                           setEditing(null);

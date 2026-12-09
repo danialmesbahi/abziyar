@@ -5,13 +5,14 @@ import { z } from 'zod';
 import { Auth, AuthGuard } from '../auth/auth.guard';
 import type { AccessClaims } from '../auth/tokens';
 import { DB } from '../db/db.module';
+import { TEAM_INPUT_LIMITS as L } from '@abziyar/domain';
 import { loadFeedSheet } from './feed-sheet.data';
 
-const n = (lo: number, hi: number) => z.number().min(lo).max(hi).nullable().optional();
+const n = ([lo, hi]: readonly [number, number]) => z.number().min(lo).max(hi).nullable().optional();
 const input = z.object({
   day: z.iso.date(),
-  feedingFcr: n(0.3, 5), fcr: n(0.3, 5), feedingPct: n(0, 100), nextWeightG: n(0, 200),
-  targetGainG: n(0.01, 100), targetDays: z.number().int().min(1).max(120).nullable().optional(),
+  feedingFcr: n(L.feedingFcr), fcr: n(L.fcr), feedingPct: n(L.feedingPct), nextWeightG: n(L.nextWeightG),
+  targetGainG: n(L.targetGainG), targetDays: z.number().int().min(L.targetDays[0]).max(L.targetDays[1]).nullable().optional(),
 }).refine((v) => (v.targetGainG == null) === (v.targetDays == null));
 
 /**

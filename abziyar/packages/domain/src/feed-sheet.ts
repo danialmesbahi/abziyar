@@ -34,6 +34,14 @@ export const suggestedFeedKg = (biomassKg: number, weightG: number) => (biomassK
 /** درصد مغایرت (column F) = غذای داده‌شده ÷ غذای پیشنهادی × 100. 100 means fed exactly as suggested. */
 export const feedVariancePct = (fedKg: number, suggestedKg: number) => (suggestedKg > 0 ? (fedKg / suggestedKg) * 100 : null);
 
+/**
+ * Sensible ranges for the numbers the team types into the sheet (not part of the workbook, which takes anything):
+ * a typo such as an FCR of 321313131 would otherwise turn every later row into nonsense. [lowest, highest].
+ */
+export const TEAM_INPUT_LIMITS = {
+  feedingFcr: [0.3, 5], fcr: [0.3, 5], feedingPct: [0.1, 50], nextWeightG: [0.01, 80], targetGainG: [0.01, 50], targetDays: [1, 120],
+} as const satisfies Record<string, readonly [number, number]>;
+
 /** One cycle day of a pond, as entered (the workbook's plain-value cells). */
 export interface SheetDayInput {
   /** تناژ غذا (مصرف روزانه), column D: the day's feed, kg. Blank counts as 0. */

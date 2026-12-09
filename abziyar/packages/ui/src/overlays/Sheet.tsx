@@ -171,13 +171,16 @@ export function SheetPanel({
 }
 
 function Frame({ system, height, children }: { system: boolean; height?: number; children: ReactNode }) {
-  const { c, shadow } = useAz();
+  const { c, shadow, isNight } = useAz();
+  // Mahdi, 2026-12-09 (Apple style): an iOS form sheet is the grouped background, its lists sit on it as white groups
+  // by day; at night the sheet is the card colour and its groups one step lighter (ListGroup).
+  const fill = isNight ? c.surface : c.bg;
   if (system) return <View style={{ flexShrink: 1, height, maxHeight: '100%' }}>{children}</View>;
   // Web: the fill is solid, so the live-page bend under it is never seen, yet Chrome redrew it on every frame of the
   // slide and the sheet came up with a lag (Mahdi 2026-12-09). The same edge, corners and lift, drawn plainly.
   if (Platform.OS === 'web')
     return (
-      <View style={{ flexShrink: 1, height, maxHeight: '100%', borderRadius: radius['2xl'], backgroundColor: c.surface, boxShadow: shadow['3'] }}>
+      <View style={{ flexShrink: 1, height, maxHeight: '100%', borderRadius: radius['2xl'], backgroundColor: fill, boxShadow: shadow['3'] }}>
         <View style={{ flexShrink: 1, height: height == null ? undefined : '100%', overflow: 'hidden', borderRadius: radius['2xl'] }}>{children}</View>
       </View>
     );
@@ -187,7 +190,7 @@ function Frame({ system, height, children }: { system: boolean; height?: number;
     <Glass
       radius={radius['2xl']}
       material="thick"
-      fill={c.surface}
+      fill={fill}
       style={{ flexShrink: 1, height, maxHeight: '100%' }}
       contentStyle={{ flexShrink: 1, height: height == null ? undefined : '100%', overflow: 'hidden' }}
     >

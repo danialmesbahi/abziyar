@@ -49,3 +49,21 @@
 
 ## 2026-12-09 — desktop table rows no longer shrink when pressed
 - components/desk-table.tsx: row PressFeedback scale 0.99 → 1 (tint only).
+
+## 2026-12-09 — meals are the day's, not the morning's or evening's
+- pond-entry: the morning/evening switch («صبح | عصر») sits inside «اکسیژن و دما» (prop `slotSwitch`); meals are «وعده‌های امروز». Chip gets aria-pressed. e2e checks wait on the chip and `loaded-<slot>`.
+
+## 2026-12-09 — feed sheet tiles and today's row
+- feed-sheet.tsx: stat tiles in rows of 2 (phone) / 3 (wide); today's row before any feed shows «—» for feed and variance instead of 0 / 0٪.
+
+## 2026-12-09 — DeskTable cells never overlap
+- components/desk-table.tsx: below 560 wide the table uses smaller numbers and tighter gaps; every cell keeps to one line and clips (ellipsis) instead of drawing into the next column.
+
+## 2026-12-09 — team inputs of the feed sheet have ranges
+- domain `TEAM_INPUT_LIMITS` (FCR 0.3–5, feeding % 0.1–50, forecast weight 0.01–80 g, growth 0.01–50 g, days 1–120): API zod uses it; «عددهای تیم» sheet shows Persian range errors and blocks saving. Workbook formulas unchanged.
+
+## 2026-12-09 — pond page columns aligned
+- pond-entry `Section`: own title row, chip-tall (36), with the صبح/عصر switch at its end; desktop columns start titles and cards at the same height. e2e empty-farm text follows EmptyState («استخری با دورهٔ فعال نیست»).
+
+## 2026-12-09 — meals separate from oxygen and temperature
+- pond-entry: meal drafts are day-level (`meal-draft:day:pond`, shared across صبح/عصر, not in the slot scratch); own «ثبت وعده‌ها» button with its own confirm. workspace `sendExtras` no longer sends meals; the pond button is hidden once the reading is locked. e2e inventory-meal sends meals on their own; morning-round uses the reason sheet's «ثبت».

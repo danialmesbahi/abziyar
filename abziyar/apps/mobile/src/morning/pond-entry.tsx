@@ -1,6 +1,5 @@
 import {
   Chip,
-  SectionHeader,
   SheetNote,
   AlertDialog,
   AzText,
@@ -43,6 +42,7 @@ import {
   type Row,
   type SkipReason,
 } from './model';
+import { read, write } from './storage';
 
 type Props = {
   timeOpen: boolean;
@@ -85,6 +85,8 @@ type Props = {
   closeSkip: () => void;
   /** One-pond page: «اندازه‌گیری نشد» is the last row of the readings, beside what it replaces (Mahdi 2026-12-09). */
   openSkip?: () => void;
+  /** Morning/evening switch: it changes only the oxygen and temperature, so it sits in their section. */
+  slotSwitch?: React.ReactNode;
 };
 /** One value of the one-pond page: the name, its unit and a short helper on the start, the small field at the end. */
 function FieldRow({ desk, title, unit, helper, error, after, children }: { desk: boolean; title: string; unit?: string; helper?: string | string[];
@@ -118,10 +120,17 @@ function FieldRow({ desk, title, unit, helper, error, after, children }: { desk:
   return <View style={{ paddingBottom: 12 }}>{row}<View style={{ paddingHorizontal: 16 }}>{after}</View></View>;
 }
 /** A titled group of rows; on the desktop the groups split into the pond page's two columns. */
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+/**
+ * Every section title of the pond page sits in a row as tall as a chip, with the morning/evening switch at its end
+ * where there is one, so the two desktop columns start their titles and cards at the same height (Mahdi 2026-12-09).
+ */
+function Section({ title, end, children }: { title: string; end?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <View style={{ gap: 16 }}>
-      <SectionHeader title={title} />
+    <View style={{ gap: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 36, paddingStart: 16, gap: 8 }}>
+        <AzText variant="footnote" weight={600} color="text3" accessibilityRole="header">{title}</AzText>
+        {end}
+      </View>
       <ListGroup>{children}</ListGroup>
     </View>
   );
@@ -130,6 +139,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 const clockLabel = (time: string) => faDigits(time.replace(/^0(?=\d:)/, ''));
 
 let lastRoom = 0;
+/**
+ * Meals typed and not sent yet belong to the pond's day, not to its morning or evening reading: both slots' pages read
+ * and write the same draft (Mahdi 2026-12-09: the meals showed other numbers after the صبح/عصر switch). Kept in memory
+ * for an instant redraw and on the device for a reload.
+ */
+const mealDrafts = new Map<string, Record<number, string>>();
+const mealKey = (day: string, pond: string) => 'meal-draft:' + day + ':' + pond;
 
 export function PondEntry({
   timeOpen,
@@ -162,16 +178,42 @@ export function PondEntry({
   skipOpen,
   closeSkip,
   openSkip,
+  slotSwitch,
 }: Props) {
   const { c } = useAz();
   const ink = c.text;
-  const [form, setForm] = useState<Form>(() => initial ?? saved?.form ?? emptyForm());
+  const dayMeals = mealKey(context.day, pond.id);
+  const [form, setForm] = useState<Form>(() => {
+    const base = initial ?? saved?.form ?? emptyForm();
+    const shared = mealDrafts.get(dayMeals);
+    // A draft typed before meals were shared (in one slot's form) becomes the day's draft.
+    if (!shared && base.meals && Object.values(base.meals).some((t) => t?.trim())) mealDrafts.set(dayMeals, base.meals);
+    return shared ? { ...base, meals: { ...base.meals, ...shared } } : base;
+  });
+  useEffect(() => {
+    if (mealDrafts.has(dayMeals)) return;
+    let alive = true;
+    void read<Record<number, string>>(dayMeals).then((stored) => {
+      if (!alive || !stored || mealDrafts.has(dayMeals)) return;
+      mealDrafts.set(dayMeals, stored);
+      setForm((f) => ({ ...f, meals: { ...f.meals, ...stored } }));
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [dayMeals]);
+  // Meals are a day-level draft of their own: typing one never marks the oxygen reading as unfinished (Mahdi 2026-12-09).
+  const setMeal = (n: number, text: string) => {
+    const next = { ...form.meals, [n]: text };
+    mealDrafts.set(dayMeals, next);
+    void write(dayMeals, next).catch(() => {});
+    setForm((f) => ({ ...f, meals: next }));
+    setFailure('');
+  };
   const [actionsOpen, setActionsOpen] = useState(false);
   const [confirm, setConfirm] = useState<null | { row?: Row; meals?: Record<number, number> }>(null);
   const [never, setNever] = useState(false);
   /** The one-pond page (each pond sent on its own): grouped rows instead of the round's big fields. */
   const list = !!extras && !wide;
-  const slotTitle = context.slot === 'evening' ? 'اکسیژن و دمای عصر' : 'اکسیژن و دمای صبح';
+  const slotTitle = slotSwitch ? 'اکسیژن و دما' : context.slot === 'evening' ? 'اکسیژن و دمای عصر' : 'اکسیژن و دمای صبح';
   // Columns follow the room the form really has (rail, sidebar and an open inspector included), not the window.
   // Starts from the last measured room, so a remount (another pond or slot) never draws one frame in a single column.
   const [room, setRoom] = useState(lastRoom);
@@ -193,6 +235,11 @@ export function PondEntry({
     setBusy(true);
     try {
       await onMeals(m);
+      const rest = { ...(mealDrafts.get(dayMeals) ?? {}) };
+      for (const n of Object.keys(m)) delete rest[Number(n)];
+      mealDrafts.set(dayMeals, rest);
+      void write(dayMeals, rest).catch(() => {});
+      setForm((f) => ({ ...f, meals: rest }));
     } catch {
       setFailure('وعده‌ها ثبت نشد. دوباره تلاش کنید.');
     } finally {
@@ -202,7 +249,6 @@ export function PondEntry({
   }
   const [wheelRevision, resetWheel] = useState(0);
   const [draftTime, setDraftTime] = useState(() => form.time || farmClock(context.timeZone).time);
-  const [showReasons, setShowReasons] = useState(false);
   const [skipInline, setSkip] = useState(!!form.reason);
   const skip = wide ? skipInline : skipOpen;
   useEffect(() => {
@@ -290,16 +336,7 @@ export function PondEntry({
   }
   async function save(next: Form = form) {
     if (lock.current || askBeforeSkip) return;
-    if (locked && !wide) {
-      const m = typedMeals();
-      if (!Object.keys(m).length) {
-        setFailure('چیز تازه‌ای برای ثبت نیست.');
-        return;
-      }
-      if (confirmCommit) setConfirm({ meals: m });
-      else await sendMeals(m);
-      return;
-    }
+    if (locked) return;
     setChecking(true);
     const at = measuredAt(context.day, next.time || now(), context.timeZone);
     const validation = inspect(next, pond);
@@ -382,7 +419,7 @@ export function PondEntry({
       if (f.lossKg?.trim()) lines.push('تلفات ' + one(reading(f.lossKg)) + ' کیلو');
       if (f.bioG?.trim()) lines.push('بیومتری ' + one(reading(f.bioG)) + ' گرم، ' + faDigits(f.bioN ?? '') + ' نمونه');
     }
-    for (const [n, kg] of Object.entries(m ?? typedMeals())) lines.push('وعده ' + faDigits(n) + ': ' + one(kg) + ' کیلو');
+    for (const [n, kg] of Object.entries(m ?? {})) lines.push('وعده ' + faDigits(n) + ': ' + one(kg) + ' کیلو');
     return lines;
   };
   useImperativeHandle(saveRef, () => () => {
@@ -579,18 +616,13 @@ export function PondEntry({
   const skipFields = (
     <>
       <ListGroup>
-        {(form.reason === 'other' && !wide && !showReasons
-          ? (['other'] as SkipReason[])
-          : (Object.keys(reasonLabel) as SkipReason[])
-        ).map((k) => (
+        {/* Mahdi, 2026-12-09: every reason stays in the list, «دلیل دیگر» too, so a change of mind is one tap away. */}
+        {(Object.keys(reasonLabel) as SkipReason[]).map((k) => (
           <ListRow
             key={k}
             title={reasonLabel[k]}
             checked={form.reason === k}
-            onPress={() => {
-              setShowReasons(k === 'other' && form.reason === 'other' && !showReasons);
-              update({ ...form, reason: k });
-            }}
+            onPress={() => update({ ...form, reason: k })}
           />
         ))}
       </ListGroup>
@@ -674,7 +706,7 @@ export function PondEntry({
               <View style={cols ? { flex: 1, flexBasis: 0, minWidth: 0, gap: 24 } : { gap: 24 }}>
                 {locked ? (
                   <View style={{ gap: 8 }}>
-                    <Section title={slotTitle}>
+                    <Section title={slotTitle} end={slotSwitch && <View testID={'loaded-' + (context.slot === 'evening' ? 'evening' : 'morning')}>{slotSwitch}</View>}>
                       {saved?.form.reason ? <ListRow title="اکسیژن و دما" value="اندازه‌گیری نشد" /> : null}
                       {!saved?.form.reason ? <ListRow title="اکسیژن" value={saved ? one(reading(saved.form.oxygen)) + ' میلی‌گرم در لیتر' : '—'} done /> : null}
                       {!saved?.form.reason ? <ListRow title="دما" value={saved ? one(reading(saved.form.temp)) + ' درجه' : '—'} done /> : null}
@@ -688,7 +720,7 @@ export function PondEntry({
                   </View>
                 ) : (
                   <>
-                    <Section title={slotTitle}>
+                    <Section title={slotTitle} end={slotSwitch && <View testID={'loaded-' + (context.slot === 'evening' ? 'evening' : 'morning')}>{slotSwitch}</View>}>
                       {number('oxygen')}
                       {number('temp')}
                       {!!openSkip && <ListRow title="اندازه‌گیری نشد" subtitle="دستگاه خراب بود یا استخر در دسترس نبود" chevron onPress={openSkip} />}
@@ -716,7 +748,9 @@ export function PondEntry({
               </View>
               {!!meals?.length && (
                 <View style={cols ? { flex: 1, flexBasis: 0, minWidth: 0, gap: 24 } : { gap: 24 }}>
-                  <Section title="وعده‌ها">
+                  {/* Mahdi 2026-12-09: the expert writes the day's meals once, at the start of the day; they do not belong to
+                      the morning or the evening reading. */}
+                  <Section title="وعده‌های امروز">
                     {meals.map((m) => {
                       const time = m.time ? 'ساعت ' + faDigits(m.time.replace(/^0/, '')) : undefined;
                       if (m.done)
@@ -726,11 +760,20 @@ export function PondEntry({
                         <FieldRow key={m.n} desk={!!desk} title={'وعده ' + faDigits(m.n)} unit={time}
                           helper={m.suggested != null ? 'پیشنهاد ' + one(m.suggested) + ' کیلو' : 'بدون پیشنهاد'}>
                           {small(<NumberField compact desk={desk || undefined} big={false} label={'وعده ' + faDigits(m.n)} value={form.meals?.[m.n] ?? ''}
-                            decimals={1} onChangeValue={(t) => update({ ...form, meals: { ...form.meals, [m.n]: t } })} />)}
+                            decimals={1} onChangeValue={(t) => setMeal(m.n, t)} />)}
                         </FieldRow>
                       );
                     })}
                   </Section>
+                  {!!onMeals && meals.some((m) => !m.done) && (
+                    <Button size={desk ? 'desk' : 'lg'} kind="secondary" label="ثبت وعده‌ها" loading={busy}
+                      disabled={!Object.keys(typedMeals()).length}
+                      onPress={() => {
+                        const m = typedMeals();
+                        if (confirmCommit) setConfirm({ meals: m });
+                        else void sendMeals(m);
+                      }} />
+                  )}
                 </View>
               )}
             </View>
@@ -806,8 +849,11 @@ export function PondEntry({
         <Sheet
           visible={skipOpen && !askBeforeSkip}
           title="چرا اندازه‌گیری نشد؟"
-          height={form.reason === 'other' ? 440 : undefined}
           cancelLabel="انصراف"
+          // Mahdi, 2026-12-09 (Apple style): the confirm sits in the sheet's bar, like «Done» in iOS.
+          doneLabel={storageFailed ? 'دوباره' : 'ثبت'}
+          doneDisabled={!form.reason || !noteValid}
+          onDone={() => void save()}
           subtitle={pondTitle(pond.label)}
           onClose={cancelSkip}
         >
@@ -817,16 +863,6 @@ export function PondEntry({
               (context.slot === 'evening' ? 'عصر' : 'صبح') +
               ' «اندازه‌گیری نشد» شمرده می‌شود و دلیلش در سابقه می‌ماند.'}
           </SheetNote>
-          {/* Board `.p-cta`: 8 above the action. */}
-          <View style={{ paddingTop: 8 }}>
-            <Button
-              full
-              size="lg"
-              label={storageFailed ? 'دوباره' : 'ثبت دلیل'}
-              disabled={!form.reason || !noteValid}
-              onPress={() => void save()}
-            />
-          </View>
           {failure && !storageFailed ? <InlineWarning kind="crit">{failure}</InlineWarning> : null}
         </Sheet>
       )}

@@ -38,16 +38,26 @@ async function run(engine, dist) {
     // Meals are entered on each pond's page with its readings; what is sent leaves the store.
     await page.getByRole('button', { name: /^استخر ۱ / }).click();
     await btn('اکسیژن و دمای صبح').click();
-    await page.getByRole('heading', { name: 'اکسیژن و دمای صبح' }).waitFor();
+    await page.locator('[aria-label="اکسیژن و دمای صبح"][aria-pressed="true"]').waitFor();
+    await page.getByTestId('loaded-morning').waitFor(); // the morning form itself is in
     await page.getByRole('textbox', { name: /اکسیژن آب/ }).fill('5.6');
     await page.getByRole('textbox', { name: /دمای آب/ }).fill('28');
     await page.getByRole('textbox', { name: 'وعده ۱', exact: true }).fill('6');
+    // Meals have their own save (Mahdi 2026-12-09): it sends only the meal and leaves the unsent oxygen reading alone.
     const mealRequest = page.waitForRequest(req=>req.url().endsWith('/sync/push') && req.postDataJSON()?.ops?.some(op=>op.entity==='feedings'));
-    await btn('ثبت استخر ۱').click();
+    await btn('ثبت وعده‌ها').click();
     await btn('بله، ثبت شود').click();
-    const meal = (await mealRequest).postDataJSON().ops.find((op) => op.entity === 'feedings').data;
+    const mealOps = (await mealRequest).postDataJSON().ops;
+    const meal = mealOps.find((op) => op.entity === 'feedings').data;
     assert.equal(meal.meal, 1);
     assert.equal(meal.feedKg, 6);
+    assert.ok(!mealOps.some((op) => op.entity === 'water_readings'), 'meal save carried the oxygen reading');
+    assert.ok(await page.getByRole('textbox', { name: /اکسیژن آب/ }).inputValue(), 'the typed oxygen was lost');
+    // The pond's own save sends the reading and no meal.
+    const pondRequest = page.waitForRequest(req=>req.url().endsWith('/sync/push') && !req.postDataJSON()?.ops?.some(op=>op.entity==='feedings'));
+    await btn('ثبت استخر ۱').click();
+    await btn('بله، ثبت شود').click();
+    await pondRequest;
     await page.getByRole('button', { name: /^استخر ۱ صبح ثبت شد: .*وعده ۱ از ۴/ }).waitFor();
     await tab('انبار').click();
     // The pond's meal went to «دانه ۳» (2,050 kg in the sample store).
@@ -68,11 +78,13 @@ async function run(engine, dist) {
     // An evening reading typed on a pond never shows in its morning form.
     await page.getByRole('button', { name: /^استخر ۲ / }).click();
     await btn('اکسیژن و دمای عصر').click();
-    await page.getByRole('heading', { name: 'اکسیژن و دمای عصر' }).waitFor();
+    await page.locator('[aria-label="اکسیژن و دمای عصر"][aria-pressed="true"]').waitFor();
+    await page.getByTestId('loaded-evening').waitFor(); // the evening form itself is in
     await page.getByRole('textbox', { name: /اکسیژن آب/ }).fill('6.2');
     await page.getByRole('textbox', { name: /دمای آب/ }).fill('29');
     await btn('اکسیژن و دمای صبح').click();
-    await page.getByRole('heading', { name: 'اکسیژن و دمای صبح' }).waitFor();
+    await page.locator('[aria-label="اکسیژن و دمای صبح"][aria-pressed="true"]').waitFor();
+    await page.getByTestId('loaded-morning').waitFor(); // the morning form itself is in
     assert.equal(await page.getByRole('textbox', { name: /اکسیژن آب/ }).inputValue(), '');
     console.log(engine.name() + ' passed');
   } finally {
