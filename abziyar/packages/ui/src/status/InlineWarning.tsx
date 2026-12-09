@@ -35,7 +35,9 @@ export function InlineWarning({ kind = 'warn', children, retry, retryLabel = 'د
           paddingStart: 12,
           paddingEnd: 6,
           borderRadius: radius.card,
-          backgroundColor: { warn: c.warnBg, crit: c.critBg, info: c.accentSoft, ok: c.okBg }[kind],
+          // Mahdi, 2026-12-09: the pale warning fill (brown at night) did not suit the app; the banner is a card like
+          // every other, and only the glyph carries the warning colour.
+          backgroundColor: c.surface,
         }}
       >
         <Icon size={20} color={col} weight="fill" />
