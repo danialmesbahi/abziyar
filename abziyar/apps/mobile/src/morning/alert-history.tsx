@@ -104,7 +104,7 @@ export function AlertHistory({ farmId, wide, zone, openPond }: {
   const name = (a: Alert) => pondTitle(a.pond ?? '');
   const limit = (a: Alert, phone: boolean) =>
     (a.own ? (phone ? 'آستانه جدای استخر ' : 'آستانه جدا ') : 'آستانه ') +
-    (a.kind === 'oxygen' ? one(a.threshold ?? 0) : whole(a.threshold ?? 0));
+    (a.kind === 'oxygen' ? one(a.threshold ?? 0) : whole(a.threshold ?? 0) + ' کیلو');
   const again = (a: Alert) => (a.recheck ? 'دوباره ' + fmt.clock(a.recheck.at) + ': ' + one(a.recheck.oxygen) : null);
   const action = (a: Alert) =>
     a.kind === 'sync'
@@ -143,7 +143,7 @@ export function AlertHistory({ farmId, wide, zone, openPond }: {
     }
     function figures(a: Alert) {
       if (a.kind === 'sync') return fmt.clock(a.at) + ' تا ' + fmt.clock(a.until!);
-      if (a.kind === 'mortality') return whole(a.value ?? 0) + ' میگو | ' + limit(a, false);
+      if (a.kind === 'mortality') return one(a.value ?? 0) + ' کیلو | ' + limit(a, false);
       return [one(a.value ?? 0), limit(a, false), again(a)].filter(Boolean).join(' | ');
     }
     return (
@@ -223,7 +223,7 @@ export function AlertHistory({ farmId, wide, zone, openPond }: {
                   a.kind === 'sync'
                     ? 'گوشی ' + (a.by ?? '') + ' ' + faDigits(hours(a)) + ' ساعت ارسال نکرد'
                     : a.kind === 'mortality'
-                      ? name(a) + ': تلفات ' + whole(a.value ?? 0) + ' میگو'
+                      ? name(a) + ': تلفات ' + one(a.value ?? 0) + ' کیلو'
                       : name(a) + ': اکسیژن ' + (a.open ? 'زیر آستانه' : one(a.value ?? 0))
                 }
                 titleEnd={a.open ? <StatusPill tone="crit" label="باز" /> : <StatusPill tone="neutral" icon={null} label="بسته" />}

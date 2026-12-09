@@ -4,7 +4,7 @@ import { sql } from 'drizzle-orm';
 import { Auth, AuthGuard } from '../auth/auth.guard';
 import type { AccessClaims } from '../auth/tokens';
 import { DB } from '../db/db.module';
-import { type CycleFacts, fcr as feedConversion } from '@abziyar/domain';
+import { type CycleFacts, fcr as feedConversion, survivalFraction } from '@abziyar/domain';
 
 const DAY = 86_400_000;
 const persianYear = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', { year: 'numeric', timeZone: 'UTC' });
@@ -55,6 +55,7 @@ export class CycleReportsController {
         bio: { d: string; g: number }[]; est: { d: string; p: number }[];
         fc: { m: string; f: string; g: number }[]; cut: { d: string; n: number; kg: number; final: boolean }[];
         initialWeightMg: number | null; moves: { d: string; n: number; kg: number; out: boolean }[];
+        lost: { d: string; n: number | null; kg: number | null }[];
       }>(sql`
         select c.id::text as "cycleId", c.pond_id::text as "pondId", p.label as pond, c.stocked_on::text as "stockedOn",
           c.closed_on::text as "closedOn", c.stocked_count as "stockedCount",
@@ -77,7 +78,9 @@ export class CycleReportsController {
             from harvests h where h.farm_id = c.farm_id and h.cycle_id = c.id and h.deleted_at is null), '[]'::jsonb) as cut,
           c.initial_weight_mg::float8 as "initialWeightMg",
           coalesce((select jsonb_agg(jsonb_build_object('d', local_date, 'n', count, 'kg', weight_kg, 'out', t.cycle_id = c.id))
-            from transfers t where t.farm_id = c.farm_id and t.deleted_at is null and (t.cycle_id = c.id or t.to_cycle_id = c.id)), '[]'::jsonb) as moves
+            from transfers t where t.farm_id = c.farm_id and t.deleted_at is null and (t.cycle_id = c.id or t.to_cycle_id = c.id)), '[]'::jsonb) as moves,
+          coalesce((select jsonb_agg(jsonb_build_object('d', local_date, 'n', count, 'kg', weight_kg)) from mortalities m
+            where m.farm_id = c.farm_id and m.cycle_id = c.id and m.deleted_at is null), '[]'::jsonb) as lost
         from pond_cycles c join ponds p on p.farm_id = c.farm_id and p.id = c.pond_id
         where c.farm_id = ${farmId}::uuid and c.deleted_at is null
         order by c.stocked_on`)
@@ -97,13 +100,17 @@ export class CycleReportsController {
         latestSurvival: r.est.length ? { date: r.est.at(-1)!.d, fraction: Number(r.est.at(-1)!.p) / 100 } : null,
         latestBiometry: r.bio.length ? { date: r.bio.at(-1)!.d, avgWeightG: Number(r.bio.at(-1)!.g) } : null,
         totalFeedKg: r.feedKg,
+        // Survival is worked out from the losses (kg at that day's weight), never entered (2026-12-09).
+        mortalities: r.lost.map((m) => ({ date: m.d, count: m.n == null ? null : Number(m.n), weightKg: m.kg == null ? null : Number(m.kg) })),
+        biometries: r.bio.map((b) => ({ date: b.d, avgWeightG: Number(b.g) })),
       };
       const conversion = feedConversion(facts);
+      const worked = survivalFraction(facts);
       const base = r.stockedCount + facts.transfersIn.reduce((s, t) => s + t.count, 0);
       const out = r.harvested + facts.transfersOut.reduce((s, t) => s + t.count, 0);
       const survival = r.closedOn
         ? out > 0 ? Math.min(100, (out / base) * 100) : null
-        : facts.latestSurvival ? facts.latestSurvival.fraction * 100 : null;
+        : worked.ok ? worked.value * 100 : null;
       const avgG = r.finalG ?? r.bio.at(-1)?.g ?? null;
       const growth = r.bio.map((b) => ({ day: dayNo(r.stockedOn, b.d), v: Number(b.g) }));
       if (r.finalOn && r.finalG != null) growth.push({ day: dayNo(r.stockedOn, r.finalOn), v: r.finalG });
@@ -161,7 +168,7 @@ export class CycleReportsController {
           select * from (
             ${at('water_readings', 'water', "concat_ws(' | ', 'اکسیژن ' || r.oxygen_mg_l, 'دما ' || r.temp_c, r.skip_reason)")}
             union all ${at('feedings', 'feed', "concat_ws(' | ', 'وعده ' || r.meal, r.feed_kg || ' کیلو', r.skip_reason)")}
-            union all ${at('mortalities', 'mortality', "r.count || ' میگو'")}
+            union all ${at('mortalities', 'mortality', "coalesce(r.weight_kg || ' کیلو', r.count || ' میگو')")}
             union all ${at('biometries', 'biometry', "r.avg_weight_g || ' گرم'")}
             union all ${at('water_exchanges', 'exchange', "r.percent || '٪'")}
             union all ${at('harvests', 'harvest', "r.weight_kg || ' کیلو'")}

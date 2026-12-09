@@ -1,3 +1,4 @@
+import { type CycleFacts, standingBiomassKg, survivalFraction } from '@abziyar/domain';
 import {
   BadRequestException,
   Body,
@@ -37,6 +38,38 @@ import { DB } from '../db/db.module';
 import { PLAN_READY, planTargets } from './advisor.data';
 
 /** Who am I, and on which farms with which role. Read through RLS as the user. */
+type Model = {
+  initialWeightMg: number | null;
+  lost: { date: string; count: number | null; weightKg: number | null }[];
+  bio: { date: string; avgWeightG: number }[];
+  cuts: { date: string; weightKg: number; final: boolean; sampleAvgWeightG: number | null }[];
+  moves: { date: string; count: number; weightKg: number; out: boolean }[];
+};
+
+/** Standing biomass and survival of an open cycle by the population model: losses and harvests come off automatically. */
+function population(stockedCount: number | null, m: Model | null) {
+  if (stockedCount == null || !m) return null;
+  const facts: CycleFacts = {
+    stockedCount,
+    stockedBiomassKg: (stockedCount * (m.initialWeightMg ?? 0)) / 1e6,
+    transfersIn: m.moves.filter((t) => !t.out),
+    transfersOut: m.moves.filter((t) => t.out),
+    harvests: m.cuts.map((h) => ({ ...h, sampleAvgWeightG: h.sampleAvgWeightG ?? undefined })),
+    latestSurvival: null,
+    latestBiometry: m.bio.at(-1) ?? null,
+    totalFeedKg: 0,
+    mortalities: m.lost,
+    biometries: m.bio,
+  };
+  const b = standingBiomassKg(facts);
+  const s = survivalFraction(facts);
+  return {
+    biomassKg: b.ok ? Math.round(b.value) : null,
+    survivalPct: s.ok ? Math.round(s.value * 1000) / 10 : null,
+    lostKg: m.lost.reduce((t, x) => t + (x.weightKg ?? 0), 0),
+  };
+}
+
 @Controller('me')
 @UseGuards(AuthGuard)
 export class MeController {
@@ -50,7 +83,7 @@ export class MeController {
       const sources=[
         {table:waterReadings,kind:'water_readings',values:sql`jsonb_build_object('slot',slot,'oxygenMgL',oxygen_mg_l,'tempC',temp_c,'skipReason',skip_reason)`},
         {table:feedings,kind:'feedings',values:sql`jsonb_build_object('meal',meal,'feedKg',feed_kg,'skipReason',skip_reason)`},
-        {table:mortalities,kind:'mortalities',values:sql`jsonb_build_object('count',count)`},
+        {table:mortalities,kind:'mortalities',values:sql`jsonb_build_object('count',count,'weightKg',weight_kg)`},
         {table:waterExchanges,kind:'water_exchanges',values:sql`jsonb_build_object('percent',percent)`},
         {table:pondNotes,kind:'pond_notes',values:sql`jsonb_build_object('body',body)`},
         {table:biometries,kind:'biometries',values:sql`jsonb_build_object('sampleCount',sample_count,'avgWeightG',avg_weight_g)`},
@@ -130,7 +163,7 @@ export class MeController {
         .where(and(eq(feedings.farmId, farmId), eq(feedings.localDate, farm.day), isNull(feedings.deletedAt)))
         .groupBy(feedings.cycleId);
       const losses = await tx
-        .select({ id: mortalities.cycleId, count: sql<number>`sum(${mortalities.count})::int` })
+        .select({ id: mortalities.cycleId, count: sql<number>`sum(${mortalities.weightKg})::float8` })
         .from(mortalities)
         .where(
           and(
@@ -263,10 +296,25 @@ export class MeController {
         await tx.execute<{
           pondId: string; lastClosedOn: string | null; harvest: { day: string; kg: number; kind: string } | null;
           stockedCount: number | null; cycleFeedKg: number | null; transferIn: Record<string, unknown> | null;
+          model: Model | null;
         }>(sql`
           select p.id as "pondId",
             oc.stocked_count as "stockedCount",
             (select coalesce(sum(f.feed_kg), 0)::float8 from feedings f where f.cycle_id = oc.id and f.deleted_at is null) as "cycleFeedKg",
+            -- The population model's inputs (2026-12-09): biomass and survival are worked out, never entered.
+            case when oc.id is not null then jsonb_build_object(
+              'initialWeightMg', oc.initial_weight_mg::float8,
+              'lost', coalesce((select jsonb_agg(jsonb_build_object('date', m.local_date::text, 'count', m.count, 'weightKg', m.weight_kg::float8))
+                from mortalities m where m.cycle_id = oc.id and m.deleted_at is null), '[]'::jsonb),
+              'bio', coalesce((select jsonb_agg(jsonb_build_object('date', b.local_date::text, 'avgWeightG', b.avg_weight_g::float8) order by b.local_date)
+                from biometries b where b.cycle_id = oc.id and b.deleted_at is null and b.local_date <= ${farm.day}::date), '[]'::jsonb),
+              'cuts', coalesce((select jsonb_agg(jsonb_build_object('date', h.local_date::text, 'weightKg', h.weight_kg::float8, 'final', h.kind = 'final',
+                  'sampleAvgWeightG', coalesce(h.avg_weight_g, 1000 / h.count_per_kg)::float8) order by h.local_date)
+                from harvests h where h.cycle_id = oc.id and h.deleted_at is null), '[]'::jsonb),
+              'moves', coalesce((select jsonb_agg(jsonb_build_object('date', t.local_date::text, 'count', t.count, 'weightKg', t.weight_kg::float8,
+                  'out', t.cycle_id = oc.id))
+                from transfers t where t.deleted_at is null and (t.cycle_id = oc.id or t.to_cycle_id = oc.id)), '[]'::jsonb)
+            ) end as model,
             -- ک۱۲-۴: a cycle that began with a transfer carries its source's facts and its share of the source's feed.
             (select jsonb_build_object(
                 'from', sp.label, 'fromType', sp.type, 'day', min(t.local_date)::text, 'at', min(t.occurred_at),
@@ -290,6 +338,7 @@ export class MeController {
           where p.farm_id = ${farmId}`)
       ).rows;
       const factsByPond = new Map(cycleFacts.map((r) => [r.pondId, r]));
+      const worked = new Map(cycleFacts.map((r) => [r.pondId, population(r.stockedCount, r.model)]));
       const hatcheries = (
         await tx.execute<{ name: string }>(sql`
           select hatchery as name from pond_cycles where farm_id = ${farmId} and hatchery is not null and deleted_at is null
@@ -352,6 +401,9 @@ export class MeController {
           feedKg: cycleId ? (mealCount.get(cycleId)?.weight ?? null) : null,
           mortalities: cycleId ? (lossCount.get(cycleId) ?? null) : null,
           survival: cycleId ? (survivalByCycle.get(cycleId) ?? null) : null,
+          biomassKg: cycleId ? (worked.get(id)?.biomassKg ?? null) : null,
+          survivalPct: cycleId ? (worked.get(id)?.survivalPct ?? null) : null,
+          lostKg: cycleId ? (worked.get(id)?.lostKg ?? null) : null,
           sample: cycleId ? (sampleByCycle.get(cycleId) ?? null) : null,
           morning: cycleId ? (morningByCycle.get(cycleId) ?? null) : null,
           evening: cycleId ? (eveningByCycle.get(cycleId) ?? null) : null,

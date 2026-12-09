@@ -52,7 +52,8 @@ function kind(h: Held) {
 /** The value as the owner reads it elsewhere; `unit` adds «میگو» to a loss on desktop (م۶-۲). */
 function amount(h: Held, unit: boolean) {
   const d = h.data;
-  if (h.entity === 'mortalities') return faDigits(Number(d.count)) + (unit ? ' میگو' : '');
+  if (h.entity === 'mortalities')
+    return d.weightKg != null ? one(d.weightKg) + (unit ? ' کیلو' : '') : faDigits(Number(d.count)) + (unit ? ' میگو' : '');
   if (h.entity === 'feedings') return d.skipReason ? 'نگه داشته شد' : one(d.feedKg) + ' کیلو';
   if (h.entity === 'water_readings')
     return d.oxygenMgL == null && d.tempC == null ? 'اندازه‌گیری نشد' : [d.oxygenMgL, d.tempC].map((v) => (v == null ? '—' : one(v))).join(' و ');

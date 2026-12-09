@@ -13,7 +13,7 @@ import {
   StatusPill,
   Stepper,
 } from '@abziyar/ui';
-import { type CycleFacts, fcr as feedConversion, standingBiomassKg } from '@abziyar/domain';
+import { type CycleFacts, fcr as feedConversion, standingBiomassKg, survivalFraction } from '@abziyar/domain';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { useSession } from '@/auth/session';
@@ -40,6 +40,9 @@ export type PondSummary = {
     harvests: { date: string; weightKg: number; final: boolean; sampleAvgWeightG?: number }[];
     transfersIn: { date: string; count: number; weightKg: number }[];
     transfersOut: { date: string; count: number; weightKg: number }[];
+    /** The cycle's losses and biometries: survival follows from them (from 2026-12-09). */
+    mortalities?: { date: string; weightKg: number | null; count: number | null }[];
+    biometries?: { date: string; avgWeightG: number }[];
   } | null;
   days: { day: string; morning: number | null; evening: number | null; feedKg: number }[];
   records: Row[];
@@ -67,7 +70,7 @@ const ago = (d: string, today: string) => {
  * + moved out − stocked − moved in). Inputs that cannot give a number show «—», never a made-up zero.
  */
 export function estimates(s: PondSummary) {
-  if (!s.cycle || !s.facts) return { biomass: null, fcr: null, stale: false };
+  if (!s.cycle || !s.facts) return { biomass: null, fcr: null, stale: false, survival: null, lostKg: 0 };
   const facts: CycleFacts = {
     stockedCount: s.cycle.stockedCount,
     ...s.facts,
@@ -77,7 +80,10 @@ export function estimates(s: PondSummary) {
   };
   const b = standingBiomassKg(facts);
   const f = feedConversion(facts);
+  const sv = survivalFraction(facts);
   return {
+    survival: sv.ok ? sv.value * 100 : null,
+    lostKg: (s.facts.mortalities ?? []).reduce((t, m) => t + (m.weightKg ?? 0), 0),
     biomass: b.ok ? b.value : null,
     fcr: f.ok ? f.value : null,
     // A partial harvest after the last sample: the mean weight may have changed (ک۹-۴).
@@ -181,8 +187,10 @@ export function OwnerPond({
         const value = d.skipReason ? 'نگه داشته شد' : n(d.feedKg) + ' کیلو';
         return { name: meal, value, phone: meal + ': ' + value };
       }
-      case 'mortalities':
-        return { name: 'تلفات', value: faDigits(Number(d.count)) + ' میگو', phone: 'تلفات: ' + faDigits(Number(d.count)) + ' میگو' };
+      case 'mortalities': {
+        const value = d.weightKg != null ? n(d.weightKg) + ' کیلو' : faDigits(Number(d.count)) + ' میگو';
+        return { name: 'تلفات', value, phone: 'تلفات: ' + value };
+      }
       case 'water_exchanges':
         return { name: 'تعویض آب', value: faDigits(Number(d.percent)) + '٪', phone: 'تعویض آب: ' + faDigits(Number(d.percent)) + '٪' };
       case 'pond_notes':
@@ -198,7 +206,8 @@ export function OwnerPond({
     }
   };
 
-  const { biomass, fcr, stale } = estimates(data);
+  const { biomass, fcr, stale, survival, lostKg } = estimates(data);
+  const survivalLabel = survival == null ? null : 'بازماندگی ' + faDigits(Math.round(survival)) + '٪';
   const estTag = stale ? 'بیومتری تازه لازم' : 'تخمینی';
   const threshold = data.pond.threshold;
   const spanLabel =
@@ -216,7 +225,7 @@ export function OwnerPond({
       onClose={() => setBasis(null)}
       footnote={
         basis === 'biomass'
-          ? 'بیومس = (تعداد × بازماندگی − تعداد برداشت‌شده) × میانگین وزن.' + (stale ? ' بعد از برداشت، بیومتری تازه عدد را دقیق می‌کند.' : '')
+          ? 'بیومس = (تعداد ذخیره‌سازی − تلفات − برداشت‌شده) × میانگین وزن. هر کیلو تلفات و برداشت خودکار از بیومس کم می‌شود.' + (stale ? ' بعد از برداشت، بیومتری تازه عدد را دقیق می‌کند.' : '')
           : 'ضریب تبدیل = غذای کل دوره ÷ وزنی که اضافه شده (بیومس + برداشت − وزن ذخیره‌سازی). هر چه کمتر، غذا بهتر به وزن تبدیل شده است.'
       }
     >
@@ -229,11 +238,8 @@ export function OwnerPond({
         {basis === 'biomass' ? (
           <ListGroup>
             <ListRow title="تعداد ذخیره‌سازی" value={data.cycle ? formatNumber(data.cycle.stockedCount) : '—'} />
-            <ListRow
-              title="بازماندگی"
-              subtitle={data.survival ? [methods[data.survival.method ?? ''], ago(data.survival.day, today)].filter(Boolean).join(' | ') : 'ثبت نشده'}
-              value={data.survival ? faDigits(data.survival.pct) + '٪' : '—'}
-            />
+            <ListRow title="تلفات کل دوره" value={formatNumber(Math.round(lostKg)) + ' کیلو'} />
+            <ListRow title="بازماندگی" subtitle="خودکار، از تلفات" value={survival == null ? '—' : faDigits(Math.round(survival)) + '٪'} />
             <ListRow
               title="میانگین وزن"
               subtitle={data.biometry ? 'بیومتری ' + ago(data.biometry.day, today) : 'ثبت نشده'}
@@ -334,7 +340,7 @@ export function OwnerPond({
         </View>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           {cell(<StatTile desk label="میانگین وزن" value={data.biometry ? one(data.biometry.avgWeightG) + ' گرم' : '—'} sub={data.biometry ? 'بیومتری ' + ago(data.biometry.day, today) : 'بیومتری ثبت نشده'} />)}
-          {tile('biomass', <StatTile desk label="بیومس" value={biomassValue('کیلوگرم')} tag={estTag} sub={data.survival ? 'بازماندگی ' + faDigits(data.survival.pct) + '٪ | ' + ago(data.survival.day, today) : 'بازماندگی ثبت نشده'} />)}
+          {tile('biomass', <StatTile desk label="بیومس" value={biomassValue('کیلوگرم')} tag={estTag} sub={survivalLabel ?? 'بیومتری لازم است'} />)}
           {tile('fcr', <StatTile desk label="ضریب تبدیل غذایی" value={fcrValue} tag={estTag} sub={'غذای کل ' + formatNumber(Math.round(data.feedTotalKg)) + ' کیلو'} />)}
           {cell(<StatTile desk label="روز دوره" value={faDigits(cycleDays)} sub={'ذخیره‌سازی ' + monthDay(data.cycle.stockedOn)} />)}
         </View>

@@ -48,7 +48,11 @@ export const waterReadingFields = {
 };
 
 export const feedingFields = { feedKg: z.number().min(0).max(5000) };
-export const mortalityFields = { count: z.int().min(0).max(1_000_000) };
+export const mortalityFields = {
+  /** Older clients counted dead shrimp; since 2026-12-09 the field weighs them (kg) instead. */
+  count: z.int().min(0).max(1_000_000).optional(),
+  weightKg: z.number().min(0).max(100_000).optional(),
+};
 export const biometryFields = {
   sampleCount: z.int().min(1).max(2000),
   avgWeightG: z.number().min(0.001).max(80),
@@ -89,7 +93,7 @@ export const createData = {
   feedings: z
     .object({ ...pondDay, meal: z.int().min(1).max(12), feedItemId: id.optional(), skipReason: z.string().trim().min(1).max(250).optional(), ...feedingFields })
     .strict().refine(d => !d.skipReason || (d.feedKg === 0 && !d.feedItemId)),
-  mortalities: z.object({ ...pondDay, ...mortalityFields }).strict(),
+  mortalities: z.object({ ...pondDay, ...mortalityFields }).strict().refine((d) => d.count != null || d.weightKg != null, { message: 'amount_required' }),
   water_exchanges: z.object({ ...pondDay, percent: z.number().min(0).max(100) }).strict(),
   pond_notes: z.object({ ...pondDay, body: z.string().trim().min(1).max(1000) }).strict(),
   biometries: z.object({ ...pondDay, ...biometryFields }).strict(),

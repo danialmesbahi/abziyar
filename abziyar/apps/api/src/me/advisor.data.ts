@@ -40,9 +40,17 @@ export async function loadFarm(tx: Tx, farmId: string, userId: string): Promise<
 type InputRow = {
   pondId: string; label: string; areaM2: number | null; threshold: number; cycleId: string | null; stockedOn: string | null;
   stockedCount: number | null; feed: AdvisorPond['feed']; feedTotal: number; oxygen: AdvisorPond['oxygen']; temp: AdvisorPond['temp'];
-  bio: AdvisorPond['bio']; survival: AdvisorPond['survival']; deaths: AdvisorPond['deaths']; hCount: number; hKg: number;
+  bio: AdvisorPond['bio']; survival: AdvisorPond['survival']; deaths: { d: string; n: number | null; kg?: number | null }[]; hCount: number; hKg: number;
   planned: number | null;
 };
+
+/** Losses weighed in kg (since 2026-12-09) become shrimp at that day's mean weight; counted ones stay as they are. */
+function shrimp(deaths: { d: string; n: number | null; kg?: number | null }[], bio: { d: string; g: number }[]) {
+  return deaths.map(({ d, n, kg }) => {
+    const w = (bio.filter((b) => b.d <= d).at(-1) ?? bio[0])?.g;
+    return { d, n: (n ?? 0) + (kg && w ? (Number(kg) * 1000) / w : 0) };
+  });
+}
 
 function ponds(rows: InputRow[], today: string) {
   const num = <T extends { v?: unknown; g?: unknown; p?: unknown }>(xs: T[]) =>
@@ -52,7 +60,7 @@ function ponds(rows: InputRow[], today: string) {
     ponds: rows.filter((r) => r.cycleId).map((r) => ({
       pondId: r.pondId, label: r.label, cycleId: r.cycleId!, stockedOn: r.stockedOn!, stockedCount: r.stockedCount!,
       areaM2: r.areaM2, threshold: r.threshold, today, feed: r.feed, feedTotalKg: r.feedTotal, oxygen: num(r.oxygen),
-      temp: num(r.temp), bio: num(r.bio), survival: num(r.survival), deaths: r.deaths, harvestedCount: r.hCount, harvestedKg: r.hKg,
+      temp: num(r.temp), bio: num(r.bio), survival: num(r.survival), deaths: shrimp(r.deaths, num(r.bio)), harvestedCount: r.hCount, harvestedKg: r.hKg,
       plannedToday: r.planned,
     })),
   };

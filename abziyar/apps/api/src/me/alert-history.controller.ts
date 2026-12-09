@@ -66,7 +66,7 @@ export class AlertHistoryController {
             where a.occurred_at > ${since}
             union all
             select 'mortality:' || m.pond_id || ':' || m.local_date, 'mortality', m.pond_id::text, p.label,
-              to_json(max(m.occurred_at))#>>'{}', sum(m.count)::float8,
+              to_json(max(m.occurred_at))#>>'{}', sum(m.weight_kg)::float8,
               coalesce(p.mortality_threshold, farm.mortality_threshold)::float8,
               p.mortality_threshold is not null and p.mortality_threshold is distinct from farm.mortality_threshold,
               null, null, null,
@@ -77,7 +77,7 @@ export class AlertHistoryController {
             where m.deleted_at is null and m.occurred_at > ${since}
               and coalesce(p.mortality_threshold, farm.mortality_threshold) is not null
             group by m.farm_id, m.pond_id, m.local_date, p.label, p.mortality_threshold, farm.mortality_threshold, farm.time_zone
-            having sum(m.count) > coalesce(p.mortality_threshold, farm.mortality_threshold)
+            having sum(m.weight_kg) > coalesce(p.mortality_threshold, farm.mortality_threshold)
             union all
             select 'sync:' || l.created_by || ':' || (l.occurred_at at time zone farm.time_zone)::date, 'sync', null, null,
               to_json(min(l.occurred_at))#>>'{}', null, null, false, null, u.full_name, null, false, false,

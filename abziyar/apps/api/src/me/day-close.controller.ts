@@ -20,8 +20,8 @@ async function report(tx:Tx,farm:string,day:string,base:Awaited<ReturnType<typeo
     select p.id,p.label,c.id as "cycleId",
       case when c.id is not null then greatest(0, coalesce((select round(c.stocked_count*s.survival_pct/100)::int from survival_estimates s
         where s.cycle_id=c.id and s.deleted_at is null and s.local_date<=${day} order by s.local_date desc,s.seq desc limit 1),c.stocked_count)) end as "liveCount",
-      (select sum(m.count)::int from mortalities m where m.cycle_id=c.id and m.local_date=${day} and m.deleted_at is null) as mortality,
-      (select sum(m.count)::int from mortalities m where m.cycle_id=c.id and m.local_date=(${day}::date-1) and m.deleted_at is null) as "previousLoss",
+      (select sum(m.weight_kg)::float8 from mortalities m where m.cycle_id=c.id and m.local_date=${day} and m.deleted_at is null) as mortality,
+      (select sum(m.weight_kg)::float8 from mortalities m where m.cycle_id=c.id and m.local_date=(${day}::date-1) and m.deleted_at is null) as "previousLoss",
       (select w.percent::float8 from water_exchanges w where w.cycle_id=c.id and w.local_date<=${day} and w.deleted_at is null order by w.occurred_at desc,w.seq desc limit 1) as "previousExchange"
     from ponds p left join pond_cycles c on c.pond_id=p.id and c.deleted_at is null and c.stocked_on<=${day} and (c.closed_on is null or c.closed_on>=${day})
     where p.farm_id=${farm} order by p.sort_order,p.label,p.id`);

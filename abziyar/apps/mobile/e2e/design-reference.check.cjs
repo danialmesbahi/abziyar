@@ -48,15 +48,11 @@ const comparisons = [
   ['ک۶-۲', 'phone-record-detail'],
   ['ک۶-۵', 'desktop-daily-records'],
   ['ک۴-۱', 'phone-mortality'],
-  ['ک۴-۲', 'phone-exchange'],
   ['ک۴-۴', 'phone-mortality-warning'],
   ['ک۴-۵', 'desktop-mortality'],
   ['ک۵-۱', 'phone-biometry'],
   ['ک۵-۲', 'phone-biometry-result'],
   ['ک۵-۳', 'desktop-biometry'],
-  ['ک۱۰-۱', 'phone-survival'],
-  ['ک۱۰-۲', 'phone-survival-missing'],
-  ['ک۱۰-۳', 'desktop-survival'],
   ['ک۷-۱', 'phone-day-close'],
   ['ک۷-۲', 'phone-day-closed-offline'],
   ['ک۷-۳', 'desktop-day-close'],
@@ -675,7 +671,7 @@ async function main() {
         runtimeFailures.push({ scheme, scope: 'reference', message: error.message });
       }
       for (const wide of [false, true].filter((w) => sizes.includes(w ? 'desktop' : 'phone'))) {
-        for (const persona of (wide ? ['expert', 'storekeeper', 'owner', 'expert-events', 'expert-survival', 'expert-auth'] : ['expert', 'storekeeper', 'owner', 'owner-empty', 'expert-events', 'expert-queue', 'expert-survival', 'expert-survival-missing', 'expert-final', 'expert-auth']).filter((p) => !personas || personas.includes(p))) {
+        for (const persona of (wide ? ['expert', 'storekeeper', 'owner', 'expert-events', 'expert-auth'] : ['expert', 'storekeeper', 'owner', 'owner-empty', 'expert-events', 'expert-queue', 'expert-final', 'expert-auth']).filter((p) => !personas || personas.includes(p))) {
           const server = preview(path.resolve(dist), 0);
           await once(server, 'listening');
           try {

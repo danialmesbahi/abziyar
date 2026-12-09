@@ -93,7 +93,7 @@ export class PondSummaryController {
         const sources = [
           { table: 'water_readings', values: sql`jsonb_build_object('slot',slot,'oxygenMgL',oxygen_mg_l,'tempC',temp_c,'skipReason',skip_reason)` },
           { table: 'feedings', values: sql`jsonb_build_object('meal',meal,'feedKg',feed_kg,'skipReason',skip_reason)` },
-          { table: 'mortalities', values: sql`jsonb_build_object('count',count)` },
+          { table: 'mortalities', values: sql`jsonb_build_object('count',count,'weightKg',weight_kg)` },
           { table: 'water_exchanges', values: sql`jsonb_build_object('percent',percent)` },
           { table: 'pond_notes', values: sql`jsonb_build_object('body',body)` },
           { table: 'biometries', values: sql`jsonb_build_object('sampleCount',sample_count,'avgWeightG',avg_weight_g)` },
@@ -118,7 +118,20 @@ export class PondSummaryController {
               weight_kg::float8 as "weightKg" from transfers
             where farm_id = ${farmId} and deleted_at is null and (cycle_id = ${cycle.id} or to_cycle_id = ${cycle.id})`)
         ).rows;
+        // Every loss and biometry of the cycle: survival is worked out from them, never entered (2026-12-09).
+        const lost = (
+          await tx.execute<{ date: string; weightKg: number | null; count: number | null }>(sql`
+            select local_date::text as date, weight_kg::float8 as "weightKg", count from mortalities
+            where cycle_id = ${cycle.id} and farm_id = ${farmId} and deleted_at is null`)
+        ).rows;
+        const weighed = (
+          await tx.execute<{ date: string; avgWeightG: number }>(sql`
+            select local_date::text as date, avg_weight_g::float8 as "avgWeightG" from biometries
+            where cycle_id = ${cycle.id} and farm_id = ${farmId} and deleted_at is null order by local_date`)
+        ).rows;
         const facts = {
+          mortalities: lost,
+          biometries: weighed,
           // Post-larvae weigh milligrams: with no stocking weight on record their biomass counts as zero.
           stockedBiomassKg: (cycle.stockedCount * (cycle.initialWeightMg ?? 0)) / 1e6,
           harvests: harvestRows.map((h) => ({

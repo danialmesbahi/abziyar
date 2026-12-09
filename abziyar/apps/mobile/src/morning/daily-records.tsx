@@ -60,7 +60,7 @@ function summary(r: RecordData) {
     case 'feedings':
       return d.skipReason ? 'غذا داده نشد | ' + d.skipReason : number('feedKg', ' کیلوگرم');
     case 'mortalities':
-      return number('count', ' میگو');
+      return d.weightKg != null ? number('weightKg', ' کیلوگرم') : number('count', ' میگو');
     case 'water_exchanges':
       return number('percent', '٪');
     case 'pond_notes':

@@ -28,7 +28,7 @@ import { SyncService, TABLES } from './sync.service';
 const FIELDS = {
   water_readings: { oxygenMgL: [0, 20], tempC: [0, 45] },
   feedings: { feedKg: [0, 1000] },
-  mortalities: { count: [0, 1_000_000] },
+  mortalities: { weightKg: [0, 100_000] },
   water_exchanges: { percent: [0, 100] },
   biometries: { avgWeightG: [0, 200] },
   survival_estimates: { survivalPct: [0, 100] },

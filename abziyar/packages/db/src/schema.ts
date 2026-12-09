@@ -511,10 +511,15 @@ export const mortalities = pgTable(
   'mortalities',
   {
     ...pondDayColumns(),
-    /** Dead shrimp seen and counted. */
-    count: integer('count').notNull(),
+    /** Dead shrimp counted (records from before 2026-12-09; the field now weighs them instead). */
+    count: integer('count'),
+    /** Dead shrimp weighed, kg: what the field technician records. It comes off the pond's biomass. */
+    weightKg: numeric('weight_kg', { mode: 'number' }),
   },
-  (t) => [...pondDayConstraints('mortalities', t)],
+  (t) => [
+    ...pondDayConstraints('mortalities', t),
+    check('mortalities_amount_ck', sql`${t.count} is not null or ${t.weightKg} is not null`),
+  ],
 );
 
 export const waterExchanges = pgTable('water_exchanges', {

@@ -344,8 +344,8 @@ async function additionalFlows(browser, engine, base, preference) {
         await text('استخر ۳').click();
         if(persona==='expert-events'){
           const onset=(name)=>'sheet-selector:input[aria-label^="'+name+'"]';
-          await opening('mortality-sheet',onset('تعداد میگوی مرده'),text('تلفات').last());
-          await page.getByRole('textbox',{name:/تعداد میگوی مرده/}).fill('50');
+          await opening('mortality-sheet',onset('وزن میگوی مرده'),text('تلفات').last());
+          await page.getByRole('textbox',{name:/وزن میگوی مرده/}).fill('50');
           await opening('mortality-confirm','dialog-selector:[data-testid="az-modal-presentation"] [role="alert"]',button('ثبت ۵۰ تلفات'));
           await button('اصلاح عدد').click();
           await button('انصراف').click();

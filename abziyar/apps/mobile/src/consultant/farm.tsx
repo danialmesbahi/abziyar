@@ -46,7 +46,7 @@ function PondCard({ p, today, water, onNote, onPress }: { p: Pond; today: Today;
         )}
       </View>
       {p.mortality === null && !today.closed && <AzText variant="subhead" color="text2">تلفات امروز هنوز ثبت نشده است.</AzText>}
-      {p.mortality != null && <AzText variant="subhead" color="text2">{'تلفات امروز ' + num(p.mortality) + ' عدد'}</AzText>}
+      {p.mortality != null && <AzText variant="subhead" color="text2">{'تلفات امروز ' + num(p.mortality) + ' کیلو'}</AzText>}
       {onNote && <Button size="sm" kind="secondary" icon={NotePencilIcon} label="یادداشت توصیه" onPress={onNote} />}
     </Card>
   );

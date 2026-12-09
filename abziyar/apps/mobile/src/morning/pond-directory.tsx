@@ -291,7 +291,7 @@ export function PondDirectory({
             value={mealCount || 'داده‌ای در دسترس نیست'}
             subtitle={held ? 'وعده ' + faDigits(held.meal) + ' نگه داشته شد' : undefined}
           />
-          <ListRow title="تلفات" value={p.mortalities == null ? 'ثبت نشده' : faDigits(p.mortalities)}
+          <ListRow title="تلفات" value={p.mortalities == null ? 'ثبت نشده' : formatNumber(p.mortalities, { decimals: Number.isInteger(p.mortalities) ? 0 : 1 }) + ' کیلو'}
             onPress={observe ? () => observe('mortality', p.id) : undefined} />
         </ListGroup>
       );
@@ -411,7 +411,7 @@ export function PondDirectory({
               />
               {recheckRow}
               <ListRow title="وعده‌ها" value={mealCount || 'داده‌ای در دسترس نیست'} />
-              <ListRow title="تلفات" onPress={observe ? () => observe('mortality',p.id) : undefined} value={p.mortalities == null ? 'ثبت نشده' : faDigits(p.mortalities)} />
+              <ListRow title="تلفات" onPress={observe ? () => observe('mortality',p.id) : undefined} value={p.mortalities == null ? 'ثبت نشده' : formatNumber(p.mortalities, { decimals: Number.isInteger(p.mortalities) ? 0 : 1 }) + ' کیلو'} />
             </ListGroup>
             {biometry ? <PondBiometry key={p.cycleId} pond={p} day={context.day} wide={wide} {...biometry}/> : <>
             <SectionHeader title="وضعیت دوره" />

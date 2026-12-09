@@ -34,10 +34,10 @@ type Data = {
 };
 const SUGGESTED_OXYGEN = 4;
 const names = { oxygen: 'کمینه اکسیژن', mortality: 'بیشینه تلفات روزانه' } as const;
-const units = { oxygen: 'میلی‌گرم در لیتر', mortality: 'میگو' } as const;
+const units = { oxygen: 'میلی‌گرم در لیتر', mortality: 'کیلوگرم' } as const;
 const show = (field: Field, v: number) => (field === 'oxygen' ? formatNumber(v, { decimals: 1 }) : formatNumber(v));
 const valid = (field: Field, v: number) =>
-  field === 'oxygen' ? v >= 2 && v <= 8 : Number.isInteger(v) && v >= 1 && v <= 1_000_000;
+  field === 'oxygen' ? v >= 2 && v <= 8 : Number.isInteger(v) && v >= 1 && v <= 100_000;
 const range = (field: Field) => (field === 'oxygen' ? 'مجاز ۲ تا ۸' : 'عدد درست، از ۱');
 const shortDate = (at: string, timeZone?: string) =>
   new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long', timeZone }).format(new Date(at));

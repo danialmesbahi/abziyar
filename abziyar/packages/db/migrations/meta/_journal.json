@@ -246,6 +246,13 @@
       "when": 1796850000000,
       "tag": "0034_consultant_photo_delete",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796805381898,
+      "tag": "0035_mortality_weight",
+      "breakpoints": true
     }
   ]
 }

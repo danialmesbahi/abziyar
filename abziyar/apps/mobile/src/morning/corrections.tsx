@@ -30,7 +30,7 @@ import { pondTitle } from './model';
 export type Correctable = 'water_readings' | 'feedings' | 'mortalities' | 'water_exchanges' | 'biometries' | 'survival_estimates';
 type Field = { key: string; label: string; unit: string; decimals: number; max: number };
 export const FIELDS: Record<Correctable, Field[]> = {
-  mortalities: [{ key: 'count', label: 'تلفات', unit: 'میگو', decimals: 0, max: 1_000_000 }],
+  mortalities: [{ key: 'weightKg', label: 'تلفات', unit: 'کیلوگرم', decimals: 1, max: 100_000 }],
   feedings: [{ key: 'feedKg', label: 'غذا', unit: 'کیلوگرم', decimals: 1, max: 1000 }],
   water_readings: [
     { key: 'oxygenMgL', label: 'اکسیژن', unit: 'میلی‌گرم در لیتر', decimals: 1, max: 20 },

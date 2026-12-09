@@ -1,13 +1,12 @@
 const assert = require('node:assert/strict');
 const { captureSubmittedRound } = require('./design-submission-flow.cjs');
-const { captureDayAndMeasurements, captureQueuedLogout, captureSurvival } = require('./design-day-flows.cjs');
+const { captureDayAndMeasurements, captureQueuedLogout } = require('./design-day-flows.cjs');
 
 async function captureRole(page, persona, wide, shot, verify) {
   const button = name => page.getByRole('button', { name, exact: true });
   const tab = name => page.getByRole('tab', { name, exact: true });
   const text = name => page.getByText(name, { exact: true });
   if (persona === 'expert-final') return captureSubmittedRound(page, shot);
-  if (persona.startsWith('expert-survival')) return captureSurvival(page, wide, shot, verify, persona === 'expert-survival-missing');
   if (persona === 'expert-events') return captureDayAndMeasurements(page, wide, shot, verify);
   if (persona === 'expert-queue') return captureQueuedLogout(page, shot);
   if (persona === 'owner-empty') {

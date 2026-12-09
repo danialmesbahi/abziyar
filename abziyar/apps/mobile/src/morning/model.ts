@@ -75,6 +75,11 @@ export type DirectoryPond = {
   mortalities: number | null;
   survival?: { day: string; percent: number; method: import('@abziyar/sync').SurvivalMethod | null } | null;
   sample: { day: string; weight: number } | null;
+  /** Worked out by the server from stocking, losses (kg), harvests and transfers: never entered (2026-12-09). */
+  biomassKg?: number | null;
+  survivalPct?: number | null;
+  /** Losses of the whole cycle, kg. */
+  lostKg?: number | null;
   morning: { oxygen: number | null; temp: number | null; skipped: string | null; actionAt: string | null; occurredAt?: string; submittedAt?: string | null; receivedAt?: string } | null;
   evening?: { oxygen: number | null; temp: number | null; skipped: string | null } | null;
 };

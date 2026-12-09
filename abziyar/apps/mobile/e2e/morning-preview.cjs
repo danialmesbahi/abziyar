@@ -587,7 +587,7 @@ async function fixture(req, res, url, inventory) {
           harvest: (() => { const h = inventory.harvests.filter((x) => x.cycleId === open(n)?.id).at(-1); return h ? { day: h.localDate, kg: h.weightKg, kind: h.kind } : null; })(),
           stockedOn: open(n) ? open(n).stockedOn ?? dayAt(Date.now() - 44 * 86400000) : null, meals: feeds.length || null,
           feedKg: feeds.length ? feeds.reduce((sum, r) => sum + (r.data.feedKg ?? 0), 0) : null,
-          mortalities: loss.length ? loss.reduce((sum, r) => sum + r.data.count, 0) : null,
+          mortalities: loss.length ? loss.reduce((sum, r) => sum + (r.data.weightKg ?? r.data.count ?? 0), 0) : null,
           sample: n === 5 && open(n)?.id === ids(25) ? { day: dayAt(Date.now() - 3 * 86400000), weight: 12.4 }
             : n === 71 && open(n) ? { day: dayAt(Date.now()), weight: 0.9 } : null,
           ...extraPond(inventory, n, open(n)),

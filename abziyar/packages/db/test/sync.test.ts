@@ -197,7 +197,7 @@ describe('who writes what', () => {
       pond_cycles: ['batch', 'closed_on', 'hatchery', 'initial_weight_mg', 'stocked_count', 'stocked_on', 'target_harvest_g', ...sync],
       water_readings: ['oxygen_mg_l', 'temp_c', ...sync],
       feedings: ['feed_kg', ...sync],
-      mortalities: ['count', ...sync],
+      mortalities: ['count', 'weight_kg', ...sync],
       biometries: ['avg_weight_g', 'sample_count', ...sync],
       survival_estimates: ['survival_pct', 'method', ...sync],
       farm_sync: [],

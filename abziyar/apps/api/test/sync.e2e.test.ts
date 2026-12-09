@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import type { INestApplication } from '@nestjs/common';
 import { createDb, createFarmWithOwner, type Db, memberships, ponds, upsertUserByMobile, withUser } from '@abziyar/db';
-import { fcr, uuidv7 } from '@abziyar/domain';
+import { fcr, survivalFraction, uuidv7 } from '@abziyar/domain';
 import { MemoryStore, syncFarm, type Transport } from '@abziyar/sync';
 import { Test } from '@nestjs/testing';
 import pg from 'pg';
@@ -460,7 +460,8 @@ it('summarises a pond over a chosen span for the owner (boards م۳-۱ to م۳-�
   const { body } = await get({ from: '2026-11-15', to: '2026-11-21' }).expect(200);
   expect(body).toMatchObject({ range: 'custom', cycle: { id: cycle1, stockedOn: '2026-05-01', stockedCount: 400000 }, harvestKg: 0 });
   expect(body.survival).toMatchObject({ day: '2026-11-21', pct: 73 });
-  expect(body.facts).toEqual({ stockedBiomassKg: expect.any(Number), harvests: [], transfersIn: [], transfersOut: [] });
+  expect(body.facts).toEqual({ stockedBiomassKg: expect.any(Number), harvests: [], transfersIn: [], transfersOut: [],
+    mortalities: expect.any(Array), biometries: expect.any(Array) });
   expect(body.days.map((d: { day: string }) => d.day)).toEqual(['2026-11-15', '2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21']);
   expect(body.days[1]).toMatchObject({ morning: 4.2, evening: null });
   expect(body.days[1].feedKg).toBeGreaterThanOrEqual(12.5);
@@ -482,9 +483,9 @@ describe('reports and corrections (boards ک۶-۳, ک۶-۴, م۸)', () => {
   it('a colleague reports, the owner corrects with a reason within the window, and the history keeps both', async () => {
     const as = (token: string) => ({ Authorization: 'Bearer ' + token });
     const base = '/me/farms/' + farmF;
-    const op = create('mortalities', { ...day('2026-11-25'), count: 50 });
+    const op = create('mortalities', { ...day('2026-11-25'), weightKg: 50 });
     expect((await push(expertToken, farmF, [op])).body.results[0].status).toBe('applied');
-    const report = { id: uuidv7(), entity: 'mortalities', recordId: op.recordId, proposed: { count: 5 }, note: 'یک صفر اضافه', occurredAt: at };
+    const report = { id: uuidv7(), entity: 'mortalities', recordId: op.recordId, proposed: { weightKg: 5 }, note: 'یک صفر اضافه', occurredAt: at };
     const sent = await http().post(base + '/reports').set(as(expertToken)).send(report).expect(200);
     expect((await http().post(base + '/reports').set(as(expertToken)).send(report).expect(200)).body).toEqual(sent.body);
     await http().post(base + '/reports').set(as(expertToken)).send({ ...report, id: uuidv7(), note: ' ' }).expect(400);
@@ -493,30 +494,30 @@ describe('reports and corrections (boards ک۶-۳, ک۶-۴, م۸)', () => {
 
     const open = (await http().get(base + '/reports').set(as(ownerToken)).expect(200)).body;
     expect(open.find((r: { id: string }) => r.id === report.id)).toMatchObject({
-      entity: 'mortalities', note: 'یک صفر اضافه', proposed: { count: 5 }, resolution: null, mine: false, version: 1,
-      record: { count: 50 }, deadline: expect.any(String),
+      entity: 'mortalities', note: 'یک صفر اضافه', proposed: { weightKg: 5 }, resolution: null, mine: false, version: 1,
+      record: { weight_kg: 50 }, deadline: expect.any(String),
     });
 
-    const fix = { entity: 'mortalities', recordId: op.recordId, baseVersion: 1, data: { count: 5 }, reason: 'گزارش کارشناس: یک صفر اضافه', reportId: report.id };
+    const fix = { entity: 'mortalities', recordId: op.recordId, baseVersion: 1, data: { weightKg: 5 }, reason: 'گزارش کارشناس: یک صفر اضافه', reportId: report.id };
     await http().post(base + '/corrections').set(as(expertToken)).send(fix).expect(403);
     await http().post(base + '/corrections').set(as(ownerToken)).send({ ...fix, reason: '' }).expect(400);
     expect((await http().post(base + '/corrections').set(as(ownerToken)).send(fix).expect(200)).body).toMatchObject({ status: 'applied', version: 2 });
     // A second correction from the version the owner saw before is a conflict, never a silent overwrite.
-    expect((await http().post(base + '/corrections').set(as(ownerToken)).send({ ...fix, reportId: null, data: { count: 6 } }).expect(200)).body)
+    expect((await http().post(base + '/corrections').set(as(ownerToken)).send({ ...fix, reportId: null, data: { weightKg: 6 } }).expect(200)).body)
       .toMatchObject({ status: 'conflict', currentVersion: 2 });
     await http().post(base + '/reports/' + report.id + '/keep').set(as(ownerToken)).expect(404);
 
     const mine = (await http().get(base + '/reports').set(as(expertToken)).expect(200)).body;
-    expect(mine.find((r: { id: string }) => r.id === report.id)).toMatchObject({ resolution: 'corrected', mine: true, record: { count: 5 }, version: 2 });
+    expect(mine.find((r: { id: string }) => r.id === report.id)).toMatchObject({ resolution: 'corrected', mine: true, record: { weight_kg: 5 }, version: 2 });
     const history = (await http().get(base + '/records/mortalities/' + op.recordId + '/history').set(as(expertToken)).expect(200)).body;
     expect(history.versions).toEqual([
-      expect.objectContaining({ version: 2, values: { count: 5 }, reason: 'گزارش کارشناس: یک صفر اضافه', report: report.id, kind: 'corrected' }),
-      expect.objectContaining({ version: 1, values: { count: 50 }, reason: null, kind: 'recorded' }),
+      expect.objectContaining({ version: 2, values: { weightKg: 5 }, reason: 'گزارش کارشناس: یک صفر اضافه', report: report.id, kind: 'corrected' }),
+      expect.objectContaining({ version: 1, values: { weightKg: 50 }, reason: null, kind: 'recorded' }),
     ]);
 
     // م۸-۴: after the window nobody corrects it, the owner included.
     await admin.query("update mortalities set created_at = now() - interval '49 hours' where id = $1", [op.recordId]);
-    expect((await http().post(base + '/corrections').set(as(ownerToken)).send({ ...fix, reportId: null, baseVersion: 2, data: { count: 4 } }).expect(200)).body)
+    expect((await http().post(base + '/corrections').set(as(ownerToken)).send({ ...fix, reportId: null, baseVersion: 2, data: { weightKg: 4 } }).expect(200)).body)
       .toMatchObject({ status: 'rejected', reason: 'edit_window_passed' });
     const keepMe = { ...report, id: uuidv7() };
     await http().post(base + '/reports').set(as(expertToken)).send(keepMe).expect(200);
@@ -680,7 +681,7 @@ it('closes the farm day once with omissions, accepts queued work, and locks new 
   expect(before.body.rows.find((r:{task:string})=>r.task==='mortality').missing).toContain(pond1);
   await http().get(url).auth(otherToken,{type:'bearer'}).expect(403);
   const at=now.toISOString();
-  const mortality={opId:uuidv7(),recordId:uuidv7(),kind:'create',entity:'mortalities',occurredAt:at,data:{pondId:pond1,cycleId:cycle1,localDate:day,count:0}};
+  const mortality={opId:uuidv7(),recordId:uuidv7(),kind:'create',entity:'mortalities',occurredAt:at,data:{pondId:pond1,cycleId:cycle1,localDate:day,weightKg:0}};
   const exchange={...mortality,opId:uuidv7(),recordId:uuidv7(),entity:'water_exchanges',data:{pondId:pond1,cycleId:cycle1,localDate:day,percent:15}};
   const closure={closedAt:new Date().toISOString(),pendingIds:[mortality.opId],missingAtClose:[{task:'evening',missing:[pond1]}]};
   await http().put(url+'/closure').auth(expertToken,{type:'bearer'}).send({...closure,missingAtClose:[{task:'evening',missing:[uuidv7()]}]}).expect(400);
@@ -929,7 +930,7 @@ describe('alert history (م۹)', () => {
     const path = '/me/farms/' + farmF + '/alert-history';
     await http().get(path).auth(expertToken, { type: 'bearer' }).expect(403);
     await admin.query('update farms set mortality_threshold = 40 where id = $1', [farmF]);
-    const op = create('mortalities', { ...day('2026-11-20'), count: 120 });
+    const op = create('mortalities', { ...day('2026-11-20'), weightKg: 120 });
     await http().post('/sync/push').auth(expertToken, { type: 'bearer' }).send({ protocol: 1, farmId: farmF, ops: [op] }).expect(200);
     await admin.query(`update mortalities set occurred_at = now() - interval '6 hours', created_at = now() - interval '1 hour' where id = $1`, [op.recordId]);
     const items = (await http().get(path).auth(ownerToken, { type: 'bearer' }).expect(200)).body as { kind: string; value: number; threshold: number; open: boolean; by: string | null; until: string | null }[];
@@ -981,9 +982,11 @@ describe('cycle reports (ع۴)', () => {
     // The owner's pond page gets the harvest as an input of the population model (count = 100 kg ÷ 20 g = 5000).
     const pond = (await http().get('/me/farms/' + farmF + '/ponds/' + pond1 + '/summary').auth(ownerToken, { type: 'bearer' }).expect(200)).body;
     expect(pond.facts.harvests).toEqual([{ date: '2026-11-22', weightKg: 100, final: false, sampleAvgWeightG: 20 }]);
-    // An open cycle: the last survival estimate, and the feed conversion of the population model (pop-2.1), the same
-    // figure the owner's pond page works out from the same records.
-    expect(r.survival).toBe(pond.survival.pct);
+    // An open cycle: survival worked out from the losses, and the feed conversion of the population model, the same
+    // figures the owner's pond page works out from the same records.
+    const worked = survivalFraction({ stockedCount: pond.cycle.stockedCount, ...pond.facts, totalFeedKg: pond.feedTotalKg,
+      latestSurvival: null, latestBiometry: pond.biometry && { date: pond.biometry.day, avgWeightG: pond.biometry.avgWeightG } });
+    expect(r.survival).toBe(worked.ok ? worked.value * 100 : null);
     const expected = fcr({ stockedCount: pond.cycle.stockedCount, ...pond.facts, totalFeedKg: pond.feedTotalKg,
       latestSurvival: { date: pond.survival.day, fraction: pond.survival.pct / 100 },
       latestBiometry: pond.biometry && { date: pond.biometry.day, avgWeightG: pond.biometry.avgWeightG } });
