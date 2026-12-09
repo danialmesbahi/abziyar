@@ -167,11 +167,15 @@ export function SheetPanel({
 }
 
 function Frame({ system, height, children }: { system: boolean; height?: number; children: ReactNode }) {
+  const { c } = useAz();
   if (system) return <View style={{ flexShrink: 1, height, maxHeight: '100%' }}>{children}</View>;
+  // A sheet holds a form: the page behind must not read through it (Mahdi, 2026-12-09). The glass keeps its edge,
+  // rim and lift, but the fill is the solid content surface.
   return (
     <Glass
       radius={radius['2xl']}
       material="thick"
+      fill={c.surface}
       style={{ flexShrink: 1, height, maxHeight: '100%' }}
       contentStyle={{ flexShrink: 1, height: height == null ? undefined : '100%', overflow: 'hidden' }}
     >

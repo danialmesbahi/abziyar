@@ -1,6 +1,6 @@
 import { formatIranMobile, toPersianDigits } from '@abziyar/domain';
 import { duration } from '@abziyar/tokens/typed';
-import { AzText, BackButton, Button, Reveal, TopBar, TextField, useAz } from '@abziyar/ui';
+import { AzText, BackButton, Button, Reveal, TopBar, useAz } from '@abziyar/ui';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, View, useWindowDimensions } from 'react-native';
@@ -131,25 +131,18 @@ export function VerifyScreen(props: Challenge & { onChangeNumber?: () => void })
           <AzText variant="title2" align="center">
             ورود به آبزیار
           </AzText>
-          <TextField
-            label="شماره موبایل"
-            desk
-            confirmedNumber
-            readOnly
-            helper="همان شماره‌ای که مزرعه با آن دعوتتان کرده"
-            value={formatIranMobile(props.mobile)}
-            ltr
-          />
+          {/* Once the code is sent the number is only shown, not a field (Mahdi, 2026-12-09); «شماره را عوض کنید» changes it. */}
+          <AzText variant="subhead" color="text2" align="center">
+            کد {toPersianDigits(LENGTH)} رقمی به{' '}
+            <AzText variant="subhead" weight={600} style={{ writingDirection: 'ltr' }}>{`⁦${formatIranMobile(props.mobile)}⁩`}</AzText>{' '}
+            فرستاده شد.
+          </AzText>
         </>
       )}
       {/* Desktop swaps the code in place, so it slides in; the phone gets the system push. */}
       <Reveal offset={desktop ? 8 : 0} time={desktop ? duration.base : 0}>
       <View style={{ gap: desktop ? 10 : 16 }}>
-        {desktop ? (
-          <AzText variant="footnote" color="text2">
-            کد ۵ رقمی پیامک‌شده
-          </AzText>
-        ) : (
+        {desktop ? null : (
           <>
             <AzText variant="title2">کد را وارد کنید</AzText>
             <AzText variant="subhead" color="text2">
