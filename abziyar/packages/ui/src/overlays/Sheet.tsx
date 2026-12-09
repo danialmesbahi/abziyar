@@ -9,6 +9,7 @@ import { Glass } from '../primitives/Glass';
 import { AzText } from '../primitives/AzText';
 import { PressFeedback } from '../actions/PressFeedback';
 import { InsideSurface } from '../surfaces/nesting';
+import { hasNativeBarButton, NativeBarButton } from '../actions/NativeBarButton';
 
 export interface SheetProps {
   visible: boolean;
@@ -56,12 +57,15 @@ export function SheetPanel({
   footnote,
   children,
 }: Omit<SheetProps, 'visible'>) {
-  const { c } = useAz();
+  const { c, isNight } = useAz();
   const insets = useSafeAreaInsets();
   const size = useWindowDimensions();
   const reduced = useReducedMotion();
   const fadingSheet = Platform.OS === 'ios' && size.width < 840 && reduced;
   const nativeHandle = Platform.OS !== 'web' && size.width < 840 && !fadingSheet;
+  // iPhone: Apple's own sheet (UISheetPresentationController) draws the Liquid Glass, the grabber and the
+  // corners, so the panel is only the content, with the system glass xmark and confirm buttons of iOS 26.
+  const system = Platform.OS === 'ios' && nativeHandle && hasNativeBarButton;
   const touchOrigin = useRef<{ x: number; y: number } | null>(null);
   const dragHeader = fadingSheet ? {
     onStartShouldSetResponder: () => true,
@@ -83,14 +87,9 @@ export function SheetPanel({
   } : undefined;
   const available = Math.max(0, size.height - insets.top - 16);
   return (
-    <View onAccessibilityEscape={onClose} style={{ marginHorizontal: 8, marginBottom: 8, flexShrink: 1, maxHeight: available }}>
-      <Glass
-        radius={radius['2xl']}
-        material="thick"
-        style={{ flexShrink: 1, height, maxHeight: '100%' }}
-        contentStyle={{ flexShrink: 1, height: height == null ? undefined : '100%', overflow: 'hidden' }}
-      >
-        <View
+    <View onAccessibilityEscape={onClose} style={system ? { flexShrink: 1, maxHeight: available } : { marginHorizontal: 8, marginBottom: 8, flexShrink: 1, maxHeight: available }}>
+      <Frame system={system} height={height}>
+        {system ? null : <View
           {...dragHeader}
           style={{
             width: 36,
@@ -100,10 +99,11 @@ export function SheetPanel({
             alignSelf: 'center',
             marginTop: 7,
           }}
-        />
+        />}
         <View
           style={{
             minHeight: 60,
+            marginTop: system ? 12 : 0,
             flexDirection: 'row',
             alignItems: 'center',
             paddingVertical: 4,
@@ -112,7 +112,9 @@ export function SheetPanel({
           }}
         >
           <View style={{ flex: 1, flexBasis: 0, alignItems: 'flex-start' }}>
-            {cancelLabel ? <SheetAction label={cancelLabel} onPress={onClose} /> : null}
+            {cancelLabel ? (system ? (
+              <NativeBarButton label={cancelLabel} symbol="xmark" onPress={onClose} night={isNight} accent={c.primary} />
+            ) : <SheetAction label={cancelLabel} onPress={onClose} />) : null}
           </View>
           <View {...dragHeader} testID={fadingSheet ? 'az-sheet-dismiss-drag' : undefined}
             style={{ flexShrink: 1, alignItems: 'center', minHeight: fadingSheet ? 44 : undefined, justifyContent: 'center' }} accessibilityRole="header">
@@ -131,9 +133,9 @@ export function SheetPanel({
             ) : null}
           </View>
           <View style={{ flex: 1, flexBasis: 0, alignItems: 'flex-end' }}>
-            {doneLabel ? (
-              <SheetAction label={doneLabel} strong disabled={doneDisabled} onPress={onDone} />
-            ) : null}
+            {doneLabel ? (system ? (
+              <NativeBarButton label={doneLabel} title={doneLabel} strong disabled={doneDisabled} onPress={onDone} night={isNight} accent={c.primary} />
+            ) : <SheetAction label={doneLabel} strong disabled={doneDisabled} onPress={onDone} />) : null}
           </View>
         </View>
         <ScrollView
@@ -159,8 +161,22 @@ export function SheetPanel({
             </AzText>
           ) : null}
         </ScrollView>
-      </Glass>
+      </Frame>
     </View>
+  );
+}
+
+function Frame({ system, height, children }: { system: boolean; height?: number; children: ReactNode }) {
+  if (system) return <View style={{ flexShrink: 1, height, maxHeight: '100%' }}>{children}</View>;
+  return (
+    <Glass
+      radius={radius['2xl']}
+      material="thick"
+      style={{ flexShrink: 1, height, maxHeight: '100%' }}
+      contentStyle={{ flexShrink: 1, height: height == null ? undefined : '100%', overflow: 'hidden' }}
+    >
+      {children}
+    </Glass>
   );
 }
 
