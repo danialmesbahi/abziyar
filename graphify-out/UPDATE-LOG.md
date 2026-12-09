@@ -180,4 +180,4 @@
 
 ### 2026-12-10 — CI restore drill uses Postgres 16 client tools
 
-- CI now runs pg_dump and pg_restore from the postgres:16 image (PG_BIN wrappers), because the ubuntu-26.04 runner's newer client wrote `SET transaction_timeout` that the 16 server refused; that one mismatch failed restore-drill steps 4 to 8 (the missing farm_sync and the 500s followed from it). Workflow-only change; AST refresh (`graphify update .`): 8,414 nodes, 22,325 edges, 385 communities, 908 represented source files and 76 hyperedges.
+- CI now runs pg_dump and pg_restore from the postgres:16 image (PG_BIN wrappers, passed through turbo via `passThroughEnv`), because the ubuntu-26.04 runner's newer client wrote `SET transaction_timeout` that the 16 server refused; that one mismatch failed restore-drill steps 4 to 8 (the missing farm_sync and the 500s followed from it). Workflow-only change; AST refresh (`graphify update .`): 8,414 nodes, 22,325 edges, 385 communities, 908 represented source files and 76 hyperedges.
