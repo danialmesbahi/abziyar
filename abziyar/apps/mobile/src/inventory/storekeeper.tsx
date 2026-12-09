@@ -27,8 +27,8 @@ import { LoansPage, OpenLoans, useLoans, type StockItem } from './feed-loans';
 import { Inventory, type InventoryData } from './inventory';
 
 const tabs: TabItem<'stock' | 'account'>[] = [
-  { key: 'stock', label: 'انبار', icon: PackageIcon, sf: 'shippingbox', sfSelected: 'shippingbox.fill' },
-  { key: 'account', label: 'بیشتر', icon: ListBulletsIcon, sf: 'list.bullet' },
+  { key: 'stock', label: 'انبار', icon: PackageIcon },
+  { key: 'account', label: 'بیشتر', icon: ListBulletsIcon },
 ];
 
 /**

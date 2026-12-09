@@ -14,9 +14,9 @@ import { Frame, Page } from './ui';
 
 type Tab = 'farms' | 'requests' | 'profile';
 const tabs: TabItem<Tab>[] = [
-  { key: 'farms', label: 'مزرعه‌ها', icon: PlantIcon, sf: 'leaf', sfSelected: 'leaf.fill' },
-  { key: 'requests', label: 'درخواست‌ها', icon: TrayIcon, sf: 'tray', sfSelected: 'tray.fill' },
-  { key: 'profile', label: 'پروفایل', icon: UserCircleIcon, sf: 'person.crop.circle', sfSelected: 'person.crop.circle.fill' },
+  { key: 'farms', label: 'مزرعه‌ها', icon: PlantIcon },
+  { key: 'requests', label: 'درخواست‌ها', icon: TrayIcon },
+  { key: 'profile', label: 'پروفایل', icon: UserCircleIcon },
 ];
 
 /**
