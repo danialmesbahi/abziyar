@@ -1,4 +1,4 @@
-import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, HttpCode, Inject, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, HttpCode, Inject, Param, ParseUUIDPipe, Post, Put, UseGuards } from '@nestjs/common';
 import { type Db, pgConstraint, pgErrorCode, withUser } from '@abziyar/db';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -15,6 +15,8 @@ const pond = z.object({
   /** م۱۰-۲: a pond split into 2 to 10 sections; each section is a pond of its own («9a» to «9d»), its area an equal share. */
   sections: z.int().min(2).max(10).nullable(),
 });
+
+const order = z.object({ ids: z.array(z.uuid()).min(1).max(500) });
 
 /** Boards م۱۰-۲ and م۱۰-۴: the owner adds a pond. A pond without a cycle is not counted in the subscription. */
 @Controller('me/farms/:farmId/ponds')
@@ -47,6 +49,31 @@ export class PondsController {
         if (pgErrorCode(e) === '23505' && pgConstraint(e) === 'ponds_farm_label_uq') throw new ConflictException({ code: 'label_taken' });
         throw e;
       }
+    });
+  }
+
+  /**
+   * Mahdi, 2026-12-09: the owner puts the ponds in the order they walk them; every list (the expert's included) follows
+   * sort_order. The ids must be exactly the farm's ponds, each once.
+   */
+  @Put('order')
+  @HttpCode(200)
+  reorder(@Auth() auth: AccessClaims, @Param('farmId', ParseUUIDPipe) farmId: string, @Body() body: unknown) {
+    const parsed = order.safeParse(body);
+    if (!parsed.success) throw new BadRequestException();
+    const ids = parsed.data.ids;
+    return withUser(this.db, auth.userId, async (tx) => {
+      const [owner] = (await tx.execute<{ ok: boolean }>(sql`select ${farmId}::uuid in (select app.user_owner_farm_ids()) as ok`)).rows;
+      if (!owner?.ok) throw new ForbiddenException();
+      const have = (await tx.execute<{ id: string }>(sql`select id from ponds where farm_id = ${farmId}::uuid`)).rows.map((r) => r.id);
+      if (new Set(ids).size !== ids.length || ids.length !== have.length || !ids.every((id) => have.includes(id))) {
+        throw new BadRequestException({ code: 'ponds_changed' });
+      }
+      await tx.execute(sql`
+        update ponds p set sort_order = o.n
+        from unnest(array[${sql.join(ids.map((id) => sql`${id}`), sql`, `)}]::uuid[]) with ordinality as o(id, n)
+        where p.id = o.id and p.farm_id = ${farmId}::uuid`);
+      return { ok: true };
     });
   }
 }

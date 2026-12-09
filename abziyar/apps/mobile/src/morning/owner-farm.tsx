@@ -2,6 +2,7 @@ import {
   AzText,
   Button,
   Card,
+  GlassButton,
   InlineWarning,
   ListGroup,
   ListRow,
@@ -18,7 +19,7 @@ import {
   parseNumber,
   useAz,
 } from '@abziyar/ui';
-import { InfoIcon } from 'phosphor-react-native';
+import { CaretDownIcon, CaretUpIcon, InfoIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { type Me, useSession } from '@/auth/session';
@@ -63,6 +64,9 @@ export function FarmOverview({
   importHistory?: () => void;
 }) {
   const ponds = context.directory;
+  const [ordering, setOrdering] = useState(false);
+  // Mahdi, 2026-12-09: only the owner changes the order; the server refuses anyone else too.
+  const canOrder = farm.role === 'owner' && !!ponds && ponds.length > 1;
   const counts = ponds ? faDigits(ponds.length) + ' استخر | ' + faDigits(ponds.filter((p) => p.cycleId).length) + ' استخر فعال' : '';
   return (
     <>
@@ -74,6 +78,7 @@ export function FarmOverview({
           </View>
           <View style={{ flexDirection: 'row', gap: 12 }}>
             {importHistory && <Button kind="secondary" label="وارد کردن سابقه از اکسل" size="desk" onPress={importHistory} />}
+            {canOrder && <Button kind="secondary" label="تغییر ترتیب استخرها" size="desk" onPress={() => setOrdering(true)} />}
             {ponds && <Button label="افزودن استخر" size="desk" onPress={() => setAdding(true)} />}
           </View>
         </View>
@@ -88,6 +93,19 @@ export function FarmOverview({
           onDone={(text) => {
             setAdding(false);
             onAdded(text);
+          }}
+        />
+      )}
+      {ponds && canOrder && (
+        <ReorderPonds
+          visible={ordering}
+          farmId={farm.id}
+          ponds={ponds}
+          wide={wide}
+          onClose={() => setOrdering(false)}
+          onDone={() => {
+            setOrdering(false);
+            onAdded('ترتیب استخرها ذخیره شد. همه، کارشناس هم، استخرها را به همین ترتیب می‌بینند.');
           }}
         />
       )}
@@ -111,6 +129,8 @@ export function FarmOverview({
               faDigits(ponds.length)
             : 'استخرها'
         }
+        action={canOrder && !wide ? 'تغییر ترتیب' : undefined}
+        onAction={() => setOrdering(true)}
       />
       {ponds?.length && wide ? (
         // Board م۴-۲: one row per pond, its facts in columns; a row opens the pond.
@@ -339,6 +359,89 @@ function AddPond({
       {!!error && <InlineWarning>{error}</InlineWarning>}
       <View style={{ flexGrow: 1 }} />
       {submit}
+    </Sheet>
+  );
+}
+
+/** Mahdi, 2026-12-09: the owner moves ponds up and down; the order is kept on the server and every list follows it. */
+function ReorderPonds({ visible, farmId, ponds, wide, onClose, onDone }: {
+  visible: boolean;
+  farmId: string;
+  ponds: DirectoryPond[];
+  wide?: boolean;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const { authed } = useSession();
+  const { c } = useAz();
+  const [list, setList] = useState(ponds);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    if (visible) {
+      setList(ponds);
+      setError('');
+    }
+  }, [visible, ponds]);
+  const dirty = list.some((p, i) => p.id !== ponds[i]?.id);
+  const move = (i: number, by: -1 | 1) => {
+    const next = [...list];
+    [next[i], next[i + by]] = [next[i + by], next[i]];
+    setList(next);
+  };
+  async function save() {
+    setBusy(true);
+    setError('');
+    try {
+      await authed('/me/farms/' + farmId + '/ponds/order', { method: 'PUT', body: { ids: list.map((p) => p.id) } });
+      onDone();
+    } catch (e) {
+      setError(
+        e instanceof ApiError && e.status === 403
+          ? 'فقط صاحب مزرعه می‌تواند ترتیب را عوض کند.'
+          : e instanceof ApiError && e.code === 'ponds_changed'
+            ? 'فهرست استخرها همین حالا عوض شد. صفحه را تازه کنید و دوباره بچینید.'
+            : 'ذخیره نشد. اینترنت را بررسی کنید و دوباره بزنید.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  const body = (
+    <View style={{ gap: 14 }}>
+      <AzText variant="subhead" color="text2">با دکمه‌های بالا و پایین، استخرها را به ترتیبی بچینید که سر می‌زنید.</AzText>
+      <ListGroup>
+        {list.map((p, i) => (
+          <ListRow
+            key={p.id}
+            title={pondTitle(p.label)}
+            lead={<AzText variant="footnote" color="text3" style={{ minWidth: 22, textAlign: 'center' }}>{faDigits(i + 1)}</AzText>}
+            end={
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <GlassButton label={'بالاتر بردن ' + pondTitle(p.label)} icon={CaretUpIcon} disabled={busy || i === 0} onPress={() => move(i, -1)} />
+                <GlassButton label={'پایین‌تر بردن ' + pondTitle(p.label)} icon={CaretDownIcon} disabled={busy || i === list.length - 1} onPress={() => move(i, 1)} />
+              </View>
+            }
+          />
+        ))}
+      </ListGroup>
+      {!!error && <InlineWarning>{error}</InlineWarning>}
+      <Button full={!wide} size={wide ? 'desk' : 'lg'} label="ذخیره ترتیب" disabled={!dirty || busy} loading={busy} onPress={() => void save()} />
+    </View>
+  );
+  if (wide)
+    return (
+      <MotionModal visible={visible} maxWidth={480} onClose={() => !busy && onClose()}>
+        <View style={{ gap: 14, padding: 20, borderRadius: 22, backgroundColor: c.surface, maxHeight: '100%' }}>
+          <AzText variant="dTitle2">ترتیب استخرها</AzText>
+          {body}
+          <Button size="desk" kind="secondary" label="انصراف" disabled={busy} onPress={onClose} />
+        </View>
+      </MotionModal>
+    );
+  return (
+    <Sheet visible={visible} title="ترتیب استخرها" cancelLabel="انصراف" keepOpen={dirty || busy} onClose={onClose}>
+      {body}
     </Sheet>
   );
 }

@@ -535,8 +535,13 @@ async function fixture(req, res, url, inventory) {
     const latest = (p, f) => t.changes.filter((c) => c.pondId === p && c.field === f).at(-1);
     const changes = t.changes.filter((c, i) => latest(c.pondId, c.field) === c);
     return json(res, 200, { oxygen: t.oxygen, mortality: t.mortality,
-      ponds: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ id: ids(10 + n), label: String(n), oxygen: t.ponds[n]?.oxygen ?? null, mortality: t.ponds[n]?.mortality ?? null })),
+      ponds: pondNumbers(inventory).filter((n) => n <= 8).map((n) => ({ id: ids(10 + n), label: String(n), oxygen: t.ponds[n]?.oxygen ?? null, mortality: t.ponds[n]?.mortality ?? null })),
       changes, last: [...t.changes].sort((a, b) => (a.at < b.at ? 1 : -1))[0] ?? null });
+  }
+  // Mahdi, 2026-12-09: the owner reorders the ponds.
+  if (url === '/me/farms/' + farm + '/ponds/order' && req.method === 'PUT') {
+    inventory.order = (body.ids ?? []).map((id) => Number(String(id).slice(-3)) - 10);
+    return json(res, 200, { ok: true });
   }
   // م۱۰-۲, م۱۰-۴: the owner adds a pond (sections become ponds «9a» to «9d»).
   const addPond = /^\/me\/farms\/([^/]+)\/ponds$/.exec(url);
@@ -716,7 +721,10 @@ function fixedRecords() {
 const deadlineOf = (receivedAt) => new Date(Date.parse(receivedAt) + 48 * 3_600_000).toISOString();
 /** Pond numbers in the sample farm: 1 to 8, the ک۱۲ nursery and four empty sections (PREVIEW_TRANSFER=1), and ponds the owner added. */
 function pondNumbers(inventory) {
-  return [1, 2, 3, 4, 5, 6, 7, 8, ...(process.env.PREVIEW_TRANSFER ? [71, 72, 73, 74, 75] : []), ...inventory.added.map((p) => p.n)];
+  const all = [1, 2, 3, 4, 5, 6, 7, 8, ...(process.env.PREVIEW_TRANSFER ? [71, 72, 73, 74, 75] : []), ...inventory.added.map((p) => p.n)];
+  // The owner's order (PUT …/ponds/order); a pond not in it keeps its place at the end.
+  const at = (n) => (inventory.order ?? []).indexOf(n);
+  return inventory.order ? [...all].sort((a, b) => (at(a) < 0 ? 1e9 : at(a)) - (at(b) < 0 ? 1e9 : at(b))) : all;
 }
 function extraPond(inventory, n, cycle) {
   const added = inventory.added.find((p) => p.n === n);

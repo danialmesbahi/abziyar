@@ -603,6 +603,18 @@ describe('cycles, harvests and thresholds (boards ک۹, ک۱۱)', () => {
     await http().put(base).auth(ownerToken, { type: 'bearer' }).send({ pondId: null, field: 'mortality', value: 40 }).expect(200);
   });
 
+  it('only the owner reorders the ponds, and the expert sees the new order (Mahdi, 2026-12-09)', async () => {
+    const base = '/me/farms/' + farmF;
+    const ids = (await admin.query('select id from ponds where farm_id = $1 order by sort_order, label, id', [farmF])).rows.map((r: { id: string }) => r.id);
+    const flipped = [...ids].reverse();
+    await http().put(base + '/ponds/order').auth(expertToken, { type: 'bearer' }).send({ ids: flipped }).expect(403);
+    await http().put(base + '/ponds/order').auth(ownerToken, { type: 'bearer' }).send({ ids: flipped.slice(1) }).expect(400);
+    await http().put(base + '/ponds/order').auth(ownerToken, { type: 'bearer' }).send({ ids: flipped }).expect(200);
+    const seen = (await http().get(base + '/thresholds').auth(expertToken, { type: 'bearer' }).expect(200)).body.ponds.map((p: { id: string }) => p.id);
+    expect(seen).toEqual(flipped);
+    await http().put(base + '/ponds/order').auth(ownerToken, { type: 'bearer' }).send({ ids }).expect(200);
+  });
+
   it('the owner adds a pond, split into sections, and a taken name is refused (boards م۱۰-۲, م۱۰-۴)', async () => {
     const base = '/me/farms/' + farmF + '/ponds';
     const body = { label: '9', type: 'earthen', areaM2: 2500, depthM: 1.4, sections: 4 };
