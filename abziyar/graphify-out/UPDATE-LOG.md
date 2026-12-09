@@ -12,3 +12,5 @@
 - 2026-12-09: slot switch no longer remounts the expert workspace (home.tsx key without slot; workspace resets slot state on loaded slot; PondEntry keeps last measured width). «برنامه غذای فردا آماده است» moved above the pond list. AST update: 3690 nodes, 12356 edges, 178 communities
 
 - 2026-12-09: no loading page between screens. Shared useRead starts from the session's last read (peek) and new useWarmRead fetches ahead; owner pond pages are warmed from the pond list (useWarmPonds) and open from peek; «ثبت‌های امروز» opens from the warmed records. Checked by a click-every-button crawl (owner and expert, desktop and phone). AST update.
+
+- 2026-12-09: RouteTransition no longer fades a page in again when going back (to the page before, or from a pushed page to a tab). AST update.

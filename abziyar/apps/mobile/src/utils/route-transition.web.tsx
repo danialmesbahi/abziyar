@@ -11,6 +11,7 @@ type Props = {
 export function RouteTransition({ children, screen = '', focused = true, enterInitially = true, peers }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const previous = useRef<string | null>(null);
+  const visited = useRef<string[]>([]);
   useLayoutEffect(() => {
     const node = panel.current;
     if (!node || !focused) {
@@ -20,6 +21,16 @@ export function RouteTransition({ children, screen = '', focused = true, enterIn
     const from = previous.current;
     const enter = from !== null || enterInitially;
     previous.current = screen;
+    // Going back (to the page before, or from a pushed page to a tab) shows the page at once: it was already
+    // on screen a moment ago, so fading it in again reads as a jump (Mahdi 2026-12-09).
+    const trail = visited.current;
+    const back = from !== null && (trail.at(-2) === screen || (!!peers && peers.includes(screen) && !peers.includes(from)));
+    if (back) {
+      const i = trail.lastIndexOf(screen);
+      visited.current = i >= 0 ? trail.slice(0, i + 1) : [screen];
+      return;
+    }
+    visited.current = [...trail.slice(-8), screen];
     if (!enter) return;
     // A tab switch never blanks the page: the new tab is already on screen and only firms up (60% to full) in 120 ms.
     // Pages pushed on top (a round, a form) keep the sideways entrance.

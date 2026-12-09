@@ -1,7 +1,7 @@
 # Graph Report - abziyar  (2026-12-09)
 
 ## Corpus Check
-- 429 files · ~564,483 words
+- 429 files · ~564,572 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .woff2 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `61c9e5b3`
+- Built from commit: `7a4a323f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -634,17 +634,17 @@ Nodes (52): InventoryData, Meal, reasons, Row, Send, applyNoticeReceipt(), pendi
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `faDigits()` connect `owner.tsx` to `consultants.tsx`, `ListGroup`, `Card`, `Sheet`, `DeskTable`, `DeskTable`, `AzText`, `history-import.tsx`, `ui/src/index.ts`, `OwnerHome`, `faDigits`, `subscription.tsx`, `ref_react`, `theme-choice.tsx`, `corrections.tsx`, `meal-round.tsx`, `AzText`, `MotionModal`, `notes.tsx`, `inventory.tsx`, `cycle-reports.tsx`, `MealRound`, `MorningWorkspace`, `formatNumber`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+- **Why does `withUser()` connect `AccessClaims` to `app.module.ts`, `restore-drill.e2e.test.ts`, `.summary`, `SyncOp`, `advisor.controller.ts`, `CycleReportsController`, `schema.ts`, `.set`, `FeedLoansController`, `.record`, `admin.controller.ts`, `history.controller.ts`, `.invite`, `.close`, `.set`?**
+  _High betweenness centrality (0.043) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `faDigits()` (e.g. with `DayCloseScreen()` and `OwnerHome()`) actually correct?**
   _`faDigits()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `expo/tsconfig.base`, `RFC-9562` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `app.module.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.03787018101946527 - nodes in this community are weakly interconnected._
-- **Why does `AccessClaims` connect `AccessClaims` to `app.module.ts`, `.summary`, `SyncOp`, `advisor.controller.ts`, `schema.ts`, `.set`, `FeedLoansController`, `.record`, `admin.controller.ts`, `AuthService`, `history.controller.ts`, `.invite`, `.add`, `.close`, `.set`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+- **Why does `Db` connect `app.module.ts` to `AccessClaims`, `.summary`, `SyncOp`, `advisor.controller.ts`, `CycleReportsController`, `schema.ts`, `.set`, `FeedLoansController`, `.record`, `admin.controller.ts`, `history.controller.ts`, `NotesController`, `AlertHistoryController`, `.close`, `.set`?**
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Should `AccessClaims` be split into smaller, more focused modules?**
   _Cohesion score 0.03788379782711384 - nodes in this community are weakly interconnected._
-- **Why does `withUser()` connect `AccessClaims` to `app.module.ts`, `restore-drill.e2e.test.ts`, `.summary`, `SyncOp`, `advisor.controller.ts`, `CycleReportsController`, `schema.ts`, `.set`, `FeedLoansController`, `.record`, `admin.controller.ts`, `history.controller.ts`, `.invite`, `.close`, `.set`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+- **Why does `faDigits()` connect `owner.tsx` to `consultants.tsx`, `ListGroup`, `Card`, `Sheet`, `DeskTable`, `DeskTable`, `AzText`, `history-import.tsx`, `ui/src/index.ts`, `OwnerHome`, `faDigits`, `subscription.tsx`, `ref_react`, `theme-choice.tsx`, `corrections.tsx`, `meal-round.tsx`, `AzText`, `MotionModal`, `notes.tsx`, `inventory.tsx`, `cycle-reports.tsx`, `MealRound`, `MorningWorkspace`, `formatNumber`?**
+  _High betweenness centrality (0.033) - this node is a cross-community bridge._
