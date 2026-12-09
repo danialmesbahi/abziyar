@@ -225,13 +225,6 @@ function SheetAction({
   onPress?: () => void;
 }) {
   const { c } = useAz();
-<<<<<<< /private/tmp/claude-501/s/492932631628/scratchpad/m.w
-  // Web (Mahdi, 2026-12-09): the sheet's «انصراف»/«ثبت» are the app's ordinary buttons there; the glass capsule is for the phone app only.
-  if (Platform.OS === 'web')
-    // Wrapped, so the bar's own column places it at its edge (the Button's own alignSelf put «ثبت» against the title).
-    return <View><Button label={label} kind={strong ? 'primary' : 'secondary'} size="sm" disabled={disabled} onPress={onPress} /></View>;
-=======
->>>>>>> /private/tmp/claude-501/s/492932631628/scratchpad/m.o
   const text = (
     <AzText
       variant="headline"
