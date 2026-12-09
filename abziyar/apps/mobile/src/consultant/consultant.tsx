@@ -1,5 +1,5 @@
 import { AlertDialog, AppShell, AzText, TabBar, type TabItem, useShell } from '@abziyar/ui';
-import { PlantIcon, TrayIcon, UserCircleIcon } from '@abziyar/ui';
+import { PlantIcon, TrayIcon, UserCircleIcon, ListBulletsIcon } from '@abziyar/ui';
 import { useEffect, useState } from 'react';
 
 import type { Me } from '@/auth/session';
@@ -13,10 +13,11 @@ import { Review, Signup } from './signup';
 import { Frame, Page } from './ui';
 
 type Tab = 'farms' | 'requests' | 'profile';
-const tabs: TabItem<Tab>[] = [
+const tabs = (verified: boolean): TabItem<Tab>[] => [
   { key: 'farms', label: 'مزرعه‌ها', icon: PlantIcon },
   { key: 'requests', label: 'درخواست‌ها', icon: TrayIcon },
-  { key: 'profile', label: 'پروفایل', icon: UserCircleIcon },
+  // Once verified the third tab is «بیشتر», the same as every other role's; before that it is the profile under review.
+  verified ? { key: 'profile', label: 'بیشتر', icon: ListBulletsIcon } : { key: 'profile', label: 'پروفایل', icon: UserCircleIcon },
 ];
 
 /**
@@ -49,7 +50,7 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
   useEffect(() => {
     if (wide && firstActive) setFarm((f) => f ?? firstActive);
   }, [wide, firstActive]);
-  const bar = <TabBar items={tabs} value={tab} onChange={(t) => (t === 'profile' && setAccountKey((k) => k + 1), setTab(t), setFarm(null), setOpened(null), setEarnings(false))} rail={rail} />;
+  const bar = <TabBar items={tabs(verified)} value={tab} onChange={(t) => (t === 'profile' && setAccountKey((k) => k + 1), setTab(t), setFarm(null), setOpened(null), setEarnings(false))} rail={rail} />;
 
   let content;
   if (!c.data) content = <Page><AzText color="text2">{c.error || ''}</AzText></Page>;

@@ -58,7 +58,7 @@ export function EarningsPage({ person, back }: { person: string; back?: () => vo
     );
   return (
     <Page>
-      <TopBar title="دریافتی‌ها" start={back && <BackButton label="پروفایل" onPress={back} />} />
+      <TopBar title="دریافتی‌ها" start={back && <BackButton label="بیشتر" onPress={back} />} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <StatTile label="آماده پرداخت" value={money(readySum)} sub={'تومان' + (lastReady ? ' | ' + monthName(lastReady) : '')} />
         <StatTile label={'دریافت‌شده در ' + thisYear} value={money(paidSum)} sub="تومان" />

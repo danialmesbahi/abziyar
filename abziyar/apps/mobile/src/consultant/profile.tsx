@@ -107,8 +107,9 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
   const earnings = useRead<Earnings>(wide ? null : '/me/consultant/earnings');
   const ready = earnings.data?.items.filter((i) => i.state === 'ready').reduce((s, i) => s + i.net, 0) ?? 0;
   const toggle = (k: 'acceptsExtra' | 'listed') => void settings.save({ [k]: !p[k] }).catch(() => {});
-  // On the phone this tab is also the account page (no sidebar name to open it from), like the other roles' «بیشتر».
-  const [sub, setSub] = useState<'main' | 'account' | 'support' | 'about'>('main');
+  // Mahdi, 2026-12-09: on the phone this tab is «بیشتر», laid out like the other roles' (who you are, then the
+  // consultant's own pages, theme, help, sign out at the foot). The profile and capacity moved one step in.
+  const [sub, setSub] = useState<'main' | 'profile' | 'account' | 'support' | 'about'>('main');
   const me = useSession();
   const mobile = me.status === 'signedIn' ? me.me?.user.mobile ?? '' : '';
   const switches = (
@@ -203,20 +204,43 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
   if (sub === 'account')
     return (
       <Page>
-        <AccountProfile wide={false} back={main} backLabel="پروفایل" signOut={signOut} otherRoles={[consultantRole(data)]} />
+        <AccountProfile wide={false} back={main} backLabel="بیشتر" signOut={signOut} otherRoles={[consultantRole(data)]} />
       </Page>
     );
-  if (sub !== 'main')
+  if (sub === 'main')
     return (
       <Page>
-        <View style={{ alignItems: 'flex-start' }}><BackButton label="پروفایل" onPress={main} /></View>
+        <AzText variant="largeTitle" accessibilityRole="header">بیشتر</AzText>
+        <View style={{ gap: 16, flexGrow: 1 }}>
+          <ListGroup>
+            <ListRow title={p.fullName} subtitle={'مشاور | ⁦' + formatIranMobile(mobile) + '⁩'} lead={<Avatar name={p.fullName} />} onPress={() => setSub('account')} />
+          </ListGroup>
+          <ListGroup>
+            <ListRow title="پروفایل و ظرفیت" onPress={() => setSub('profile')} />
+            <ListRow title="دریافتی‌ها" subtitle={ready ? 'آماده پرداخت ' + money(ready) + ' تومان' : undefined} onPress={openEarnings} />
+          </ListGroup>
+          <ThemeCard />
+          <ListGroup>
+            <ListRow title="تماس با پشتیبانی" onPress={() => setSub('support')} />
+            <ListRow title="درباره" value={'نسخه ' + appVersion} onPress={() => setSub('about')} />
+          </ListGroup>
+          <View style={{ flexGrow: 1 }} />
+          <SignOutButton danger onConfirm={signOut} />
+        </View>
+      </Page>
+    );
+  if (sub !== 'profile')
+    return (
+      <Page>
+        <View style={{ alignItems: 'flex-start' }}><BackButton label="بیشتر" onPress={main} /></View>
         <AzText variant="largeTitle" accessibilityRole="header">{sub === 'support' ? 'تماس با پشتیبانی' : 'درباره'}</AzText>
         {sub === 'support' ? <Support /> : <ListGroup><ListRow title="آبزیار" value={'نسخه ' + appVersion} /></ListGroup>}
       </Page>
     );
   return (
     <Page>
-      <AzText variant="largeTitle" accessibilityRole="header">پروفایل</AzText>
+      <View style={{ alignItems: 'flex-start' }}><BackButton label="بیشتر" onPress={main} /></View>
+      <AzText variant="largeTitle" accessibilityRole="header">پروفایل و ظرفیت</AzText>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Person large />
         <View style={{ flex: 1, gap: 4, alignItems: 'flex-start' }}>
@@ -246,16 +270,6 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
         <ListRow title="سال‌های سابقه" subtitle="نوشته خودتان؛ با همین توضیح دیده می‌شود" value={p.years != null ? faDigits(p.years) + ' سال' : '—'} />
         <ListRow title="سابقه در آبزیار" value={historyLine(data)} />
       </ListGroup>
-      <Caption>حساب</Caption>
-      <ListGroup>
-        <ListRow title="مشخصات و دستگاه‌ها" subtitle={'⁦' + formatIranMobile(mobile) + '⁩'} lead={<Avatar name={p.fullName} />} chevron onPress={() => setSub('account')} />
-      </ListGroup>
-      <ThemeCard />
-      <ListGroup>
-        <ListRow title="تماس با پشتیبانی" chevron onPress={() => setSub('support')} />
-        <ListRow title="درباره" value={'نسخه ' + appVersion} chevron onPress={() => setSub('about')} />
-      </ListGroup>
-      <SignOutButton danger onConfirm={signOut} />
       {sheets}
     </Page>
   );
