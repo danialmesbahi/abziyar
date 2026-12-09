@@ -24,6 +24,7 @@ export { TextField, type TextFieldProps } from './inputs/TextField';
 export { NumberField, type NumberFieldProps } from './inputs/NumberField';
 export { SegmentedControl, type Segment } from './inputs/SegmentedControl';
 export { Switch } from './inputs/Switch';
+export { Checkbox } from './inputs/Checkbox';
 export { Chip } from './inputs/Chip';
 export { SearchField } from './inputs/SearchField';
 export { Stepper } from './inputs/Stepper';
