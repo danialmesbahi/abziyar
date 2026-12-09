@@ -66,8 +66,12 @@ export function SheetPanel({
   // iPhone: Apple's own sheet (UISheetPresentationController) draws the Liquid Glass, the grabber and the
   // corners, so the panel is only the content, with the system glass xmark and confirm buttons of iOS 26.
   const system = Platform.OS === 'ios' && nativeHandle && hasSheetBarButton;
+  // Mahdi, 2026-12-09: the grab line belongs only on a bottom sheet that can be swiped down. A centered dialog
+  // (840 and wider) has none; the web's phone sheet gets the swipe so its line is true.
+  const centered = size.width >= 840;
+  const swipe = fadingSheet || (Platform.OS === 'web' && !centered);
   const touchOrigin = useRef<{ x: number; y: number } | null>(null);
-  const dragHeader = fadingSheet ? {
+  const dragHeader = swipe ? {
     onStartShouldSetResponder: () => true,
     onResponderTerminationRequest: () => false,
     onResponderGrant: ({ nativeEvent }: GestureResponderEvent) => {
@@ -89,7 +93,7 @@ export function SheetPanel({
   return (
     <View onAccessibilityEscape={onClose} style={system ? { flexShrink: 1, maxHeight: available } : { marginHorizontal: 8, marginBottom: 8, flexShrink: 1, maxHeight: available }}>
       <Frame system={system} height={height}>
-        {system ? null : <View
+        {system || centered ? null : <View
           {...dragHeader}
           style={{
             width: 36,
@@ -103,7 +107,7 @@ export function SheetPanel({
         <View
           style={{
             minHeight: 60,
-            marginTop: system ? 12 : 0,
+            marginTop: system || centered ? 12 : 0,
             flexDirection: 'row',
             alignItems: 'center',
             paddingVertical: 4,
@@ -116,8 +120,8 @@ export function SheetPanel({
               <SheetBarButton label={cancelLabel} symbol="xmark" onPress={onClose} night={isNight} accent={c.primary} />
             ) : <SheetAction label={cancelLabel} onPress={onClose} />) : null}
           </View>
-          <View {...dragHeader} testID={fadingSheet ? 'az-sheet-dismiss-drag' : undefined}
-            style={{ flexShrink: 1, alignItems: 'center', minHeight: fadingSheet ? 44 : undefined, justifyContent: 'center' }} accessibilityRole="header">
+          <View {...dragHeader} testID={swipe ? 'az-sheet-dismiss-drag' : undefined}
+            style={{ flexShrink: 1, alignItems: 'center', minHeight: swipe ? 44 : undefined, justifyContent: 'center' }} accessibilityRole="header">
             <AzText variant="headline" align="center">
               {title}
             </AzText>
