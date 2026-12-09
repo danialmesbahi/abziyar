@@ -1,10 +1,10 @@
 import { Children, Fragment, isValidElement, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Animated, Pressable, View } from 'react-native';
 import { clear, PressFeedback } from '../actions/PressFeedback';
 import { CaretLeftIcon, CheckIcon } from 'phosphor-react-native';
 import { radius } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
-import { CheckMark } from '../inputs/Checkbox';
+import { usePop } from '../primitives/Reveal';
 import { AzText } from '../primitives/AzText';
 import type { AzIcon } from '../primitives/icon';
 import { useInsideSurface } from './nesting';
@@ -74,7 +74,7 @@ export interface ListRowProps {
   chevron?: boolean;
   /** Single choice: iOS trailing checkmark instead of radio circles. */
   checked?: boolean;
-  /** Task row (final UI «امروز» lists): the app's round mark at the start, empty while open and filled when done. */
+  /** Task row (final UI «امروز» lists): a small grey dot while open, a filled brand badge with a tick when done. */
   done?: boolean;
   /** Pale selected background (only for selected rows and table cells; never pastel elsewhere). */
   selected?: boolean;
@@ -90,7 +90,7 @@ export function ListRow({ title, subtitle, value, icon: Icon, lead, titleEnd, en
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46, paddingVertical: 10, paddingHorizontal: 16, backgroundColor: !onPress && selected ? c.accentSoft : undefined }}>
       {/* Rows of a task list always keep the mark's place, so ticking one never moves its text (Mahdi, 2026-12-09). */}
-      {done !== undefined ? <View style={{ minWidth: 30, alignItems: 'center' }}><CheckMark on={done} /></View> : null}
+      {done !== undefined ? <View style={{ minWidth: 30, alignItems: 'center' }}><DoneMark done={done} /></View> : null}
       {lead ?? (Icon ? <View style={{ minWidth: 30, alignItems: 'center' }}><Icon size={22} color={disabled ? c.textDisabled : c.accentText} /></View> : null)}
       <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -162,5 +162,26 @@ export function MultiChoiceList<K extends string>({ options, value, onChange }: 
         );
       })}
     </ListGroup>
+  );
+}
+
+/**
+ * Status of a task row, never a control (Mahdi, 2026-12-09: an empty ring looked like something to tap). Open is a
+ * small grey dot, done is a small filled badge in the brand colour with a white tick. Both sit in the same 22 box,
+ * so ticking a row never moves its text.
+ */
+function DoneMark({ done }: { done: boolean }) {
+  const { c } = useAz();
+  const pop = usePop(done, 1.12);
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no" style={{ width: 22, height: 22, alignItems: 'center', justifyContent: 'center' }}>
+      {done ? (
+        <Animated.View style={[pop, { width: 22, height: 22, borderRadius: 11, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' }]}>
+          <CheckIcon size={13} weight="bold" color={c.onPrimary} />
+        </Animated.View>
+      ) : (
+        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.borderControl }} />
+      )}
+    </View>
   );
 }
