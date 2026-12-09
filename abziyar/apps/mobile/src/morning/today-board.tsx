@@ -42,7 +42,8 @@ export function PondList({ context, round, slotLabel, sent, open }: {
   return (
     <View style={{ gap: 8 }}>
       <AzText variant="headline">استخرها</AzText>
-      <ListGroup>
+      {context.ponds.length === 0 && <AzText color="text2">استخری با دوره فعال وجود ندارد.</AzText>}
+      {context.ponds.length > 0 && <ListGroup>
         {context.ponds.map((p) => {
           const row = round.rows[p.id];
           const sentRow = !!row?.op && row.receipt?.status !== 'rejected';
@@ -64,7 +65,7 @@ export function PondList({ context, round, slotLabel, sent, open }: {
             />
           );
         })}
-      </ListGroup>
+      </ListGroup>}
     </View>
   );
 }

@@ -204,40 +204,21 @@ async function run(browser, engine, base, preference) {
     await route('auth-route', () => click(btn('دریافت کد')));
     await page.locator('input[autocomplete="one-time-code"]').fill('24680');
     await page.getByText('مزرعه نمونه', { exact: true }).click();
-    await btn('شروع').waitFor();
+    // Opening a pond is instant (Mahdi 2026-12-09: a page that fades or slides in after a tap reads as lag).
+    const firstPond = page.getByRole('button', { name: /^استخر ۱ / });
+    await firstPond.waitFor();
     await page.waitForTimeout(400);
-    await route('workspace-route', () => click(btn('شروع')));
-    await page.setViewportSize({ width: 1440, height: 860 });
-    const menu = page.getByRole('button', { name: /^بیشتر، استخر/ }).first();
-    for (const direction of ['open', 'close']) {
-      const open = direction === 'open';
-      await record('menu-' + direction, async () => {
-        const frames = await capture(page, 'menu', () => click(menu));
-        const samples = frames.filter((f) => typeof f.opacity === 'number');
-        assert.ok(samples.length > 2);
-        const fit=trajectory(samples,'opacity',open?0:1,open?1:0,220,!open);
-        if (open) return {...movement(samples, 'opacity', 0, 1), fit};
-        const gone = frames.find((f) => f.at > samples.at(-1).at);
-        return { ...movement(samples, 'opacity', 1, 0), fit, unmountedMs: gone?.at };
-      }, (m) => {
-        assert.ok(m.intermediateFrames >= 2);
-        verifyCurve(m.fit);
-        if (!open) assertDuration(m.unmountedMs-m.fit.onsetMs,220,'row menu removal');
-      });
-    }
-    const oxygen = page.getByRole('textbox', { name: /^اکسیژن آب/ }).first();
-    const temperature = page.getByRole('textbox', { name: /^دمای آب/ }).first();
-    await oxygen.fill('5.6');
-    await temperature.fill('28.1');
-    await record('row-saved', async () => {
-      const frames = await capture(page, 'saved-row', () => temperature.press('Enter'));
-      const start = frames.findIndex((f) => f.opacity > 0.5);
-      assert.ok(start >= 0, 'saved row must give local acknowledgement');
-      return {...movement(frames.slice(start), 'opacity', 1, 0), fit:trajectory(frames.slice(start),'opacity',1,0,220,true)};
+    await record('workspace-route', async () => {
+      const frames = await capture(page, 'workspace-route', () => click(firstPond));
+      const visible = frames.filter((f) => 'opacity' in f);
+      return { frames: visible.length, minOpacity: Math.min(...visible.map((f) => f.opacity)), animated: visible.some((f) => f.timing) };
     }, (m) => {
-      assert.ok(m.intermediateFrames >= 2);
-      verifyCurve(m.fit);
+      assert.ok(m.frames > 0, 'the pond page must be on screen');
+      assert.equal(m.minOpacity, 1);
+      assert.equal(m.animated, false);
     });
+    await btn('اکسیژن و دمای صبح').click();
+    await page.getByRole('heading', { name: 'اکسیژن و دمای صبح' }).waitFor();
     await page.setViewportSize({ width: 393, height: 798 });
     for (const direction of ['open', 'close']) {
       const open = direction === 'open';
@@ -280,11 +261,6 @@ async function run(browser, engine, base, preference) {
     await btn('انصراف').waitFor({state:'hidden'});
     await page.emulateMedia({reducedMotion:preference});
     await nextFrames(page);
-    await page.getByRole('button', { name: /انتخاب استخر/ }).first().click();
-    await record('review-banner', async () => {
-      const frames = await capture(page, 'banner', () => click(btn('بازبینی و ثبت دور')));
-      return {...movement(frames,'opacity',0,1),fit:trajectory(frames,'opacity',0,1,220)};
-    }, (m) => { assert.ok(m.intermediateFrames >= 2); verifyCurve(m.fit); });
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 }
@@ -379,7 +355,7 @@ async function main() {
         }
       } finally { await browser.close(); }
     }
-    report.passed = !report.errors.length && report.cases.length === 72 && report.cases.every((c) => c.passed);
+    report.passed = !report.errors.length && report.cases.length === 56 && report.cases.every((c) => c.passed);
   } finally {
     server.close();
     if (output) {

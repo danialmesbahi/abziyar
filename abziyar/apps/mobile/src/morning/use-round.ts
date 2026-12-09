@@ -200,6 +200,8 @@ export function useRound(user: string, farm: string, requestedDay: string | null
       setProblem(null);
     });
     queue.current = task.catch((e) => {
+      // A slot or day switch while a keystroke was queued is not a storage fault: that draft belongs to the round left.
+      if (e?.message === 'scope_changed') return;
       if (current.current?.key === target)
         setProblem(
           e?.message === 'draft_changed'

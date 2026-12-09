@@ -24,3 +24,5 @@
 - 2026-12-09: back to «امروز» no longer reloads the morning round (home keeps the slot) and the slot hold only applies when opening a pond, so the pond-1 form no longer flashes on the way back. AST update.
 
 - 2026-12-09: «امروز» no longer draws the old «کار بعدی / شروع» card before the day report arrives: workspace treats today as open unless the report says closed (openToday), and useDayReport shows the kept report at once. AST update.
+
+- 2026-12-09: pond page on a phone stacks each field under its title (FieldRow column when not desk); «اندازه‌گیری نشد» moved from the header into the readings group as its last row (PondEntry openSkip). Kept round no longer reports a storage fault for a keystroke queued across a slot switch. PondList shows «استخری با دوره فعال وجود ندارد.» when empty. e2e: morning-round and workspace-navigation rewritten for the per-pond flow; motion check drops the old round table/review cases and asserts the pond page opens without an entrance. AST update.

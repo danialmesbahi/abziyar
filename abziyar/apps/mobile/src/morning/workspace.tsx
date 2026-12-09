@@ -732,8 +732,7 @@ export function MorningWorkspace({
         }} /> : <BackButton label="امروز" onPress={home} />
       }
       end={
-        entryPhone && pond && (liveCommit ? !(round.rows[pond.id]?.op && round.rows[pond.id]?.receipt?.status !== 'rejected')
-          : !editing || round.rows[pond.id]?.receipt?.status === 'rejected') ? (
+        entryPhone && pond && !liveCommit && (!editing || round.rows[pond.id]?.receipt?.status === 'rejected') ? (
           <GlassButton
             label="اندازه‌گیری نشد"
             showLabel
@@ -1169,9 +1168,6 @@ export function MorningWorkspace({
                     </View>
                     <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', paddingTop: 4 }}>
                       {entryButton(true)}
-                      {!(round.rows[pond.id]?.op && round.rows[pond.id]?.receipt?.status !== 'rejected') && (
-                        <Button size="desk" kind="secondary" label="اندازه‌گیری نشد" onPress={() => setSkipPond(pond.id)} />
-                      )}
                     </View>
                   </View>
                 )}
@@ -1296,6 +1292,7 @@ export function MorningWorkspace({
                         saved={row}
                         savedRevision={savedRow?.pond === p.id ? savedRow.revision : 0}
                         skipOpen={skipPond === p.id}
+                        openSkip={liveCommit ? () => { Keyboard.dismiss(); setSkipPond(p.id); } : undefined}
                         timeOpen={view.timePond === p.id}
                         setTimeOpen={(open) => patch({ timePond: open ? p.id : null })}
                         closeSkip={() => setSkipPond(null)}

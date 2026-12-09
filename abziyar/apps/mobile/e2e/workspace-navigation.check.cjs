@@ -18,11 +18,14 @@ async function run(engine, base) {
     await button('دریافت کد').click();
     await page.locator('input[autocomplete="one-time-code"]').fill('24680');
     await text('مزرعه نمونه').click();
-    await button('شروع').waitFor();
+    const pond = (n) => page.getByRole('button', { name: new RegExp('^استخر ' + n + ' ') });
+    await pond('۱').waitFor();
     await page.goBack();
     await text('انتخاب مزرعه').waitFor();
     await page.goForward();
-    await button('شروع').click();
+    await pond('۱').click();
+    await button('اکسیژن و دمای صبح').click();
+    await page.getByRole('heading', { name: 'اکسیژن و دمای صبح' }).waitFor();
     const oxygen = page.getByRole('textbox', { name: /^اکسیژن آب/ }).first();
     await oxygen.fill('۵٫۶');
     await button('ساعت اندازه‌گیری').click();
@@ -34,32 +37,25 @@ async function run(engine, base) {
     await button('انصراف').waitFor();
     await button('انصراف').click();
     await button('انصراف').waitFor({ state: 'hidden' });
+    // Back first undoes the morning/evening choice, then leaves the pond for «امروز»; Forward brings the draft back.
     await page.goBack();
-    await button('ادامه').waitFor();
+    await page.getByRole('heading', { name: 'اکسیژن و دمای عصر' }).waitFor();
+    await page.goBack();
+    await pond('۲').waitFor();
     await page.goForward();
-    await oxygen.waitFor();
+    await page.goForward();
+    await page.getByRole('heading', { name: 'اکسیژن و دمای صبح' }).waitFor();
     assert.equal(await oxygen.inputValue(), '۵٫۶');
     await oxygen.fill('۲٫۸');
     await page.getByRole('textbox', { name: /^دمای آب/ }).fill('۲۸');
-    await button('ذخیره و استخر بعدی').click();
-    await button('هواده روشن شد').waitFor();
-    await page.goBack();
+    await button('ثبت استخر ۱').click();
     await button('هواده روشن شد').waitFor();
     await button('هواده روشن شد').click();
-    await text('استخر ۲').waitFor();
-    await page.getByRole('button', { name: /، انتخاب استخر$/ }).click();
-    await button('بازبینی و ثبت دور').click();
-    await page.getByRole('button', { name: /^ثبت دور/ }).click();
-    await button('همین‌طور ثبت کن').waitFor();
+    await page.getByRole('button', { name: /^استخر ۱ صبح ثبت شد/ }).waitFor();
+    // Back after sending never reopens the sent pond for typing.
     await page.goBack();
-    await button('همین‌طور ثبت کن').waitFor({ state: 'hidden' });
     await page.goForward();
-    await button('همین‌طور ثبت کن').click();
-    await text('ثبت شد').first().waitFor();
-    await page.goBack();
-    await button('همین‌طور ثبت کن').waitFor({ state: 'hidden' });
-    await page.goBack();
-    await page.getByText('ثبت شد', { exact: true }).first().waitFor();
+    await page.getByRole('button', { name: /^استخر ۱ صبح ثبت شد/ }).waitFor();
     assert.equal(await oxygen.count(), 0);
     await page.setViewportSize({ width: 1440, height: 860 });
     await button('وضعیت ارسال').click();
@@ -70,17 +66,16 @@ async function run(engine, base) {
     await text('آخرین ارسال موفق').waitFor();
     await page.goForward();
     await text('ثبت اکسیژن و دمای صبح').waitFor();
+    // «انتخاب مزرعه» opens over the page; picking the other farm is a history step Back undoes.
     await button('مزرعه نمونه').click();
     await text('مزرعه دوم').click();
     await text('استخری با دوره فعال وجود ندارد.').waitFor();
-    await page.goBack();
-    await text('انتخاب مزرعه').waitFor();
     await page.goBack();
     await text('ثبت اکسیژن و دمای صبح').waitFor();
     assert.deepEqual(errors, []);
     console.log(
       engine.name() +
-        ' passed farm, draft, time sheet, critical alert, partial submit and locked row Back/Forward',
+        ' passed farm, draft, time sheet, critical alert, per-pond send and locked pond Back/Forward',
     );
   } finally {
     await browser.close();

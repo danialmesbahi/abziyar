@@ -83,13 +83,19 @@ type Props = {
   choosePond: () => void;
   skipOpen: boolean;
   closeSkip: () => void;
+  /** One-pond page: «اندازه‌گیری نشد» is the last row of the readings, beside what it replaces (Mahdi 2026-12-09). */
+  openSkip?: () => void;
 };
 /** One value of the one-pond page: the name, its unit and a short helper on the start, the small field at the end. */
 function FieldRow({ desk, title, unit, helper, error, children }: { desk: boolean; title: string; unit?: string; helper?: string | string[];
   error?: string; children: React.ReactNode }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 16, minHeight: desk ? 56 : 60 }}>
-      <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
+    // On a phone the field sits under its title and spans the row, as on the original form (Mahdi 2026-12-09);
+    // the tablet and desktop keep it beside the title.
+    <View style={desk
+      ? { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 16, minHeight: 56 }
+      : { flexDirection: 'column', alignItems: 'stretch', gap: 8, paddingVertical: 12, paddingHorizontal: 16 }}>
+      <View style={{ flex: desk ? 1 : undefined, gap: 2, minWidth: 0 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
           <AzText variant={desk ? 'dBody' : 'body'}>{title}</AzText>
           {!!unit && <AzText variant="footnote" color="text3">{unit}</AzText>}
@@ -152,6 +158,7 @@ export function PondEntry({
   choosePond,
   skipOpen,
   closeSkip,
+  openSkip,
 }: Props) {
   const { c } = useAz();
   const ink = c.text;
@@ -167,7 +174,7 @@ export function PondEntry({
   const [room, setRoom] = useState(lastRoom);
   const cols = !!desk && room >= 760;
   const fieldWidth = desk && room >= 480 ? 140 : 112;
-  const small = (el: React.ReactNode) => <View style={{ width: fieldWidth }}>{el}</View>;
+  const small = (el: React.ReactNode) => <View style={desk ? { width: fieldWidth } : undefined}>{el}</View>;
   const one = (n: number) => faDigits(formatNumber(n, { decimals: 1 }));
   const typedMeals = () => {
     const out: Record<number, number> = {};
@@ -423,7 +430,7 @@ export function PondEntry({
     // that needs «درست است؟» falls back to the full field, where the question has room.
     const rowMode = list && !needs;
     const control = (
-      <View style={wide ? roundColumns[field] : rowMode ? { width: fieldWidth } : undefined}>
+      <View style={wide ? roundColumns[field] : rowMode && desk ? { width: fieldWidth } : undefined}>
         <NumberField
           compact={wide || rowMode}
           desk={rowMode && desk ? true : undefined}
@@ -673,6 +680,7 @@ export function PondEntry({
                     <Section title={slotTitle}>
                       {number('oxygen')}
                       {number('temp')}
+                      {!!openSkip && <ListRow title="اندازه‌گیری نشد" subtitle="دستگاه خراب بود یا استخر در دسترس نبود" chevron onPress={openSkip} />}
                     </Section>
                     {context.slot !== 'evening' && (
                       <Section title="تلفات و بیومتری">
