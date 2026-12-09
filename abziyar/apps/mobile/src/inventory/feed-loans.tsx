@@ -6,12 +6,12 @@ import {
   Button,
   Card,
   ChoiceList,
-  FieldFrame,
+  SelectBox,
+  lift,
   InlineWarning,
   ListGroup,
   ListRow,
   MotionModal,
-  Reveal,
   SectionHeader,
   SegmentedControl,
   Sheet,
@@ -25,8 +25,7 @@ import {
   parseNumber,
   useAz,
 } from '@abziyar/ui';
-import { radius, size } from '@abziyar/tokens/typed';
-import { CaretDownIcon, TruckIcon } from 'phosphor-react-native';
+import { TruckIcon } from 'phosphor-react-native';
 import { useSession } from '@/auth/session';
 import { DeskTable } from '@/components/desk-table';
 import { errorMessage } from '@/utils/api';
@@ -111,40 +110,6 @@ export function useLoans(farmId: string, enabled = true) {
   );
   return { data, error, reload, send };
 }
-
-/**
- * The desktop select box (board `.d-field` with a caret): label over a 36 box. Its list (`menu`) floats under the box
- * over the rest of the window, so opening it never changes the window's height.
- */
-export function SelectBox({ label, value, onPress, menu, flex }: { label: string; value: string; onPress: () => void; menu?: ReactNode; flex?: boolean }) {
-  const { c, shadow } = useAz();
-  const open = !!menu;
-  return (
-    // react-native-web gives every View z-index 0, so a row holding an open box must lift itself too (see `lift`).
-    <View style={{ zIndex: open ? 20 : 0, flex: flex ? 1 : undefined }}>
-      <FieldFrame desk label={label}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={label + '، ' + value}
-          aria-expanded={open}
-          onPress={onPress}
-          style={{ height: size.dField, borderRadius: radius.dField, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.surface, boxShadow: `inset 0 0 0 1px ${open ? c.focus : c.controlLine}` }}
-        >
-          <AzText variant="dBody" numberOfLines={1} style={{ flex: 1 }}>{value}</AzText>
-          <CaretDownIcon size={14} color={c.text3} style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }} />
-        </Pressable>
-      </FieldFrame>
-      {open && (
-        <Reveal offset={-6} time={160} style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 6, zIndex: 20 }}>
-          <View style={{ borderRadius: 16, backgroundColor: c.surface, boxShadow: shadow['3'], maxHeight: 280, overflow: 'scroll' as never }}>{menu}</View>
-        </Reveal>
-      )}
-    </View>
-  );
-}
-
-/** The z-index for a row that holds an open select box, so its list floats over the rows after it. */
-export const lift = (open: boolean) => (open ? 20 : 0);
 
 /** A desktop window (board `.d-modal`): title, content and the actions at its foot. */
 export function Window({ title, close, keepOpen, actions, children }: { title: string; close: () => void; keepOpen?: boolean; actions: ReactNode; children: ReactNode }) {
