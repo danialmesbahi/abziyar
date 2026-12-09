@@ -74,3 +74,4 @@
 - e2e/text-fit.check.cjs: crawls every page, sheet and form of a role and reports mid-word breaks, clipped text and thin stacks.
 - `graphify update .` (code only, after merging dan-26): 3856 nodes, 13590 edges, 159 communities, 376 source files.
 - consultants table «کار» links wrap (`flexWrap`) so «پایان همکاری» is not cut at 1024; `graphify update .`: 3895 nodes, 13488 edges, 162 communities, 376 source files.
+- after merging dan-26 again, `graphify update .`: 3959 nodes, 13400 edges, 159 communities, 383 source files.
