@@ -8,7 +8,7 @@ import {
   TopBar,
   Button,
   Card,
-  GlassScene,
+  AppShell,
   LargeTitle,
   ListGroup,
   ListRow,
@@ -19,14 +19,13 @@ import {
   TabBar,
   faDigits,
   formatNumber,
-  useAz,
   type TabItem,
-  Lift, DESKTOP_MIN
+  Lift, useShell
 } from '@abziyar/ui';
 import { formatIranMobile } from '@abziyar/domain';
 import { ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from 'phosphor-react-native';
 import { useEffect, useState, type ReactNode } from 'react';
-import { AppState, Pressable, View, useWindowDimensions } from 'react-native';
+import { AppState, Pressable, View } from 'react-native';
 import { type Me, useSession } from '@/auth/session';
 import { Inventory, useWarmInventory } from '@/inventory/inventory';
 import { ApiError } from '@/utils/api';
@@ -71,10 +70,10 @@ import type { WorkspaceNavigation } from './use-workspace-navigation';
 const NO_PONDS: { id: string; label: string }[] = [];
 type Tab = 'today' | 'ponds' | 'stock' | 'account';
 const tabs: TabItem<Tab>[] = [
-  { key: 'today', label: 'امروز', icon: HouseIcon },
-  { key: 'ponds', label: 'استخرها', icon: WavesIcon },
-  { key: 'stock', label: 'انبار', icon: PackageIcon },
-  { key: 'account', label: 'بیشتر', icon: ListBulletsIcon },
+  { key: 'today', label: 'امروز', icon: HouseIcon, sf: 'house', sfSelected: 'house.fill' },
+  { key: 'ponds', label: 'استخرها', icon: WavesIcon, sf: 'water.waves' },
+  { key: 'stock', label: 'انبار', icon: PackageIcon, sf: 'shippingbox', sfSelected: 'shippingbox.fill' },
+  { key: 'account', label: 'بیشتر', icon: ListBulletsIcon, sf: 'list.bullet' },
 ];
 const number = (value: number) => formatNumber(value, { decimals: 1 });
 const pondName = (p: DirectoryPond) => pondTitle(p.label);
@@ -242,14 +241,11 @@ export function OwnerHome({
   const session = useSession();
   const { authed } = session;
   const mobile = session.status === 'signedIn' && session.me ? formatIranMobile(session.me.user.mobile) : '';
-  const { c } = useAz();
   useWarmInventory(user, farm.id);
   const unread = useInbox().inbox?.unread ?? 0;
   const [consultDeep, setConsultDeep] = useState(false);
   const [consultFooter, setConsultFooter] = useState<ReactNode>(null);
-  const width = useWindowDimensions().width;
-  const wide = width >= DESKTOP_MIN,
-    medium = !wide && width >= 600;
+  const { width, wide, rail: medium } = useShell();
   const [context, setContext] = useState<Context | null>(null);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
@@ -447,19 +443,7 @@ export function OwnerHome({
   const columns = wide ? Math.max(2, Math.min(4, Math.floor((width - 324) / 246))) : 1;
   const cardWidth = (width - 260 - 64 - (columns - 1) * 16) / columns;
   return (
-    <View
-      style={{
-        flex: 1,
-        flexDirection: 'row',
-        backgroundColor: c.bg,
-        backgroundImage: 'linear-gradient(180deg, ' + c.bgTint + ' 0px, ' + c.bg + ' ' + (wide ? 260 : 300) + 'px)',
-      }}
-    >
-      {wide && (
-        <DesktopNav owner farm={farm.name} person={person} active={destination} farms={onFarms} open={open} />
-      )}
-      {medium && tabBar}
-      <GlassScene overlay={!medium && tabBar}>
+    <AppShell bar={tabBar} sidebar={<DesktopNav owner farm={farm.name} person={person} active={destination} farms={onFarms} open={open} />}>
         <Screen
           maxWidth={wide ? undefined : 560}
           gradientHeight={wide ? 260 : 300}
@@ -821,7 +805,6 @@ export function OwnerHome({
             </>
           )}
         </Screen>
-      </GlassScene>
-    </View>
+    </AppShell>
   );
 }

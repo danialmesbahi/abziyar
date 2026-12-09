@@ -1,8 +1,8 @@
-import { AzText, AzThemeProvider, clear, enterEase, ListGroup, PressFeedback, useAz, useReducedMotion, type SchemePreference } from '@abziyar/ui';
+import { AzText, AzThemeProvider, clear, enterEase, ListGroup, PressFeedback, useAz, useReducedMotion, useShell, type SchemePreference } from '@abziyar/ui';
 import { colors, duration } from '@abziyar/tokens/typed';
 import { CircleHalfIcon, MoonIcon, SunIcon } from 'phosphor-react-native';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, useColorScheme, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, useColorScheme, View } from 'react-native';
 import { read, write } from '@/morning/storage';
 
 const KEY = 'appearance';
@@ -128,7 +128,7 @@ function Tile({ k, label, Icon, on, desk, choose }: { k: SchemePreference; label
 export function ThemeCard() {
   const { choice, choose } = useContext(Ctx);
   const device = useColorScheme() === 'dark' ? 'شب' : 'روز';
-  const desk = useWindowDimensions().width >= 840;
+  const desk = useShell().wide;
   const note = choice === 'system' ? 'همراه تنظیم دستگاه، الان ' + device : choice === 'night' ? 'زمینه تیره، برای کار پیش از سپیده و شب' : 'زمینه روشن، همیشه';
   return (
     <ListGroup>

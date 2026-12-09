@@ -1,4 +1,4 @@
-import { AzText, GlassScene, Screen, TAB_BAR_SPACE, useAz } from '@abziyar/ui';
+import { AzText, ShellPage, useAz } from '@abziyar/ui';
 import { InfoIcon } from 'phosphor-react-native';
 import { createContext, useContext, type ReactNode } from 'react';
 import { View } from 'react-native';
@@ -9,20 +9,8 @@ export const useFrame = () => useContext(Frame);
 
 /** One page of the consultant: the tab bar under it on the phone unless `tabs` is false (a pushed page). */
 export function Page({ children, footer, tabs = true }: { children: ReactNode; footer?: ReactNode; tabs?: boolean }) {
-  const { wide, rail, bar } = useFrame();
-  const phoneBar = !wide && !rail && tabs;
-  return (
-    <GlassScene overlay={phoneBar && bar}>
-      <Screen
-        maxWidth={wide ? undefined : 560}
-        footer={footer}
-        bottomSpace={phoneBar ? TAB_BAR_SPACE + 16 : 16}
-        contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: wide ? 26 : 8 }}
-      >
-        {children}
-      </Screen>
-    </GlassScene>
-  );
+  const { bar } = useFrame();
+  return <ShellPage bar={tabs ? bar : undefined} footer={footer}>{children}</ShellPage>;
 }
 
 /** The desktop page head: title, the grey line under it, and actions at the far end. */

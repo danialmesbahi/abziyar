@@ -12,7 +12,7 @@ import {
   Chip,
   CriticalScreen,
   GlassButton,
-  GlassScene,
+  AppShell,
   TopBar,
   TabBar,
   TAB_BAR_SPACE,
@@ -31,12 +31,12 @@ import {
   Progress,
   Screen,
   useAz,
-  Reveal, DESKTOP_MIN,
+  Reveal, useShell,
   parseNumber,
 } from '@abziyar/ui';
 import { duration } from '@abziyar/tokens/typed';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Keyboard, Platform, useWindowDimensions, View } from 'react-native';
+import { Keyboard, Platform, View } from 'react-native';
 import type { Me } from '@/auth/session';
 import {
   farmClock,
@@ -87,10 +87,10 @@ import type { WorkspaceNavigation } from './use-workspace-navigation';
 
 type ExpertTab = 'today' | 'ponds' | 'stock' | 'account';
 const expertTabs: TabItem<ExpertTab>[] = [
-  { key: 'today', label: 'امروز', icon: HouseIcon },
-  { key: 'ponds', label: 'استخرها', icon: WavesIcon },
-  { key: 'stock', label: 'انبار', icon: PackageIcon },
-  { key: 'account', label: 'بیشتر', icon: ListBulletsIcon },
+  { key: 'today', label: 'امروز', icon: HouseIcon, sf: 'house', sfSelected: 'house.fill' },
+  { key: 'ponds', label: 'استخرها', icon: WavesIcon, sf: 'water.waves' },
+  { key: 'stock', label: 'انبار', icon: PackageIcon, sf: 'shippingbox', sfSelected: 'shippingbox.fill' },
+  { key: 'account', label: 'بیشتر', icon: ListBulletsIcon, sf: 'list.bullet' },
 ];
 
 type Page = 'today' | 'entry' | 'review';
@@ -180,9 +180,7 @@ export function MorningWorkspace({
     setDiscard(null); setSavedRow(null); setRecordOpen(false); setSaveBlocked(false);
     submitLock.current = false; responseLock.current = false;
   }, [loadedSlot]);
-  const { width } = useWindowDimensions();
-  const wide = width >= DESKTOP_MIN;
-  const medium = !wide && width >= 600;
+  const { width, wide, rail: medium } = useShell();
   // ک۱۱-۱: the threshold page is a sub-page of «بیشتر» without the tab bar, like the board.
   const showTabs = !wide && (medium || (page === 'today' && view.meal == null && !view.closing && destination !== 'settings' && !['profile', 'notifications', 'notifySettings', 'plan'].includes(destination)));
   const bottomSpace = showTabs && !medium ? TAB_BAR_SPACE + 16 : 16;
@@ -775,26 +773,7 @@ export function MorningWorkspace({
   return (
     // The page arrives with a short fade once the farm plan is in, instead of popping over the empty frame.
     <Reveal offset={0} time={duration.base} style={{ flex: 1 }}>
-    <View
-      style={{
-        flex: 1,
-        flexDirection: 'row',
-        backgroundColor: c.bg,
-        // The tablet rail floats on the page's own gradient (ن۱-۱), not on a flat band beside it.
-        backgroundImage: wide || medium ? `linear-gradient(180deg, ${c.bgTint} 0px, ${c.bg} ${wide ? 260 : 300}px)` : undefined,
-      }}
-    >
-      {medium && tabs}
-      {wide && (
-        <DesktopNav
-          farm={farm.name}
-          person={person}
-          active={destination}
-          open={openDestination}
-          farms={onBack}
-        />
-      )}
-      <GlassScene overlay={!medium && tabs}>
+    <AppShell bar={tabs} sidebar={<DesktopNav farm={farm.name} person={person} active={destination} open={openDestination} farms={onBack} />}>
         <RouteTransition enterInitially={false} peers={wide ? DESK_PEERS : PHONE_PEERS} screen={
           destination !== 'today' ? destination : view.closing ? 'day-close' : view.meal != null
             ? 'meal-' + view.meal : reviewDialog ? 'entry' : page
@@ -1481,7 +1460,6 @@ export function MorningWorkspace({
           </Screen>
         )}
         </RouteTransition>
-      </GlassScene>
       {recheckNotice && (
         <RecheckForm
           notice={recheckNotice}
@@ -1498,7 +1476,7 @@ export function MorningWorkspace({
       {view.observation?.kind === 'note' && observation && dayReport.report && !closed && <PondNote key={'note'+observation.id} pond={observation} user={user} farm={farm.id} day={dayReport.report.day} timeZone={dayReport.report.timeZone} onSave={dayReport.enqueue} onClose={()=>{patch({observation:null});setNoteSaves(n=>n+1);}}/>}
       {view.observation && view.observation.kind !== 'note' && observation && dayReport.report && !closed && <PondObservation key={view.observation.kind+observation.id} kind={view.observation.kind} pond={observation} report={dayReport.report} onSave={dayReport.enqueue} onClose={()=>patch({observation:null})}/>}
       {desktopAlert}
-    </View>
+    </AppShell>
     </Reveal>
   );
 }

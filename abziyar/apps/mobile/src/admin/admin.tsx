@@ -1,9 +1,9 @@
-import { AzText, BackButton, ListGroup, ListRow, TabBar, type TabItem, DESKTOP_MIN } from '@abziyar/ui';
+import { AppShell, AzText, BackButton, ListGroup, ListRow, TabBar, type TabItem, useShell } from '@abziyar/ui';
 import {
   ArticleIcon, BuildingsIcon, ClockCounterClockwiseIcon, DeviceMobileIcon, ListBulletsIcon, UserListIcon, UsersIcon,
 } from 'phosphor-react-native';
 import { useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import type { Me } from '@/auth/session';
 import { formatIranMobile } from '@abziyar/domain';
 import { SignOutButton } from '@/components/sign-out-button';
@@ -21,9 +21,9 @@ import { UsersPage } from './users';
 
 type Tab = 'customers' | 'advisers' | 'more';
 const tabs: TabItem<Tab>[] = [
-  { key: 'customers', label: 'مشتری‌ها', icon: BuildingsIcon },
-  { key: 'advisers', label: 'مشاوران', icon: UsersIcon },
-  { key: 'more', label: 'بیشتر', icon: ListBulletsIcon },
+  { key: 'customers', label: 'مشتری‌ها', icon: BuildingsIcon, sf: 'building.2', sfSelected: 'building.2.fill' },
+  { key: 'advisers', label: 'مشاوران', icon: UsersIcon, sf: 'person.2', sfSelected: 'person.2.fill' },
+  { key: 'more', label: 'بیشتر', icon: ListBulletsIcon, sf: 'list.bullet' },
 ];
 type More = 'billing' | 'users' | 'devices' | 'access' | 'payouts' | 'account' | 'about';
 const MORE: { key: More; label: string; icon: typeof BuildingsIcon }[] = [
@@ -38,8 +38,7 @@ const MORE: { key: More; label: string; icon: typeof BuildingsIcon }[] = [
  * «مشاوران» and «بیشتر», where the other pages open with a back button to it.
  */
 export function Admin({ me, signOut }: { me: Me; signOut: () => void }) {
-  const { width } = useWindowDimensions();
-  const wide = width >= DESKTOP_MIN, rail = width >= 600 && !wide;
+  const { wide, rail } = useShell();
   const [page, setPage] = useState<Destination>('customers');
   const [tab, setTab] = useState<Tab>('customers');
   const [more, setMore] = useState<More | null>(null);
@@ -97,15 +96,11 @@ export function Admin({ me, signOut }: { me: Me; signOut: () => void }) {
 
   return (
     <Frame.Provider value={{ wide, rail, bar }}>
-      <View style={{ flex: 1, flexDirection: 'row' }}>
-        {wide ? (
-          <DesktopNav admin farm="پنل مدیریت آبزیار" person={me.user.fullName ?? 'تیم آبزیار'} active={page}
-            open={(d) => { if (d === 'notifications') return; if (d === 'account') setAccountKey((k) => k + 1); setPage(d); }} />
-        ) : (
-          rail && bar
-        )}
+      <AppShell scene={false} bar={bar}
+        sidebar={<DesktopNav admin farm="پنل مدیریت آبزیار" person={me.user.fullName ?? 'تیم آبزیار'} active={page}
+          open={(d) => { if (d === 'notifications') return; if (d === 'account') setAccountKey((k) => k + 1); setPage(d); }} />}>
         {content}
-      </View>
+      </AppShell>
     </Frame.Provider>
   );
 }
