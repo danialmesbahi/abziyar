@@ -1,17 +1,17 @@
 # Graph Report - abziyar  (2026-12-09)
 
 ## Corpus Check
-- 426 files · ~548,923 words
+- 426 files · ~549,012 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .woff2 1)
 
 ## Summary
-- 3657 nodes · 12349 edges · 147 communities (123 shown, 24 thin omitted)
+- 3657 nodes · 12352 edges · 149 communities (126 shown, 23 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 123 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `603693a8`
+- Built from commit: `9cc32619`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -24,7 +24,7 @@
 - use-round.ts
 - Card
 - MorningWorkspace
-- formatNumber
+- cycle-forms.tsx
 - consultant/profile.tsx
 - schema.ts
 - advisers.tsx
@@ -98,7 +98,7 @@
 - .record
 - users.tsx
 - session.tsx
-- StatusPill
+- useSession
 - sync/package.json
 - morning-round.check.cjs
 - feed-sheet.data.ts
@@ -148,15 +148,17 @@
 - ui/tsconfig.json
 - @tanstack/react-query
 - Run locally
-- expo-notifications
+- pondTitle
 - expo-glass-effect
 - @expo-google-fonts/vazirmatn
 - phosphor-react-native
 - react-native
 - react-native-safe-area-context
-- expo-haptics
+- FarmTeam
 - react-native-svg
 - react-native-web.d.ts
+- devDependencies
+- NotificationSettings
 - sync-status.tsx
 - env.d.ts
 - pnpm-workspace.yaml
@@ -178,17 +180,17 @@
   docs/sync.md → apps/mobile/src/sync/record.ts
 - `The phone` --references--> `LocalStore`  [INFERRED]
   docs/sync.md → packages/sync/src/client.ts
-- `The phone` --references--> `createOp()`  [INFERRED]
-  docs/sync.md → apps/mobile/src/sync/record.ts
 - `The phone` --references--> `viewRecords()`  [INFERRED]
   docs/sync.md → packages/sync/src/view.ts
+- `The phone` --references--> `createOp()`  [INFERRED]
+  docs/sync.md → apps/mobile/src/sync/record.ts
 - `The phone` --references--> `InvalidRecord`  [INFERRED]
   docs/sync.md → apps/mobile/src/sync/record.ts
 
 ## Import Cycles
 - 2-file cycle: `apps/mobile/src/morning/account.tsx -> apps/mobile/src/morning/profile.tsx -> apps/mobile/src/morning/account.tsx`
 
-## Communities (147 total, 24 thin omitted)
+## Communities (149 total, 23 thin omitted)
 
 ### Community 0 - "app.module.ts"
 Cohesion: 0.05
@@ -220,15 +222,15 @@ Nodes (65): clock, ConsultantData, daysLeft(), dm, dmClock(), Earnings, errorTex
 
 ### Community 7 - "MorningWorkspace"
 Cohesion: 0.11
-Nodes (28): addRecheck(), latestNotice(), openNotice(), updateNotice(), nextPond(), operation(), receiptLabel(), PhoneCard() (+20 more)
+Nodes (31): addRecheck(), latestNotice(), openAlerts(), openNotice(), updateNotice(), signalFeedback(), nextPond(), operation() (+23 more)
 
-### Community 8 - "formatNumber"
-Cohesion: 0.13
-Nodes (36): save(), Access, cell(), DateField(), dateLabel(), decimal(), EditRow(), EmptyPond() (+28 more)
+### Community 8 - "cycle-forms.tsx"
+Cohesion: 0.24
+Nodes (19): save(), cell(), DateField(), dateLabel(), decimal(), EditRow(), EmptyPond(), group() (+11 more)
 
 ### Community 9 - "consultant/profile.tsx"
-Cohesion: 0.09
-Nodes (41): Admin(), More, MORE, Tab, tabs, farmRoleNames(), names, Me (+33 more)
+Cohesion: 0.10
+Nodes (45): Admin(), More, MORE, Tab, tabs, farmRoleNames(), names, Me (+37 more)
 
 ### Community 10 - "schema.ts"
 Cohesion: 0.05
@@ -263,8 +265,8 @@ Cohesion: 0.05
 Nodes (37): Account, customer, decision, Farm, fmt, look, median(), mobile (+29 more)
 
 ### Community 18 - "workspace.tsx"
-Cohesion: 0.07
-Nodes (14): AdvisorEntry(), AdvisorRow(), useMealReceipts(), openAlerts(), useOnboarding(), one(), Pond, PondList() (+6 more)
+Cohesion: 0.05
+Nodes (15): AdvisorEntry(), AdvisorRow(), Row, Member, RoleKey, roundColumns, one(), Pond (+7 more)
 
 ### Community 19 - "AuthService"
 Cohesion: 0.11
@@ -299,8 +301,8 @@ Cohesion: 0.13
 Nodes (31): horizon(), LEVER_KEYS, LIMITS, overviewOf(), ensurePlan(), storeForecasts(), addDays(), ADVISOR (+23 more)
 
 ### Community 28 - "owner-home.tsx"
-Cohesion: 0.11
-Nodes (26): useSession(), useWarmInventory(), Consultants, detailTitle(), fromRow(), OwnerDetail, Report, targetFromReport() (+18 more)
+Cohesion: 0.10
+Nodes (25): useWarmInventory(), Consultants, detailTitle(), fromRow(), OwnerDetail, Report, targetFromReport(), useReports() (+17 more)
 
 ### Community 29 - "corrections.tsx"
 Cohesion: 0.09
@@ -319,12 +321,12 @@ Cohesion: 0.14
 Nodes (23): adminFixture(), at(), ids(), seedAdmin(), tehranDay(), consultantFixture(), ids(), iso() (+15 more)
 
 ### Community 33 - "model.ts"
-Cohesion: 0.07
-Nodes (23): importDraft(), object(), reasons, text(), BIOMETRY_DUE_DAYS, Confirmation, Context, emptyForm() (+15 more)
+Cohesion: 0.10
+Nodes (20): importDraft(), object(), reasons, text(), BIOMETRY_DUE_DAYS, Confirmation, Context, emptyForm() (+12 more)
 
 ### Community 34 - "consultant/profile.tsx"
-Cohesion: 0.11
-Nodes (24): Consultant(), Tab, tabs, useConsultant(), year, consultantRole(), free(), historyLine() (+16 more)
+Cohesion: 0.12
+Nodes (22): Consultant(), Tab, tabs, useConsultant(), year, consultantRole(), free(), historyLine() (+14 more)
 
 ### Community 35 - "feed-loans.tsx"
 Cohesion: 0.10
@@ -340,7 +342,7 @@ Nodes (28): ColorName, colors, radius, size, space, type, usage, zIndex (+20 mor
 
 ### Community 38 - "PondEntry"
 Cohesion: 0.26
-Nodes (16): signalFeedback(), inspect(), reading(), PondEntry(), commitRow(), criticalNeedsResponse(), now(), number() (+8 more)
+Nodes (16): inspect(), reading(), clockLabel(), PondEntry(), commitRow(), criticalNeedsResponse(), now(), number() (+8 more)
 
 ### Community 39 - "expo"
 Cohesion: 0.07
@@ -411,8 +413,8 @@ Cohesion: 0.13
 Nodes (27): asDate(), clock(), coverage(), Entry, grouped(), Inventory(), low(), submit() (+19 more)
 
 ### Community 57 - "day-close.tsx"
-Cohesion: 0.14
-Nodes (22): RequestsPhone(), Steps(), and(), ClosedDay(), DayCloseScreen(), names(), OwnerDaySummary(), label() (+14 more)
+Cohesion: 0.19
+Nodes (13): and(), ClosedDay(), DayCloseScreen(), names(), OwnerDaySummary(), label(), shortTask(), useOwnerDay() (+5 more)
 
 ### Community 58 - "notifications.tsx"
 Cohesion: 0.14
@@ -476,11 +478,11 @@ Nodes (12): expo-splash-screen@~58.0.14, RootLayout(), Routes(), webLayout(), We
 
 ### Community 73 - "mobile/package.json"
 Cohesion: 0.04
-Nodes (73): dependencies, @abziyar/domain@workspace:*, @abziyar/sync@workspace:*, @abziyar/tokens@workspace:*, @abziyar/ui@workspace:*, expo-blur@~58.0.6, expo-device@~58.0.5, expo-font@~58.0.12 (+65 more)
+Nodes (71): dependencies, @abziyar/domain@workspace:*, @abziyar/sync@workspace:*, @abziyar/tokens@workspace:*, @abziyar/ui@workspace:*, expo-blur@~58.0.6, expo-device@~58.0.5, expo-font@~58.0.12 (+63 more)
 
 ### Community 74 - "pond-directory.tsx"
-Cohesion: 0.20
-Nodes (17): nextRecheck(), harvestStale(), rejectionText(), StaleBanner(), useOpResult(), cycleDay(), DirectoryPond, currentReading() (+9 more)
+Cohesion: 0.17
+Nodes (19): nextRecheck(), harvestStale(), Queued, rejectionText(), StaleBanner(), useOpResult(), cycleDay(), DirectoryPond (+11 more)
 
 ### Community 75 - "theme-choice.tsx"
 Cohesion: 0.12
@@ -503,12 +505,12 @@ Cohesion: 0.21
 Nodes (14): dm, phone(), ROLE, UserRow, state(), ended(), Filter, FILTERS (+6 more)
 
 ### Community 81 - "session.tsx"
-Cohesion: 0.27
-Nodes (11): Ctx, Session, SessionProvider(), State, Tokens, createServerReads(), clearSession(), loadProfile() (+3 more)
+Cohesion: 0.23
+Nodes (13): expo-secure-store@~58.0.3, Ctx, Session, SessionProvider(), State, Tokens, createServerReads(), clearSession() (+5 more)
 
-### Community 82 - "StatusPill"
-Cohesion: 0.08
-Nodes (29): PageSkeleton(), amount(), dated(), Held, kind(), one(), people(), pondName() (+21 more)
+### Community 82 - "useSession"
+Cohesion: 0.17
+Nodes (17): useSession(), PageSkeleton(), useLoans(), useMealReceipts(), Loans(), amount(), dated(), Held (+9 more)
 
 ### Community 83 - "sync/package.json"
 Cohesion: 0.14
@@ -650,9 +652,9 @@ Nodes (4): compilerOptions, types, extends, include
 Cohesion: 0.50
 Nodes (3): API, Run locally, آبزیار (Abziyar)
 
-### Community 133 - "expo-notifications"
-Cohesion: 0.67
-Nodes (3): expo-notifications@~58.1.11, usePermission(), expo-notifications
+### Community 133 - "pondTitle"
+Cohesion: 0.19
+Nodes (15): Access, Shell(), pondTitle(), decimal(), Dest, DestSheet(), group(), JoinAsk() (+7 more)
 
 ### Community 134 - "expo-glass-effect"
 Cohesion: 0.67
@@ -674,9 +676,21 @@ Nodes (3): react-native@0.88.1, react-native, react-native@*
 Cohesion: 0.67
 Nodes (3): react-native-safe-area-context@~5.11.1, react-native-safe-area-context, react-native-safe-area-context@*
 
+### Community 140 - "FarmTeam"
+Cohesion: 0.28
+Nodes (14): FarmTeam(), act(), refresh(), roles(), row(), subtitle(), waitingFor(), waitingText() (+6 more)
+
 ### Community 141 - "react-native-svg"
 Cohesion: 0.67
 Nodes (3): react-native-svg@15.16.0, react-native-svg, react-native-svg@*
+
+### Community 144 - "devDependencies"
+Cohesion: 0.40
+Nodes (5): devDependencies, @types/react@~19.3.0, typescript@~6.0.3, @types/react, typescript
+
+### Community 145 - "NotificationSettings"
+Cohesion: 0.60
+Nodes (5): NotificationSettings(), on(), save(), t(), toggle()
 
 ### Community 149 - "sync-status.tsx"
 Cohesion: 0.19
@@ -684,23 +698,23 @@ Nodes (11): entityName, QueueItem, queueItems(), clock(), name(), span(), reason
 
 ## Knowledge Gaps
 - **2 isolated node(s):** `expo/tsconfig.base`, `RFC-9562`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1167 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1166 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `withUser()` connect `AccessClaims` to `app.module.ts`, `restore-drill.e2e.test.ts`, `schema.ts`, `admin.controller.ts`, `history.controller.ts`, `.add`, `advisor.controller.ts`, `.farm`, `corrections.controller.ts`, `ConsultantsController`, `SyncOp`, `FeedLoansController`, `.record`, `feed-sheet.data.ts`, `.invite`, `.close`, `.summary`, `advisor.data.ts`, `CycleReportsController`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+- **Why does `faDigits()` connect `faDigits` to `owner.tsx`, `consultants.tsx`, `pondTitle`, `Card`, `MorningWorkspace`, `cycle-forms.tsx`, `consultant/profile.tsx`, `advisers.tsx`, `ui/src/index.ts`, `history-import.tsx`, `NotificationSettings`, `Button`, `sync-status.tsx`, `ref_react`, `owner-home.tsx`, `corrections.tsx`, `model.ts`, `consultant/profile.tsx`, `feed-loans.tsx`, `thresholds.tsx`, `ref_phosphor_react_native`, `useAz`, `owner-pond.tsx`, `TabBar.tsx`, `meal-round.tsx`, `support.tsx`, `cycle-reports.tsx`, `formatNumber`, `day-close.tsx`, `notifications.tsx`, `customers.tsx`, `MealRound`, `plan.tsx`, `pond-directory.tsx`, `theme-choice.tsx`, `users.tsx`, `useSession`, `alert-history.tsx`, `Card`, `DeskTable`?**
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **What connects `expo/tsconfig.base`, `RFC-9562` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `app.module.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.047357198967568175 - nodes in this community are weakly interconnected._
-- **Why does `faDigits()` connect `faDigits` to `owner.tsx`, `consultants.tsx`, `Card`, `MorningWorkspace`, `formatNumber`, `consultant/profile.tsx`, `advisers.tsx`, `ui/src/index.ts`, `history-import.tsx`, `Button`, `sync-status.tsx`, `ref_react`, `owner-home.tsx`, `corrections.tsx`, `model.ts`, `consultant/profile.tsx`, `feed-loans.tsx`, `thresholds.tsx`, `ref_phosphor_react_native`, `useAz`, `owner-pond.tsx`, `TabBar.tsx`, `meal-round.tsx`, `support.tsx`, `cycle-reports.tsx`, `formatNumber`, `day-close.tsx`, `notifications.tsx`, `customers.tsx`, `MealRound`, `plan.tsx`, `pond-directory.tsx`, `theme-choice.tsx`, `users.tsx`, `StatusPill`, `alert-history.tsx`, `Card`, `DeskTable`?**
-  _High betweenness centrality (0.042) - this node is a cross-community bridge._
+- **Why does `withUser()` connect `AccessClaims` to `app.module.ts`, `restore-drill.e2e.test.ts`, `schema.ts`, `admin.controller.ts`, `history.controller.ts`, `.add`, `advisor.controller.ts`, `.farm`, `corrections.controller.ts`, `ConsultantsController`, `SyncOp`, `FeedLoansController`, `.record`, `feed-sheet.data.ts`, `.invite`, `.close`, `.summary`, `advisor.data.ts`, `CycleReportsController`?**
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
 - **Should `AccessClaims` be split into smaller, more focused modules?**
   _Cohesion score 0.0408483896307934 - nodes in this community are weakly interconnected._
 - **Why does `AccessClaims` connect `AccessClaims` to `app.module.ts`, `corrections.controller.ts`, `.summary`, `ConsultantsController`, `.close`, `FeedLoansController`, `.record`, `admin.controller.ts`, `.farm`, `AuthService`, `feed-sheet.data.ts`, `history.controller.ts`, `.invite`, `.add`, `advisor.controller.ts`, `rollback.test.ts`, `.push`?**
-  _High betweenness centrality (0.031) - this node is a cross-community bridge._
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
 - **Should `restore-drill.e2e.test.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.02545579635362917 - nodes in this community are weakly interconnected._

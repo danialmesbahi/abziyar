@@ -8,6 +8,7 @@ import {
   Banner,
   Button,
   Card,
+  Chip,
   CriticalScreen,
   GlassButton,
   GlassScene,
@@ -37,6 +38,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Keyboard, Platform, useWindowDimensions, View } from 'react-native';
 import type { Me } from '@/auth/session';
 import {
+  farmClock,
   inspect,
   measuredAt,
   nextPond,
@@ -967,7 +969,8 @@ export function MorningWorkspace({
                 {!wide && status}
                 {!!mealFailure && <InlineWarning kind="crit">{mealFailure}</InlineWarning>}
                 {!view.day && (
-                  <PondList context={context} round={round} slotLabel={slotLabel} sent={sentMeals} open={(p) => patch({ closing: false, destination: 'today', page: 'entry', editing: p.id, taskPond: p.id })} />
+                  <PondList context={context} round={round} slotLabel={slotLabel} sent={sentMeals} open={(p) => patch({ closing: false, destination: 'today', page: 'entry', editing: p.id, taskPond: p.id,
+                    slot: farmClock(context.timeZone).time >= (context.schedule?.find((x) => x.title === 'اکسیژن و دمای عصر')?.time ?? '15:00') ? 'evening' : 'morning' })} />
                 )}
                 {alerts.map((n) => {
                   const last = n.rechecks?.at(-1);
@@ -989,9 +992,10 @@ export function MorningWorkspace({
                   );
                 })}
                 {context.planReady && <AdvisorEntry wide={wide} ready plan={() => openDestination('plan')} />}
-                {round.submitted && doneMeals.length === 0 && <Banner kind="ok" title={'دور صبح ثبت شد' + (round.submittedAt ? '، ' + new Intl.DateTimeFormat('fa-IR',{hour:'numeric',minute:'2-digit',hourCycle:'h23',timeZone:context.timeZone}).format(new Date(round.submittedAt)) : '')}
+                {round.submitted && doneMeals.length === 0 && !liveCommit && <Banner kind="ok" title={'دور صبح ثبت شد' + (round.submittedAt ? '، ' + new Intl.DateTimeFormat('fa-IR',{hour:'numeric',minute:'2-digit',hourCycle:'h23',timeZone:context.timeZone}).format(new Date(round.submittedAt)) : '')}
                   actions={<Button kind="plain" label="مشاهده دور" size="sm" onPress={()=>setPage('review')}/>}>{count + ' | قفل شد'}</Banner>}
-                <View
+                {/* Mahdi 2026-12-09: with every pond entered on its own page, the next-task card and «بقیه کارهای امروز» go. */}
+                {!liveCommit && (<View
                   style={{
                     flexDirection: wide ? 'row' : 'column',
                     // Side by side only while both keep a readable width; narrower, the lists drop under the card.
@@ -1150,7 +1154,7 @@ export function MorningWorkspace({
                     </AzText>
                   )}
                   </View>
-                </View>
+                </View>)}
               </>
             )}
             {page === 'today' && !view.day && (dayReport.report?.closure
@@ -1159,7 +1163,13 @@ export function MorningWorkspace({
               : <>{!wide && <View style={{ flexGrow: 1 }} />}<Button kind="secondary" size={wide?'desk':'md'} full={!wide} label="پایان ثبت امروز" onPress={()=>{dayReport.refresh();patch({closing:true});}}/></>)}
             {(page === 'entry' || reviewDialog) && pond && (
               <>
-                {!entryWide && (
+                {!entryWide && liveCommit && (
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <Chip label="اکسیژن و دمای صبح" selected={view.slot !== 'evening'} onPress={() => patch({ slot: 'morning' })} />
+                    <Chip label="اکسیژن و دمای عصر" selected={view.slot === 'evening'} onPress={() => patch({ slot: 'evening' })} />
+                  </View>
+                )}
+                {!entryWide && !liveCommit && (
                   <Progress
                     label={
                       (editing ? '' : roundTitle + ' | ') +

@@ -1068,9 +1068,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/morning/workspace.tsx": {
-    "mtime": 1796824107.0928996,
-    "seen": 1796824256.8682246,
-    "ast_hash": "33b5ac5f435e48c07b7e7a93303233f1",
+    "mtime": 1796824318.6990428,
+    "seen": 1796824353.9928865,
+    "ast_hash": "8a18546cba234de7a2a042981a125090",
     "semantic_hash": ""
   },
   "apps/mobile/src/screens/home.tsx": {
