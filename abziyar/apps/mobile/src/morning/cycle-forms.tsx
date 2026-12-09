@@ -440,7 +440,8 @@ export function Harvest({ pond, day, wide, access, onClose, onQueued }: {
     <Shell wide={wide} title={title} width={720} busy={busy} dirty={!!kg.trim() || !!size.trim()} onClose={onClose} footer={footer}>
       {wide ? (
         <>
-          <View style={{ flexDirection: 'row', gap: 12, flexWrap: 'wrap' }}><View style={{ width: 124 }}>{kinds}</View><View style={{ width: 256 }}>{modes}</View></View>
+          {/* Mahdi, 2026-12-09: each desk control keeps its own width (88+ a segment); fixed 124/256 boxes made them overlap. */}
+          <View style={{ flexDirection: 'row', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start' }}><View>{kinds}</View><View>{modes}</View></View>
           {row(wide, <>{cell(wide, date)}{cell(wide, kgField)}{cell(wide, sizeField)}</>, 3)}
           {row(wide, <>
             {cell(wide, <TextField desk label="خریدار" value={buyer} onChangeText={setBuyer} placeholder="اختیاری" maxLength={80} />)}

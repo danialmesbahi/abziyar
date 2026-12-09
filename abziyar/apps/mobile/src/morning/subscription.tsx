@@ -105,8 +105,7 @@ export function Subscription({ farmId, farmName, wide, back, initial }: {
 
   const problem = error && (
     <View style={{ gap: 8 }}>
-      <InlineWarning>{error}</InlineWarning>
-      <Button kind="plain" label="دوباره" onPress={() => void load()} />
+      <InlineWarning retry={() => void load()}>{error}</InlineWarning>
     </View>
   );
   const bar = (title: string, label: string, onPress: () => void) =>

@@ -207,8 +207,7 @@ export function DailyRecords({
     <View style={{ gap: 16, flexGrow: 1 }}>
       {!!error && (
         <>
-          <InlineWarning>{error}</InlineWarning>
-          <Button kind="plain" label="دوباره" onPress={() => refresh((n) => n + 1)} />
+          <InlineWarning retry={() => refresh((n) => n + 1)}>{error}</InlineWarning>
         </>
       )}
       {record ? (

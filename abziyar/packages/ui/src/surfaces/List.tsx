@@ -1,4 +1,4 @@
-import { Children, Fragment, isValidElement, type ReactNode } from 'react';
+import { Children, createContext, Fragment, isValidElement, useContext, useState, type ReactNode } from 'react';
 import { Animated, Pressable, View } from 'react-native';
 import { clear, PressFeedback } from '../actions/PressFeedback';
 import { CaretLeftIcon, CheckIcon } from '../icons/named';
@@ -33,8 +33,15 @@ export function GroupFooter({ children }: { children: string }) {
  * iOS inset grouped list: white, radius 22, rows separated by a hairline from 16 at the start.
  * Inside a card or sheet it drops its own surface.
  */
+/**
+ * The row of a group under the pointer or finger. iOS hides the separators on both sides of a highlighted row, so its
+ * fill never shows a stub past the divider's inset (Mahdi, 2026-12-09: «اینجاشو ببین اضافیه»).
+ */
+const GroupHot = createContext<{ index: number; set: (i: number | null) => void } | null>(null);
+
 export function ListGroup({ children }: { children: ReactNode }) {
   const { c, shadow, isNight } = useAz();
+  const [hot, setHot] = useState<number | null>(null);
   const inside = useInsideSurface();
   const rows = Children.toArray(children).filter(isValidElement);
   return (
@@ -50,8 +57,8 @@ export function ListGroup({ children }: { children: ReactNode }) {
     >
       {rows.map((r, i) => (
         <Fragment key={r.key ?? i}>
-          {i > 0 ? <View style={{ height: 1, marginBottom: -1, zIndex: 1, pointerEvents: 'none', backgroundColor: c.border, marginStart: 16 }} /> : null}
-          {r}
+          {i > 0 ? <View style={{ height: 1, marginBottom: -1, zIndex: 1, pointerEvents: 'none', backgroundColor: hot === i || hot === i - 1 ? 'transparent' : c.border, marginStart: 16 }} /> : null}
+          <GroupHot.Provider value={{ index: i, set: setHot }}>{r}</GroupHot.Provider>
         </Fragment>
       ))}
     </View>
@@ -90,6 +97,10 @@ export interface ListRowProps {
 export function ListRow({ title, subtitle, value, icon: Icon, lead, titleEnd, end, onPress, chevron, checked, done, selected, strong, destructive, disabled, accessibilityHint }: ListRowProps) {
   const { c } = useAz();
   const showChevron = chevron ?? (!!onPress && checked === undefined && !end);
+  const group = useContext(GroupHot);
+  const [over, setOver] = useState(false);
+  const hotOn = () => group?.set(group.index);
+  const hotOff = () => group?.set(null);
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46, paddingVertical: 10, paddingHorizontal: 16, backgroundColor: !onPress && selected ? c.accentSoft : undefined }}>
       {/* Rows of a task list always keep the mark's place, so ticking one never moves its text (Mahdi, 2026-12-09). */}
@@ -115,6 +126,10 @@ export function ListRow({ title, subtitle, value, icon: Icon, lead, titleEnd, en
       scale={1}
       style={({ pressed }) => ({ backgroundColor: pressed ? c.fill2 : selected ? c.accentSoft : clear(c.fill2) })}
       onPress={onPress}
+      onPressIn={hotOn}
+      onPressOut={() => (over ? hotOn() : hotOff())}
+      onHoverIn={() => { setOver(true); hotOn(); }}
+      onHoverOut={() => { setOver(false); hotOff(); }}
       disabled={disabled}
       accessibilityRole={checked !== undefined ? 'radio' : 'button'}
       accessibilityState={{ checked: checked === undefined ? undefined : checked, disabled: !!disabled, selected: !!selected }}

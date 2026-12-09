@@ -381,8 +381,7 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, 
       <AzText variant="footnote" color="text2" style={{ paddingBottom: 4 }}>اگر دستگاهی را نمی‌شناسید، «بیرون کردن» را بزنید تا دیگر به حساب شما دسترسی نداشته باشد.</AzText>
       {!!error && (
         <View style={{ gap: 8, paddingVertical: 8 }}>
-          <InlineWarning>{error}</InlineWarning>
-          <Button label="دوباره" kind="plain" onPress={() => reload((n) => n + 1)} />
+          <InlineWarning retry={() => reload((n) => n + 1)}>{error}</InlineWarning>
         </View>
       )}
       {devices?.map((d, i) => {

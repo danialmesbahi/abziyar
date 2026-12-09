@@ -259,10 +259,7 @@ export function MealRound({
         top={wide ? undefined : <TopBar title={'وعده ' + faDigits(number)} start={<BackButton label="امروز" onPress={close} />} />}
       >
         {wide && <BackButton label="امروز" onPress={close} />}
-        {error ? <>
-          <AzText>{error}</AzText>
-          <Button kind="plain" label="دوباره" onPress={() => reload((n) => n + 1)} />
-        </> : <PageSkeleton label="در حال دریافت وعده…" />}
+        {error ? <InlineWarning retry={() => reload((n) => n + 1)}>{error}</InlineWarning> : <PageSkeleton label="در حال دریافت وعده…" />}
       </Screen>
     );
   const ponds = context.ponds;

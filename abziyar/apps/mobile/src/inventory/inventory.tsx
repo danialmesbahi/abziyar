@@ -307,8 +307,7 @@ export function Inventory({ farm, user, wide, keeper = false, openLoans }: { far
       {!wide && sync}
       {!!error && (
         <View style={{ gap: 8 }}>
-          <InlineWarning>{error}</InlineWarning>
-          <Button kind="plain" label="دوباره" onPress={() => void refresh()} />
+          <InlineWarning retry={() => void refresh()}>{error}</InlineWarning>
         </View>
       )}
       {!data && !error && <PageSkeleton wide={wide} label="در حال دریافت موجودی انبار…" />}
