@@ -175,18 +175,25 @@ export function SyncStatusPage({
           <TopBar title="وضعیت ارسال" start={<BackButton label="بیشتر" onPress={back} />} />
         </View>
       )}
-      <Card gap={6}>
-        <AzText variant="caption" color="text2">آخرین ارسال موفق</AzText>
-        <AzText variant="title3">{lastLabel}</AzText>
-        <AzText variant="footnote" color="text2">{summary}</AzText>
-        {noInternet && <InlineWarning>اینترنت نیست؛ با برگشت آن خودکار فرستاده می‌شود.</InlineWarning>}
-        <View style={{ marginTop: 6 }}>
-          <Button label="ارسال الان" full size={wide ? 'desk' : 'md'} onPress={() => {
-            if (offline) setNoInternet(true);
-            sendNow();
-          }} />
-        </View>
-      </Card>
+      {/* Desktop: one compact row, the facts at the start and the button at the end (Mahdi, 2026-12-09: not a page-wide bar). */}
+      <View style={wide ? { maxWidth: 640 } : undefined}>
+        <Card gap={6}>
+          <View style={wide ? { flexDirection: 'row', alignItems: 'center', gap: 16 } : { gap: 6 }}>
+            <View style={{ flex: wide ? 1 : undefined, gap: 6 }}>
+              <AzText variant="caption" color="text2">آخرین ارسال موفق</AzText>
+              <AzText variant="title3">{lastLabel}</AzText>
+              <AzText variant="footnote" color="text2">{summary}</AzText>
+            </View>
+            <View style={wide ? undefined : { marginTop: 6 }}>
+              <Button label="ارسال الان" full size={wide ? 'desk' : 'md'} onPress={() => {
+                if (offline) setNoInternet(true);
+                sendNow();
+              }} />
+            </View>
+          </View>
+          {noInternet && <InlineWarning>اینترنت نیست؛ با برگشت آن خودکار فرستاده می‌شود.</InlineWarning>}
+        </Card>
+      </View>
       {!!items?.rejected.length && (
         <View style={{ gap: 8, maxWidth: wide ? 640 : undefined }}>
           <SectionHeader title="پذیرفته نشد" />

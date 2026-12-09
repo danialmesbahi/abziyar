@@ -1,4 +1,5 @@
-import { ActivityIndicator, Platform, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Platform, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import { DESKTOP_MIN } from '../navigation/breakpoints';
 import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText, type TypeVariant } from '../primitives/AzText';
@@ -47,7 +48,7 @@ export function Button({
   label,
   onPress,
   kind = 'primary',
-  size: sz = 'md',
+  size: asked = 'md',
   icon: Icon,
   disabled,
   loading,
@@ -58,6 +59,10 @@ export function Button({
 }: ButtonProps) {
   const { c } = useAz();
   const reduced = useReducedMotion();
+  // Mahdi, 2026-12-09: one button for every screen. In the desktop layout a phone size becomes the desktop size and
+  // the button sizes to its label instead of spreading across a card or page, so no page has to pick sizes by width.
+  const desktop = useWindowDimensions().width >= DESKTOP_MIN;
+  const sz: ButtonSize = desktop ? (asked === 'lg' || asked === 'md' ? 'desk' : asked === 'sm' ? 'deskSm' : asked) : asked;
   const s = SIZES[sz];
   const off = disabled || loading;
   const fg = off
@@ -107,7 +112,7 @@ export function Button({
             alignItems: 'center',
             justifyContent: 'center',
             gap: 8,
-            alignSelf: full || sz === 'lg' ? 'stretch' : 'flex-start',
+            alignSelf: !desktop && (full || sz === 'lg') ? 'stretch' : 'flex-start',
             opacity: pressed && kind === 'plain' ? 0.6 : 1,
             filter: pressed && kind === 'danger' ? 'brightness(0.9)' : undefined,
           },
