@@ -290,7 +290,7 @@ export function NotificationSettings({ wide, owner, back }: { wide: boolean; own
       <ListGroup>
         {owner && toggle('day', 'بسته شدن روز و ثبت‌های ناقص')}
         {toggle('reports', owner ? 'گزارش اشتباه و اصلاح' : 'اصلاح ثبت من')}
-        {toggle('plan', 'برنامه فردا و پیش‌بینی')}
+        {toggle('plan', 'پیش‌بینی غذای فردا')}
       </ListGroup>
       {owner && (
         <>

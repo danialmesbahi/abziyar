@@ -40,3 +40,6 @@
 - MotionModal (web): scrim and panel animate with Web Animations (`translate`/`opacity`) instead of JS-driven Animated.
 - Sheet `Frame` (web): plain solid panel with the same radius and lift, no live-glass layer under a solid fill.
 - e2e motion check reads the sheet's `translate`; biometry case renamed biometry-sheet.
+
+## 2026-12-09 — tomorrow's feed shown as a forecast
+- «برنامه غذای فردا آماده است» → «پیش‌بینی غذای فردا» (entry card, plan page titles and back labels, desktop nav, owner home, notifications, consultant farm). Plan page note moved under the summary: «این فقط پیش‌بینی است، نه دستور…».

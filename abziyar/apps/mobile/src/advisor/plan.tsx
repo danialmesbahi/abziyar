@@ -47,7 +47,7 @@ export function PlanPage({ farmId, base, owner, wide, back, openForecast }: {
   const [waiting, setWaiting] = useState<Waiting | null>(null);
   const [changing, setChanging] = useState<PlanRow | null>(null);
   const p = plan.data;
-  const title = !p || p.tomorrow ? 'برنامه فردا' : 'برنامه امروز';
+  const title = !p || p.tomorrow ? 'پیش‌بینی غذای فردا' : 'پیش‌بینی غذای امروز';
   const row = p?.rows.find((r) => r.pondId === open) ?? null;
   const form = changing && p && (
     <ChangeForm farmId={farmId} day={p.day} row={changing} wide={wide} close={() => setChanging(null)} done={() => (setChanging(null), plan.load())} />
@@ -68,14 +68,14 @@ export function PlanPage({ farmId, base, owner, wide, back, openForecast }: {
   const changed = p.rows.filter((r) => Math.round((finalKg(r) / Math.max(r.todayKg, 0.1) - 1) * 100) !== 0 || r.extraHours).length;
   const count = p.rows.length + p.waiting.length;
   const empty = !p.rows.length && (
-    <AzText color="text2">{p.tomorrow ? 'هنوز برای هیچ استخری به اندازهٔ کافی ثبت نشده که پیشنهاد بدهیم.' : 'برنامه فردا ساعت ' + faDigits(p.readyAt) + ' آماده می‌شود.'}</AzText>
+    <AzText color="text2">{p.tomorrow ? 'هنوز برای هیچ استخری به اندازهٔ کافی ثبت نشده که پیشنهاد بدهیم.' : 'پیش‌بینی غذای فردا ساعت ' + faDigits(p.readyAt) + ' آماده می‌شود.'}</AzText>
   );
   const waitingRows = p.waiting.map((w) => (
     <ListRow key={w.pondId} title={pond(w.label)} subtitle={'هنوز پیشنهاد ندارد | ' + faDigits(w.days) + ' از ' + faDigits(w.need) + ' روز ثبت کامل'}
       onPress={() => setWaiting(w)} />
   ));
   const note = (
-    <AzText variant="footnote" color="text2">این فقط پیشنهاد است. فردا موقع ثبت هر وعده، همین مقدار از قبل نوشته شده و اگر لازم شد عوضش می‌کنید.</AzText>
+    <AzText variant="footnote" color="text2">این فقط پیش‌بینی است، نه دستور. فردا موقع ثبت هر وعده این مقدار پیشنهاد می‌شود و خودتان تأیید یا عوضش می‌کنید.</AzText>
   );
 
   if (wide) {
@@ -84,13 +84,13 @@ export function PlanPage({ farmId, base, owner, wide, back, openForecast }: {
       <>
         <View style={{ gap: 4 }}>
           <AzText variant="dTitle1" accessibilityRole="header">{title}</AzText>
-          <AzText variant="subhead" color="text2">{dayName(p.day) + ' | آماده در ' + faDigits(p.readyAt) + ' | تا وعده اول ' + (p.tomorrow ? 'فردا' : 'امروز') + ' قابل تغییر'}</AzText>
+          <AzText variant="subhead" color="text2">{dayName(p.day) + ' | پیش‌بینی مشاور هوشمند | آماده در ' + faDigits(p.readyAt) + ' | تا وعده اول ' + (p.tomorrow ? 'فردا' : 'امروز') + ' قابل تغییر'}</AzText>
         </View>
         {empty || (
           <View style={{ flexDirection: 'row', gap: 20, alignItems: 'stretch' }}>
             <View style={{ flex: 2.4, gap: 10 }}>
               <DeskTable columns={[0.8, 1, 1.2, 1.1, 1, 0.7]}
-                head={['استخر', 'برنامه غذای امروز، کیلو', 'غذای فردا، کیلو', 'اکسیژن شب، میلی‌گرم در لیتر', 'هواده', 'اطمینان']}
+                head={['استخر', 'غذای امروز، کیلو', 'پیش‌بینی فردا، کیلو', 'اکسیژن شب، میلی‌گرم در لیتر', 'هواده', 'اطمینان']}
                 rows={[
                   ...p.rows.map((r) => ({
                     key: r.pondId, selected: sel?.pondId === r.pondId, onPress: () => setOpen(r.pondId), label: pond(r.label),
@@ -138,6 +138,8 @@ export function PlanPage({ farmId, base, owner, wide, back, openForecast }: {
             <LabelValue label={p.tomorrow ? 'غذای کل فردا' : 'غذای کل امروز'} value={n1(total) + ' کیلو | امروز ' + n1(today)} />
             <LabelValue label="استخر با تغییر" value={faDigits(changed) + ' از ' + faDigits(count) + ' استخر با پیشنهاد'} />
           </Card>
+          {/* Read first: this is a forecast, not an order (Mahdi 2026-12-09). */}
+          {note}
           <AzText variant="footnote" color="text2">غذا: کیلو در روز | اکسیژن: میلی‌گرم در لیتر</AzText>
           <ListGroup>
             {p.rows.map((r) => (
@@ -146,7 +148,6 @@ export function PlanPage({ farmId, base, owner, wide, back, openForecast }: {
             ))}
             {waitingRows}
           </ListGroup>
-          {note}
         </>
       )}
       {form}
@@ -188,7 +189,7 @@ function PlanDetail({ row, day, tomorrow, back, owner, change: onChange, forecas
   const kg = finalKg(row);
   return (
     <>
-      <PhoneBar title={pond(row.label) + '، ' + (tomorrow ? 'فردا' : 'امروز')} back={back} label={tomorrow ? 'برنامه فردا' : 'برنامه امروز'} />
+      <PhoneBar title={pond(row.label) + '، ' + (tomorrow ? 'فردا' : 'امروز')} back={back} label={tomorrow ? 'پیش‌بینی غذای فردا' : 'پیش‌بینی غذای امروز'} />
       <Card gap={8}>
         <AzText variant="footnote" color="text2">{tomorrow ? 'غذای روزانه فردا' : 'غذای روزانه امروز'}</AzText>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
@@ -197,7 +198,7 @@ function PlanDetail({ row, day, tomorrow, back, owner, change: onChange, forecas
         </View>
         <AzText variant="footnote" color="text2">
           {(row.ownerKg != null ? 'تغییر ' + (row.changedBy ?? 'صاحب مزرعه') + ': ' + row.ownerReason + ' | پیشنهاد مشاور هوشمند ' + n1(row.kg) + ' | '
-            : change(kg, row.todayKg) + (kg !== row.todayKg ? ' از' : '') + ' ') + 'برنامه امروز، ' + n1(row.todayKg) + ' کیلو'}
+            : change(kg, row.todayKg) + (kg !== row.todayKg ? ' از' : '') + ' ') + 'غذای امروز، ' + n1(row.todayKg) + ' کیلو'}
         </AzText>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <StatTile label="هر وعده" value={perMeal(row)} sub={'کیلو، ' + faDigits(row.meals) + ' وعده'} />
@@ -270,7 +271,7 @@ function ChangeForm({ farmId, day, row, wide, close, done }: { farmId: string; d
 }
 
 /** د۴-۱: why a new pond has no suggestion yet, what it still needs, and what stands in for it meanwhile. */
-export function WaitingPage({ w, back, label = 'برنامه فردا', wide, close }: { w: Waiting; back?: () => void; label?: string; wide?: boolean; close?: () => void }) {
+export function WaitingPage({ w, back, label = 'پیش‌بینی غذای فردا', wide, close }: { w: Waiting; back?: () => void; label?: string; wide?: boolean; close?: () => void }) {
   const { c } = useAz();
   const mark = (done: boolean) => (done ? <CheckIcon size={22} color={c.accentText} /> : <ClockIcon size={22} color={c.accentText} />);
   const body = (
@@ -298,7 +299,7 @@ export function WaitingPage({ w, back, label = 'برنامه فردا', wide, cl
     );
   return (
     <>
-      <PhoneBar title="برنامه فردا" back={back} label={label} />
+      <PhoneBar title="پیش‌بینی غذای فردا" back={back} label={label} />
       {body}
     </>
   );

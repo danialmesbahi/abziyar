@@ -56,7 +56,7 @@ export type Destination =
 export const destinationTitle = {
   today: 'امروز',
   advisor: 'مشاور هوشمند',
-  plan: 'برنامه فردا',
+  plan: 'پیش‌بینی غذای فردا',
   ponds: 'استخرها',
   stock: 'انبار',
   records: 'ثبت‌های امروز',

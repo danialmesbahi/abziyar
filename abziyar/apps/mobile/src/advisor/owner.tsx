@@ -91,7 +91,7 @@ function OverviewPage({ base, farmName, h, setH, wide, go, ro, back }: {
       <>
         <PageHeader title="مشاور هوشمند" sub={farmName + (d?.updatedAt ? ' | به‌روز ' + faDigits(d.updatedAt) + ' بعد از دور صبح' : '')} actions={<>
             {!ro && <Button size="deskSm" kind="secondary" label="دقت پیش‌بینی" onPress={() => go({ kind: 'accuracy' })} />}
-            <Button size="deskSm" kind="secondary" label="برنامه فردا" onPress={() => go({ kind: 'plan' })} />
+            <Button size="deskSm" kind="secondary" label="پیش‌بینی غذای فردا" onPress={() => go({ kind: 'plan' })} />
         </>} />
         <Horizons h={h} setH={setH} wide />
         {!d ? <AzText color="text2">{o.error}</AzText> : (
@@ -163,7 +163,7 @@ function OverviewPage({ base, farmName, h, setH, wide, go, ro, back }: {
           </ListGroup>
           {!!d.idle.length && <AzText variant="footnote" color="text2">{d.idle.map((l) => pond(l)).join('، ') + ' دوره ندارد.'}</AzText>}
           <ListGroup>
-            <ListRow title="برنامه فردا" onPress={() => go({ kind: 'plan' })} />
+            <ListRow title="پیش‌بینی غذای فردا" onPress={() => go({ kind: 'plan' })} />
             {!ro && <ListRow title="دقت پیش‌بینی" onPress={() => go({ kind: 'accuracy' })} />}
           </ListGroup>
         </>

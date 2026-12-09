@@ -94,7 +94,7 @@ export function FarmToday({ r, back, pondsOnly, openPond }: { r: Request; back?:
       {advises && outlook && (
         <ListGroup>
           <ListRow title="مشاور هوشمند" lead={<LightbulbIcon size={22} color={c.accentText} weight="fill" />} onPress={() => setAdvisor(true)}
-            subtitle={lowest ? 'استخر ' + faDigits(lowest.label) + ': بازماندگی تا ۱۰ روز دیگر ' + pct(lowest.survivalAt) + ' می‌شود' : 'پیش‌بینی و برنامه فردا'} />
+            subtitle={lowest ? 'استخر ' + faDigits(lowest.label) + ': بازماندگی تا ۱۰ روز دیگر ' + pct(lowest.survivalAt) + ' می‌شود' : 'پیش‌بینی غذای فردا'} />
         </ListGroup>
       )}
       {!pondsOnly && !wide && <Button full size="lg" kind="secondary" icon={NotePencilIcon} label="یادداشت توصیه" onPress={() => setNote(r.ponds.length > 1 ? 'pick' : r.pondIds[0]!)} />}
