@@ -26,6 +26,7 @@ import {
   TextField,
   TopBar,
   useAz,
+  PageHeader,
 } from '@abziyar/ui';
 import type { OpResult, SyncOp } from '@abziyar/sync';
 import { createOp } from '@/sync/record';
@@ -111,15 +112,8 @@ export function NoCycle({
   if (wide)
     return (
       <>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 16 }}>
-          <BackButton label="استخرها" onPress={back} />
-          <View style={{ flex: 1, gap: 4 }}>
-            <AzText variant="dTitle1" accessibilityRole="header">{title}</AzText>
-            <AzText variant="subhead" color="text2" style={{ fontSize: 14, lineHeight: 24 }}>
-              {['بدون دوره', pond.areaM2 ? group(pond.areaM2) + ' متر مربع' : ''].filter(Boolean).join(' | ')}
-            </AzText>
-          </View>
-        </View>
+        <PageHeader title={title} back={{ label: 'استخرها', onPress: back }}
+          sub={['بدون دوره', pond.areaM2 ? group(pond.areaM2) + ' متر مربع' : ''].filter(Boolean).join(' | ')} />
         <View style={{ padding: 24, gap: 10, borderRadius: 22, backgroundColor: c.surface, boxShadow: shadow['1'] }}>
           <AzText variant="title2">این استخر دوره باز ندارد</AzText>
           <AzText variant="subhead" color="text2">{sub}</AzText>

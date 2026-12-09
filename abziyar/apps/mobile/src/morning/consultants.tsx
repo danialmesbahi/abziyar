@@ -13,7 +13,7 @@ import {
   XCircleIcon,
 } from 'phosphor-react-native';
 import { normalizeIranMobile } from '@abziyar/domain';
-import { AlertDialog, AzText, BackButton, Button, Card, Chip, faDigits, formatNumber, InlineWarning, ListGroup, ListRow, MotionModal, SearchField, SectionHeader, SegmentedControl, Sheet, TextField, TopBar, useAz, Lift, StatTile, StatusPill } from '@abziyar/ui';
+import { AlertDialog, AzText, BackButton, Button, Card, Chip, faDigits, formatNumber, InlineWarning, ListGroup, ListRow, MotionModal, SearchField, SectionHeader, SegmentedControl, Sheet, TextField, TopBar, useAz, Lift, StatTile, StatusPill, PageHeader } from '@abziyar/ui';
 import { DeskTable } from '@/components/desk-table';
 import { useSession } from '@/auth/session';
 import { ApiError, errorMessage as baseMessage } from '@/utils/api';
@@ -650,11 +650,7 @@ function Directory({ wide, farmId, requests, deep, back, mine, open }: {
   return (
     <View style={{ gap: 12 }}>
       {wide ? (
-        <View style={{ gap: 4 }}>
-          {deep && <View style={{ marginBottom: 8 }}><BackButton label="مشاورها" onPress={back} /></View>}
-          <AzText variant="dTitle1" accessibilityRole="header">پیدا کردن مشاور</AzText>
-          <AzText variant="subhead" color="text2">مشاوران تأییدشده در آبزیار</AzText>
-        </View>
+        <PageHeader title="پیدا کردن مشاور" sub="مشاوران تأییدشده در آبزیار" back={deep ? { label: 'مشاورها', onPress: back } : undefined} />
       ) : (
         <View style={{ gap: 2, paddingBottom: 6 }}>
           <AzText variant="largeTitle" accessibilityRole="header">مشاوران</AzText>

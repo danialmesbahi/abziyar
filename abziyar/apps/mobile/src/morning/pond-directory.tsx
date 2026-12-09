@@ -18,6 +18,7 @@ import {
   Button,
   InlineWarning,
   StatTile,
+  PageHeader,
 } from '@abziyar/ui';
 import { ArrowsLeftRightIcon, BasketIcon, CameraIcon, CheckIcon, HeartBreakIcon, ScalesIcon } from 'phosphor-react-native';
 import { PondSurvival } from './pond-survival';
@@ -210,14 +211,8 @@ export function PondDirectory({
       const facts = [age && age + ' دوره', movedFact, 'ذخیره‌سازی ' + dateLabel(moved.sourceStockedOn)].filter(Boolean).join(' | ');
       return <>
         {wide ? (
-          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 16 }}>
-            <BackButton label="استخرها" onPress={() => open(null)} />
-            <View style={{ flex: 1, gap: 4 }}>
-              <AzText variant="dTitle1" accessibilityRole="header">{pondTitle(p.label)}</AzText>
-              <AzText variant="subhead" color="text2" style={{ fontSize: 14, lineHeight: 24 }}>{facts}</AzText>
-            </View>
-            <Button size="desk" kind="secondary" label="سابقه" onPress={() => setHistory(p.id)} />
-          </View>
+          <PageHeader title={pondTitle(p.label)} sub={facts} back={{ label: 'استخرها', onPress: () => open(null) }}
+            actions={<Button size="desk" kind="secondary" label="سابقه" onPress={() => setHistory(p.id)} />} />
         ) : <>
           <View style={{ marginHorizontal: -16, marginTop: -2, marginBottom: -8 }}>
             <TopBar title={pondTitle(p.label)} start={<BackButton label="استخرها" onPress={() => open(null)} />}
@@ -368,15 +363,8 @@ export function PondDirectory({
     }
     return (
       <>
-        <BackButton label="استخرها" onPress={() => { if (history === p.id) setHistory(null); else open(null); }} />
-        <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header">
-          {pondTitle(p.label)}
-        </AzText>
-        <AzText variant="subhead" color="text2">
-          {p.cycleId
-            ? [age && age + ' دوره', stocked && 'ذخیره‌سازی ' + stocked].filter(Boolean).join(' | ')
-            : 'دوره باز ندارد'}
-        </AzText>
+        <PageHeader title={pondTitle(p.label)} back={{ label: 'استخرها', onPress: () => { if (history === p.id) setHistory(null); else open(null); } }}
+          sub={p.cycleId ? [age && age + ' دوره', stocked && 'ذخیره‌سازی ' + stocked].filter(Boolean).join(' | ') : 'دوره باز ندارد'} />
         {p.cycleId && (
           <>
             {critical && (
