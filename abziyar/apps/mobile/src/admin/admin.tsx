@@ -5,7 +5,7 @@ import {
 import { useState } from 'react';
 import { usePlace } from '@/navigation/use-place';
 import { adminPages } from '@/navigation/url';
-import { NotFoundScreen } from '@/screens/not-found';
+import { NotFoundPage } from '@/screens/not-found';
 import { View } from 'react-native';
 import type { Me } from '@/auth/session';
 import { formatIranMobile } from '@abziyar/domain';
@@ -54,7 +54,8 @@ export function Admin({ me, signOut }: { me: Me; signOut: () => void }) {
   const [accountKey, setAccountKey] = useState(0);
   const team = [{ name: 'تیم آبزیار', sub: 'پنل مدیریت' }];
   const back = () => open('more');
-  if (place.sub || (place.page && !adminPages.has(place.page))) return <NotFoundScreen onHome={() => open('customers')} />;
+  // An address that names no page of the panel: «صفحه پیدا نشد» in the middle of the panel's own page.
+  const lost = !!place.raw || !!place.sub || (!!place.page && !adminPages.has(place.page));
 
   let content;
   if (wide) {
@@ -101,6 +102,7 @@ export function Admin({ me, signOut }: { me: Me; signOut: () => void }) {
       </Page>
     );
 
+  if (lost) content = <NotFoundPage onHome={() => open('customers')} bar={bar} />;
   return (
     <Frame.Provider value={{ wide, rail, bar }}>
       <AppShell scene={false} bar={bar}

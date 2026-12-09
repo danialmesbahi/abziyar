@@ -14,7 +14,7 @@ import { useSession, type Me } from '@/auth/session';
 
 import { farmRoleNames } from '@/auth/farm-roles';
 import { rolePages } from '@/navigation/url';
-import { NotFoundScreen } from './not-found';
+import { NotFoundScreen, PageMissing } from './not-found';
 
 /** Farm selection is scoped to the signed-in account. */
 export function HomeScreen() {
@@ -60,7 +60,7 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
   // «انتخاب مزرعه» opens over the page it was pressed on: the page stays put, and only a new choice loads the other farm.
   const [picking, setPicking] = useState(false);
   const pick = me && me.farms.length > 1 ? () => setPicking(true) : undefined;
-  const withFarms = (page: ReactNode) => (
+  const withPicker = (page: ReactNode) => (
     <>
       {page}
       {me && pick && (
@@ -77,11 +77,13 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
     </>
   );
   if (restoring) return null;
-  // An address with a farm outside this account, or a page outside the farm's role: «صفحه پیدا نشد».
+  // An address that names no page, a page outside the farm's role, or a farm outside this account: «صفحه پیدا نشد»,
+  // in the middle of the role's own page (its menu and tab bar stay).
+  const destination = navigation.view.destination === 'today' && farm?.role === 'storekeeper' ? 'stock' : navigation.view.destination;
+  const lost = !!me && (!!navigation.view.missing || (!!selection && !farm) || (!!farm && !rolePages[farm.role].has(destination)));
+  if (lost && !farm) return <NotFoundScreen onHome={() => navigation.patch({ ...initialView })} />;
   const goHome = () => navigation.patch({ ...initialView, farm: farm?.id ?? null });
-  if (me && selection && !farm) return <NotFoundScreen onHome={() => navigation.patch({ ...initialView })} />;
-  if (me && farm && !rolePages[farm.role].has(navigation.view.destination === 'today' && farm.role === 'storekeeper' ? 'stock' : navigation.view.destination))
-    return withFarms(<NotFoundScreen onHome={goHome} />);
+  const withFarms = (page: ReactNode) => <PageMissing.Provider value={lost ? goHome : null}>{withPicker(page)}</PageMissing.Provider>;
   if (me && farm?.role === 'owner') return withFarms(<OwnerHome user={me.user.id} key={me.user.id + farm.id}
     farm={farm} person={me.user.fullName?.trim() || formatIranMobile(me.user.mobile)}
     navigation={navigation} signOut={signOut} onFarms={pick} />);

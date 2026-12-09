@@ -1,8 +1,8 @@
 import { usePathname } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { browser, currentUrl, forgetEntry, parsePlace, placeUrl, showUrl, takeEntry, type Place } from './url';
+import { browser, currentUrl, forgetEntry, lostPlace, parsePlace, placeUrl, showUrl, takeEntry, type Place } from './url';
 
-const same = (a: Place, b: Place) => a.page === b.page && a.sub === b.sub && a.farm === b.farm;
+const same = (a: Place, b: Place) => a.page === b.page && a.sub === b.sub && a.farm === b.farm && a.raw === b.raw;
 
 /**
  * The page of a role without a farm (the team's panel, the consultant): one address per page, so refresh, bookmarks
@@ -22,8 +22,7 @@ export function usePlace(): [Place, (next: Place) => void] {
   useEffect(() => {
     if (!browser) return;
     const onPop = (event: PopStateEvent) => {
-      const next = parsePlace(currentUrl());
-      if (!next) return;
+      const next = parsePlace(currentUrl()) ?? lostPlace(currentUrl());
       event.stopImmediatePropagation();
       forgetEntry();
       now.current = next;

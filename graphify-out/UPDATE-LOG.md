@@ -165,3 +165,7 @@
 ### 2026-12-09 — page addresses merged with the unified panels
 
 - Merged the latest dan-26 (shared panel layouts, the consultant's «بیشتر» tab) into the page-address work; admin.tsx and consultant.tsx keep the new layouts with the address logic, and `/more` became a consultant page. AST update (`graphify update .`): 8,477 nodes, 21,818 edges, 376 communities, 906 represented source files and 76 hyperedges.
+
+### 2026-12-09 — 404 inside the app, Codex art, clean page addresses
+
+- «صفحه‌ای که دنبالش بودید پیدا نشد!» now draws inside each role's own page (shell, menu and tab bar stay) with the Codex shrimp-by-the-empty-pond picture (assets/images/not-found.png; the three candidates are in output/not-found-art/), no logo. Addresses lost `?farm=` and database ids: ponds by name (`/ponds/2`), consultant requests by their place in the list. AST update (`graphify update .`): 8,504 nodes, 21,800 edges, 380 communities, 906 represented source files and 76 hyperedges.

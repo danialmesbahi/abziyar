@@ -8,7 +8,8 @@ import type { Destination } from '@/morning/desktop-nav';
  */
 export const browser = Platform.OS === 'web' && typeof window !== 'undefined';
 
-export type Place = { page: string; sub: string | null; farm: string | null };
+/** `raw` is kept when the address names no page: the page shows «پیدا نشد» and the address stays as typed. */
+export type Place = { page: string; sub: string | null; farm: string | null; raw?: string };
 export const home: Place = { page: '', sub: null, farm: null };
 
 const farmPages: Destination[] = [
@@ -32,7 +33,7 @@ const known = new Set<string>([...farmPages, ...adminPages, ...consultantPages])
 
 const slug = (page: string) => page.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
 const unslug = (s: string) => s.replace(/-([a-z])/g, (_, m: string) => m.toUpperCase());
-const id = /^[\w-]{1,64}$/;
+const id = /^[\p{L}\p{N}_-]{1,64}$/u;
 
 /** Reads an address; null when it names no page of the app (the «صفحه پیدا نشد» page). */
 export function parsePlace(url: string): Place | null {
@@ -52,12 +53,52 @@ export function parsePlace(url: string): Place | null {
   return { page: unslug(name), sub, farm: farm && id.test(farm) ? farm : null };
 }
 
+export const lostPlace = (url: string): Place => ({ ...home, raw: url });
+
 export function placeUrl(p: Place) {
-  const path = '/' + (p.page ? slug(p.page) + (p.sub ? '/' + encodeURIComponent(p.sub) : '') : '');
-  return path + (p.farm ? '?farm=' + encodeURIComponent(p.farm) : '');
+  if (p.raw) return p.raw;
+  // Kept readable: Persian pond names stay as letters in the address bar, and the farm stays in the app, not the address.
+  return '/' + (p.page ? slug(p.page) + (p.sub ? '/' + p.sub.replace(/[?#/%]/g, encodeURIComponent) : '') : '');
 }
 
-export const currentUrl = () => (browser ? window.location.pathname + window.location.search : '/');
+/**
+ * Ponds appear in addresses by the name people use, `/ponds/4a` or `/ponds/نرسری-۱`, never by their database id. The
+ * open farm's pages register its ponds here; an address read before they arrive waits for them (use-workspace-navigation).
+ */
+const pondIds = new Map<string, string>();
+const pondSlugs = new Map<string, string>();
+const pondWaiters = new Set<() => void>();
+const toLatin = (s: string) => s.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+const slugOfLabel = (label: string) => toLatin(label.trim()).toLowerCase().replace(/\s+/g, '-');
+let pondsKnown = false;
+export function registerPonds(ponds: readonly { id: string; label: string }[]) {
+  pondIds.clear();
+  pondSlugs.clear();
+  for (const p of ponds) {
+    const slug = slugOfLabel(p.label);
+    if (!pondIds.has(slug)) pondIds.set(slug, p.id);
+    pondSlugs.set(p.id, slug);
+  }
+  pondsKnown = true;
+  pondWaiters.forEach((wake) => wake());
+}
+export const pondSlug = (pond: string) => pondSlugs.get(pond) ?? pond;
+/** The pond an address names: its id, null if the farm has no such pond, undefined while its ponds are not known yet. */
+export const pondFromSlug = (slug: string): string | null | undefined =>
+  pondIds.get(slugOfLabel(slug)) ?? (pondSlugs.has(slug) ? slug : pondsKnown ? null : undefined);
+export function onPonds(wake: () => void) {
+  pondWaiters.add(wake);
+  return () => void pondWaiters.delete(wake);
+}
+
+const decoded = (path: string) => {
+  try {
+    return decodeURI(path);
+  } catch {
+    return path;
+  }
+};
+export const currentUrl = () => (browser ? decoded(window.location.pathname) + window.location.search : '/');
 
 // The address the app was opened with. A signed-out visitor goes to «ورود» first and comes back to it.
 let entry: string | null = browser ? currentUrl() : null;
@@ -66,7 +107,8 @@ let entry: string | null = browser ? currentUrl() : null;
  * mount the first page twice around «ورود», and rewrite the address in between), then the current one.
  */
 export function takeEntry(): Place {
-  return parsePlace(entry ?? currentUrl()) ?? home;
+  const url = entry ?? currentUrl();
+  return parsePlace(url) ?? lostPlace(url);
 }
 export function forgetEntry() {
   entry = null;

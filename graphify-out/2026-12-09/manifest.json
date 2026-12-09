@@ -4410,9 +4410,9 @@
     "semantic_hash": ""
   },
   "abziyar/packages/ui/src/navigation/TabBar.tsx": {
-    "mtime": 1796840464.189377,
-    "seen": 1796841735.105958,
-    "ast_hash": "86394d547163a50f59785d4937223e52",
+    "mtime": 1796843872.7695637,
+    "seen": 1796844065.0919888,
+    "ast_hash": "58c3aeb0aee02f50ccd9bbc029b4aeaa",
     "semantic_hash": ""
   },
   "abziyar/packages/ui/src/navigation/TopBar.tsx": {
@@ -4824,9 +4824,9 @@
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/inventory/storekeeper.tsx": {
-    "mtime": 1796840464.1340325,
-    "seen": 1796841735.1035695,
-    "ast_hash": "8f2b80499eca38a72d555840447c64e9",
+    "mtime": 1796843872.7655637,
+    "seen": 1796844065.0877466,
+    "ast_hash": "877b2b9c9f3b791de6c9fa5ed987384f",
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/morning/account.tsx": {
@@ -5454,21 +5454,21 @@
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/admin/admin.tsx": {
-    "mtime": 1796841710.031769,
-    "seen": 1796841735.103252,
-    "ast_hash": "2c7e0c1acdf201bf892027ddfd2b2b7f",
+    "mtime": 1796843882.5266562,
+    "seen": 1796844065.087033,
+    "ast_hash": "c7cdb3c17ef3daae1c91afc1bf7b9a47",
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/admin/advisers.tsx": {
-    "mtime": 1796841601.699765,
-    "seen": 1796841735.1032548,
-    "ast_hash": "194151c27e6bb4f7d36b561c39accfc7",
+    "mtime": 1796843872.7655637,
+    "seen": 1796844065.0870347,
+    "ast_hash": "a1e0255079ed3f229f0c7c412c054505",
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/admin/customers.tsx": {
-    "mtime": 1796841601.699765,
-    "seen": 1796841735.1032574,
-    "ast_hash": "005c6721ebd5890004f62982cecd336f",
+    "mtime": 1796843872.7655637,
+    "seen": 1796844065.0870361,
+    "ast_hash": "7dbe40ce9e946356f4ecd56d0d45e790",
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/admin/data.ts": {
@@ -5574,15 +5574,15 @@
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/components/theme-choice.tsx": {
-    "mtime": 1796840464.1328933,
-    "seen": 1796841735.1035402,
-    "ast_hash": "c4d555174982ab0206944ae6420f1643",
+    "mtime": 1796843872.7655637,
+    "seen": 1796844065.087621,
+    "ast_hash": "d20364a77eab7a6487f29f1cc4e81495",
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/consultant/consultant.tsx": {
-    "mtime": 1796841710.031769,
-    "seen": 1796841735.1035428,
-    "ast_hash": "6b418b72ddf68240092b19353a4ebc9b",
+    "mtime": 1796843904.5313373,
+    "seen": 1796844065.0876224,
+    "ast_hash": "f4b9c6c7d5ac666f5412058c205f676e",
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/consultant/data.ts": {
@@ -5592,27 +5592,27 @@
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/consultant/earnings.tsx": {
-    "mtime": 1796841601.7035654,
-    "seen": 1796841735.103548,
-    "ast_hash": "91abea1197d64cbe1fc45cb5a90e3f6a",
+    "mtime": 1796843872.7655637,
+    "seen": 1796844065.0876467,
+    "ast_hash": "a87ee4a45d1cf0ef337245b19ace8475",
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/consultant/farm.tsx": {
-    "mtime": 1796840464.1340325,
-    "seen": 1796841735.1035502,
-    "ast_hash": "e75163f7d6b05c9f295cdf270bbe362b",
+    "mtime": 1796843872.7655637,
+    "seen": 1796844065.0876477,
+    "ast_hash": "60e08a60119f0fa1e84a26db2e720572",
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/consultant/profile.tsx": {
-    "mtime": 1796841601.7035654,
-    "seen": 1796841735.1035526,
-    "ast_hash": "6e4b34cde8fcf0d0803349e0d8de96c2",
+    "mtime": 1796843872.7655637,
+    "seen": 1796844065.0876489,
+    "ast_hash": "9900ad1f98d917aaae7350cda18506ea",
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/consultant/requests.tsx": {
-    "mtime": 1796841601.7035654,
-    "seen": 1796841735.103554,
-    "ast_hash": "07ddeb1df92336cb9288950efff9699d",
+    "mtime": 1796843872.7655637,
+    "seen": 1796844065.0876496,
+    "ast_hash": "3fc199771c08bafd3af8c22c02fe4553",
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/consultant/seen.tsx": {
@@ -5628,9 +5628,9 @@
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/consultant/ui.tsx": {
-    "mtime": 1796840464.1340325,
-    "seen": 1796841735.1035602,
-    "ast_hash": "352a4f13f98563ac237d5056365edcf2",
+    "mtime": 1796843872.7655637,
+    "seen": 1796844065.0876904,
+    "ast_hash": "c0f4562fdacc2c70abc6c6b3513f3ff9",
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/inventory/feed-loans.tsx": {
@@ -5652,9 +5652,9 @@
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/morning/consultants.tsx": {
-    "mtime": 1796841601.7037652,
-    "seen": 1796841735.1035798,
-    "ast_hash": "36d9fe389a05be423c155345954d836c",
+    "mtime": 1796843872.7655637,
+    "seen": 1796844065.0878227,
+    "ast_hash": "0790866477a3b6ba895c32af66091e60",
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/morning/corrections.tsx": {
@@ -6132,9 +6132,9 @@
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/e2e/page-urls.check.cjs": {
-    "mtime": 1796841710.031769,
-    "seen": 1796841735.1031797,
-    "ast_hash": "28a99b15931324907864a0e62a836fac",
+    "mtime": 1796843923.2976859,
+    "seen": 1796844065.0868692,
+    "ast_hash": "aa0d5f1525fcf305b4080f47fe58920f",
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/app/[...path].tsx": {
@@ -6150,9 +6150,9 @@
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/navigation/url.ts": {
-    "mtime": 1796841710.031769,
-    "seen": 1796841735.1038914,
-    "ast_hash": "e9dcfd9a2ef1339eab0df94979fe973f",
+    "mtime": 1796843904.5316339,
+    "seen": 1796844065.088712,
+    "ast_hash": "d7858fe22b5e195274b1526560be2f9a",
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/navigation/use-place.ts": {

@@ -16,7 +16,7 @@ async function run(base) {
     const button = (name) => page.getByRole('button', { name, exact: true });
     const text = (name) => page.getByText(name, { exact: true });
     const path = () => new URL(page.url()).pathname;
-    const notFound = page.getByRole('heading', { name: 'این صفحه پیدا نشد' });
+    const notFound = page.getByRole('heading', { name: 'صفحه‌ای که دنبالش بودید پیدا نشد!' });
 
     // An unknown address: «صفحه پیدا نشد» before signing in, with one way back.
     await page.goto(base + '/no-such-page');
@@ -29,8 +29,8 @@ async function run(base) {
     await button('دریافت کد').click();
     await page.locator('input[autocomplete="one-time-code"]').fill('24680');
     await text('مزرعه نمونه').click();
-    await page.waitForURL(/\/alerts\?farm=/);
-    const farm = new URL(page.url()).searchParams.get('farm');
+    await page.waitForURL((u) => u.pathname === '/alerts' && !u.search);
+    const farm = '';
 
     // Each section writes its own address; refresh opens the same page.
     for (const [label, url] of [['استخرها', '/ponds'], ['انبار', '/stock'], ['ثبت‌های امروز', '/records'], ['امروز', '/']]) {
@@ -43,10 +43,11 @@ async function run(base) {
     await page.waitForURL((u) => u.pathname === '/stock');
     await page.goForward();
     await page.waitForURL((u) => u.pathname === '/records');
-    await page.goto(base + '/ponds?farm=' + farm);
+    await page.goto(base + '/ponds');
     const pond = page.getByRole('button', { name: /^استخر ۲ / }).first();
     await pond.click();
-    await page.waitForURL(/\/ponds\/[\w-]+\?farm=/);
+    // The pond is named as people say it, not by an id.
+    await page.waitForURL((u) => u.pathname === '/ponds/2' && !u.search);
     const pondUrl = page.url();
     await page.reload();
     assert.equal(page.url(), pondUrl);
@@ -56,13 +57,26 @@ async function run(base) {
     await page.waitForURL((u) => u.pathname === '/ponds');
     await pond.waitFor();
 
-    // A page outside the role, or a farm outside the account: «صفحه پیدا نشد», whose button goes home.
-    await page.goto(base + '/billing?farm=' + farm);
+    // A page outside the role: «صفحه پیدا نشد», whose link goes home.
+    await page.goto(base + '/billing');
     await notFound.waitFor();
-    await button('رفتن به صفحهٔ اصلی').click();
+    await page.getByRole('link', { name: 'صفحهٔ اصلی' }).click();
     await notFound.waitFor({ state: 'hidden' });
-    await page.goto(base + '/ponds?farm=00000000-0000-0000-0000-000000000000');
+    // Signed in, an unknown address shows «پیدا نشد» inside the app: the menu stays, the address stays as typed,
+    // and choosing a page from the menu leaves it.
+    await page.goto(base + '/no-such-page/at/all');
     await notFound.waitFor();
+    await page.locator('#expert-desktop-menu').getByText('انبار', { exact: true }).waitFor();
+    assert.equal(path(), '/no-such-page/at/all');
+    await page.locator('#expert-desktop-menu').getByText('انبار', { exact: true }).click();
+    await page.waitForURL((u) => u.pathname === '/stock');
+    await notFound.waitFor({ state: 'hidden' });
+    await page.goBack();
+    await notFound.waitFor();
+    // A pond this farm does not have.
+    await page.goto(base + '/ponds/99');
+    await notFound.waitFor();
+    await page.locator('#expert-desktop-menu').getByText('انبار', { exact: true }).waitFor();
     assert.deepEqual(errors, []);
     await page.context().close();
 
@@ -88,16 +102,17 @@ async function run(base) {
       // The store keeper works in two farms and picks one first; the link's page opens in it.
       await Promise.race([at(first), chooser.waitFor().then(() => chooser.click())]).catch(() => {});
       await at(first).catch((e) => { throw new Error(mobile + ' ' + width + ' stayed at ' + tab.url() + '\n' + e.message); });
-      const farmQuery = new URL(tab.url()).search;
+      assert.equal(new URL(tab.url()).search, '');
+      const farmQuery = '';
       await tab.goto(base + next + farmQuery);
       await tab.reload();
       await at(next);
-      await tab.getByRole('heading', { name: 'این صفحه پیدا نشد' }).waitFor({ state: 'detached', timeout: 1500 });
+      await tab.getByRole('heading', { name: 'صفحه‌ای که دنبالش بودید پیدا نشد!' }).waitFor({ state: 'detached', timeout: 1500 });
       await tab.goto(base + first + farmQuery);
       await tab.goBack();
       await at(next);
       await tab.goto(base + outside + farmQuery);
-      await tab.getByRole('heading', { name: 'این صفحه پیدا نشد' }).waitFor();
+      await tab.getByRole('heading', { name: 'صفحه‌ای که دنبالش بودید پیدا نشد!' }).waitFor();
       await tab.close();
     }
     assert.deepEqual(errors, []);
