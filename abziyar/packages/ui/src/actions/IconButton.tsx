@@ -1,5 +1,6 @@
 import { PressFeedback } from './PressFeedback';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
+import { Button } from './Button';
 import Svg, { Path } from 'react-native-svg';
 import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
@@ -41,6 +42,9 @@ export function GlassButton({
   if (hasNativeBarButton && !badge && (showLabel || sf))
     return <NativeBarButton label={label} symbol={sf} title={showLabel ? label : undefined} strong={strong} disabled={disabled}
       onPress={onPress} night={isNight} accent={c.primary} />;
+  // Web (Mahdi, 2026-12-09): a labelled bar button is the app's ordinary button there; the glass capsule is for the phone app only.
+  if (Platform.OS === 'web' && showLabel && !badge)
+    return <Button label={label} kind={strong ? 'primary' : 'secondary'} size="sm" icon={Icon} disabled={disabled} onPress={onPress} />;
   const fg = disabled ? c.textDisabled : strong ? c.onPrimary : c.text;
   const inner = (
     <View
