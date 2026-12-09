@@ -52,3 +52,6 @@
 
 ## 2026-12-09 — meals are the day's, not the morning's or evening's
 - pond-entry: the morning/evening switch («صبح | عصر») sits inside «اکسیژن و دما» (prop `slotSwitch`); meals are «وعده‌های امروز». Chip gets aria-pressed. e2e checks wait on the chip and `loaded-<slot>`.
+
+## 2026-12-09 — feed sheet tiles and today's row
+- feed-sheet.tsx: stat tiles in rows of 2 (phone) / 3 (wide); today's row before any feed shows «—» for feed and variance instead of 0 / 0٪.
