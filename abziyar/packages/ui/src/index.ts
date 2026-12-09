@@ -29,7 +29,7 @@ export { TextField, type TextFieldProps } from './inputs/TextField';
 export { NumberField, type NumberFieldProps } from './inputs/NumberField';
 export { SegmentedControl, type Segment } from './inputs/SegmentedControl';
 export { Switch } from './inputs/Switch';
-export { Checkbox, CheckMark } from './inputs/Checkbox';
+export { Checkbox, CheckMark, BoxMark } from './inputs/Checkbox';
 export { SelectBox, lift } from './inputs/SelectBox';
 export { MenuRow, MenuField } from './inputs/MenuRow';
 export { MenuAnchor, type MenuOption } from './inputs/MenuPopup';
@@ -54,6 +54,7 @@ export { EmptyState } from './status/EmptyState';
 export { CountBadge } from './status/CountBadge';
 
 export { Sheet, SheetPanel, SheetNote, type SheetProps } from './overlays/Sheet';
+export { ConfirmSheet, type ConfirmRow } from './overlays/ConfirmSheet';
 export { AlertDialog, AlertPanel, type AlertAction } from './overlays/AlertDialog';
 export { MotionModal } from './overlays/MotionModal';
 export { CriticalScreen, type CriticalScreenProps } from './overlays/CriticalScreen';

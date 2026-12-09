@@ -12,9 +12,10 @@ type CheckboxProps = {
 };
 
 /**
- * The app's own tick (Mahdi, 2026-12-09: no browser or system checkbox anywhere). A round mark in the
- * capsule language of the buttons: an outlined ring when off, the brand colour of the main buttons with a tick when on (Mahdi: not the switch green),
- * with the same small pop as other confirmations. The whole row is the target, at least 44 high.
+ * The app's own yes/no tick (Mahdi, 2026-12-09: no browser or system checkbox anywhere, and a yes/no option is a
+ * square box, not a round one). An outlined rounded square when off, the brand colour of the main buttons with the
+ * app's tick when on (Mahdi: not the switch green), with the same small pop as other confirmations. The whole row is
+ * the target, at least 44 high. The round CheckMark stays for a done task in a list.
  */
 export function Checkbox({ value, onValueChange, label, disabled }: CheckboxProps) {
   return (
@@ -26,7 +27,7 @@ export function Checkbox({ value, onValueChange, label, disabled }: CheckboxProp
       accessibilityState={{ checked: value, disabled: !!disabled }}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, opacity: disabled ? 0.45 : 1 }}
     >
-      <CheckMark on={value} />
+      <BoxMark on={value} />
       <AzText style={{ flexShrink: 1 }}>{label}</AzText>
     </Pressable>
   );
@@ -46,6 +47,30 @@ export function CheckMark({ on }: { on: boolean }) {
           width: 24,
           height: 24,
           borderRadius: 12,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: on ? c.primary : 'transparent',
+          borderWidth: on ? 0 : 1.5,
+          borderColor: c.borderControl,
+        }}
+      >
+        {on && <CheckIcon size={15} weight="bold" color={c.onPrimary} />}
+      </View>
+    </Animated.View>
+  );
+}
+
+/** The square mark of the yes/no Checkbox: radius 6 at 22, the same fill and tick as CheckMark. */
+export function BoxMark({ on }: { on: boolean }) {
+  const { c } = useAz();
+  const pop = usePop(on, 1.12);
+  return (
+    <Animated.View style={pop}>
+      <View
+        style={{
+          width: 22,
+          height: 22,
+          borderRadius: 6,
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: on ? c.primary : 'transparent',

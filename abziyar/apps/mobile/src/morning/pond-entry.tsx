@@ -18,7 +18,8 @@ import {
   StatusPill,
   SaveFeedback,
   Disclosure,
-  Checkbox,
+  ConfirmSheet,
+  type ConfirmRow,
   useAz,
 } from '@abziyar/ui';
 import { type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
@@ -412,14 +413,15 @@ export function PondEntry({
     }
   }
   const summary = (row?: Row, m?: Record<number, number>) => {
-    const lines: string[] = [];
+    const lines: ConfirmRow[] = [];
     if (row) {
       const f = row.form;
-      lines.push(f.reason ? 'اکسیژن و دما: اندازه‌گیری نشد' : 'اکسیژن ' + one(reading(f.oxygen)) + ' | دما ' + one(reading(f.temp)));
-      if (f.lossKg?.trim()) lines.push('تلفات ' + one(reading(f.lossKg)) + ' کیلو');
-      if (f.bioG?.trim()) lines.push('بیومتری ' + one(reading(f.bioG)) + ' گرم، ' + faDigits(f.bioN ?? '') + ' نمونه');
+      if (f.reason) lines.push({ label: 'اکسیژن و دما', value: 'اندازه‌گیری نشد' });
+      else lines.push({ label: 'اکسیژن', value: one(reading(f.oxygen)) }, { label: 'دما', value: one(reading(f.temp)) });
+      if (f.lossKg?.trim()) lines.push({ label: 'تلفات', value: one(reading(f.lossKg)) + ' کیلو' });
+      if (f.bioG?.trim()) lines.push({ label: 'بیومتری', value: one(reading(f.bioG)) + ' گرم، ' + faDigits(f.bioN ?? '') + ' نمونه' });
     }
-    for (const [n, kg] of Object.entries(m ?? {})) lines.push('وعده ' + faDigits(n) + ': ' + one(kg) + ' کیلو');
+    for (const [n, kg] of Object.entries(m ?? {})) lines.push({ label: 'وعده ' + faDigits(n), value: one(kg) + ' کیلو' });
     return lines;
   };
   useImperativeHandle(saveRef, () => () => {
@@ -818,21 +820,17 @@ export function PondEntry({
         )}
       </View>
       {!wide && (
-        <Sheet visible={!!confirm} title="مطمئنید؟" subtitle={pondTitle(pond.label)} cancelLabel="برگشت"
-          onClose={() => setConfirm(null)}>
-          <View style={{ gap: 6 }}>
-            {summary(confirm?.row, confirm?.meals).map((l) => <AzText key={l}>{l}</AzText>)}
-          </View>
-          <SheetNote>این اطلاعات ثبت شود؟ بعد از ثبت، دیگر قابل ویرایش نیست. فقط صاحب مزرعه می‌تواند آن را اصلاح کند.</SheetNote>
-          <Checkbox value={never} onValueChange={setNever} label="دیگر این پیام را نشان نده" />
-          <Button full size="lg" label="بله، ثبت شود" loading={busy} onPress={() => {
+        <ConfirmSheet visible={!!confirm} subtitle={pondTitle(pond.label)} onClose={() => setConfirm(null)}
+          rows={summary(confirm?.row, confirm?.meals)}
+          note="بعد از ثبت، دیگر قابل ویرایش نیست. فقط صاحب مزرعه می‌تواند آن را اصلاح کند."
+          optOut={{ label: 'دیگر این پیام را نشان نده', value: never, onChange: setNever }}
+          confirmLabel="بله، ثبت شود" busy={busy} onConfirm={() => {
             const pending = confirm;
             setConfirm(null);
             if (never) onNeverAsk?.();
             if (pending?.row) void commitRow(pending.row);
             else if (pending?.meals) void sendMeals(pending.meals);
           }} />
-        </Sheet>
       )}
       <AlertDialog
         visible={!!(askBeforeSkip && (!wide || active))}
