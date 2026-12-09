@@ -296,6 +296,8 @@ export function PondEntry({
     if (extras && !wide && confirmCommit) {
       lock.current = false;
       setBusy(false);
+      // The reason sheet closes first, so «مطمئنید؟» is not hidden under it (Mahdi 2026-12-09).
+      if (skip) closeSkip();
       setConfirm({ row: rowValue });
       return;
     }

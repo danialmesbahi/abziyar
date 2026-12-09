@@ -639,7 +639,9 @@ export function MorningWorkspace({
       </ListGroup>
     );
   }
-  const entryPhone = !wide && page === 'entry';
+  // Mahdi 2026-12-09: desktop gets the same one-pond page as the phone while ponds are sent one by one.
+  const entryWide = wide && !liveCommit;
+  const entryPhone = !entryWide && page === 'entry';
   const reviewDialog = wide && page === 'review' && !round.submitted;
 
   const openPonds = () => {
@@ -675,7 +677,7 @@ export function MorningWorkspace({
       {...(offlineQueue && destination !== 'sync' ? { action: 'ارسال', onAction: () => setDestination('sync') } : {})}
     />
   );
-  const header = wide ? undefined : page === 'today' ? (
+  const header = wide && !entryPhone ? undefined : page === 'today' ? (
     <LargeTitle title="امروز" subtitle={date + ' | ' + farm.name} />
   ) : (
     <TopBar
@@ -885,7 +887,7 @@ export function MorningWorkspace({
               )
             }
             gradientHeight={wide ? 260 : 300}
-            maxWidth={wide ? undefined : 560}
+            maxWidth={wide && !entryPhone ? undefined : 560}
             contentStyle={{
               flexGrow: 1,
               // Board ک۲-۹ packs the review page at 12.
@@ -894,7 +896,7 @@ export function MorningWorkspace({
               paddingTop: wide ? 26 : 8,
             }}
           >
-            {wide && (
+            {wide && !entryPhone && (
               <View
                 style={{
                   flexDirection: 'row',
@@ -1157,7 +1159,7 @@ export function MorningWorkspace({
               : <>{!wide && <View style={{ flexGrow: 1 }} />}<Button kind="secondary" size={wide?'desk':'md'} full={!wide} label="پایان ثبت امروز" onPress={()=>{dayReport.refresh();patch({closing:true});}}/></>)}
             {(page === 'entry' || reviewDialog) && pond && (
               <>
-                {!wide && (
+                {!entryWide && (
                   <Progress
                     label={
                       (editing ? '' : roundTitle + ' | ') +
@@ -1169,7 +1171,7 @@ export function MorningWorkspace({
                     value={completed / ponds.length}
                   />
                 )}
-                {!wide && (
+                {!entryWide && (
                   <Sheet
                     title="استخرهای این دور"
                     cancelLabel={null}
@@ -1194,7 +1196,7 @@ export function MorningWorkspace({
                 )}
                 <View
                   style={
-                    wide
+                    entryWide
                       ? {
                           borderRadius: 18,
                           overflow: Platform.OS === 'web' ? 'visible' : 'hidden',
@@ -1203,7 +1205,7 @@ export function MorningWorkspace({
                       : { flexGrow: 1 }
                   }
                 >
-                  {wide && (
+                  {entryWide && (
                     <View
                       nativeID="expert-round-table-header"
                       style={{
@@ -1243,16 +1245,16 @@ export function MorningWorkspace({
                   )}
                   {ponds.map((p) => {
                     const row = round.rows[p.id];
-                    const visible = (wide && !round.submitted) || p.id === pond.id;
+                    const visible = (entryWide && !round.submitted) || p.id === pond.id;
                     if (!visible) return null;
                     return (
                       <PondEntry
-                        saveRef={!wide ? saveEntry : undefined}
-                        onSaveBlocked={!wide ? setSaveBlocked : undefined}
+                        saveRef={!entryWide ? saveEntry : undefined}
+                        onSaveBlocked={!entryWide ? setSaveBlocked : undefined}
                         key={p.id + ':' + formReset}
                         pond={p}
                         context={context}
-                        wide={wide}
+                        wide={entryWide}
                         active={p.id === (desktopFocus ?? pond.id)}
                         allowShortcut={!reviewDialog && !alertPond && !round.submitted && !showPonds && !confirmPartial}
                         select={(field) => {
@@ -1261,7 +1263,7 @@ export function MorningWorkspace({
                         }}
                         initial={state.unsaved[p.id] ?? round.scratch[p.id]}
                         registerOxygen={
-                          wide
+                          entryWide
                             ? (node) => {
                                 if (node) oxygenInputs.current.set(p.id, node);
                                 else oxygenInputs.current.delete(p.id);
@@ -1297,7 +1299,7 @@ export function MorningWorkspace({
                         }}
                         onSave={async (value) => {
                           await save(p, value);
-                          if (wide && !editing) {
+                          if (entryWide && !editing) {
                             const next = nextPond(ponds, { ...round.rows, [p.id]: value }, p.id);
                             if (next) oxygenInputs.current.get(next)?.focus();
                           }
@@ -1323,7 +1325,7 @@ export function MorningWorkspace({
                     );
                   })}
                 </View>
-                {wide && state.connected && (
+                {entryWide && state.connected && (
                   <View style={{ flexDirection: 'row', gap: 24, alignItems: 'center', flexWrap: 'wrap',
                     backgroundColor: c.fill1, borderRadius: 16, padding: 16 }}>
                     <AzText variant="headline">{'خانهٔ انتخاب‌شده: ' + (desktopField === 'oxygen' ? 'اکسیژن' : desktopField === 'temp' ? 'دما' : 'ساعت') + ' استخر ' + faDigits(pond.label)}</AzText>
@@ -1335,7 +1337,7 @@ export function MorningWorkspace({
                       (desktopField === 'oxygen' ? ((pond.threshold ?? context.threshold) != null ? ' | هشدار زیر ' + formatNumber((pond.threshold ?? context.threshold)!, { decimals: 1 }) : '') + ' | ناممکن زیر ۰ و بالای ۲۰' : ' | عادی ۲۰ تا ۳۵ | ناممکن زیر ۵ و بالای ۴۵')}</AzText>
                   </View>
                 )}
-                {wide && (
+                {entryWide && (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                     <Button
                       label="بازبینی و ثبت دور"
@@ -1353,7 +1355,7 @@ export function MorningWorkspace({
                     </AzText>
                   </View>
                 )}
-                {wide && !state.connected && <PhoneCard phone={context.phone} context={context} />}
+                {entryWide && !state.connected && <PhoneCard phone={context.phone} context={context} />}
               </>
             )}
             {page === 'review' && (

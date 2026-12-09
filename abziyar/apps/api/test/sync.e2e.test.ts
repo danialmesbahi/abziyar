@@ -471,6 +471,22 @@ it('projects the latest dated survival method and restricts corrections to the f
   expect(latest(await context())).toEqual({ day: '2026-11-21', percent: 73, method: 'harvest_count' });
 });
 
+it('keeps what the expert sent locked: only the owner corrects a meal, a loss or a reading (Mahdi 2026-12-09)', async () => {
+  const when = '2026-11-22T17:30:00+03:30';
+  const sent = [
+    create('feedings', { ...day('2026-11-22'), meal: 2, feedKg: 9 }),
+    create('mortalities', { ...day('2026-11-22'), weightKg: 1.5 }),
+    create('water_readings', { ...day('2026-11-22'), slot: 'evening', roundId: uuidv7(), submittedAt: when, oxygenMgL: 5.1, tempC: 28 }),
+  ].map((op) => ({ ...op, occurredAt: when }));
+  const results = (await push(expertToken, farmF, sent).expect(200)).body.results as { status: string }[];
+  expect(results.map((r) => r.status)).toEqual(['applied', 'applied', 'applied']);
+  const edits = [{ feedKg: 10 }, { weightKg: 2 }, { oxygenMgL: 6 }].map((data, i) => ({ opId: uuidv7(), recordId: sent[i]!.recordId,
+    occurredAt: when, kind: 'update', entity: sent[i]!.entity, baseVersion: 1, data }));
+  for (const edit of edits)
+    expect((await push(expertToken, farmF, [edit]).expect(200)).body.results[0]).toMatchObject({ status: 'rejected', reason: 'not_allowed' });
+  expect((await push(ownerToken, farmF, [{ ...edits[0]!, opId: uuidv7() }]).expect(200)).body.results[0]).toMatchObject({ status: 'applied', version: 2 });
+});
+
 it('summarises a pond over a chosen span for the owner (boards م۳-۱ to م۳-۳)', async () => {
   const path = '/me/farms/' + farmF + '/ponds/' + pond1 + '/summary';
   const get = (query: Record<string, string>, token = ownerToken) => http().get(path).query(query).auth(token, { type: 'bearer' });
