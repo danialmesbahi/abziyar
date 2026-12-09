@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { AzText, BackButton, Button, Card, ChoiceList, MenuRow, SelectBox, lift, InlineWarning, ListGroup, ListRow, MotionModal, SectionHeader, SegmentedControl, Sheet, StatTile, StatusPill, TextField, TopBar, faDigits, formatNumber, latinDigits, parseNumber, useAz, PageHeader } from '@abziyar/ui';
+import { AzText, BackButton, Button, Card, ChoiceList, MenuField, SelectBox, lift, InlineWarning, ListGroup, ListRow, MotionModal, SectionHeader, SegmentedControl, Sheet, StatTile, StatusPill, TextField, TopBar, faDigits, formatNumber, latinDigits, parseNumber, useAz, PageHeader } from '@abziyar/ui';
 import { TruckIcon } from 'phosphor-react-native';
 import { useSession } from '@/auth/session';
 import { DeskTable } from '@/components/desk-table';
@@ -235,13 +235,11 @@ export function LoanForm({ farmId, items, loans, wide, close, send }: {
     <Sheet visible title="انتقال یا قرض خوراک" onClose={close} keepOpen={!!bags} cancelLabel="انصراف" height={2000}>
       {!!error && <InlineWarning>{error}</InlineWarning>}
       {kindControl}
-      {/* Phone: Apple's pop-up menu over each row (the system menu in the iOS app), never a list opening below. */}
-      <ListGroup>
-        <MenuRow title="به مزرعه" titleEnd={!outside ? <StatusPill tone="neutral" label="در آبزیار" /> : undefined} value={dest} options={destOptions} onChange={setDest} />
-        {outside && <MenuRow title="جهت" value={side} options={sideOptions} onChange={setSide} />}
-        <MenuRow title="خوراک" value={itemId} options={itemOptions} onChange={setItemId} />
-        {kind === 'loan' && <MenuRow title="برگشت تا" value={due} options={dueOptions.map((o) => ({ key: o.key, label: o.label + '، ' + o.subtitle }))} onChange={setDue} />}
-      </ListGroup>
+      {/* Phone: separate dropdown fields, each with its label, opening Apple's menu under the box (Mahdi, 2026-12-09). */}
+      <MenuField label="به مزرعه" labelNote={!outside ? 'در آبزیار' : undefined} value={dest} options={destOptions} onChange={setDest} />
+      {outside && <MenuField label="جهت" value={side} options={sideOptions} onChange={setSide} />}
+      <MenuField label="خوراک" value={itemId} options={itemOptions} onChange={setItemId} />
+      {kind === 'loan' && <MenuField label="برگشت تا" value={due} options={dueOptions.map((o) => ({ key: o.key, label: o.label + '، ' + o.subtitle }))} onChange={setDue} />}
       {outsideFields}
       {bagsField}
       {total > 0 && item && (
@@ -391,11 +389,13 @@ export function ReturnForm({ loans, day, first, wide, close, send }: {
   return (
     <Sheet visible title="ثبت برگشت" onClose={close} keepOpen={!!kg} cancelLabel="انصراف">
       {!!error && <InlineWarning>{error}</InlineWarning>}
-      <ListGroup>
-        {loans.length > 1
-          ? <MenuRow title="قرض" value={loanId} options={options} onChange={setLoanId} />
-          : <ListRow title="قرض" value={loan ? label(loan) : '—'} chevron={false} />}
-      </ListGroup>
+      {loans.length > 1 ? (
+        <MenuField label="قرض" value={loanId} options={options} onChange={setLoanId} />
+      ) : (
+        <ListGroup>
+          <ListRow title="قرض" value={loan ? label(loan) : '—'} chevron={false} />
+        </ListGroup>
+      )}
       {field}
       <Button full size="lg" disabled={!valid || busy} loading={busy} label={action} onPress={() => void save()} />
     </Sheet>
