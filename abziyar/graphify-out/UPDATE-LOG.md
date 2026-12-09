@@ -58,3 +58,6 @@
 
 ## 2026-12-09 — DeskTable cells never overlap
 - components/desk-table.tsx: below 560 wide the table uses smaller numbers and tighter gaps; every cell keeps to one line and clips (ellipsis) instead of drawing into the next column.
+
+## 2026-12-09 — team inputs of the feed sheet have ranges
+- domain `TEAM_INPUT_LIMITS` (FCR 0.3–5, feeding % 0.1–50, forecast weight 0.01–80 g, growth 0.01–50 g, days 1–120): API zod uses it; «عددهای تیم» sheet shows Persian range errors and blocks saving. Workbook formulas unchanged.

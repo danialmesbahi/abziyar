@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { AzText, Button, InlineWarning, NumberField, SectionHeader, Sheet, StatTile, faDigits, formatNumber, parseNumber } from '@abziyar/ui';
+import { TEAM_INPUT_LIMITS } from '@abziyar/domain';
 import { useSession } from '@/auth/session';
 import { DeskTable } from '@/components/desk-table';
 import { errorMessage } from '@/utils/api';
@@ -28,6 +29,17 @@ const FIELDS = [
   ['targetDays', 'در چند روز', 'روز'],
 ] as const;
 type Key = (typeof FIELDS)[number][0];
+/** A typed team number out of its range says so in the field, and the sheet keeps it from saving (Mahdi 2026-12-09). */
+function problem(k: Key, text: string | undefined): string | undefined {
+  if (!text?.trim()) return undefined;
+  const v = parseNumber(text);
+  const [lo, hi] = TEAM_INPUT_LIMITS[k];
+  const range = 'بین ' + faDigits(formatNumber(lo, { decimals: lo < 1 ? 2 : 0 })) + ' و ' + faDigits(formatNumber(hi)) + ' بنویسید.';
+  if (!Number.isFinite(v)) return 'عدد بنویسید.';
+  if (k === 'targetDays' && !Number.isInteger(v)) return 'تعداد روز عدد درست است.';
+  if (v < lo || v > hi) return range;
+  return undefined;
+}
 
 /**
  * The farm workbook of one open cycle, worked out from what each person records: the expert's feed, biometry,
@@ -58,8 +70,11 @@ export function FeedSheetPanel({ farmId, cycleId, canEdit, wide }: { farmId: str
     setValues(Object.fromEntries(FIELDS.map(([k]) => [k, i?.[k] != null ? faDigits(String(i[k])) : ''])) as Record<Key, string>);
     setEdit(date);
   };
+  const errors = Object.fromEntries(FIELDS.map(([k]) => [k, problem(k, values[k])])) as Record<Key, string | undefined>;
+  const pairMissing = !!values.targetGainG?.trim() !== !!values.targetDays?.trim();
+  const invalid = pairMissing || FIELDS.some(([k]) => errors[k]);
   const save = async () => {
-    if (!authed || !edit) return;
+    if (!authed || !edit || invalid) return;
     setBusy(true);
     try {
       const body = Object.fromEntries(FIELDS.map(([k]) => [k, values[k]?.trim() ? parseNumber(values[k]) : null]));
@@ -131,9 +146,10 @@ export function FeedSheetPanel({ farmId, cycleId, canEdit, wide }: { farmId: str
         <View style={{ gap: 12 }}>
           {FIELDS.map(([k, label, note]) => (
             <NumberField key={k} label={label} labelNote={note} value={values[k] ?? ''} decimals={k === 'targetDays' ? 0 : 2} big={false}
+              error={errors[k] ?? (pairMissing && (k === 'targetGainG' || k === 'targetDays') ? 'هدف رشد و تعداد روز را با هم بنویسید.' : undefined)}
               onChangeValue={(t) => setValues((v) => ({ ...v, [k]: t }))} />
           ))}
-          <Button full size="lg" label="ذخیره" disabled={busy} loading={busy} onPress={() => void save()} />
+          <Button full size="lg" label="ذخیره" disabled={busy || invalid} loading={busy} onPress={() => void save()} />
         </View>
       </Sheet>
     </View>
