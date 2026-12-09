@@ -18,7 +18,8 @@
     "shots": "node gallery/shots.mjs"
   },
   "dependencies": {
-    "@abziyar/tokens": "workspace:*"
+    "@abziyar/tokens": "workspace:*",
+    "@samasante/liquid-glass": "0.1.1"
   },
   "peerDependencies": {
     "@expo-google-fonts/vazirmatn": "*",
