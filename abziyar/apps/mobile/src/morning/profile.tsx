@@ -404,7 +404,7 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, 
   return (
     <View style={{ gap: 16, flexGrow: 1 }}>
       {wide ? (
-        <PageHeader title="حساب من" sub="نام و شماره شما، مزرعه‌هایتان و دستگاه‌هایی که با حساب شما وارد شده‌اند"
+        <PageHeader title="حساب من" back={{ label: 'حساب کاربری', onPress: back }} sub="نام و شماره شما، مزرعه‌هایتان و دستگاه‌هایی که با حساب شما وارد شده‌اند"
           actions={<Button size="desk" kind="destructive" icon={SignOutIcon} label="خروج از حساب" onPress={onSignOut} />} />
       ) : (
         <View style={{ marginHorizontal: -16, marginTop: -2, marginBottom: -8 }}>

@@ -4,7 +4,7 @@ import { NotFoundPage, usePageMissing } from '@/screens/not-found';
 import { AdvisorEntry } from '@/advisor/entry';
 import { useWarmRead } from '@/consultant/data';
 import { PlanPage } from '@/advisor/plan';
-import { CheckIcon, EmptyState, ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from '@abziyar/ui';
+import { PageHeader, CheckIcon, EmptyState, ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from '@abziyar/ui';
 import {
   AzText,
   BackButton,
@@ -813,7 +813,10 @@ export function MorningWorkspace({
             ) : (destination === 'records' && recordOpen) || destination === 'settings' || ['profile', 'notifications', 'notifySettings', 'plan'].includes(destination) || (destination === 'sync' && !wide) ? null : (
             // Phone: final UI .p-large (title, 2 to the grey line, 10 + 8 to the content); desktop keeps the 16 gap.
             <View style={{ gap: wide ? 16 : 2, marginBottom: wide ? 0 : 2 }}>
-            {!subPage && <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header" style={wide ? undefined : { letterSpacing: -0.2 }}>
+            {/* Mahdi, 2026-12-09: a desktop page opened from «حساب کاربری» has the shared back beside its title too. */}
+            {wide && ['support', 'about', 'pondOrder'].includes(destination) ? (
+              <PageHeader title={destinationTitle[destination]} back={{ label: 'حساب کاربری', onPress: () => openDestination('account') }} />
+            ) : !subPage && <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header" style={wide ? undefined : { letterSpacing: -0.2 }}>
               {!wide && destination === 'account' ? 'بیشتر' : destinationTitle[destination]}
             </AzText>}
             {['records','sync','settings','guide','alerts'].includes(destination) && <AzText variant="subhead" color="text2">{date + ' | ' + farm.name}</AzText>}
@@ -858,7 +861,7 @@ export function MorningWorkspace({
               </Card>
             )}
             {destination === 'account' && <AccountMenu person={person} role={farm.role} farm={farm} user={user}
-              context={context} open={openDestination} chooseFarm={onBack} signOut={signOut} sendAll={sendAll}/>}
+              context={context} open={openDestination} chooseFarm={onBack} signOut={signOut} sendAll={sendAll} sidebar={wide}/>}
             {destination === 'profile' && <AccountProfile wide={wide} back={() => openDestination('account')} signOut={signOut} sendAll={sendAll}
               user={user} farm={farm.id} day={context.day}/>}
             {(destination === 'notifications' || (wide && destination === 'notifySettings')) && (

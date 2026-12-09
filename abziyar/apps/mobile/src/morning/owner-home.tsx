@@ -2,7 +2,7 @@ import { SignOutButton } from '@/components/sign-out-button';
 import { registerPonds } from '@/navigation/url';
 import { NotFoundPage, usePageMissing } from '@/screens/not-found';
 import { ThemeCard } from '@/components/theme-choice';
-import { InlineWarning, AzText, Banner, BackButton, GlassButton, TopBar, Button, Card, AppShell, LargeTitle, ListGroup, ListRow, Screen, StatusPill, SyncBar, TAB_BAR_SPACE, TabBar, faDigits, formatNumber, type TabItem, Lift, useShell, EmptyState, ClipboardTextIcon } from '@abziyar/ui';
+import { PageHeader, InlineWarning, AzText, Banner, BackButton, GlassButton, TopBar, Button, Card, AppShell, LargeTitle, ListGroup, ListRow, Screen, StatusPill, SyncBar, TAB_BAR_SPACE, TabBar, faDigits, formatNumber, type TabItem, Lift, useShell, EmptyState, ClipboardTextIcon } from '@abziyar/ui';
 import { formatIranMobile } from '@abziyar/domain';
 import { ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from '@abziyar/ui';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -494,9 +494,12 @@ export function OwnerHome({
           {destination === 'stock' ? (
             <Inventory farm={farm} user={user} wide={wide} />
           ) : destination === 'about' ? (
-            <ListGroup>
-              <ListRow title="آبزیار" value={'نسخه ' + appVersion} />
-            </ListGroup>
+            <>
+              {wide && <PageHeader title="درباره" back={{ label: 'حساب کاربری', onPress: () => open('account') }} />}
+              <ListGroup>
+                <ListRow title="آبزیار" value={'نسخه ' + appVersion} />
+              </ListGroup>
+            </>
           ) : destination === 'notifications' || destination === 'notifySettings' ? (
             <>
               {(wide || destination === 'notifications') && (
@@ -525,17 +528,13 @@ export function OwnerHome({
             <AccountProfile wide={wide} back={() => open('account')} signOut={signOut} />
           ) : destination === 'support' ? (
             <>
-              {wide && (
-                <AzText variant="dTitle1" accessibilityRole="header">
-                  {title}
-                </AzText>
-              )}
+              {wide && <PageHeader title={title} back={{ label: 'حساب کاربری', onPress: () => open('account') }} />}
               <Support />
             </>
           ) : destination === 'account' ? (
             <>
               <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header">
-                بیشتر
+                {wide ? 'حساب کاربری' : 'بیشتر'}
               </AzText>
               {/* ع۱-۱ «همین صفحه برای همه نقش‌ها»: the same grouped page as the expert's «بیشتر» (پ-۶), with the owner's rows. */}
               <View style={{ gap: 16 }}>
@@ -547,15 +546,16 @@ export function OwnerHome({
                     onPress={() => open('profile')}
                   />
                 </ListGroup>
+                {/* Mahdi, 2026-12-09: on desktop the sidebar, its farm picker and the bell already hold these; no item twice. */}
                 <ListGroup>
-                  <ListRow title="مزرعه" value={farm.name} onPress={onFarms} />
-                  <ListRow title="مزرعه و استخرها" onPress={() => open('settings')} />
-                  <ListRow title="کارکنان و گوشی‌ها" onPress={() => open('staff')} />
-                  <ListRow title="مشاوران" onPress={() => open('consultants')} />
+                  {!wide && <ListRow title="مزرعه" value={farm.name} onPress={onFarms} />}
+                  {!wide && <ListRow title="مزرعه و استخرها" onPress={() => open('settings')} />}
+                  {!wide && <ListRow title="کارکنان و گوشی‌ها" onPress={() => open('staff')} />}
+                  {!wide && <ListRow title="مشاوران" onPress={() => open('consultants')} />}
                   <ListRow title="سابقه از اکسل" onPress={() => open('history')} />
-                  <ListRow title="هشدارها" onPress={() => open('alerts')} />
-                  <ListRow title="اشتراک آبزیار" onPress={() => { setBillMonth(null); open('subscription'); }} />
-                  <ListRow title="اعلان‌ها" value={unread ? faDigits(unread) + ' تازه' : undefined} onPress={() => open('notifications')} />
+                  {!wide && <ListRow title="هشدارها" onPress={() => open('alerts')} />}
+                  {!wide && <ListRow title="اشتراک آبزیار" onPress={() => { setBillMonth(null); open('subscription'); }} />}
+                  {!wide && <ListRow title="اعلان‌ها" value={unread ? faDigits(unread) + ' تازه' : undefined} onPress={() => open('notifications')} />}
                 </ListGroup>
                 <ThemeCard />
                 <ListGroup>

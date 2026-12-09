@@ -87,6 +87,7 @@ export async function pendingCounts(user: string, farm: string, day: string) {
 }
 
 export function AccountMenu({
+  sidebar,
   person,
   role,
   farm,
@@ -106,6 +107,9 @@ export function AccountMenu({
   chooseFarm?: () => void;
   signOut: () => void;
   sendAll?: () => void;
+  /** Desktop: the sidebar already lists the day's records, sending, farm settings, the guide, the farm picker and the
+   * bell, so this page keeps only what the sidebar lacks (Mahdi, 2026-12-09: no item twice). The phone keeps them all. */
+  sidebar?: boolean;
 }) {
   const s = useSession();
   const mobile = s.status === 'signedIn' && s.me ? formatIranMobile(s.me.user.mobile) : '';
@@ -141,7 +145,7 @@ export function AccountMenu({
         />
       </ListGroup>
       <NotifyReminder user={user} />
-      <ListGroup>
+      {!sidebar && <ListGroup>
         <ListRow
           title="ثبت‌های امروز"
           value={
@@ -157,15 +161,15 @@ export function AccountMenu({
           onPress={() => open('sync')}
         />
         <ListRow title="اعلان‌ها" value={unread ? faDigits(unread) + ' تازه' : undefined} onPress={() => open('notifications')} />
-      </ListGroup>
+      </ListGroup>}
       <ListGroup>
-        <ListRow title="مزرعه" value={farm.name} onPress={chooseFarm} />
-        <ListRow title="آستانه هشدار" onPress={() => open('settings')} />
+        {!sidebar && <ListRow title="مزرعه" value={farm.name} onPress={chooseFarm} />}
+        {!sidebar && <ListRow title="آستانه هشدار" onPress={() => open('settings')} />}
         <ListRow title="ترتیب استخرها" onPress={() => open('pondOrder')} />
       </ListGroup>
       <ThemeCard />
       <ListGroup>
-        <ListRow title="راهنما" onPress={() => open('guide')} />
+        {!sidebar && <ListRow title="راهنما" onPress={() => open('guide')} />}
         <ListRow title="تماس با پشتیبانی" onPress={() => open('support')} />
         <ListRow title="درباره" value={'نسخه ' + appVersion} onPress={() => open('about')} />
       </ListGroup>
