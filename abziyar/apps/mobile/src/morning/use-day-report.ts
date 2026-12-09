@@ -47,6 +47,8 @@ export function useDayReport(user:string,farm:string,day?:string) {
     const currentDay=day;
     const api=(date:string)=>'/me/farms/'+farm+'/days/'+date;
     let alive=true,loading=false;
+    // The report this phone kept for the day shows at once; the load below refreshes it.
+    void read<DayReport>(dayKey).then(kept=>{if(alive&&kept)setState(s=>s?.key===dayKey?s:{key:dayKey,report:kept});}).catch(()=>{});
     async function load() {
       if(loading)return;loading=true;
       try {

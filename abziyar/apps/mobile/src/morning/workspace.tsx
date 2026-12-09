@@ -131,6 +131,9 @@ export function MorningWorkspace({
   const state = useRound(user, farm.id, view.day, view.slot);
   const dayReport = useDayReport(user,farm.id,state.loaded?.context.day);
   const closed = !!dayReport.report?.closure;
+  // Today is open for per-pond entry unless its report says it was closed. Not waiting for the report keeps the
+  // page from drawing the older layout first and swapping it a moment later (Mahdi 2026-12-09).
+  const openToday = !closed && !view.day;
   const slotLabel = (state.loaded?.context.slot ?? view.slot) === 'evening' ? 'عصر' : 'صبح';
   const roundTitle = 'اکسیژن و دمای ' + slotLabel;
   const [discard, setDiscard] = useState<string | null>(null);
@@ -154,7 +157,7 @@ export function MorningWorkspace({
     view.page === 'entry' &&
     roundState?.submitted &&
     !(editing && (roundState.rows[editing]?.receipt?.status === 'rejected' ||
-      (roundState.day === state.today && (!roundState.rows[editing] || (!!dayReport.report && !closed && !view.day)))))
+      (roundState.day === state.today && (!roundState.rows[editing] || openToday))))
       ? 'review'
       : closed && view.page === 'entry' ? 'today' : view.page;
   // A pond opened in the evening asks for the evening round: until it has loaded, the page it was opened from stays
@@ -407,7 +410,7 @@ export function MorningWorkspace({
     setPage('entry');
   }
   // Mahdi 2026-12-09: each pond is sent on its own, once, from its page; after that only the farm owner corrects it.
-  const liveCommit = !!dayReport.report && !closed && !view.day;
+  const liveCommit = openToday;
   async function sendMeals(p: Pond, m: Record<number, number>, at?: string) {
     const item = [...(context.recentMeals ?? [])].reverse().find((x) => x.cycleId === p.cycleId && x.itemId)?.itemId ?? p.lastFeedItemId ?? storeItem;
     if (!Object.keys(m).length) return;

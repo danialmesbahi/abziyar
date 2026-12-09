@@ -22,3 +22,5 @@
 - 2026-12-09: root cause of "every tap lags then jumps": the round waited for the server on each slot switch/pond open. useRound now draws today's kept plan from storage at once, refreshes it in place, and fetches the other slot's plan ahead. Checked with 700 ms added latency. AST update.
 
 - 2026-12-09: back to «امروز» no longer reloads the morning round (home keeps the slot) and the slot hold only applies when opening a pond, so the pond-1 form no longer flashes on the way back. AST update.
+
+- 2026-12-09: «امروز» no longer draws the old «کار بعدی / شروع» card before the day report arrives: workspace treats today as open unless the report says closed (openToday), and useDayReport shows the kept report at once. AST update.
