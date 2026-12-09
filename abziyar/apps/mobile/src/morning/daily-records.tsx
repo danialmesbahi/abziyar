@@ -16,6 +16,7 @@ import {
   StatusPill,
   TopBar,
   useAz,
+  PageHeader,
 } from '@abziyar/ui';
 import { LockSimpleIcon } from 'phosphor-react-native';
 import { useSession } from '@/auth/session';
@@ -229,10 +230,7 @@ export function DailyRecords({
         <>
           {/* Board ک۸-۲: the record is its own page, titled by its kind, with one way back to the list. */}
           {wide ? (
-            <>
-              <BackButton label="ثبت‌های امروز" onPress={() => select(null)} />
-              <AzText variant="dTitle1" accessibilityRole="header">{title(record)}</AzText>
-            </>
+            <PageHeader title={title(record)} back={{ label: 'ثبت‌های امروز', onPress: () => select(null) }} />
           ) : (
             <View style={{ marginHorizontal: -16, marginTop: -2, marginBottom: -8 }}>
               <TopBar title={kindName(record)} start={<BackButton label="ثبت‌های امروز" onPress={() => select(null)} />} />

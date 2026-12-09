@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import {
   Animated,
   KeyboardAvoidingView,
@@ -46,6 +46,17 @@ export function MotionModal({ visible, onClose, sheet = false, maxWidth, keepOpe
       Animated.timing(nudge, { toValue: 1, duration: duration.base, easing: exitEase, useNativeDriver: false }),
     ]).start();
   };
+  // Mahdi, 2026-12-09: a window never jumps when its content changes (a unit switch, a line that appears). While it is
+  // open a centred window keeps the top edge it opened at and never shrinks, so new content only grows it downwards.
+  const [frame, setFrame] = useState<{ top: number; height: number } | null>(null);
+  const [area, setArea] = useState(0);
+  useEffect(() => {
+    if (!visible) setFrame(null);
+  }, [visible]);
+  const measure = (h: number) => {
+    if (bottom || !area) return;
+    setFrame((f) => (f ? (h > f.height ? { top: f.top, height: h } : f) : { top: Math.max(sheet ? 0 : 24, (area - h) / 2), height: h }));
+  };
   const lastVisiblePanel = useRef<ReactNode>(null);
   useLayoutEffect(() => {
     if (visible) lastVisiblePanel.current = children;
@@ -83,9 +94,10 @@ export function MotionModal({ visible, onClose, sheet = false, maxWidth, keepOpe
         accessibilityElementsHidden={!visible}
         importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        onLayout={(e) => setArea(e.nativeEvent.layout.height)}
         style={{
           flex: 1,
-          justifyContent: bottom ? 'flex-end' : 'center',
+          justifyContent: bottom ? 'flex-end' : frame ? 'flex-start' : 'center',
           alignItems: bottom ? 'stretch' : 'center',
           padding: sheet ? 0 : 24,
         }}
@@ -104,8 +116,10 @@ export function MotionModal({ visible, onClose, sheet = false, maxWidth, keepOpe
         </Animated.View>
         <Animated.View
           pointerEvents={visible ? 'auto' : 'none'}
+          onLayout={(e) => measure(e.nativeEvent.layout.height)}
           style={{
             maxHeight: '100%',
+            ...(frame ? { marginTop: frame.top - (sheet ? 0 : 24) } : {}),
             flexShrink: 1,
             ...(bottom ? {} : { width: '100%', maxWidth: maxWidth ?? (sheet ? 576 : wide ? 440 : 300) }),
             opacity: web && !slide ? progress : 1,
@@ -119,9 +133,16 @@ export function MotionModal({ visible, onClose, sheet = false, maxWidth, keepOpe
                 : [{ scale: nudge }],
           }}
         >
-          {visible ? children : lastVisiblePanel.current}
+          {keepHeight(visible ? children : lastVisiblePanel.current, frame ? Math.min(frame.height, area - frame.top - (sheet ? 0 : 24)) : 0)}
         </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );
+}
+
+/** The window's own panel (its one child) keeps the tallest height it had since it opened. */
+function keepHeight(panel: ReactNode, minHeight: number) {
+  if (!minHeight || !isValidElement(panel)) return panel;
+  const el = panel as ReactElement<{ style?: unknown }>;
+  return cloneElement(el, { style: [el.props.style, { minHeight }] });
 }

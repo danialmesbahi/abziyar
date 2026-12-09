@@ -17,6 +17,7 @@ import {
   faDigits,
   formatNumber,
   useAz,
+  PageHeader,
 } from '@abziyar/ui';
 import { WarningIcon } from 'phosphor-react-native';
 import { useSession } from '@/auth/session';
@@ -157,10 +158,7 @@ export function Subscription({ farmId, farmName, wide, back, initial }: {
       <View style={{ gap: 12, flexGrow: 1, width: '100%', maxWidth: wide ? 560 : undefined }}>
         {bar(bill ? 'صورتحساب ' + monthYear(bill.month) : 'صورتحساب', 'اشتراک', () => setMonth(null))}
         {wide && (
-          <View style={{ gap: 8 }}>
-            <View style={{ alignSelf: 'flex-start' }}><BackButton label="اشتراک آبزیار" onPress={() => setMonth(null)} /></View>
-            {bill && <AzText variant="dTitle1" accessibilityRole="header">{'صورتحساب ' + monthYear(bill.month)}</AzText>}
-          </View>
+          <PageHeader title={bill ? 'صورتحساب ' + monthYear(bill.month) : 'صورتحساب'} back={{ label: 'اشتراک آبزیار', onPress: () => setMonth(null) }} />
         )}
         {problem}
         {bill && (
