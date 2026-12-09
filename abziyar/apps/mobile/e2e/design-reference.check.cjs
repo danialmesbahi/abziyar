@@ -439,7 +439,7 @@ async function appBoards(browser, base, scheme, wide, persona) {
       const temp = p.getByRole('textbox', { name: /^دمای آب/ }).nth(1);
       await temp.fill('۲۸');
       await button('امروز').click();
-      await p.getByText('ادامه از استخر ۲ | پیش‌نویس دارد').waitFor();
+      await p.getByText('ادامه از استخر ۲ | نیمه‌کاره').waitFor();
       await p.getByText('۰ از ۷ وارد شد', { exact: true }).waitFor();
       await shot('desktop-today-draft');
       await button('ادامه').click();
@@ -483,7 +483,7 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await tab('امروز').click();
       await p.getByText('اکسیژن و دمای عصر', { exact: true }).click();
       await p.getByText(/^اکسیژن و دمای عصر \|/).waitFor();
-      await field('اکسیژن محلول، میلی‌گرم در لیتر').fill('5.8');
+      await field('اکسیژن آب، میلی‌گرم در لیتر').fill('5.8');
       await field('دمای آب، درجه سانتی‌گراد').fill('28');
       await button('ذخیره و استخر بعدی').click();
       await p.getByRole('button', { name: /استخر ۲،/ }).waitFor();
@@ -511,9 +511,9 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await button('انصراف').click();
       await button('برگشت به الان').waitFor({ state: 'hidden' });
       await p.setViewportSize({ width: 393, height: 798 });
-      await field('اکسیژن محلول، میلی‌گرم در لیتر').fill('5.6');
+      await field('اکسیژن آب، میلی‌گرم در لیتر').fill('5.6');
       await shot('phone-entry');
-      const oxygen = field('اکسیژن محلول، میلی‌گرم در لیتر');
+      const oxygen = field('اکسیژن آب، میلی‌گرم در لیتر');
       const temp = field('دمای آب، درجه سانتی‌گراد');
       const save = button('ذخیره و استخر بعدی');
       await temp.fill('28.1');

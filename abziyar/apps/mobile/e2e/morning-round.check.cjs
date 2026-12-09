@@ -38,7 +38,7 @@ async function run(browserType, base, out) {
     await shot('today');
     await btn('شروع').click();
     const oxygen = () =>
-      page.getByRole('textbox', { name: 'اکسیژن محلول، میلی‌گرم در لیتر', exact: true }).first();
+      page.getByRole('textbox', { name: 'اکسیژن آب، میلی‌گرم در لیتر', exact: true }).first();
     const temp = () => page.getByRole('textbox', { name: 'دمای آب، درجه سانتی‌گراد', exact: true }).first();
     await oxygen().fill('۹٫۴');
     await temp().fill('۳۲٫۱');
@@ -88,7 +88,7 @@ async function run(browserType, base, out) {
       .waitFor();
     await page.setViewportSize({ width: 393, height: 852 });
     await context.setOffline(true);
-    await page.getByText(/اتصال قطع است/).waitFor();
+    await page.getByText(/اینترنت قطع است/).waitFor();
     assert.equal(await page.getByRole('button', { name: /^ثبت دور/ }).isDisabled(), true);
     await context.setOffline(false);
     let drop = true;
@@ -144,7 +144,7 @@ async function run(browserType, base, out) {
       const farm = q.getByText('مزرعه نمونه', { exact: true });
       await farm.click();
       await action('شروع').click();
-      await q.getByRole('textbox', { name: 'اکسیژن محلول، میلی‌گرم در لیتر' }).fill('1.5');
+      await q.getByRole('textbox', { name: 'اکسیژن آب، میلی‌گرم در لیتر' }).fill('1.5');
       await q.getByRole('textbox', { name: 'دمای آب، درجه سانتی‌گراد' }).fill('28.1');
       await action('ذخیره و استخر بعدی').click();
       await action('هواده روشن شد').waitFor();
@@ -203,10 +203,10 @@ async function run(browserType, base, out) {
       await other.reload();
       // Reopening returns to the farm last worked in; the list shows only on a first open.
       await other.getByRole('button', { name: 'ادامه', exact: true }).click();
-      const field = { name: 'اکسیژن محلول، میلی‌گرم در لیتر', exact: true };
+      const field = { name: 'اکسیژن آب، میلی‌گرم در لیتر', exact: true };
       await q.getByRole('textbox', field).fill('5.1');
       await q.getByRole('button', { name: 'امروز', exact: true }).click();
-      await q.getByText('پیش‌نویس روی این دستگاه ذخیره شده', { exact: true }).waitFor();
+      await q.getByText('نیمه‌کاره روی همین گوشی مانده', { exact: true }).waitFor();
       await other.getByRole('textbox', field).fill('6.1');
       await other.getByText(/نسخه تازه‌تری در پنجره دیگر/).waitFor();
       assert.equal(await other.getByRole('textbox', field).inputValue(), '۶٫۱');

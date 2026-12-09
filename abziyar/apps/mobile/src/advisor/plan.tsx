@@ -70,14 +70,14 @@ export function PlanPage({ farmId, base, owner, wide, back, openForecast }: {
   const changed = p.rows.filter((r) => Math.round((finalKg(r) / Math.max(r.todayKg, 0.1) - 1) * 100) !== 0 || r.extraHours).length;
   const count = p.rows.length + p.waiting.length;
   const empty = !p.rows.length && (
-    <AzText color="text2">{p.tomorrow ? 'هیچ استخری هنوز داده کافی برای پیشنهاد ندارد.' : 'برنامه فردا ساعت ' + faDigits(p.readyAt) + ' آماده می‌شود.'}</AzText>
+    <AzText color="text2">{p.tomorrow ? 'هنوز برای هیچ استخری به اندازهٔ کافی ثبت نشده که پیشنهاد بدهیم.' : 'برنامه فردا ساعت ' + faDigits(p.readyAt) + ' آماده می‌شود.'}</AzText>
   );
   const waitingRows = p.waiting.map((w) => (
-    <ListRow key={w.pondId} title={pond(w.label)} subtitle={'هنوز پیشنهاد ندارد | ' + faDigits(w.days) + ' از ' + faDigits(w.need) + ' روز داده'}
+    <ListRow key={w.pondId} title={pond(w.label)} subtitle={'هنوز پیشنهاد ندارد | ' + faDigits(w.days) + ' از ' + faDigits(w.need) + ' روز ثبت کامل'}
       onPress={() => setWaiting(w)} />
   ));
   const note = (
-    <AzText variant="footnote" color="text2">پیشنهاد است و هیچ ثبتی را عوض نمی‌کند. مقدارها در وعده‌های فردا پیش‌فرض می‌شوند.</AzText>
+    <AzText variant="footnote" color="text2">این فقط پیشنهاد است. فردا موقع ثبت هر وعده، همین مقدار از قبل نوشته شده و اگر لازم شد عوضش می‌کنید.</AzText>
   );
 
   if (wide) {
@@ -105,7 +105,7 @@ export function PlanPage({ farmId, base, owner, wide, back, openForecast }: {
                       'دست‌کم ' + n1(r.oxygenMin), air(r), CONFIDENCE[r.confidence],
                     ],
                   })),
-                  ...p.waiting.map((w) => ({ key: w.pondId, cells: [pond(w.label), '—', 'داده کافی نیست', '—', '—', '—'], onPress: () => setWaiting(w) })),
+                  ...p.waiting.map((w) => ({ key: w.pondId, cells: [pond(w.label), '—', 'ثبت‌ها هنوز کم است', '—', '—', '—'], onPress: () => setWaiting(w) })),
                   ...p.idle.map((l) => ({ key: 'idle' + l, cells: [pond(l), '—', 'بدون دوره', '—', '—', '—'] })),
                 ]} />
               <AzText variant="footnote" color="text2">غذا به کیلوگرم در روز.</AzText>

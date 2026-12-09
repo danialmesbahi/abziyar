@@ -4,7 +4,7 @@ import type { Overview } from './data';
 import { BrainIcon, CalendarCheckIcon } from 'phosphor-react-native';
 
 /**
- * «امروز»: from 19:00 the card «برنامه فردا آماده است» (د۱-۱ note 1); on the owner's phone also the way into
+ * «امروز»: from 19:00 the card «برنامه غذای فردا آماده است» (د۱-۱ note 1); on the owner's phone also the way into
  * «مشاور هوشمند» (د۲-۱), which the desktop has in its menu.
  */
 export function AdvisorEntry({ wide, owner, ready, plan }: { wide: boolean; owner?: boolean; ready: boolean; plan: () => void }) {
@@ -13,8 +13,8 @@ export function AdvisorEntry({ wide, owner, ready, plan }: { wide: boolean; owne
   return (
     <ListGroup>
       {ready && (
-        <ListRow title="برنامه فردا آماده است" lead={<CalendarCheckIcon size={22} color={c.accentText} />} onPress={plan}
-          subtitle={owner ? 'مشاور هوشمند | تا وعده اول فردا قابل تغییر' : 'مشاور هوشمند | مقدارها در وعده‌های فردا پیش‌فرض می‌شوند'} />
+        <ListRow title="برنامه غذای فردا آماده است" lead={<CalendarCheckIcon size={22} color={c.accentText} />} onPress={plan}
+          subtitle={owner ? 'تا وعده اول فردا می‌توانید عوضش کنید' : 'فردا مقدار غذای هر وعده از قبل نوشته شده است'} />
       )}
     </ListGroup>
   );

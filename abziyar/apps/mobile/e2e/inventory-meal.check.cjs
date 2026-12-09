@@ -94,13 +94,13 @@ async function run(engine, dist) {
     await page.getByText('۱۲٫۴ گرم',{exact:true}).first().waitFor();
     await tab('امروز').click();
     await page.getByText('اکسیژن و دمای عصر', { exact: true }).click();
-    await page.getByRole('textbox', { name: /اکسیژن محلول/ }).fill('6.2');
+    await page.getByRole('textbox', { name: /اکسیژن آب/ }).fill('6.2');
     await page.getByRole('textbox', { name: /دمای آب/ }).fill('29');
     await btn('ذخیره و استخر بعدی').click();
     await page.getByText('استخر ۲', { exact: true }).waitFor();
     await btn('امروز').click();
     await btn('شروع').click();
-    assert.equal(await page.getByRole('textbox', { name: /اکسیژن محلول/ }).inputValue(), '');
+    assert.equal(await page.getByRole('textbox', { name: /اکسیژن آب/ }).inputValue(), '');
     console.log(engine.name() + ' passed');
   } finally {
     await browser.close();

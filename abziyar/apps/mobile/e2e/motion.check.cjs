@@ -47,7 +47,7 @@ async function capture(page, kind, trigger) {
         else if (isSheet || isDialog) {
           frame.y = node.getBoundingClientRect().top;
           if (kind === 'sheet') {
-            const input = document.querySelector('input[aria-label^="اکسیژن محلول"]');
+            const input = document.querySelector('input[aria-label^="اکسیژن آب"]');
             const box = input?.getBoundingClientRect();
             if (box) {
               const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
@@ -225,7 +225,7 @@ async function run(browser, engine, base, preference) {
         if (!open) assertDuration(m.unmountedMs-m.fit.onsetMs,220,'row menu removal');
       });
     }
-    const oxygen = page.getByRole('textbox', { name: /^اکسیژن محلول/ }).first();
+    const oxygen = page.getByRole('textbox', { name: /^اکسیژن آب/ }).first();
     const temperature = page.getByRole('textbox', { name: /^دمای آب/ }).first();
     await oxygen.fill('5.6');
     await temperature.fill('28.1');
@@ -263,7 +263,7 @@ async function run(browser, engine, base, preference) {
       });
     }
     await page.getByTestId('az-modal-presentation').waitFor({state:'hidden'});
-    const nextInput=page.getByRole('textbox',{name:/اکسیژن محلول/}).first();
+    const nextInput=page.getByRole('textbox',{name:/اکسیژن آب/}).first();
     await nextInput.click();
     await nextInput.press('5');
     assert.match(await nextInput.inputValue(), /۵|5/, 'first physical key after sheet exit must be retained');

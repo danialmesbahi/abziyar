@@ -218,7 +218,7 @@ export function MealRound({
         if (!stock) setError('موجودی انبار دریافت نشد.');
       }
     })().catch(() => {
-      if (active) setError('خواندن پیش‌نویس وعده ممکن نشد.');
+      if (active) setError('وعدهٔ نیمه‌کاره باز نشد.');
     });
     return () => {
       active = false;
@@ -241,7 +241,7 @@ export function MealRound({
       queue.current = task.then(
         () => {},
         () => {
-          if (alive.current) setError('ذخیره انجام نشد. پیش‌نویس را دوباره باز کنید.');
+          if (alive.current) setError('ذخیره نشد. وعده را دوباره باز کنید.');
         },
       );
       return task;
@@ -582,7 +582,7 @@ export function MealRound({
           </View>
           {!locked && Platform.OS === 'web' && (
             <View style={{ maxWidth: '48%' }}>
-              <SyncBar state="sent" text="پیش‌نویس در این مرورگر نگه داشته می‌شود" />
+              <SyncBar state="sent" text="کار نیمه‌کاره در همین مرورگر می‌ماند" />
             </View>
           )}
         </View>
@@ -804,7 +804,7 @@ export function MealRound({
                         : r.saved
                           ? 'وارد شد'
                           : meal.rows[p.id]?.amount
-                            ? 'پیش‌نویس'
+                            ? 'نیمه‌کاره'
                             : 'مانده'}
                     </AzText>
                   </View>
@@ -825,7 +825,7 @@ export function MealRound({
             <Card>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
                 <AzText variant="dBody" weight={600}>
-                  {'خانه فعال: مقدار استخر ' + faDigits(activePond.label)}
+                  {'خانهٔ انتخاب‌شده: مقدار استخر ' + faDigits(activePond.label)}
                 </AzText>
                 <AzText variant="dFootnote" color="text2">
                   {[

@@ -23,7 +23,7 @@ async function run(engine, base) {
     await text('انتخاب مزرعه').waitFor();
     await page.goForward();
     await button('شروع').click();
-    const oxygen = page.getByRole('textbox', { name: /^اکسیژن محلول/ }).first();
+    const oxygen = page.getByRole('textbox', { name: /^اکسیژن آب/ }).first();
     await oxygen.fill('۵٫۶');
     await button('ساعت اندازه‌گیری').click();
     await button('انصراف').waitFor();

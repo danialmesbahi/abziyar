@@ -193,7 +193,7 @@ export function PondEntry({
       try {
         await onCritical({ ...next, time: next.time || now() }, threshold!, true);
       } catch {
-        setFailure('هشدار روی دستگاه ذخیره نشد. دوباره تلاش کنید.');
+        setFailure('هشدار ذخیره نشد. دوباره امتحان کنید.');
       } finally {
         lock.current = false;
       }
@@ -274,7 +274,7 @@ export function PondEntry({
     // once a value is typed, and when editing a saved row shows only the range.
     const limit = oxygen
       ? threshold === null
-        ? 'آستانه تعیین نشده'
+        ? 'حد هشدار گذاشته نشده'
         : 'هشدار زیر ' + formatNumber(threshold, { decimals: 1 })
       : 'عادی ۲۰ تا ۳۵';
     const helperSpans = oxygen
@@ -312,12 +312,12 @@ export function PondEntry({
           onBlur={() => {
             if (wide && oxygen && !skip && !lock.current && criticalNeedsResponse(form) && when)
               void onCritical(form, threshold!, false).catch(() =>
-                setFailure('هشدار روی دستگاه ذخیره نشد.'),
+                setFailure('هشدار ذخیره نشد.'),
               );
           }}
           returnKeyType="next"
           onSubmitEditing={() => (wide ? void save() : oxygen ? tempInput.current?.focus() : void save())}
-          label={oxygen ? 'اکسیژن محلول' : 'دمای آب'}
+          label={oxygen ? 'اکسیژن آب' : 'دمای آب'}
           value={form[field]}
           unit={oxygen ? 'میلی‌گرم در لیتر' : 'درجه سانتی‌گراد'}
           big={!wide}
@@ -399,7 +399,7 @@ export function PondEntry({
         onDraft(next);
       }}
       onSubmitEditing={() => void save()}
-      error={checking && !when ? 'ساعت معتبر وارد کنید. زمان نمی‌تواند بعد از الان باشد.' : undefined}
+      error={checking && !when ? 'ساعت درست را بزنید؛ نمی‌شود بعد از الان باشد.' : undefined}
     />
   );
   useLayoutEffect(() => {
@@ -513,7 +513,7 @@ export function PondEntry({
                 ? 'اندازه‌گیری نشد'
                 : 'وارد شد'
               : form.oxygen || form.temp || form.time
-                ? 'پیش‌نویس'
+                ? 'نیمه‌کاره'
                 : 'مانده'}
           </AzText>
         )}

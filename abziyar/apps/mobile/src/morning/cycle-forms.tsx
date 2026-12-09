@@ -68,7 +68,7 @@ export function useOpResult(key: string | null, onResult: (r: OpResult) => void)
   }, [key]);
 }
 export const rejectionText = (r: OpResult) =>
-  r.status === 'rejected' ? rejection[r.reason] : 'سرور این ثبت را نپذیرفت. دوباره تلاش کنید.';
+  r.status === 'rejected' ? rejection[r.reason] : 'این ثبت قبول نشد. دوباره امتحان کنید.';
 
 /** ک۹-۱ illustration: an empty pond with a plus. */
 function EmptyPond() {
@@ -107,7 +107,7 @@ export function NoCycle({
   const sub =
     (pond.lastClosedOn ? 'آخرین دوره: برداشت نهایی ' + dateLabel(pond.lastClosedOn) + '. ' : '') +
     'تا دوره شروع نشود، استخر در دورهای امروز نمی‌آید.';
-  const status = pending ? 'شروع دوره در صف ارسال است.' : undefined;
+  const status = pending ? 'شروع دوره هنوز فرستاده نشده؛ با وصل شدن اینترنت خودش می‌رود.' : undefined;
   if (wide)
     return (
       <>
@@ -279,7 +279,7 @@ export function StartCycle({ pond, context, wide, access, onClose, onQueued }: {
     }
   }
   const date = <DateField label="تاریخ ذخیره‌سازی" value={stockedOn} onChange={setStockedOn} earliest={earliest} latest={day} wide={wide}
-    helper={wide ? (stockedOn === day ? 'امروز؛ آینده پذیرفته نمی‌شود' : 'آینده پذیرفته نمی‌شود') : undefined} />;
+    helper={wide ? (stockedOn === day ? 'امروز؛ روزهای آینده را نمی‌شود زد' : 'روزهای آینده را نمی‌شود زد') : undefined} />;
   const countField = (
     <NumberField label="تعداد پست‌لارو" labelNote={wide ? undefined : 'قطعه'} value={count} decimals={0} grouped big={false} desk={wide}
       autoFocus={wide} onChangeValue={setCount} helper={density.join(' | ')}
@@ -433,7 +433,7 @@ export function Harvest({ pond, day, wide, access, onClose, onQueued }: {
   );
   const priceField = (
     <NumberField label="قیمت هر کیلو" labelNote={wide ? undefined : 'تومان'} helper={wide ? 'تومان' : undefined} placeholder="اختیاری"
-      value={price} decimals={0} grouped big={false} desk={wide} onChangeValue={setPrice} error={!validPrice ? 'قیمت معتبر نیست.' : undefined} />
+      value={price} decimals={0} grouped big={false} desk={wide} onChangeValue={setPrice} error={!validPrice ? 'قیمت درست نیست.' : undefined} />
   );
   const footer = wide ? (
     <View style={{ flexDirection: 'row', gap: 8 }}>

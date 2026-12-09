@@ -87,8 +87,8 @@ async function captureDayAndMeasurements(page, wide, shot, verify) {
   await shot(wide ? 'desktop-day-close' : 'phone-day-close');
   await verify(wide ? 'ک۷-۳' : 'ک۷-۱', 1, async () => {
     const routes = [
-      ['اکسیژن و دمای عصر', wide ? /خانه فعال: اکسیژن استخر ۸/ : /^اصلاح استخر ۸$/],
-      ['وعده ۴', wide ? /خانه فعال: مقدار استخر ۵/ : /^استخر ۵$/],
+      ['اکسیژن و دمای عصر', wide ? /خانهٔ انتخاب‌شده: اکسیژن استخر ۸/ : /^اصلاح استخر ۸$/],
+      ['وعده ۴', wide ? /خانهٔ انتخاب‌شده: مقدار استخر ۵/ : /^استخر ۵$/],
       ['تلفات', /^تلفات استخر ۲$/],
     ];
     const positions = [];
@@ -125,15 +125,15 @@ async function captureQueuedLogout(page, shot) {
   const button = name => page.getByRole('button', { name, exact: true });
   await tab('استخرها').click();
   await page.getByText('استخر ۳', { exact: true }).click();
-  const exchange = page.getByRole('button', { name: 'تعویض آب', exact: true });
-  await exchange.waitFor();
+  const loss = page.getByRole('button', { name: 'تلفات', exact: true }).last();
+  await loss.waitFor();
   await page.context().setOffline(true);
   await page.route('**/api/**', route => route.abort('internetdisconnected'));
   for (let n = 1; n <= 6; n++) {
-    await exchange.click();
-    const input = page.getByRole('textbox', { name: /مقدار تعویض/ });
+    await loss.click();
+    const input = page.getByRole('textbox', { name: /وزن میگوی مرده/ });
     await input.fill('1');
-    await button('ثبت ۱٪ تعویض آب').click();
+    await button('ثبت ۱ کیلو تلفات').click();
     await input.waitFor({ state: 'hidden' });
   }
   await tab('بیشتر').click();
@@ -146,7 +146,7 @@ async function captureQueuedLogout(page, shot) {
   // پ-۲: the same offline phone back on «امروز» mid-morning, with its queue and the open alert.
   await page.clock.setSystemTime(new Date('2026-10-28T10:52:00+03:30'));
   await tab('امروز').click();
-  await page.getByText(/ثبت در صف ارسال/).first().waitFor();
+  await page.getByText(/ثبت هنوز فرستاده نشده/).first().waitFor();
   await shot('phone-midday');
 }
 

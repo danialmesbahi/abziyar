@@ -15,13 +15,13 @@ function previousAge(pond: Pond, field: Field, day: string) {
 
 export const rejection = {
   day_closed: 'ثبت این روز بسته شده است.',
-  invalid_data: 'اطلاعات ردیف معتبر نیست.',
+  invalid_data: 'این ثبت درست نیست.',
   not_allowed: 'اجازه ثبت ندارید.',
   not_found: 'ثبت پیدا نشد.',
   already_exists: 'این ثبت قبلاً رسیده است.',
   duplicate_slot: 'برای این نوبت ثبت دیگری وجود دارد.',
   after_submission: 'ساعت اندازه‌گیری بعد از زمان ثبت است.',
-  round_mismatch: 'این ردیف با دور جاری همخوانی ندارد.',
+  round_mismatch: 'این ثبت مال دور امروز نیست.',
   before_stocking: 'زمان اندازه‌گیری پیش از شروع دوره است.',
   cycle_closed: 'دوره بسته شده است.',
   edit_window_passed: 'مهلت اصلاح گذشته است.',
@@ -83,7 +83,7 @@ export function RoundReview({
           ? 'مانده'
           : row.op
             ? needsReceipt(row, epoch)
-              ? 'در انتظار رسید'
+              ? 'هنوز نرسیده'
               : row.receipt?.status === 'applied'
                 ? form?.reason
                   ? 'ثبت شد | اندازه‌گیری نشد'

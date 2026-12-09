@@ -313,11 +313,11 @@ export function MorningWorkspace({
             const o = row.form.oxygen ? 'اکسیژن ' + faDigits(row.form.oxygen) : 'اندازه‌گیری نشد';
             return tile(p.id, name, (nextTask ? 'صبح: ' : '') + o, row.critical ? 'crit' : nextTask ? 'text2' : 'ok', !nextTask);
           }
-          if (state.unsaved[p.id] || round.scratch[p.id]) return tile(p.id, name, 'پیش‌نویس دارد', 'accentText');
+          if (state.unsaved[p.id] || round.scratch[p.id]) return tile(p.id, name, 'نیمه‌کاره', 'accentText');
           const last = p.previous?.oxygen ?? null;
           if (last == null) return tile(p.id, name, 'اندازهٔ قبلی ندارد', 'text2');
           const low = p.threshold != null && last < p.threshold;
-          return tile(p.id, name, 'قبلی ' + formatNumber(last, { decimals: 1 }) + (low ? '، زیر آستانه' : ''), low ? 'warn' : 'text2');
+          return tile(p.id, name, 'قبلی ' + formatNumber(last, { decimals: 1 }) + (low ? '، زیر حد هشدار' : ''), low ? 'warn' : 'text2');
         })}
         {ponds.length > shown.length && tile('more', '+' + faDigits(ponds.length - shown.length), 'استخر دیگر', 'text2')}
       </View>
@@ -497,7 +497,7 @@ export function MorningWorkspace({
         value={formatNumber(reading(row.form.oxygen))}
         unit="میلی‌گرم در لیتر"
         detail={
-          'زیر آستانه ' + formatNumber(row.threshold ?? context.threshold ?? NaN, { decimals: 1 }) +
+          'زیر حد هشدار ' + formatNumber(row.threshold ?? context.threshold ?? NaN, { decimals: 1 }) +
           ' | ساعت ' + faDigits(row.form.time.replace(/^0(?=\d:)/, ''))
         }
         // The farm's steps say «این استخر»; board ک۲-۴ names the pond.
@@ -534,7 +534,7 @@ export function MorningWorkspace({
               ? 'اندازه‌گیری نشد'
               : 'وارد شد'
             : draft
-              ? 'پیش‌نویس'
+              ? 'نیمه‌کاره'
               : 'مانده';
           return (
             <ListRow
@@ -574,24 +574,24 @@ export function MorningWorkspace({
   const offlineCount = Math.max(waiting, queued);
   const offlineQueue = !online && offlineCount > 0;
   const syncText = net.updateRequired
-    ? 'ارسال متوقف است تا اپ به‌روز شود'
+    ? 'تا برنامه را به‌روز نکنید، ثبت‌ها فرستاده نمی‌شوند'
     : offlineQueue
-    ? 'آفلاین' + (offlineAt ? ' از ' + clockOf(offlineAt) : '') + ' | ' + faDigits(offlineCount) + ' ثبت در صف ارسال'
+    ? 'اینترنت قطع' + (offlineAt ? ' از ' + clockOf(offlineAt) : '') + ' | ' + faDigits(offlineCount) + ' ثبت هنوز فرستاده نشده'
     : !online
-    ? 'اتصال قطع است. پیش‌نویس ' + (Platform.OS === 'web' ? 'در این مرورگر' : 'روی این دستگاه') + ' می‌ماند.'
+    ? 'اینترنت قطع است. کار نیمه‌کاره ' + (Platform.OS === 'web' ? 'در همین مرورگر' : 'روی همین گوشی') + ' می‌ماند.'
     : rejected
       ? faDigits(rejected) + ' ثبت نیاز به اصلاح دارد'
       : waiting
-        ? faDigits(waiting) + ' ثبت در صف ارسال'
+        ? faDigits(waiting) + ' ثبت هنوز فرستاده نشده'
         : round.submitted
           ? 'همه ثبت‌های دور رسید'
           : Object.keys(state.unsaved).length
-            ? 'پیش‌نویس در انتظار ذخیره روی دستگاه'
+            ? 'نیمه‌کاره، هنوز ذخیره نشده'
             : anyDraft
-              ? 'پیش‌نویس روی این دستگاه ذخیره شده'
+              ? 'نیمه‌کاره روی همین گوشی مانده'
               : !wide && context.lastReceivedAt
                 ? 'همه رسید | ' + receiptLabel(context.lastReceivedAt, context.timeZone, context.day)
-                : 'آنلاین | پیش‌نویسی نیست';
+                : 'اینترنت وصل است | کار نیمه‌کاره‌ای نیست';
   const status = (
     <SyncBar
       state={!online ? 'offline' : rejected || net.updateRequired ? 'failed' : waiting ? 'sending' : 'sent'}
@@ -892,7 +892,7 @@ export function MorningWorkspace({
                     <Banner
                       key={n.pondId}
                       kind="crit"
-                      title={n.actionAt ? 'استخر ' + label + ': اکسیژن هنوز زیر آستانه ' + oxygen(n.threshold) : 'استخر ' + label + ': اکسیژن ' + oxygen(n.oxygen) + '، بحرانی'}
+                      title={n.actionAt ? 'استخر ' + label + ': اکسیژن هنوز زیر حد هشدار ' + oxygen(n.threshold) : 'استخر ' + label + ': اکسیژن ' + oxygen(n.oxygen) + '، بحرانی'}
                       actions={n.actionAt
                         ? <Button kind="plain" size="sm" label="اندازه‌گیری دوباره" onPress={() => setRecheckPond(n.pondId)} />
                         : <Button kind="plain" size="sm" label="هواده روشن شد" onPress={() => aeratorOn(n.pondId)} />}
@@ -940,7 +940,7 @@ export function MorningWorkspace({
                         ? 'ادامه از استخر ' +
                           faDigits(resumePond.label) +
                           (state.unsaved[resumePond.id] || round.scratch[resumePond.id]
-                            ? ' | پیش‌نویس دارد'
+                            ? ' | نیمه‌کاره'
                             : '')
                         : ponds.length
                           ? anyDraft
@@ -1231,7 +1231,7 @@ export function MorningWorkspace({
                 {wide && state.connected && (
                   <View style={{ flexDirection: 'row', gap: 24, alignItems: 'center', flexWrap: 'wrap',
                     backgroundColor: c.fill1, borderRadius: 16, padding: 16 }}>
-                    <AzText variant="headline">{'خانه فعال: ' + (desktopField === 'oxygen' ? 'اکسیژن' : desktopField === 'temp' ? 'دما' : 'ساعت') + ' استخر ' + faDigits(pond.label)}</AzText>
+                    <AzText variant="headline">{'خانهٔ انتخاب‌شده: ' + (desktopField === 'oxygen' ? 'اکسیژن' : desktopField === 'temp' ? 'دما' : 'ساعت') + ' استخر ' + faDigits(pond.label)}</AzText>
                     <AzText variant="footnote" color="text2">{desktopField === 'time' ? 'ساعت اندازه‌گیری | ۲۴ ساعته' :
                       (pond.previous?.[desktopField] != null
                         ? 'قبلی: ' + formatNumber(pond.previous[desktopField]!, { decimals: 1 }) +
@@ -1254,7 +1254,7 @@ export function MorningWorkspace({
                     <AzText variant="footnote" color="text2">
                       {state.connected
                         ? faDigits(completed) + ' استخر وارد شده، ' + faDigits(remaining.length) + ' مانده. پیش از ثبت، بازبینی همه ردیف‌ها باز می‌شود.'
-                        : 'بدون اتصال ثبت نمی‌شود. اگر در مزرعه‌اید، با اپ گوشی ادامه دهید.'}
+                        : 'بدون اینترنت از مرورگر ثبت نمی‌شود. اگر در مزرعه‌اید، با برنامهٔ گوشی ادامه دهید.'}
                     </AzText>
                   </View>
                 )}
