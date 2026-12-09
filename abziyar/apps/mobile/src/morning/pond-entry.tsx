@@ -248,7 +248,7 @@ export function PondEntry({
           }),
         ...(sameAlert && { action: saved.action, actionAt: saved.actionAt }),
       });
-      if (onExtras && !skip) {
+      if (onExtras && !skip && context.slot !== 'evening') {
         const loss = lossKg.trim() ? parseNumber(lossKg) : null;
         const g = bioG.trim() ? parseNumber(bioG) : null;
         const n = bioN.trim() ? parseNumber(bioN) : null;
@@ -525,7 +525,7 @@ export function PondEntry({
             <>
               {number('oxygen')}
               {number('temp')}
-              {!wide && onExtras && !skip && (
+              {!wide && onExtras && !skip && context.slot !== 'evening' && (
                 <>
                   <NumberField label="تلفات امروز" unit="کیلوگرم" unitInLabel big={false} value={lossKg} decimals={1}
                     helper="وزن میگوی مرده‌ای که امروز دیدید؛ اگر نبود خالی بگذارید" onChangeValue={(t) => setLossKg(t)} />

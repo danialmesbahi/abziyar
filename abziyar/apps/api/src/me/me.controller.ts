@@ -358,6 +358,9 @@ export class MeController {
               )
               .sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
           : [];
+      // Oxygen and temperature are read twice a day (Mahdi, 2026-12-09): the evening round is always on the expert's
+      // list, at the owner's time when the schedule has it, otherwise last.
+      if (!schedule.some((s) => s.title === 'اکسیژن و دمای عصر')) schedule.push({ title: 'اکسیژن و دمای عصر' });
       const cycles = new Set(active.map((p) => p.cycleId));
       const published = dailySchedule?.day === farm.day && Array.isArray(dailySchedule.publishedFeedTargets)
         ? dailySchedule.publishedFeedTargets

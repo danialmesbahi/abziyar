@@ -431,7 +431,10 @@ it('serves only published meal targets for the current farm day and active cycle
   const plan = {day:farm.day,items:[],publishedFeedTargets:[target, {...target,cycleId:uuidv7()}, {...target,meal:13}, {...target,kg:-1}]};
   try {
     await admin.query('update farms set daily_schedule=$1 where id=$2',[plan,farmF]);
-    expect((await load()).body.feedTargets).toEqual([target]);
+    const served = (await load()).body;
+    expect(served.feedTargets).toEqual([target]);
+    // Oxygen twice a day: the evening round is on the list even when the owner's plan leaves it out.
+    expect(served.schedule).toContainEqual({ title: 'اکسیژن و دمای عصر' });
     await admin.query('update farms set daily_schedule=$1 where id=$2',[{...plan,day:'2000-01-01'},farmF]);
     expect((await load()).body.feedTargets).toEqual([]);
   } finally {
