@@ -2,7 +2,7 @@ import { SignOutButton } from '@/components/sign-out-button';
 import { AdvisorEntry } from '@/advisor/entry';
 import { useWarmRead } from '@/consultant/data';
 import { PlanPage } from '@/advisor/plan';
-import { CheckIcon, ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from 'phosphor-react-native';
+import { CheckIcon, ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from '@abziyar/ui';
 import {
   AzText,
   BackButton,

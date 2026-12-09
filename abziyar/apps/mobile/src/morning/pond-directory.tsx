@@ -20,7 +20,7 @@ import {
   StatTile,
   PageHeader,
 } from '@abziyar/ui';
-import { ArrowsLeftRightIcon, BasketIcon, CameraIcon, CheckIcon, HeartBreakIcon, ScalesIcon } from 'phosphor-react-native';
+import { ArrowsLeftRightIcon, BasketIcon, CameraIcon, CheckIcon, HeartBreakIcon, ScalesIcon } from '@abziyar/ui';
 import { PondSurvival } from './pond-survival';
 import { PondBiometry } from './biometry';
 import type { SyncOp } from '@abziyar/sync';

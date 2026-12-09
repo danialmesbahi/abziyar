@@ -35,7 +35,7 @@ import {
   type SyncOp,
 } from '@abziyar/sync';
 import { useSession } from '@/auth/session';
-import { CaretDownIcon, ClockIcon } from 'phosphor-react-native';
+import { CaretDownIcon, ClockIcon } from '@abziyar/ui';
 import { TimeWheel } from '@/morning/time-wheel';
 import { farmClock, measuredAt, pondTitle, type Context, type Pond } from '@/morning/model';
 import { ReviewFrame } from '@/morning/round-review';

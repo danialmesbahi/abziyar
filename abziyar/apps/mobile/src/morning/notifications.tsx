@@ -1,12 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, Platform, ScrollView, View } from 'react-native';
-import {
-  ClipboardTextIcon,
-  FlagIcon,
-  WarningOctagonIcon,
-  UserCircleCheckIcon,
-  CheckIcon,
-} from 'phosphor-react-native';
+import { ClipboardTextIcon, FlagIcon, WarningOctagonIcon, UserCircleCheckIcon, CheckIcon, EmptyState, BellIcon } from '@abziyar/ui';
 import {
   AzText,
   BackButton,
@@ -209,7 +203,7 @@ export function Notifications({ wide, back, open, settings, advisors = true }: {
           <Button label="دوباره" kind="plain" onPress={load} />
         </>
       )}
-      {inbox && !items.length && <AzText color="text2" align="center">اعلانی نیست.</AzText>}
+      {inbox && !items.length && <EmptyState icon={BellIcon} title="اعلانی نیست">هشدارها و پیام‌های مزرعه اینجا می‌آیند.</EmptyState>}
       {days.map((d, n) => (
         <View key={d.key} style={{ gap: 12 }}>
           <SectionHeader title={dayHeader(d.key)} action={n === 0 && inbox?.unread ? 'همه خوانده شد' : undefined} onAction={() => void markRead()} />

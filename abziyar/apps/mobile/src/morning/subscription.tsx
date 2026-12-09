@@ -19,7 +19,7 @@ import {
   useAz,
   PageHeader,
 } from '@abziyar/ui';
-import { WarningIcon } from 'phosphor-react-native';
+import { WarningIcon } from '@abziyar/ui';
 import { useSession } from '@/auth/session';
 import { DeskTable } from '@/components/desk-table';
 import { errorMessage } from '@/utils/api';

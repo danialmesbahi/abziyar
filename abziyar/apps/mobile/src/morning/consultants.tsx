@@ -1,17 +1,6 @@
 import { createContext, memo, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import {
-  CaretLeftIcon,
-  CheckCircleIcon,
-  CheckIcon,
-  ClockIcon,
-  InfoIcon,
-  SealCheckIcon,
-  UserIcon,
-  UsersThreeIcon,
-  WarningIcon,
-  XCircleIcon,
-} from 'phosphor-react-native';
+import { CaretLeftIcon, CheckCircleIcon, CheckIcon, ClockIcon, InfoIcon, SealCheckIcon, UserIcon, UsersThreeIcon, WarningIcon, XCircleIcon, EmptyState, CreditCardIcon, UserListIcon, UsersIcon, Avatar as AzAvatar } from '@abziyar/ui';
 import { normalizeIranMobile } from '@abziyar/domain';
 import { AlertDialog, AzText, BackButton, Button, Card, Chip, faDigits, formatNumber, InlineWarning, ListGroup, ListRow, MotionModal, SearchField, SectionHeader, SegmentedControl, Sheet, TextField, TopBar, useAz, Lift, StatTile, StatusPill, PageHeader } from '@abziyar/ui';
 import { DeskTable } from '@/components/desk-table';
@@ -309,7 +298,7 @@ function ConsultantsPage({ farmId, ponds, wide, onDeep }: {
             })} />
         ) : (
           <Card>
-            <AzText color="text2">هنوز مشاوری برای این مزرعه نیست.</AzText>
+            <EmptyState bare icon={UserListIcon} title="هنوز مشاوری برای این مزرعه نیست" />
             <Button size="desk" label="پیدا کردن مشاور" onPress={() => push({ v: 'list' })} />
           </Card>
         ))}
@@ -386,7 +375,7 @@ function ConsultantsPage({ farmId, ponds, wide, onDeep }: {
             ))}
           </ListGroup>
         )}
-        {requests && !due.length && !paid.length && <AzText color="text2">هنوز پرداختی نیست.</AzText>}
+        {requests && !due.length && !paid.length && <EmptyState icon={CreditCardIcon} title="هنوز پرداختی نیست">پرداخت به مشاوران اینجا نشان داده می‌شود.</EmptyState>}
         <AzText variant="footnote" color="text2">همه مبلغ‌ها به تومان و به حساب آبزیار است.</AzText>
       </View>,
     );
@@ -531,23 +520,18 @@ function statusLine(r: Req) {
   }
 }
 
+/** A consultant's picture: the app's one avatar (Mahdi, 2026-12-09: «همه پنل‌ها یکسان»). */
 export function Person({ large = false }: { large?: boolean }) {
-  const { c } = useAz();
-  const s = large ? 64 : 48;
-  return (
-    <View style={{ width: s, height: s, borderRadius: s / 2, backgroundColor: c.fill2, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
-      <UserIcon size={s * 0.82} color={c.text2} weight="fill" style={{ marginBottom: -s * 0.12 }} />
-    </View>
-  );
+  return <AzAvatar size={large ? 64 : 48} />;
 }
 
-
+/** «تأییدشده آبزیار»: the brand-blue mark, the same tone as «همین دستگاه». */
 export function Verified() {
   const { c } = useAz();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 3, boxShadow: `inset 0 0 0 1px ${c.controlLine}`, backgroundColor: c.surface }}>
-      <CheckIcon size={14} color={c.text} />
-      <AzText variant="footnote" weight={700}>تأییدشده آبزیار</AzText>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: c.accentSoft }}>
+      <SealCheckIcon size={16} color={c.accentText} weight="fill" />
+      <AzText variant="footnote" weight={700} style={{ color: c.accentText }}>تأییدشده آبزیار</AzText>
     </View>
   );
 }
@@ -971,7 +955,7 @@ function RequestPage({ r, farmId, top, problems, busy, pay, cancel, again, sugge
             ))}
           </>
         ) : (
-          <AzText color="text2">اکنون مشاور هم‌تخصصی با ظرفیت خالی برای همین استخرها نیست.</AzText>
+          <EmptyState bare compact icon={UsersIcon} title="الان مشاور دیگری با جای خالی نیست">مشاور هم‌تخصصی با ظرفیت خالی برای همین استخرها پیدا نشد.</EmptyState>
         )}
         <Button size="lg" kind="plain" label={rest > 0 ? 'دیدن ' + faDigits(rest) + ' مشاور دیگر' : 'دیدن همه مشاوران'} onPress={all} />
       </View>

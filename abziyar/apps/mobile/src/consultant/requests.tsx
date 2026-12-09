@@ -1,7 +1,5 @@
-import {
-  AlertDialog, AzText, BackButton, Button, Card, faDigits, ListGroup, ListRow, Sheet, TextField, TopBar, useAz,
-} from '@abziyar/ui';
-import { CheckIcon } from 'phosphor-react-native';
+import { AlertDialog, AzText, BackButton, Button, Card, faDigits, ListGroup, ListRow, Sheet, TextField, TopBar, useAz, EmptyState, BuildingsIcon, TrayIcon, LargeTitle } from '@abziyar/ui';
+import { CheckIcon } from '@abziyar/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { DeskTable } from '@/components/desk-table';
@@ -162,7 +160,7 @@ export function RequestsDesk({ data, send, person, openFarm }: { data: Consultan
           }))}
         />
       ) : (
-        !pending.length && <AzText color="text2">هنوز درخواستی نرسیده است. صاحبان مزرعه شما را در فهرست مشاوران پیدا می‌کنند.</AzText>
+        !pending.length && <EmptyState icon={TrayIcon} title="هنوز درخواستی نرسیده است">صاحبان مزرعه شما را در فهرست مشاوران پیدا می‌کنند.</EmptyState>
       )}
       <AzText variant="footnote" color="text2">{'ظرفیت: ' + capacityLine(data)}</AzText>
       {answer.ui}
@@ -174,8 +172,7 @@ export function RequestsDesk({ data, send, person, openFarm }: { data: Consultan
 export function FarmsPhone({ data, openFarm }: { data: ConsultantData; openFarm: (r: Request) => void }) {
   const running = data.requests!.filter((r) => r.status !== 'pending');
   return (
-    <Page>
-      <AzText variant="largeTitle" accessibilityRole="header">مزرعه‌ها</AzText>
+    <Page top={<LargeTitle title="مزرعه‌ها" />}>
       {running.length ? (
         <ListGroup>
           {running.map((r) => (
@@ -184,7 +181,7 @@ export function FarmsPhone({ data, openFarm }: { data: ConsultantData; openFarm:
           ))}
         </ListGroup>
       ) : (
-        <AzText color="text2">هنوز با مزرعه‌ای کار نمی‌کنید. درخواست‌ها در «درخواست‌ها» می‌آیند.</AzText>
+        <EmptyState icon={BuildingsIcon} title="هنوز با مزرعه‌ای کار نمی‌کنید">درخواست‌ها در «درخواست‌ها» می‌آیند.</EmptyState>
       )}
       <AzText variant="footnote" color="text2">{'ظرفیت: ' + capacityLine(data)}</AzText>
     </Page>
@@ -195,8 +192,7 @@ export function FarmsPhone({ data, openFarm }: { data: ConsultantData; openFarm:
 export function RequestsPhone({ data, open }: { data: ConsultantData; open: (r: Request) => void }) {
   const pending = data.requests!.filter((r) => r.status === 'pending');
   return (
-    <Page>
-      <AzText variant="largeTitle" accessibilityRole="header">درخواست‌ها</AzText>
+    <Page top={<LargeTitle title="درخواست‌ها" />}>
       {pending.length ? (
         <ListGroup>
           {pending.map((r) => (
@@ -204,7 +200,7 @@ export function RequestsPhone({ data, open }: { data: ConsultantData; open: (r: 
           ))}
         </ListGroup>
       ) : (
-        <AzText color="text2">درخواست تازه‌ای نیست.</AzText>
+        <EmptyState icon={TrayIcon} title="درخواست تازه‌ای نیست" />
       )}
     </Page>
   );

@@ -1,18 +1,4 @@
-import {
-  AzText,
-  Button,
-  Card,
-  faDigits,
-  formatNumber,
-  ListGroup,
-  ListRow,
-  SectionHeader,
-  SegmentedControl,
-  Sheet,
-  StatTile,
-  StatusPill,
-  Stepper,
-} from '@abziyar/ui';
+import { AzText, Button, Card, faDigits, formatNumber, ListGroup, ListRow, SectionHeader, SegmentedControl, Sheet, StatTile, StatusPill, Stepper, EmptyState, ClipboardTextIcon, WavesIcon } from '@abziyar/ui';
 import { PageSkeleton } from '@/components/page-skeleton';
 import { type CycleFacts, fcr as feedConversion, standingBiomassKg, survivalFraction } from '@abziyar/domain';
 import { useEffect, useRef, useState } from 'react';
@@ -302,10 +288,7 @@ export function OwnerPond({
     return (
       <>
         {wide && <AzText variant="dTitle1" accessibilityRole="header">{title}</AzText>}
-        <Card>
-          <AzText variant="headline">این استخر دورهٔ باز ندارد</AzText>
-          <AzText variant="subhead" color="text2">با ذخیره‌سازی تازه، عددها و نمودارهای دوره اینجا می‌آیند.</AzText>
-        </Card>
+        <EmptyState icon={WavesIcon} title="این استخر دورهٔ باز ندارد">با ذخیره‌سازی تازه، عددها و نمودارهای دوره اینجا می‌آیند.</EmptyState>
       </>
     );
 
@@ -391,7 +374,7 @@ export function OwnerPond({
           />
         ) : (
           <Card>
-            <AzText color="text2">در این بازه ثبتی نیست.</AzText>
+            <EmptyState bare compact icon={ClipboardTextIcon} title="در این بازه ثبتی نیست">بازهٔ دیگری را انتخاب کنید.</EmptyState>
           </Card>
         )}
         {sheet}
@@ -450,7 +433,7 @@ export function OwnerPond({
         </ListGroup>
       ) : (
         <Card>
-          <AzText color="text2">در این بازه ثبتی نیست.</AzText>
+          <EmptyState bare compact icon={ClipboardTextIcon} title="در این بازه ثبتی نیست">بازهٔ دیگری را انتخاب کنید.</EmptyState>
         </Card>
       )}
       {data.records.length > shown.length && (

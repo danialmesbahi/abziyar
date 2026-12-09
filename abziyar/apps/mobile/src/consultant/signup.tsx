@@ -2,7 +2,7 @@ import {
   AzText, BackButton, Button, Card, Chip, faDigits, GlassButton, latinDigits, ListGroup, ListRow, NumberField, Sheet,
   StatusPill, TextField, TopBar, useAz,
 } from '@abziyar/ui';
-import { CameraIcon, CheckIcon, ClockIcon, EnvelopeSimpleIcon, HourglassIcon, InfoIcon, PlusIcon, WarningIcon } from 'phosphor-react-native';
+import { CameraIcon, CheckIcon, ClockIcon, EnvelopeSimpleIcon, HourglassIcon, InfoIcon, PlusIcon, WarningIcon } from '@abziyar/ui';
 import { useEffect, useRef, useState } from 'react';
 import { Image, Platform, Pressable, View } from 'react-native';
 import { useSession } from '@/auth/session';

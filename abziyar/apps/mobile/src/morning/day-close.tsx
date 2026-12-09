@@ -17,7 +17,7 @@ import { QueryClient, useQuery } from '@tanstack/react-query';
 import { useSession } from '@/auth/session';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { CheckCircleIcon, WarningCircleIcon } from 'phosphor-react-native';
+import { CheckCircleIcon, WarningCircleIcon } from '@abziyar/ui';
 import { pondTitle } from './model';
 
 export function DayCloseScreen({

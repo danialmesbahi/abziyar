@@ -1,16 +1,6 @@
 import { SignOutButton } from '@/components/sign-out-button';
-import {
-  AzText,
-  Card,
-  AppShell,
-  ListGroup,
-  ListRow,
-  ShellPage,
-  TabBar,
-  type TabItem,
-  faDigits, useShell
-} from '@abziyar/ui';
-import { PackageIcon, ListBulletsIcon } from 'phosphor-react-native';
+import { AzText, Card, AppShell, ListGroup, ListRow, ShellPage, TabBar, type TabItem, faDigits, useShell, TopBar } from '@abziyar/ui';
+import { PackageIcon, ListBulletsIcon } from '@abziyar/ui';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSession, type Me } from '@/auth/session';
@@ -58,10 +48,9 @@ export function Storekeeper({
   const person = me.user.fullName ?? me.user.mobile;
   const unread = useInbox().inbox?.unread ?? 0;
   // On the phone the pages under «بیشتر» go back to it; the desktop menu is always there.
-  const head = (title: string) =>
-    wide ? <AzText variant="dTitle1" accessibilityRole="header">{title}</AzText> : (
-      <View style={{ alignItems: 'flex-start' }}><BackButton label="بیشتر" onPress={() => open('account')} /></View>
-    );
+  const head = (title: string) => (wide ? <AzText variant="dTitle1" accessibilityRole="header">{title}</AzText> : null);
+  // The phone's pages under «بیشتر» get the shared top bar: their title in the middle, «بیشتر» to go back.
+  const phoneTitle = { support: 'تماس با پشتیبانی', about: 'درباره', guide: 'راهنما' }[page as string];
   const bar = <TabBar items={tabs} value={tab} onChange={open} rail={rail} />;
   // ع۱-۱ «همین صفحه برای همه نقش‌ها»: the same grouped page as the owner's and the expert's «بیشتر», with the keeper's rows.
   const account = (
@@ -69,7 +58,7 @@ export function Storekeeper({
       <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header">بیشتر</AzText>
       <View style={{ gap: 16 }}>
         <ListGroup>
-          <ListRow title={person} subtitle={'انباردار | ⁦' + formatIranMobile(me.user.mobile) + '⁩'} lead={<Avatar />} onPress={() => open('profile')} />
+          <ListRow title={person} subtitle={'انباردار | ⁦' + formatIranMobile(me.user.mobile) + '⁩'} lead={<Avatar name={person} />} onPress={() => open('profile')} />
         </ListGroup>
         <ListGroup>
           <ListRow title="مزرعه" value={farm.name} onPress={chooseFarm} />
@@ -88,7 +77,7 @@ export function Storekeeper({
   return (
     <AppShell scene={false} bar={bar}
       sidebar={<DesktopNav keeper farm={farm.name} person={me.user.fullName ?? me.user.mobile} active={page} open={(d) => open(d as never)} farms={chooseFarm} />}>
-        <ShellPage bar={bar}>
+        <ShellPage bar={bar} top={!wide && phoneTitle ? <TopBar title={phoneTitle} start={<BackButton label="بیشتر" onPress={() => open('account')} />} /> : undefined}>
           {page === 'account' ? (
             account
           ) : page === 'profile' ? (
@@ -109,7 +98,7 @@ export function Storekeeper({
             <Loans farm={farm} wide={wide} back={() => open('stock')} />
           ) : page === 'guide' ? (
             <>
-              <AzText variant="dTitle1">راهنما</AzText>
+              {head('راهنما')}
               <Card title="ورود و شمارش خوراک">
                 <AzText>هر بار خوراک رسید «ورود خوراک» را بزنید و تعداد کیسه یا کیلو را بنویسید. عکس بارنامه اختیاری است.</AzText>
                 <AzText>اگر شمارش انبار با عدد آبزیار فرق داشت، «شمارش و اصلاح موجودی» را بزنید و دلیل را بنویسید.</AzText>

@@ -1,5 +1,5 @@
 import { Pressable, View, Animated } from 'react-native';
-import { CheckIcon } from 'phosphor-react-native';
+import { CheckIcon } from '../icons/named';
 import { AzText } from '../primitives/AzText';
 import { usePop } from '../primitives/Reveal';
 import { useAz } from '../theme/ThemeProvider';

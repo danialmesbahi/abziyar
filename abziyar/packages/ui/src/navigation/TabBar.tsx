@@ -119,7 +119,9 @@ export function TabBar<K extends string>({
                 setFrames((f) => (f[key]?.x === layout.x && f[key]?.width === layout.width ? f : { ...f, [key]: { x: layout.x, width: layout.width } }))
         }
         style={({ hovered, pressed }: { hovered?: boolean; pressed?: boolean }) => ({
-          ...hoverFade,
+          // Mahdi, 2026-12-09: the tab just chosen drops its hover tint at once (the lozenge takes over); a fade there
+          // read as the hover flashing in and out on release.
+          ...(selected ? null : hoverFade),
           flex: rail ? undefined : 1,
           minWidth: 0,
           borderRadius: rail ? 18 : radius.pill,

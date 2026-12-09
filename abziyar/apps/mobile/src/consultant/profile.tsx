@@ -1,6 +1,6 @@
-import { AzText, BackButton, Button, Card, faDigits, latinDigits, ListGroup, ListRow, NumberField, Sheet, Switch, useAz, LabelValue } from '@abziyar/ui';
+import { AzText, BackButton, Button, Card, faDigits, latinDigits, LargeTitle, ListGroup, ListRow, NumberField, Sheet, Switch, TopBar, useAz, LabelValue } from '@abziyar/ui';
 import { ThemeCard } from '@/components/theme-choice';
-import { ClockIcon, HandCoinsIcon } from 'phosphor-react-native';
+import { ClockIcon, HandCoinsIcon } from '@abziyar/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { SignOutButton } from '@/components/sign-out-button';
@@ -107,10 +107,6 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
   const earnings = useRead<Earnings>(wide ? null : '/me/consultant/earnings');
   const ready = earnings.data?.items.filter((i) => i.state === 'ready').reduce((s, i) => s + i.net, 0) ?? 0;
   const toggle = (k: 'acceptsExtra' | 'listed') => void settings.save({ [k]: !p[k] }).catch(() => {});
-  // On the phone this tab is also the account page (no sidebar name to open it from), like the other roles' «بیشتر».
-  const [sub, setSub] = useState<'main' | 'account' | 'support' | 'about'>('main');
-  const me = useSession();
-  const mobile = me.status === 'signedIn' ? me.me?.user.mobile ?? '' : '';
   const switches = (
     <ListGroup>
       <ListRow title="درخواست بیشتر از ظرفیت" subtitle="وقتی پر هستید هم صاحب مزرعه بتواند درخواست بفرستد"
@@ -199,24 +195,9 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
       </Page>
     );
 
-  const main = () => setSub('main');
-  if (sub === 'account')
-    return (
-      <Page>
-        <AccountProfile wide={false} back={main} backLabel="پروفایل" signOut={signOut} otherRoles={[consultantRole(data)]} />
-      </Page>
-    );
-  if (sub !== 'main')
-    return (
-      <Page>
-        <View style={{ alignItems: 'flex-start' }}><BackButton label="پروفایل" onPress={main} /></View>
-        <AzText variant="largeTitle" accessibilityRole="header">{sub === 'support' ? 'تماس با پشتیبانی' : 'درباره'}</AzText>
-        {sub === 'support' ? <Support /> : <ListGroup><ListRow title="آبزیار" value={'نسخه ' + appVersion} /></ListGroup>}
-      </Page>
-    );
+  // Mahdi, 2026-12-09: the phone keeps «پروفایل» as its own tab; «بیشتر» (MorePhone) is the other roles' page.
   return (
-    <Page>
-      <AzText variant="largeTitle" accessibilityRole="header">پروفایل</AzText>
+    <Page top={<LargeTitle title="پروفایل" subtitle="آنچه صاحبان مزرعه در فهرست مشاوران می‌بینند" />}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Person large />
         <View style={{ flex: 1, gap: 4, alignItems: 'flex-start' }}>
@@ -246,21 +227,52 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
         <ListRow title="سال‌های سابقه" subtitle="نوشته خودتان؛ با همین توضیح دیده می‌شود" value={p.years != null ? faDigits(p.years) + ' سال' : '—'} />
         <ListRow title="سابقه در آبزیار" value={historyLine(data)} />
       </ListGroup>
-      <Caption>حساب</Caption>
-      <ListGroup>
-        <ListRow title="مشخصات و دستگاه‌ها" subtitle={'⁦' + formatIranMobile(mobile) + '⁩'} lead={<Avatar />} chevron onPress={() => setSub('account')} />
-      </ListGroup>
-      <ThemeCard />
-      <ListGroup>
-        <ListRow title="تماس با پشتیبانی" chevron onPress={() => setSub('support')} />
-        <ListRow title="درباره" value={'نسخه ' + appVersion} chevron onPress={() => setSub('about')} />
-      </ListGroup>
-      <SignOutButton danger onConfirm={signOut} />
       {sheets}
     </Page>
   );
 }
 
+
+/**
+ * «بیشتر» on the consultant's phone (Mahdi, 2026-12-09: «همه پنل‌ها یکسان»): who you are, theme, help,
+ * sign out at the foot, and its pages under a top bar with «بیشتر» to go back, the same as the other roles'.
+ */
+export function MorePhone({ data, signOut }: { data: ConsultantData; signOut: () => void }) {
+  const [sub, setSub] = useState<'main' | 'account' | 'support' | 'about'>('main');
+  const me = useSession();
+  const user = me.status === 'signedIn' ? me.me?.user : undefined;
+  const main = () => setSub('main');
+  if (sub === 'account')
+    return (
+      <Page>
+        <AccountProfile wide={false} back={main} backLabel="بیشتر" signOut={signOut} otherRoles={[consultantRole(data)]} />
+      </Page>
+    );
+  if (sub !== 'main')
+    return (
+      <Page top={<TopBar title={sub === 'support' ? 'تماس با پشتیبانی' : 'درباره'} start={<BackButton label="بیشتر" onPress={main} />} />}>
+        {sub === 'support' ? <Support /> : <ListGroup><ListRow title="آبزیار" value={'نسخه ' + appVersion} /></ListGroup>}
+      </Page>
+    );
+  return (
+    <Page top={<LargeTitle title="بیشتر" />}>
+      <View style={{ gap: 16, flexGrow: 1 }}>
+        <ListGroup>
+          <ListRow title={user?.fullName ?? data.profile?.fullName ?? ''} subtitle={'مشاور | ⁦' + formatIranMobile(user?.mobile ?? '') + '⁩'}
+            lead={<Avatar name={user?.fullName} />} onPress={() => setSub('account')} />
+        </ListGroup>
+        {/* «دریافتی‌ها» lives only under «پروفایل», with the fee (Mahdi: «نیازه دوجا باشه؟»). */}
+        <ThemeCard />
+        <ListGroup>
+          <ListRow title="تماس با پشتیبانی" onPress={() => setSub('support')} />
+          <ListRow title="درباره" value={'نسخه ' + appVersion} onPress={() => setSub('about')} />
+        </ListGroup>
+        <View style={{ flexGrow: 1 }} />
+        <SignOutButton danger onConfirm={signOut} />
+      </View>
+    </Page>
+  );
+}
 
 /** ش۱-۷: a maximum typed in place; saved when the field is left, never under the current work. */
 function DeskMax({ label, value, floor, save }: { label: string; value: number; floor: number; save: (n: number) => Promise<void> }) {
@@ -314,7 +326,7 @@ export function AccountPage({ signOut, role, otherRoles, support = true }: {
           <>
             <AzText variant="dTitle1" accessibilityRole="header">حساب کاربری</AzText>
             <ListGroup>
-              <ListRow title={me?.user.fullName ?? ''} subtitle={role + ' | ⁦' + (me ? formatIranMobile(me.user.mobile) : '') + '⁩'} lead={<Avatar />} chevron
+              <ListRow title={me?.user.fullName ?? ''} subtitle={role + ' | ⁦' + (me ? formatIranMobile(me.user.mobile) : '') + '⁩'} lead={<Avatar name={me?.user.fullName} />} chevron
                 onPress={() => setSub('profile')} />
             </ListGroup>
             <ThemeCard />

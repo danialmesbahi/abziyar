@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { WarningIcon } from 'phosphor-react-native';
+import { WarningIcon } from '../icons/named';
 import { colors, radius, size } from '@abziyar/tokens/typed';
 import { AzText } from '../primitives/AzText';
 

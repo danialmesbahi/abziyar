@@ -62,7 +62,7 @@ async function captureRole(page, persona, wide, shot, verify) {
     if (wide) {
       await button('حساب کاربری').click();
       await text('حسین کریمی').last().click();
-      await text('نقش‌ها').waitFor();
+      await text('مزرعه‌ها و نقش شما').waitFor();
       await shot('desktop-owner-profile');
     }
     return;
@@ -73,8 +73,9 @@ async function captureRole(page, persona, wide, shot, verify) {
     await shot('phone-storekeeper');
   }
   await button('ورود خوراک').click();
-  await text('خوراک').last().click();
-  await page.getByRole('radio', { name: /خوراک پرورش، دانه ۳/ }).click();
+  // Phone: a dropdown field opening Apple's menu; desktop: the select box with its choice list.
+  await page.getByRole('button', { name: /^خوراک، / }).click();
+  await page.getByRole(wide ? 'radio' : 'menuitem', { name: /خوراک پرورش، دانه ۳/ }).click();
   const bags = page.getByRole('textbox', { name: /تعداد کیسه/ });
   await bags.fill('80');
   await page.getByText(/جمع: ۲٬۰۰۰ کیلوگرم/).waitFor();

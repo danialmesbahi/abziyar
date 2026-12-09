@@ -1,25 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PageSkeleton } from '@/components/page-skeleton';
 import { View } from 'react-native';
-import {
-  AzText,
-  Button,
-  Chip,
-  InlineWarning,
-  ListGroup,
-  ListRow,
-  SectionHeader,
-  SegmentedControl,
-  StatusPill,
-  faDigits,
-  formatNumber,
-  PageHeader,
-} from '@abziyar/ui';
-import { CaretDownIcon, CloudArrowUpIcon, WarningIcon } from 'phosphor-react-native';
+import { AzText, Button, Chip, InlineWarning, ListGroup, ListRow, SectionHeader, SegmentedControl, StatusPill, faDigits, formatNumber, PageHeader, MenuAnchor } from '@abziyar/ui';
+import { CaretDownIcon, CloudArrowUpIcon, WarningIcon } from '@abziyar/ui';
 import { useSession } from '@/auth/session';
 import { DeskTable } from '@/components/desk-table';
 import { errorMessage } from '@/utils/api';
-import { Picker } from './history-import';
 import { download } from './history-parse';
 import { pondTitle } from './model';
 
@@ -61,7 +47,6 @@ export function AlertHistory({ farmId, wide, zone, openPond }: {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [pond, setPond] = useState<string>('all');
-  const [picking, setPicking] = useState(false);
   const load = useCallback(async () => {
     if (!authed) return;
     setError(null);
@@ -154,11 +139,10 @@ export function AlertHistory({ farmId, wide, zone, openPond }: {
           {segments.map((s) => (
             <Chip key={s.key} label={s.label} selected={filter === s.key} onPress={() => setFilter(s.key)} />
           ))}
-          <Chip
-            label={pond === 'all' ? 'همه استخرها' : pondTitle(ponds.find(([id]) => id === pond)?.[1] ?? '')}
-            icon={CaretDownIcon}
-            onPress={() => setPicking(true)}
-          />
+          <MenuAnchor value={pond} onChange={setPond}
+            options={[{ key: 'all', label: 'همه استخرها' }, ...ponds.map(([id, label]) => ({ key: id, label: pondTitle(label) }))]}>
+            {(open) => <Chip label={pond === 'all' ? 'همه استخرها' : pondTitle(ponds.find(([id]) => id === pond)?.[1] ?? '')} icon={CaretDownIcon} onPress={open} />}
+          </MenuAnchor>
         </View>
         {problem}
         {!!shown.length && (
@@ -181,15 +165,6 @@ export function AlertHistory({ farmId, wide, zone, openPond }: {
         )}
         {empty}
       {!items && !error && <PageSkeleton label="در حال دریافت هشدارها…" />}
-        {picking && (
-          <Picker
-            title="استخر"
-            options={[{ key: 'all', label: 'همه استخرها' }, ...ponds.map(([id, label]) => ({ key: id, label: pondTitle(label) }))]}
-            value={pond}
-            onPick={setPond}
-            onClose={() => setPicking(false)}
-          />
-        )}
       </View>
     );
   }

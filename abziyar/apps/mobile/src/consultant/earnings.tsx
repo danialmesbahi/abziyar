@@ -13,7 +13,7 @@ const status = (i: Item) =>
   i.state === 'paid' ? 'پرداخت شد ' + dm(i.payoutAt!) + (i.tracking ? ' | پیگیری ' + tracking(i.tracking) : '') : i.state === 'ready' ? 'آماده پرداخت' : 'در حال همکاری | بعد از ' + (i.to ? dm(i.to) : 'پایان ماه');
 
 /** ش۳-۱ (desktop), ش۳-۲ (phone): each paid month of each collaboration, Abziyar's share and what comes to the consultant. */
-export function EarningsPage({ person, back }: { person: string; back?: () => void }) {
+export function EarningsPage({ person, back, backLabel = 'پروفایل' }: { person: string; back?: () => void; backLabel?: string }) {
   const { wide } = useFrame();
   const e = useRead<Earnings>('/me/consultant/earnings');
   const [change, setChange] = useState(false);
@@ -57,8 +57,7 @@ export function EarningsPage({ person, back }: { person: string; back?: () => vo
       </Page>
     );
   return (
-    <Page>
-      <TopBar title="دریافتی‌ها" start={back && <BackButton label="پروفایل" onPress={back} />} />
+    <Page top={<TopBar title="دریافتی‌ها" start={back && <BackButton label={backLabel} onPress={back} />} />}>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <StatTile label="آماده پرداخت" value={money(readySum)} sub={'تومان' + (lastReady ? ' | ' + monthName(lastReady) : '')} />
         <StatTile label={'دریافت‌شده در ' + thisYear} value={money(paidSum)} sub="تومان" />

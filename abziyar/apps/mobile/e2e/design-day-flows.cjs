@@ -87,7 +87,9 @@ async function captureDayAndMeasurements(page, wide, shot, verify) {
   await shot(wide ? 'desktop-day-close' : 'phone-day-close');
   await verify(wide ? 'ک۷-۳' : 'ک۷-۱', 1, async () => {
     const routes = [
-      ['اکسیژن و دمای عصر', wide ? /خانهٔ انتخاب‌شده: اکسیژن استخر ۸/ : /^اصلاح استخر ۸$/],
+      // Per-pond page (Mahdi, 2026-12-09): a missing reading opens that pond's own page; a missing meal still opens
+      // the meal round at its first pond.
+      ['اکسیژن و دمای عصر', /^ثبت استخر ۸$/],
       ['وعده ۴', wide ? /خانهٔ انتخاب‌شده: مقدار استخر ۵/ : /^استخر ۵$/],
       ['تلفات', /^تلفات استخر ۲$/],
     ];

@@ -10,7 +10,7 @@ const { useDesignFixtures } = require('./design-fixtures.cjs');
 const { spawnSync } = require('node:child_process');
 const { assessAcceptance } = require('./design-acceptance.cjs');
 const { verifyAuthentication } = require('./design-auth-behavior.cjs');
-const { captureRole, captureMeal } = require('./design-role-flows.cjs');
+const { captureRole } = require('./design-role-flows.cjs'); // captureMeal: see the note at the end of the expert flow
 
 const args = process.argv.slice(2);
 const scoped = args[0] === '--scoped';
@@ -108,13 +108,7 @@ const landmarks = {
   ],
   'phone-time': [['چرخ ساعت', '.wheel', '[data-testid="time-wheel"]', ['width', 'height', 'borderRadius']]],
   'phone-entry': [
-    ['دکمهٔ ذخیره', '.btn.pri.lg', '[role="button"][aria-label="ذخیره و استخر بعدی"]', ['height', 'width']],
-  ],
-  'phone-today': [
-    ['دکمهٔ شروع', '.p-card.hero .btn.pri', '[role="button"][aria-label="شروع"]', ['height', 'width']],
-  ],
-  'desktop-today': [
-    ['دکمهٔ شروع', '.d-panel.hero .btn.pri', '[role="button"][aria-label="شروع"]', ['height']],
+    ['دکمهٔ ذخیره', '.btn.pri.lg', '[role="button"][aria-label^="ثبت استخر"]', ['height', 'width']],
   ],
   'desktop-critical': [['پنجرهٔ هشدار', '.d-modal.crit', '[data-testid="critical-desktop-dialog"]', ['width']]],
 };
@@ -411,13 +405,14 @@ async function appBoards(browser, base, scheme, wide, persona) {
     await farm.waitFor();
     if (!wide) await shot('phone-farms');
     await farm.click();
-    await button('شروع').waitFor();
+    // Per-pond page (Mahdi approved it on 2026-12-09): «امروز» lists the ponds, each row opens that pond's own form
+    // and «ثبت استخر N» sends it after «بله، ثبت شود». The round pages (start, table, chooser, review, partial,
+    // resume) are gone, so their boards (ک۲-۱۰، ک۲-۱۲، ک۲-۱۴، ک۲-۱۷) no longer get a live capture.
+    const pondRow = (n) => p.getByRole('button', { name: new RegExp('^استخر ' + n + '[^0-9۰-۹]') }).first();
+    await pondRow('۱').waitFor();
     await shot(wide ? 'desktop-today' : 'phone-today');
     if (!wide) await shot('tablet-today');
     if (wide) {
-      await button('شروع').click();
-      await shot('desktop-table');
-      await button('امروز').click();
       await p.setViewportSize({ width: 1728, height: 962 });
       for (const label of [
         'امروز',
@@ -437,29 +432,18 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await button('ورود خوراک').waitFor();
       await button('امروز').click();
       assert.equal(await button('خروج از حساب').count(), 0);
-      await button('شروع').click();
-      const temp = p.getByRole('textbox', { name: /^دمای آب/ }).nth(1);
-      await temp.fill('۲۸');
-      await button('امروز').click();
-      await p.getByText('ادامه از استخر ۲ | نیمه‌کاره').waitFor();
-      await p.getByText('۰ از ۷ وارد شد', { exact: true }).waitFor();
-      await shot('desktop-today-draft');
-      await button('ادامه').click();
-      assert.equal(await temp.evaluate((el) => document.activeElement === el), true);
-      assert.match(await temp.inputValue(), /۲۸|28/);
-      await button('امروز').click();
       await button('ثبت‌های امروز').click();
       await button('بازبینی دور').waitFor();
       await button('حساب کاربری').click();
       await button('خروج از حساب').waitFor();
       await button('امروز').click();
-      await button('ادامه').waitFor();
+      await pondRow('۱').waitFor();
     } else {
       const tab = (name) => p.getByRole('tab', { name, exact: true });
       await tab('بیشتر').click();
       await shot('phone-more');
       await p.getByText('علی رضایی', { exact: true }).click();
-      await p.getByText('نقش‌ها', { exact: true }).waitFor();
+      await p.getByText('مزرعه‌ها و نقش شما', { exact: true }).waitFor();
       await shot('phone-profile');
       await button('بیشتر').click();
       await tab('استخرها').click();
@@ -483,18 +467,12 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await button('انصراف').click();
       await field('تعداد کیسه').waitFor({state:'hidden'});
       await tab('امروز').click();
-      await p.getByText('اکسیژن و دمای عصر', { exact: true }).click();
-      await p.getByText(/^اکسیژن و دمای عصر \|/).waitFor();
-      await field('اکسیژن آب، میلی‌گرم در لیتر').fill('5.8');
-      await field('دمای آب، درجه سانتی‌گراد').fill('28');
-      await button('ذخیره و استخر بعدی').click();
-      await p.getByRole('button', { name: /استخر ۲،/ }).waitFor();
-      await button('امروز').click();
-      await button('شروع').waitFor();
+      await pondRow('۱').waitFor();
       for (const width of [599, 600, 768, 839, 840]) {
         await p.setViewportSize({ width, height: 900 });
         if (width >= 840) {
-          await button('امروز').waitFor();
+          // The list page keeps the side rail at 840 (its «امروز» is a tab), the desktop sidebar a button.
+          await p.getByRole('tab', { name: 'امروز', exact: true }).or(button('امروز')).first().waitFor();
           continue;
         }
         const row = p.getByRole('tablist');
@@ -505,27 +483,38 @@ async function appBoards(browser, base, scheme, wide, persona) {
         },width<600);
       }
       await p.setViewportSize({ width: 520, height: 990 });
-      await button('شروع').click();
-      await p.getByRole('button', { name: /، انتخاب استخر$/ }).waitFor();
+      const oxygen = field('اکسیژن آب، میلی‌گرم در لیتر');
+      const temp = field('دمای آب، درجه سانتی‌گراد');
+      // «مطمئنید؟» comes after «ثبت استخر N» (and after «ثبت دلیل» or «درست است، ذخیره»).
+      const confirm = async () => {
+        const yes = button('بله، ثبت شود');
+        if (await yes.waitFor({ timeout: 3000 }).then(() => true, () => false)) await yes.click();
+      };
+      const send = async (pond) => {
+        await button('ثبت استخر ' + pond).click();
+        await confirm();
+      };
+      const listed = () => pondRow('۱').waitFor();
+      await pondRow('۱').click();
+      await oxygen.waitFor();
       assert.equal(await field('ساعت اندازه‌گیری').count(), 0);
       await button('ساعت اندازه‌گیری').click();
       await button('برگشت به الان').waitFor();
       await button('انصراف').click();
       await button('برگشت به الان').waitFor({ state: 'hidden' });
+      await shot('tablet-entry');
       await p.setViewportSize({ width: 393, height: 798 });
-      await field('اکسیژن آب، میلی‌گرم در لیتر').fill('5.6');
+      await oxygen.fill('5.6');
       await shot('phone-entry');
-      const oxygen = field('اکسیژن آب، میلی‌گرم در لیتر');
-      const temp = field('دمای آب، درجه سانتی‌گراد');
-      const save = button('ذخیره و استخر بعدی');
       await temp.fill('28.1');
       // v19 ک۲ boards advance the farm clock pond by pond: ۶:۱۰، ۶:۱۲، ۶:۱۵، ۶:۱۸ (aerator)، ۶:۲۰، ۶:۲۴، ۶:۲۷.
       const at = (minute) => p.clock.setSystemTime(new Date('2026-10-28T06:' + minute + ':00+03:30'));
       await at('12');
-      await save.click();
-      await p.getByText('استخر ۲', { exact: true }).waitFor();
-      // ن۲-۱: the same entry one pond on, before dawn: ۵:۵۲, pond 2 with its field focused. Typing ۵٫۱ here
-      // would stamp ۵:۵۲ on pond 2 and leak into ک۲-۲/۳/۹, so the board's typed value stays a known difference.
+      await send('۱');
+      await listed();
+      await pondRow('۲').click();
+      await oxygen.waitFor();
+      // ن۲-۱: the same entry before dawn, ۵:۵۲, pond 2 with its field focused.
       await p.clock.setSystemTime(new Date('2026-10-28T05:52:00+03:30'));
       await oxygen.focus();
       await p.getByText(/۵:۵۲/).first().waitFor();
@@ -534,20 +523,21 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await oxygen.fill('56');
       await p.getByText('اکسیژن بیشتر از ۲۰ نمی‌شود. عدد را دوباره بزنید.').waitFor();
       await shot('phone-invalid');
-      await save.click();
-      assert.equal(await oxygen.evaluate(el => document.activeElement === el), true);
       await oxygen.fill('9.4');
       await temp.fill('28.3');
+      // The unusual value is asked about when the pond is sent, inside its own row.
+      await button('ثبت استخر ۲').click();
       await button('درست است، ذخیره').waitFor();
-      assert.equal(await save.isDisabled(), true);
       await p.getByText(/این عدد با دیروز .* فرق دارد/).waitFor();
       await shot('phone-unusual');
       await at('15');
       await button('درست است، ذخیره').click();
-      await p.getByText('استخر ۳', { exact: true }).waitFor();
+      await confirm();
+      await listed();
+      await pondRow('۳').click();
       await oxygen.fill('2.8');
       await temp.fill('28.4');
-      await save.click();
+      await send('۳');
       await button('هواده روشن شد').waitFor();
       await shot('phone-critical');
       await p.setViewportSize({ width: 1440, height: 860 });
@@ -557,9 +547,10 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await p.setViewportSize({ width: 393, height: 798 });
       await at('18');
       await button('هواده روشن شد').click();
-      await p.getByText('استخر ۴', { exact: true }).waitFor();
+      await listed();
+      await pondRow('۴').click();
       await at('20');
-      await button('اندازه‌گیری نشد').click();
+      await p.getByRole('button', { name: /^اندازه‌گیری نشد/ }).click();
       await p.getByText('دستگاه اندازه‌گیری خراب است', { exact: true }).click();
       await shot('phone-skip');
       await p.getByText('دلیل دیگر', { exact: true }).click();
@@ -567,23 +558,21 @@ async function appBoards(browser, base, scheme, wide, persona) {
       await shot('phone-other-reason');
       await p.getByText('دلیل دیگر', { exact: true }).click();
       await p.getByText('دستگاه اندازه‌گیری خراب است', { exact: true }).click();
+      await p.waitForFunction(() => document.querySelector('[aria-label="ثبت دلیل"]')?.getAttribute('aria-disabled') !== 'true');
       await button('ثبت دلیل').click();
-      await p.getByText('استخر ۵', { exact: true }).waitFor();
+      await confirm();
+      await listed();
+      await pondRow('۵').click();
       await at('24');
       await button('ساعت اندازه‌گیری').click();
       await button('برگشت به الان').waitFor();
       await shot('phone-time');
       await button('انصراف').click();
-      // Board ک۲-۷ lists pond 5 as «پیش‌نویس»: its oxygen is typed before the list opens.
       await oxygen.fill('5.0');
-      await p.getByRole('button', { name: /، انتخاب استخر$/ }).click();
-      await button('بازبینی و ثبت دور').waitFor();
-      await shot('phone-ponds');
-      await button('بستن').last().click();
-      await shot('tablet-entry');
       await temp.fill('28.6');
-      await save.click();
-      await p.getByText('استخر ۶', { exact: true }).waitFor();
+      await send('۵');
+      await listed();
+      await pondRow('۶').click();
       await at('27');
       await oxygen.fill('5.3');
       await temp.fill('28.2');
@@ -596,36 +585,18 @@ async function appBoards(browser, base, scheme, wide, persona) {
           return original.apply(this, args);
         };
       });
-      await save.click();
+      await send('۶');
       await button('دوباره').waitFor();
       assert.equal(await oxygen.inputValue(), '۵٫۳');
       assert.equal(await temp.inputValue(), '۲۸٫۲');
       await shot('phone-storage');
       await p.evaluate(() => window.restoreRoundStorage());
       await button('دوباره').click();
-      await p.getByText('استخر ۸', { exact: true }).waitFor();
-      await p.getByRole('button', { name: /، انتخاب استخر$/ }).click();
-      await button('بازبینی و ثبت دور').click();
-      await p.getByText('آخرین فرصت اصلاح').waitFor();
-      await shot('phone-review');
-      await p.getByRole('button', { name: /^ثبت دور/ }).click();
-      await button('همین‌طور ثبت کن').waitFor();
-      await shot('phone-partial');
-      await button('برگرد و وارد کن').click();
-      await p.getByRole('button', { name: /، انتخاب استخر$/ }).click();
-      await button('بازبینی و ثبت دور').click();
-      await p.getByRole('button', { name: /^استخر ۲،/ }).click();
-      await button('ذخیره و بازگشت').waitFor();
-      await oxygen.fill('5.4');
-      await shot('phone-edit');
-      await button('انصراف').first().click();
-      await button('امروز').click();
-      await button('ادامه').waitFor();
-      await shot('phone-resume');
+      await confirm();
+      await listed();
     }
-    if (!wide) {
-      await captureMeal(p, shot);
-    }
+    // The per-pond «امروز» (Mahdi, 2026-12-09) has no task card, so the meal round (ک۳ boards) is no longer opened from
+    // it: each meal is entered on its pond's own page. captureMeal stays for a flow that reaches the round another way.
     assert.deepEqual(failures, []);
   } catch (error) {
     // A reviewer's aid: DESIGN_FAIL_SHOTS=1 keeps the screen the flow stopped on.

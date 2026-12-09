@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
-import { LockSimpleIcon } from 'phosphor-react-native';
+import { LockSimpleIcon, EmptyState, WavesIcon } from '@abziyar/ui';
 import {
   AlertDialog,
   AzText,
@@ -222,7 +222,7 @@ export function Transfer({ pond, context, wide, access, onClose, onQueued }: {
             {['مقصد', 'وضعیت مقصد', 'وزن (کیلوگرم)', 'تعداد', 'تراکم در متر مربع'].map(th)}
           </View>
           {rows.length === 0 && (
-            <View style={{ padding: 16 }}><AzText variant="subhead" color="text2">هنوز مقصدی نیست. «افزودن مقصد» را بزنید.</AzText></View>
+            <EmptyState bare compact icon={WavesIcon} title="هنوز مقصدی نیست">«افزودن مقصد» را بزنید.</EmptyState>
           )}
           {rows.map((r) => (
             <View key={r.p.id} style={{ borderBottomWidth: 1, borderColor: c.border }}>

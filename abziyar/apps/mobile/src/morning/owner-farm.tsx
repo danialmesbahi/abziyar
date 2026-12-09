@@ -20,7 +20,7 @@ import {
   useAz,
   PageHeader,
 } from '@abziyar/ui';
-import { CaretDownIcon, CaretUpIcon, InfoIcon } from 'phosphor-react-native';
+import { CaretDownIcon, CaretUpIcon, InfoIcon } from '@abziyar/ui';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { type Me, useSession } from '@/auth/session';

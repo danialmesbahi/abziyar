@@ -1,5 +1,5 @@
-import { AlertDialog, AppShell, AzText, TabBar, type TabItem, useShell } from '@abziyar/ui';
-import { PlantIcon, TrayIcon, UserCircleIcon } from 'phosphor-react-native';
+import { AlertDialog, AppShell, AzText, TabBar, type TabItem, useShell, LargeTitle } from '@abziyar/ui';
+import { PlantIcon, TrayIcon, UserCircleIcon, ListBulletsIcon } from '@abziyar/ui';
 import { useEffect, useState } from 'react';
 
 import type { Me } from '@/auth/session';
@@ -7,16 +7,18 @@ import { DesktopNav, type Destination } from '@/morning/desktop-nav';
 import { useConsultant, type Request } from './data';
 import { EarningsPage } from './earnings';
 import { FarmToday, NotesPage } from './farm';
-import { AccountPage, consultantRole, ProfilePage } from './profile';
+import { AccountPage, consultantRole, MorePhone, ProfilePage } from './profile';
 import { FarmsPhone, RequestPhone, RequestsDesk, RequestsPhone } from './requests';
 import { Review, Signup } from './signup';
 import { Frame, Page } from './ui';
 
-type Tab = 'farms' | 'requests' | 'profile';
-const tabs: TabItem<Tab>[] = [
+type Tab = 'farms' | 'requests' | 'profile' | 'more';
+const tabs = (verified: boolean): TabItem<Tab>[] => [
   { key: 'farms', label: 'مزرعه‌ها', icon: PlantIcon },
   { key: 'requests', label: 'درخواست‌ها', icon: TrayIcon },
   { key: 'profile', label: 'پروفایل', icon: UserCircleIcon },
+  // Mahdi, 2026-12-09: the profile keeps its own tab; once verified «بیشتر» follows, the same page as every other role's.
+  ...(verified ? [{ key: 'more' as const, label: 'بیشتر', icon: ListBulletsIcon }] : []),
 ];
 
 /**
@@ -49,15 +51,14 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
   useEffect(() => {
     if (wide && firstActive) setFarm((f) => f ?? firstActive);
   }, [wide, firstActive]);
-  const bar = <TabBar items={tabs} value={tab} onChange={(t) => (t === 'profile' && setAccountKey((k) => k + 1), setTab(t), setFarm(null), setOpened(null), setEarnings(false))} rail={rail} />;
+  const bar = <TabBar items={tabs(verified)} value={tab} onChange={(t) => ((t === 'profile' || t === 'more') && setAccountKey((k) => k + 1), setTab(t), setFarm(null), setOpened(null), setEarnings(false))} rail={rail} />;
 
   let content;
   if (!c.data) content = <Page><AzText color="text2">{c.error || ''}</AzText></Page>;
   else if (c.data.state === 'new')
     content = <Signup data={c.data} user={me.user.id} reload={c.load} cancel={() => setLeaving(true)} />;
   else if (!verified) content = tab === 'profile' || wide ? <Review data={c.data} reload={c.load} exit={() => setLeaving(true)} /> : (
-    <Page>
-      <AzText variant="largeTitle">{tab === 'farms' ? 'مزرعه‌ها' : 'درخواست‌ها'}</AzText>
+    <Page top={<LargeTitle title={tab === 'farms' ? 'مزرعه‌ها' : 'درخواست‌ها'} />}>
       <AzText color="text2">بعد از تأیید پروفایل، مزرعه‌ها و درخواست‌ها این‌جا می‌آیند.</AzText>
     </Page>
   );
@@ -73,9 +74,10 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
   } else if (opened) content = <RequestPhone data={c.data} r={opened} send={send} back={() => setOpened(null)} />;
   else if (farm) content = <FarmToday r={farm} back={() => setFarm(null)} />;
   else if (tab === 'requests') content = <RequestsPhone data={c.data} open={setOpened} />;
+  else if (earnings) content = <EarningsPage person={person} back={() => setEarnings(false)} />;
   else if (tab === 'profile')
-    content = earnings ? <EarningsPage person={person} back={() => setEarnings(false)} />
-      : <ProfilePage key={accountKey} data={c.data} send={send} openEarnings={() => setEarnings(true)} signOut={signOut} />;
+    content = <ProfilePage key={accountKey} data={c.data} send={send} openEarnings={() => setEarnings(true)} signOut={signOut} />;
+  else if (tab === 'more') content = <MorePhone key={accountKey} data={c.data} signOut={signOut} />;
   else content = <FarmsPhone data={c.data} openFarm={setFarm} />;
 
   // Before the verification the desktop has no menu: nothing is there to see yet (ش۴-۶ note 1).

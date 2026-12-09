@@ -18,7 +18,7 @@ import {
   useAz,
 } from '@abziyar/ui';
 import { uuidv7 } from '@abziyar/domain';
-import { ClockIcon, LockSimpleIcon } from 'phosphor-react-native';
+import { ClockIcon, LockSimpleIcon } from '@abziyar/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSession } from '@/auth/session';

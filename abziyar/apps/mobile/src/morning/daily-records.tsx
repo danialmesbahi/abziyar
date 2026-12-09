@@ -2,23 +2,8 @@ import { useEffect, useState } from 'react';
 import { PageSkeleton } from '@/components/page-skeleton';
 import { Platform, View } from 'react-native';
 import type { OpResult, SyncOp } from '@abziyar/sync';
-import {
-  AzText,
-  BackButton,
-  Button,
-  Card,
-  faDigits,
-  formatNumber,
-  InlineWarning,
-  ListGroup,
-  ListRow,
-  SegmentedControl,
-  StatusPill,
-  TopBar,
-  useAz,
-  PageHeader,
-} from '@abziyar/ui';
-import { LockSimpleIcon } from 'phosphor-react-native';
+import { AzText, BackButton, Button, Card, faDigits, formatNumber, InlineWarning, ListGroup, ListRow, SegmentedControl, StatusPill, TopBar, useAz, PageHeader, EmptyState, ListChecksIcon } from '@abziyar/ui';
+import { LockSimpleIcon } from '@abziyar/ui';
 import { useSession } from '@/auth/session';
 import { pondTitle, type Context, type Round } from './model';
 import { ApiError } from '@/utils/api';
@@ -328,7 +313,7 @@ export function DailyRecords({
               ))}
             </ListGroup>
           ) : (
-            loading ? <PageSkeleton label="در حال دریافت ثبت‌ها…" /> : <AzText color="text2">ثبتی برای نمایش نیست.</AzText>
+            loading ? <PageSkeleton label="در حال دریافت ثبت‌ها…" /> : <EmptyState icon={ListChecksIcon} title="ثبتی برای نمایش نیست">ثبت‌های امروز این مزرعه اینجا می‌آیند.</EmptyState>
           )}
         </>
       )}

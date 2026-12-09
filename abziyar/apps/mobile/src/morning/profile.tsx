@@ -21,7 +21,7 @@ import {
   InfoRow,
   StatusPill,
 } from '@abziyar/ui';
-import { DeviceMobileIcon, LaptopIcon, PhoneIcon, PlantIcon, SignOutIcon, UserIcon } from 'phosphor-react-native';
+import { DeviceMobileIcon, LaptopIcon, PhoneIcon, PlantIcon, SignOutIcon, UserIcon } from '@abziyar/ui';
 import { SignOutAction } from '@/components/sign-out-button';
 import { OtpInput } from '@/components/otp-input';
 import { DeskTable } from '@/components/desk-table';
@@ -248,6 +248,7 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, 
   backLabel?: string;
 }) {
   const s = useSession();
+  const { c } = useAz();
   const { authed } = s;
   const me = s.status === 'signedIn' ? s.me : null;
   const save = useNameSave();
@@ -339,10 +340,16 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, 
   const hero = (
     <Card variant="hero" gap={0}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-        <Avatar large />
-        <View style={{ flex: 1, minWidth: 160, gap: 4 }}>
+        <Avatar large name={currentName} />
+        {/* Mahdi, 2026-12-09: the phone sits right under the name, labelled, on the same right edge. With no role the
+            line held only the number, which turned the line left-to-right and pushed it to the far edge. */}
+        <View style={{ flex: 1, minWidth: 160, gap: 6 }}>
           <AzText variant={wide ? 'dTitle2' : 'title2'}>{shownName}</AzText>
-          <AzText variant="subhead" color="text2">{[roleNames, '⁦' + formatIranMobile(currentMobile) + '⁩'].filter(Boolean).join(' | ')}</AzText>
+          {roleNames ? <AzText variant={wide ? 'dBody' : 'subhead'} color="text2">{roleNames}</AzText> : null}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <PhoneIcon size={wide ? 16 : 18} color={c.text2} />
+            <AzText variant={wide ? 'dBody' : 'subhead'} color="text2">{'\u200fموبایل: ⁦' + formatIranMobile(currentMobile) + '⁩'}</AzText>
+          </View>
         </View>
       </View>
     </Card>

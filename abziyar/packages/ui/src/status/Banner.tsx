@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Animated, Platform, View } from 'react-native';
-import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon } from 'phosphor-react-native';
+import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon } from '../icons/named';
 import { enterEase } from '../theme/Motion';
 import { duration, radius } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';

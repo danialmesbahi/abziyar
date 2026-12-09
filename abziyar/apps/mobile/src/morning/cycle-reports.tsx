@@ -1,33 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Platform, Share, View } from 'react-native';
-import {
-  AzText,
-  BackButton,
-  Button,
-  Chip,
-  GlassButton,
-  InlineWarning,
-  ListGroup,
-  ListRow,
-  MotionModal,
-  SectionHeader,
-  SegmentedControl,
-  Sheet,
-  StatTile,
-  StatusPill,
-  Switch,
-  TopBar,
-  faDigits,
-  formatNumber,
-  useAz,
-  PageHeader,
-} from '@abziyar/ui';
-import { CaretDownIcon, InfoIcon } from 'phosphor-react-native';
+import { AzText, BackButton, Button, Chip, GlassButton, InlineWarning, ListGroup, ListRow, MotionModal, SectionHeader, SegmentedControl, Sheet, StatTile, StatusPill, Switch, TopBar, faDigits, formatNumber, useAz, PageHeader, MenuAnchor } from '@abziyar/ui';
+import { CaretDownIcon, InfoIcon } from '@abziyar/ui';
 import { useSession } from '@/auth/session';
 import { DeskTable } from '@/components/desk-table';
 import { CycleChart } from '@/components/pond-charts';
 import { errorMessage } from '@/utils/api';
-import { Picker } from './history-import';
 import { download } from './history-parse';
 import { pondTitle } from './model';
 
@@ -154,7 +132,6 @@ export function CycleReports({ farmId, farmName, focus }: { farmId: string; farm
   const [year, setYear] = useState<number | null>(null);
   const [closed, setClosed] = useState(true);
   const [pond, setPond] = useState('all');
-  const [picking, setPicking] = useState<'year' | 'pond' | null>(null);
   const [selected, setSelected] = useState<string | null>(focus ?? null);
   const [exporting, setExporting] = useState<'pdf' | 'excel' | null>(null);
   const years = useMemo(() => [...new Set(state?.cycles.map((c) => c.year) ?? [])].sort((a, b) => b - a), [state]);
@@ -175,9 +152,13 @@ export function CycleReports({ farmId, farmName, focus }: { farmId: string; farm
           <Button size="desk" label="خروجی PDF" disabled={!rows.length} onPress={() => setExporting('pdf')} />
       </>} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        <Chip label={y ? faDigits(y) : 'سال'} icon={CaretDownIcon} onPress={() => setPicking('year')} />
+        <MenuAnchor value={y ? String(y) : null} onChange={(k) => setYear(Number(k))} options={years.map((x) => ({ key: String(x), label: faDigits(x) }))}>
+          {(open) => <Chip label={y ? faDigits(y) : 'سال'} icon={CaretDownIcon} onPress={open} />}
+        </MenuAnchor>
         <Chip label="دوره‌های بسته‌شده" selected={closed} onPress={() => setClosed((x) => !x)} />
-        <Chip label={pond === 'all' ? 'همه استخرها' : pondTitle(ponds.find(([id]) => id === pond)?.[1] ?? '')} icon={CaretDownIcon} onPress={() => setPicking('pond')} />
+        <MenuAnchor value={pond} onChange={setPond} options={[{ key: 'all', label: 'همه استخرها' }, ...ponds.map(([id, label]) => ({ key: id, label: pondTitle(label) }))]}>
+          {(open) => <Chip label={pond === 'all' ? 'همه استخرها' : pondTitle(ponds.find(([id]) => id === pond)?.[1] ?? '')} icon={CaretDownIcon} onPress={open} />}
+        </MenuAnchor>
       </View>
       {error && <><InlineWarning>{error}</InlineWarning><Button kind="plain" label="دوباره" onPress={() => void load()} /></>}
       {state && !rows.length && <AzText color="text2">{closed ? 'در این سال دوره‌ای بسته نشده است.' : 'دوره بازی نیست.'}</AzText>}
@@ -224,17 +205,6 @@ export function CycleReports({ farmId, farmName, focus }: { farmId: string; farm
               points={pick.alive} days={pick.days} height={130} ticks={[100, 85, 70]} />
           </View>
         </View>
-      )}
-      {picking && (
-        <Picker
-          title={picking === 'year' ? 'سال' : 'استخر'}
-          options={picking === 'year'
-            ? years.map((x) => ({ key: String(x), label: faDigits(x) }))
-            : [{ key: 'all', label: 'همه استخرها' }, ...ponds.map(([id, label]) => ({ key: id, label: pondTitle(label) }))]}
-          value={picking === 'year' ? (y ? String(y) : null) : pond}
-          onPick={(k) => (picking === 'year' ? setYear(Number(k)) : setPond(k))}
-          onClose={() => setPicking(null)}
-        />
       )}
       {exporting && authed && state && (
         <ExportSheet visible wide initial={exporting} title={'خروجی ' + faDigits(rows.length) + ' دوره'} reports={rows} farmId={farmId}

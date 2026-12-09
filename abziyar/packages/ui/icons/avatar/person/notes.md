@@ -1,0 +1,4 @@
+- **Option 1 · Brand tint.** A teal silhouette on pale aqua keeps the face easy to find in a list of names.
+- **Option 2 · Bold.** A white silhouette on solid teal gives the avatar more presence in the profile header.
+- **Option 3 · Deep.** A bright aqua silhouette stands out against a deep ink disc.
+- **Option 4 · Two-tone.** Lighter teal shoulders on pale aqua draw the eye toward the darker head.
