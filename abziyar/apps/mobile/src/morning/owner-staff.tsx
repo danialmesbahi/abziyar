@@ -213,10 +213,10 @@ export function FarmTeam({
               <AzText key="d" variant="dBody" color={dim(m)}>{m.device ? faDigits(m.device) : '—'}</AzText>,
               <AzText key="t" variant="dBody" color={dim(m)}>{m.lastReceivedAt ? when(m.lastReceivedAt, zone, day, true) : '—'}</AzText>,
               m.revokedAt ? (
-                <View key="s" style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', width: '200%' }}>
-                  <AzText variant="dBody" color="text3" numberOfLines={1}>
-                    {revokedOn(m.revokedAt, zone) + (waitingFor(m) ? ' | ' : '')}
-                  </AzText>
+                // Two texts side by side lose the spaces at their edges, so the gap carries them around «|».
+                <View key="s" style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', width: '200%', gap: 6 }}>
+                  <AzText variant="dBody" color="text3" numberOfLines={1}>{revokedOn(m.revokedAt, zone)}</AzText>
+                  {waitingFor(m) > 0 && <AzText variant="dBody" color="text3">|</AzText>}
                   {waitingFor(m) > 0 && (
                     <AzText variant="dBody" weight={700} numberOfLines={1} accessibilityRole="link" onPress={openReview} style={{ color: c.primary }}>
                       {waitingText(m)}

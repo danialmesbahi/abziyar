@@ -394,7 +394,9 @@ async function appBoards(browser, base, scheme, wide, persona) {
     assert.equal(await otp.inputValue(), '48');
     if (wide) {
       assert.equal(p.url(), route, 'desktop OTP must remain on the same form');
-      assert.equal(await field('شماره موبایل').isVisible(), true);
+      // The number sent to is shown as text, no longer a field (Mahdi, 2026-12-09).
+      assert.equal(await field('شماره موبایل').count(), 0);
+      await p.getByText(/۰۹۱۲ ۳۴۵ ۶۷۸۹/).waitFor();
       assert.equal(await p.getByText('این مرورگر را به خاطر بسپار', { exact: true }).isVisible(), true);
     }
     const boxes = p.locator('[data-testid^="otp-cell-"]');

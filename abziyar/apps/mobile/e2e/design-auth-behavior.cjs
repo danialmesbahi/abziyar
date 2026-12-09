@@ -77,7 +77,9 @@ async function verifyAuthentication(page, wide, verify) {
     });
   } else {
     await verify('ک۱-۸', 2, async () => {
-      assert.equal(await phone.isVisible(), true);
+      // Mahdi, 2026-12-09: after the code is sent the number is shown as text, no longer a field.
+      assert.equal(await phone.count(), 0);
+      await page.getByText(/فرستاده شد/).first().waitFor();
       await page.route('**/api/auth/otp/verify', route => {
         remaining--;
         return route.fulfill({ status: 400, json: { code: 'otp_wrong', attemptsLeft: remaining,

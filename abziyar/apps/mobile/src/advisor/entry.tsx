@@ -14,7 +14,7 @@ export function AdvisorEntry({ wide, owner, ready, plan }: { wide: boolean; owne
     <ListGroup>
       {ready && (
         <ListRow title="برنامه غذای فردا آماده است" lead={<CalendarCheckIcon size={22} color={c.accentText} />} onPress={plan}
-          subtitle={owner ? 'تا وعده اول فردا می‌توانید عوضش کنید' : 'فردا مقدار غذای هر وعده از قبل نوشته شده است'} />
+          subtitle={owner ? 'مشاور هوشمند خودش از روی ثبت‌ها پیش‌بینی کرده | تا وعده اول فردا می‌توانید عوضش کنید' : 'مشاور هوشمند خودش از روی ثبت‌ها پیش‌بینی کرده | فردا مقدار هر وعده از قبل نوشته شده است'} />
       )}
     </ListGroup>
   );
