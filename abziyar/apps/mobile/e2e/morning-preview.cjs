@@ -435,6 +435,39 @@ async function fixture(req, res, url, inventory) {
         recordAt: rec.at, recordReceivedAt: rec.receivedAt, deadline: deadlineOf(rec.receivedAt) }];
     }));
   }
+  // ک: the workbook feed sheet (PR 7) on sample data, computed with the domain's own formulas.
+  const sheetRoute = /^\/me\/farms\/([^/]+)\/cycles\/([^/]+)\/feed-sheet$/.exec(url);
+  if (sheetRoute) {
+    if (sheetRoute[1] !== farm) return json(res, 403, {});
+    const cycleId = sheetRoute[2];
+    const n = [...inventory.cycles].find(([, c]) => c.id === cycleId)?.[0];
+    if (n == null) return json(res, 404, {});
+    const { feedSheet, nextSuggestedKg } = require('../../../packages/domain/src/feed-sheet.ts');
+    inventory.sheetInputs ??= new Map();
+    const inputs = inventory.sheetInputs.get(cycleId) ?? [];
+    if (req.method === 'PUT') {
+      const { day, ...set } = body;
+      inventory.sheetInputs.set(cycleId, [...inputs.filter((i) => i.d !== day), { d: day, by: 'مریم احمدی', ...set }].sort((a, b) => (a.d < b.d ? -1 : 1)));
+      return json(res, 200, {});
+    }
+    const count = inventory.cycles.get(n).stockedCount ?? 100000, total = 45;
+    const day0 = Date.now() - (total - 1) * 86400000, byDay = new Map(inputs.map((i) => [i.d, i]));
+    let feedingFcr = 1.2, fcr = 1.4, pct = null;
+    const rows = [], dates = [];
+    for (let i = 0; i < total; i++) {
+      const d = dayAt(day0 + i * 86400000), set = byDay.get(d);
+      if (set?.feedingFcr != null) feedingFcr = set.feedingFcr;
+      if (set?.fcr != null) fcr = set.fcr;
+      if (set?.feedingPct != null) pct = set.feedingPct;
+      dates.push(d);
+      rows.push({ feedKg: i === total - 1 ? 0 : Math.round(8 + i * 1.6 + n), feedingFcr, fcr, feedingPct: pct, removedKgToDate: 0,
+        biometryG: i === 0 ? 2 : i % 10 === 0 ? Math.round((2 + i * 0.32) * 10) / 10 : null,
+        nextWeightG: set?.nextWeightG ?? null, targetGainG: set?.targetGainG ?? null, targetDays: set?.targetDays ?? null });
+    }
+    const days = feedSheet(rows).map((r, i) => ({ ...r, date: dates[i] }));
+    return json(res, 200, { cycleId, pondId: ids(10 + n), pond: String(n), stockedOn: dates[0], stockedCount: count, days,
+      tomorrowKg: nextSuggestedKg(days, pct), inputs });
+  }
   const summary = /^\/me\/farms\/([^/]+)\/ponds\/([^/?]+)\/summary(?:\?(.*))?$/.exec(url);
   if (summary) {
     if (summary[1] !== farm) return json(res, 403, {});
@@ -843,7 +876,7 @@ function preview(dist, port) {
     throw new Error('Export the Expo web build before starting the preview');
   const server = http.createServer(async (req, res) => {
     try {
-      if (!['localhost', '127.0.0.1'].includes((req.headers.host || '').split(':')[0])) {
+      if (!['localhost', '127.0.0.1', ...(process.env.ALLOW_HOSTS || '').split(',').filter(Boolean)].includes((req.headers.host || '').split(':')[0])) {
         res.writeHead(403);
         res.end();
         return;
@@ -872,7 +905,7 @@ function preview(dist, port) {
       res.end();
     }
   });
-  return server.listen(port, '127.0.0.1');
+  return server.listen(port, process.env.HOST || '127.0.0.1');
 }
 // «امروز» lists the round the clock is in, so each check pins the page's clock to an hour of the fixture's day:
 // before 17:00 (the fixture's evening reading) the morning round, from 17:00 the evening one.

@@ -45,8 +45,9 @@ export function Glass({
     : 'inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.55), 0 10px 30px rgba(11,40,60,.16)';
   const materialShadow = material === 'sidebar' ? sidebarShadow : thick ? shadow['3'] : shadow.glass;
   const { drop, inset } = splitShadow(mode === 'opaque' ? shadow['2'] : materialShadow);
-  const showRim = mode === 'blur' && (rim ?? !thick);
-  const lift = mode === 'system' ? undefined : drop || undefined;
+  // The board's rim and lift stay on the system glass too, so a control reads as the design's glass on iOS 26.
+  const showRim = mode !== 'opaque' && (rim ?? !thick);
+  const lift = drop || undefined;
   const bg =
     mode === 'opaque'
       ? c.raised

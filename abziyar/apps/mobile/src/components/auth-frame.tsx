@@ -3,6 +3,7 @@ import { browserRemembered, rememberBrowser } from '@/utils/token-store';
 import { Animated, Easing, Platform, View, useWindowDimensions } from 'react-native';
 import { AzText, Glass, Reveal, Screen, Switch, useAz, useReducedMotion } from '@abziyar/ui';
 import { Aurora } from './aurora';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Logo } from './logo';
 
 // The mark's entrance plays once per app start, not again on the code step or when going back.
@@ -18,6 +19,7 @@ export function AuthFrame({
   top?: ReactNode;
 }) {
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const desktop = width >= 840;
   const { c, shadow, isNight: night } = useAz();
   const size = desktop ? 64 : 72;
@@ -40,17 +42,24 @@ export function AuthFrame({
   ) : logoMark);
   // One quiet light behind the mark: a faint aqua haze that drifts too slowly to notice, nothing more.
   // Each pool is at most 900 across, so it fades out well inside its box and never shows an edge.
-  const haze = (w: number) => {
+  const haze = (w: number, dy = 0) => {
     const d = Math.min(w * 1.2, 900);
     return [
-      { color: c.accent, size: d, x: w * 0.62, y: 20, dx: -d * 0.08, dy: 18, period: 14000, strength: night ? 0.16 : 0.22 },
-      { color: c.primary, size: d * 0.85, x: w * 0.38, y: 60, dx: d * 0.08, dy: -12, period: 17000, strength: night ? 0.18 : 0.08 },
+      { color: c.accent, size: d, x: w * 0.62, y: 20 + dy, dx: -d * 0.08, dy: 18, period: 14000, strength: night ? 0.16 : 0.22 },
+      { color: c.primary, size: d * 0.85, x: w * 0.38, y: 60 + dy, dx: d * 0.08, dy: -12, period: 17000, strength: night ? 0.18 : 0.08 },
     ];
   };
   if (!desktop)
     return (
-      <Screen top={top} scroll={false} maxWidth={560} contentStyle={{ flexGrow: 1, paddingTop: logo ? 56 : 8 }}>
-        <Aurora blobs={haze(Math.min(width, 560))} style={{ top: logo ? -56 : -8, left: -16, right: -16, height: 420 }} />
+      <Screen
+        top={top}
+        scroll={false}
+        maxWidth={560}
+        contentStyle={{ flexGrow: 1, paddingTop: logo ? 56 : 8 }}
+        // The haze starts at the screen's top edge, behind the status bar and the back button, so the band above the
+        // content is the same colour as the page under it (it was cut at the content's top edge on the phone).
+        backdrop={<Aurora blobs={haze(width, insets.top + (top ? 52 : 0))} style={{ top: 0, left: 0, right: 0, height: 520 }} />}
+      >
         <View style={{ flex: 1, gap: 16 }}>
           {mark}
           {children}

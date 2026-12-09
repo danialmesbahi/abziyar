@@ -90,10 +90,10 @@ import type { WorkspaceNavigation } from './use-workspace-navigation';
 
 type ExpertTab = 'today' | 'ponds' | 'stock' | 'account';
 const expertTabs: TabItem<ExpertTab>[] = [
-  { key: 'today', label: 'امروز', icon: HouseIcon },
-  { key: 'ponds', label: 'استخرها', icon: WavesIcon },
-  { key: 'stock', label: 'انبار', icon: PackageIcon },
-  { key: 'account', label: 'بیشتر', icon: ListBulletsIcon },
+  { key: 'today', label: 'امروز', icon: HouseIcon, sf: 'house', sfSelected: 'house.fill' },
+  { key: 'ponds', label: 'استخرها', icon: WavesIcon, sf: 'water.waves' },
+  { key: 'stock', label: 'انبار', icon: PackageIcon, sf: 'shippingbox', sfSelected: 'shippingbox.fill' },
+  { key: 'account', label: 'بیشتر', icon: ListBulletsIcon, sf: 'list.bullet' },
 ];
 
 type Page = 'today' | 'entry' | 'review';

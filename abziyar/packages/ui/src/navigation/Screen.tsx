@@ -110,9 +110,12 @@ export function Screen({
   bottomSpace = 16,
   maxWidth,
   contentStyle,
+  backdrop,
 }: {
   children: ReactNode;
   top?: ReactNode;
+  /** Drawn behind everything from the very top of the screen (under the status band and `top`), e.g. a glow. */
+  backdrop?: ReactNode;
   footer?: ReactNode;
   scroll?: boolean;
   grey?: boolean;
@@ -149,6 +152,7 @@ export function Screen({
   ];
   return (
     <GlassSurface style={{ flex: 1, backgroundColor: c.bg, backgroundImage: bg, paddingTop: statusBand(insets.top, width, height) }}>
+      {backdrop ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, start: 0, end: 0, bottom: 0, overflow: 'hidden' }}>{backdrop}</View> : null}
       {top && maxWidth && width > maxWidth ? (
         <View style={{ width: '100%', maxWidth, alignSelf: 'center' }}>{top}</View>
       ) : top}

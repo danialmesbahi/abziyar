@@ -17,11 +17,11 @@ import { NotFoundPage } from '@/screens/not-found';
 
 type Tab = 'farms' | 'requests' | 'profile' | 'more';
 const tabs = (verified: boolean): TabItem<Tab>[] => [
-  { key: 'farms', label: 'مزرعه‌ها', icon: PlantIcon },
-  { key: 'requests', label: 'درخواست‌ها', icon: TrayIcon },
-  { key: 'profile', label: 'پروفایل', icon: UserCircleIcon },
+  { key: 'farms', label: 'مزرعه‌ها', icon: PlantIcon, sf: 'leaf', sfSelected: 'leaf.fill' },
+  { key: 'requests', label: 'درخواست‌ها', icon: TrayIcon, sf: 'tray', sfSelected: 'tray.fill' },
+  { key: 'profile', label: 'پروفایل', icon: UserCircleIcon, sf: 'person.crop.circle', sfSelected: 'person.crop.circle.fill' },
   // Mahdi, 2026-12-09: the profile keeps its own tab; once verified «بیشتر» follows, the same page as every other role's.
-  ...(verified ? [{ key: 'more' as const, label: 'بیشتر', icon: ListBulletsIcon }] : []),
+  ...(verified ? [{ key: 'more' as const, label: 'بیشتر', icon: ListBulletsIcon, sf: 'list.bullet' }] : []),
 ];
 
 /**
