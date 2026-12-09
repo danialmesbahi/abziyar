@@ -24,9 +24,9 @@ import { UsersPage } from './users';
 
 type Tab = 'customers' | 'advisers' | 'more';
 const tabs: TabItem<Tab>[] = [
-  { key: 'customers', label: 'مشتری‌ها', icon: BuildingsIcon },
-  { key: 'advisers', label: 'مشاوران', icon: UsersIcon },
-  { key: 'more', label: 'بیشتر', icon: ListBulletsIcon },
+  { key: 'customers', label: 'مشتری‌ها', icon: BuildingsIcon, sf: 'building.2', sfSelected: 'building.2.fill' },
+  { key: 'advisers', label: 'مشاوران', icon: UsersIcon, sf: 'person.2', sfSelected: 'person.2.fill' },
+  { key: 'more', label: 'بیشتر', icon: ListBulletsIcon, sf: 'list.bullet' },
 ];
 type More = 'billing' | 'users' | 'devices' | 'access' | 'payouts' | 'account' | 'about';
 const MORE_PAGES: More[] = ['billing', 'users', 'devices', 'access', 'payouts', 'account', 'about'];

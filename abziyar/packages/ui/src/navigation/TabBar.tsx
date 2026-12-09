@@ -17,6 +17,9 @@ export interface TabItem<K extends string> {
   /** Red count, e.g. ponds with an open alert. */
   badge?: number;
   disabled?: boolean;
+  /** SF Symbol for the system tab bar on iOS (GlassScene.ios), and its selected form. */
+  sf?: string;
+  sfSelected?: string;
 }
 
 // Web only: hover tints fade instead of snapping (react-native-web passes these through to CSS).

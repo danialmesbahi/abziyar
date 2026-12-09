@@ -1,3 +1,4 @@
+import { NativeProgressBar, hasNativeProgressBar } from './NativeProgressBar';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, View, type DimensionValue } from 'react-native';
 import { radius } from '@abziyar/tokens/typed';
@@ -7,7 +8,7 @@ import { AzText } from '../primitives/AzText';
 
 /** Progress of a round: labels above a 6 bar («۴ از ۷ استخر»). */
 export function Progress({ value, label, end }: { value: number; label?: string; end?: string }) {
-  const { c } = useAz();
+  const { c, isNight } = useAz();
   const now = Math.round(Math.max(0, Math.min(1, value)) * 100);
   const pct = `${now}%` as DimensionValue;
   return (
@@ -22,9 +23,13 @@ export function Progress({ value, label, end }: { value: number; label?: string;
           </AzText>
         </View>
       ) : null}
-      <View style={{ height: 6, borderRadius: 3, backgroundColor: c.fill2, overflow: 'hidden' }}>
-        <View style={{ width: pct, height: '100%', borderRadius: 3, backgroundColor: c.primary }} />
-      </View>
+      {hasNativeProgressBar ? (
+        <NativeProgressBar value={now / 100} color={c.primary} night={isNight} />
+      ) : (
+        <View style={{ height: 6, borderRadius: 3, backgroundColor: c.fill2, overflow: 'hidden' }}>
+          <View style={{ width: pct, height: '100%', borderRadius: 3, backgroundColor: c.primary }} />
+        </View>
+      )}
     </View>
   );
 }
