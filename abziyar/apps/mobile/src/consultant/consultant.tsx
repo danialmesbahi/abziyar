@@ -1,4 +1,4 @@
-import { AlertDialog, AppShell, AzText, TabBar, type TabItem, useShell, LargeTitle } from '@abziyar/ui';
+import { InlineWarning, AlertDialog, AppShell, AzText, TabBar, type TabItem, useShell, LargeTitle } from '@abziyar/ui';
 import { PlantIcon, TrayIcon, UserCircleIcon, ListBulletsIcon } from '@abziyar/ui';
 import { useEffect, useState } from 'react';
 
@@ -54,7 +54,7 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
   const bar = <TabBar items={tabs(verified)} value={tab} onChange={(t) => ((t === 'profile' || t === 'more') && setAccountKey((k) => k + 1), setTab(t), setFarm(null), setOpened(null), setEarnings(false))} rail={rail} />;
 
   let content;
-  if (!c.data) content = <Page><AzText color="text2">{c.error || ''}</AzText></Page>;
+  if (!c.data) content = <Page>{c.error ? <InlineWarning retry={() => void c.load()}>{c.error}</InlineWarning> : null}</Page>;
   else if (c.data.state === 'new')
     content = <Signup data={c.data} user={me.user.id} reload={c.load} cancel={() => setLeaving(true)} />;
   else if (!verified) content = tab === 'profile' || wide ? <Review data={c.data} reload={c.load} exit={() => setLeaving(true)} /> : (

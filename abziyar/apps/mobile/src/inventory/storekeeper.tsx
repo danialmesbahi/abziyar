@@ -1,5 +1,5 @@
 import { SignOutButton } from '@/components/sign-out-button';
-import { AzText, Card, AppShell, ListGroup, ListRow, ShellPage, TabBar, type TabItem, faDigits, useShell, TopBar } from '@abziyar/ui';
+import { InlineWarning, AzText, Card, AppShell, ListGroup, ListRow, ShellPage, TabBar, type TabItem, faDigits, useShell, TopBar } from '@abziyar/ui';
 import { PackageIcon, ListBulletsIcon } from '@abziyar/ui';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -123,7 +123,7 @@ function Loans({ farm, wide, back }: { farm: Me['farms'][number]; wide: boolean;
   useEffect(() => {
     authed<InventoryData>('/me/farms/' + farm.id + '/inventory').then((d) => setItems(d.items)).catch(() => {});
   }, [authed, farm.id, loans.data]);
-  if (!loans.data) return loans.error ? <AzText color="text2">{loans.error}</AzText> : <PageSkeleton wide={wide} title={wide ? 'قرض‌ها و انتقال‌ها' : undefined} label="در حال دریافت قرض‌ها…" />;
+  if (!loans.data) return loans.error ? <InlineWarning retry={() => void loans.reload()}>{loans.error}</InlineWarning> : <PageSkeleton wide={wide} title={wide ? 'قرض‌ها و انتقال‌ها' : undefined} label="در حال دریافت قرض‌ها…" />;
   return wide ? (
     <LoansPage farmName={farm.name} farmId={farm.id} items={items} loans={loans.data} send={loans.send} />
   ) : (

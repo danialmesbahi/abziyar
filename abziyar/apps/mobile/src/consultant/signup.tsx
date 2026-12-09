@@ -1,4 +1,4 @@
-import {
+import { InlineWarning,
   AzText, BackButton, Button, Card, Chip, faDigits, GlassButton, latinDigits, ListGroup, ListRow, NumberField, Sheet,
   StatusPill, TextField, TopBar, useAz,
 } from '@abziyar/ui';
@@ -277,7 +277,8 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
           <View style={{ width: '100%', maxWidth: 1040, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 6, borderTopWidth: 1, borderColor: c.border }}>
             <View style={{ flex: 1, gap: 2 }}>
               <AzText variant="dBodyStrong">{left ? faDigits(String(3 - left)) + ' از ۳ بخش کامل است' : 'همه چیز آماده است'}</AzText>
-              <AzText variant="dFootnote" color={failed ? 'crit' : 'text2'}>{failed || deskMissing || 'آمادهٔ فرستادن برای بررسی آبزیار.'}</AzText>
+              {failed ? <InlineWarning kind="crit">{failed}</InlineWarning>
+                : <AzText variant="dFootnote" color="text2">{deskMissing || 'آمادهٔ فرستادن برای بررسی آبزیار.'}</AzText>}
             </View>
             <Button size="desk" label="فرستادن برای بررسی" loading={busy} disabled={busy || !!deskMissing} onPress={() => void submit()} />
           </View>
@@ -355,7 +356,8 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
   const footer = (
     <View style={{ gap: 10 }}>
       {step === 1 && needDocs.length > 0 && <AzText variant="footnote" color="text2" align="center">{needDocs[0]!.title.replace('، ', ' ') + ' هنوز نرسیده است.'}</AzText>}
-      {step === 2 && <AzText variant="footnote" color="text2" align="center">{failed || 'تا تأیید، در فهرست مشاوران دیده نمی‌شوید.'}</AzText>}
+      {step === 2 && (failed ? <InlineWarning kind="crit">{failed}</InlineWarning>
+        : <AzText variant="footnote" color="text2" align="center">تا تأیید، در فهرست مشاوران دیده نمی‌شوید.</AzText>)}
       <Button full size="lg" label={step === 2 ? 'فرستادن برای بررسی آبزیار' : 'بعدی'} disabled={blocked || busy} loading={busy} onPress={next} />
     </View>
   );

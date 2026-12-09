@@ -1,4 +1,4 @@
-import { AzText, BackButton, Button, Card, faDigits, formatNumber, GlassButton, ListGroup, ListRow, NumberField, parseNumber, Sheet, TextField, TopBar, useAz, EmptyState, MagnifyingGlassIcon, LargeTitle } from '@abziyar/ui';
+import { InlineWarning, AzText, BackButton, Button, Card, faDigits, formatNumber, GlassButton, ListGroup, ListRow, NumberField, parseNumber, Sheet, TextField, TopBar, useAz, EmptyState, MagnifyingGlassIcon, LargeTitle } from '@abziyar/ui';
 import { PlusIcon } from '@abziyar/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
@@ -37,7 +37,7 @@ export function CustomersPage() {
       {wide && <DeskHead title="مشتری‌ها" sub={sub} end={<Button size="desk" label="مشتری تازه" onPress={() => setCreating(true)} />} />}
       <Filters search={search} setSearch={setSearch} placeholder="نام، موبایل یا شهر" deskPlaceholder="جست‌وجوی نام، موبایل یا شهر"
         items={FILTERS} value={filter} onChange={setFilter} />
-      {!!r.error && <AzText color="crit">{r.error}</AzText>}
+      {!!r.error && <InlineWarning retry={r.load}>{r.error}</InlineWarning>}
       {wide ? (
         <DeskTable columns={[1.6, 1.8, 0.7, 0.9, 1.1, 1]} head={['مشتری', 'استان و شهرستان', 'مزرعه', 'استخر فعال', 'وضعیت', 'آخرین ثبت']}
           rows={shown.map((c) => ({
@@ -215,7 +215,7 @@ function NewCustomer({ close, done }: { close: () => void; done: () => void }) {
           sub={step === 3 ? 'گام آخر' + (d.savedAt ? ' | پیش‌نویس ذخیره شد ' + clock(d.savedAt) : '') : step === 2 && okFarm ? d.farm.trim() + ' | ' + place : 'گام ' + faDigits(step + 1) + ' از ۴'} />
         <StepPills steps={STEPS} at={step} />
         {body}
-        {!!error && <AzText color="crit">{error}</AzText>}
+        {!!error && <InlineWarning kind="crit">{error}</InlineWarning>}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           {step === 3 ? (
             <>
@@ -237,7 +237,7 @@ function NewCustomer({ close, done }: { close: () => void; done: () => void }) {
     <Page
       footer={step === 3 ? (
         <View style={{ gap: 8 }}>
-          {!!error && <AzText variant="footnote" color="crit" align="center">{error}</AzText>}
+          {!!error && <InlineWarning kind="crit">{error}</InlineWarning>}
           <Button full size="lg" label="ساختن مشتری و فرستادن پیامک" loading={busy} onPress={() => void create(true)} />
           <Button full size="lg" kind="plain" label="ساختن بدون پیامک" disabled={busy} onPress={() => void create(false)} />
         </View>

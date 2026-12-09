@@ -11,6 +11,7 @@
     "lint": "turbo run lint",
     "design:gate": "node apps/mobile/e2e/design-reference.check.cjs",
     "design:check": "node apps/mobile/e2e/design-reference.check.cjs --scoped",
+    "ui:check": "node apps/mobile/e2e/ui-rules.check.cjs",
     "dev:api": "pnpm --filter @abziyar/api dev",
     "dev:mobile": "pnpm --filter @abziyar/mobile start",
     "db:migrate": "pnpm --filter @abziyar/db migrate"
