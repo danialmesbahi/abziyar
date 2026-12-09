@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { CloudArrowUpIcon, CloudCheckIcon, CloudSlashIcon, WarningCircleIcon } from 'phosphor-react-native';
+import { CloudArrowUpIcon, CloudCheckIcon, CloudSlashIcon, WarningCircleIcon } from '../icons/named';
 import { radius } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText } from '../primitives/AzText';

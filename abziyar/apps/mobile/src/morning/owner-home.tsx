@@ -23,7 +23,7 @@ import {
   Lift, useShell
 } from '@abziyar/ui';
 import { formatIranMobile } from '@abziyar/domain';
-import { ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from 'phosphor-react-native';
+import { ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from '@abziyar/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AppState, Pressable, View } from 'react-native';
 import { type Me, useSession } from '@/auth/session';

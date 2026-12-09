@@ -3,7 +3,7 @@ import { ThemeCard } from '@/components/theme-choice';
 import { useEffect, useState } from 'react';
 import { Linking, Platform, useWindowDimensions, View } from 'react-native';
 import Constants from 'expo-constants';
-import { UserIcon } from 'phosphor-react-native';
+import { UserIcon } from '@abziyar/ui';
 import { formatIranMobile } from '@abziyar/domain';
 import {
   AlertDialog,

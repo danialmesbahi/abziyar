@@ -18,7 +18,7 @@ import {
   useAz,
   PageHeader,
 } from '@abziyar/ui';
-import { LockSimpleIcon } from 'phosphor-react-native';
+import { LockSimpleIcon } from '@abziyar/ui';
 import { useSession } from '@/auth/session';
 import { pondTitle, type Context, type Round } from './model';
 import { ApiError } from '@/utils/api';

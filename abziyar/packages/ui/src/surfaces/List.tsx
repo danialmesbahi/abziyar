@@ -1,13 +1,14 @@
 import { Children, Fragment, isValidElement, type ReactNode } from 'react';
 import { Animated, Pressable, View } from 'react-native';
 import { clear, PressFeedback } from '../actions/PressFeedback';
-import { CaretLeftIcon, CheckIcon } from 'phosphor-react-native';
+import { CaretLeftIcon, CheckIcon } from '../icons/named';
 import { radius } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { usePop } from '../primitives/Reveal';
 import { AzText } from '../primitives/AzText';
 import type { AzIcon } from '../primitives/icon';
 import { useInsideSurface } from './nesting';
+import { TaskMark } from '../icons/TaskMark';
 
 /** Grey heading above a group: 13 semibold, with an optional link at the end («همه»). Like final UI .p-sect it sits 8 above its group inside a 16 gap. */
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
@@ -74,7 +75,7 @@ export interface ListRowProps {
   chevron?: boolean;
   /** Single choice: iOS trailing checkmark instead of radio circles. */
   checked?: boolean;
-  /** Task row (final UI «امروز» lists): a small grey dot while open, a filled brand badge with a tick when done. */
+  /** Task row (final UI «امروز» lists): the «خط آب» mark, a pond with «+» while open and a green pond with a tick when done. */
   done?: boolean;
   /** Pale selected background (only for selected rows and table cells; never pastel elsewhere). */
   selected?: boolean;
@@ -166,22 +167,17 @@ export function MultiChoiceList<K extends string>({ options, value, onChange }: 
 }
 
 /**
- * Status of a task row, never a control (Mahdi, 2026-12-09: an empty ring looked like something to tap). Open is a
- * small grey dot, done is a small filled badge in the brand colour with a white tick. Both sit in the same 22 box,
- * so ticking a row never moves its text.
+ * Status of a task row, never a control (Mahdi, 2026-12-09: an empty ring looked like something to tap, and the blue
+ * tick with a grey dot looked plain). The «خط آب» mark: a pond with «+» while open, the same pond green with a tick
+ * when done (TaskMark). Both sit in the same 24 box, so ticking a row never moves its text.
  */
 function DoneMark({ done }: { done: boolean }) {
-  const { c } = useAz();
   const pop = usePop(done, 1.12);
   return (
-    <View accessibilityElementsHidden importantForAccessibility="no" style={{ width: 22, height: 22, alignItems: 'center', justifyContent: 'center' }}>
-      {done ? (
-        <Animated.View style={[pop, { width: 22, height: 22, borderRadius: 11, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' }]}>
-          <CheckIcon size={13} weight="bold" color={c.onPrimary} />
-        </Animated.View>
-      ) : (
-        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.borderControl }} />
-      )}
+    <View accessibilityElementsHidden importantForAccessibility="no" style={{ width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.View style={done ? pop : undefined}>
+        <TaskMark done={done} />
+      </Animated.View>
     </View>
   );
 }

@@ -1,0 +1,301 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>آیکن‌های آبزیار</title>
+<meta name="claude:search" content="Specimen sheet of a custom filled icon set for a Persian aquaculture app, shown on solid brand tiles and as coloured glyphs, in day and night, plus options for a pond-list done and pending status mark. Like an icon library page.">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm specimen sheet. IDEA an iOS Settings page and an SF Symbols catalogue. PICTURE the glyphs on solid tiles.
+   COLOUR Abziyar tokens only: bg, surface, text, text-2, border, primary, on-primary, accent-text. TYPE Vazirmatn.
+   LAYOUT title, account page in day and night, status options, full grid. */
+:root{color-scheme:light dark;--bg:light-dark(#F5F7FA,#0B1220);--card:light-dark(#FFFFFF,#121A27);--ink:light-dark(#0B1220,#E8EDF4);--t2:light-dark(#525D6C,#A3AEBD);--line:light-dark(#E2E7ED,#263142);--ac:light-dark(#027493,#3FCBEB);--pri:#027493;--on:#FFFFFF}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Vazirmatn,system-ui,sans-serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:auto}h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 8px;font-weight:800}
+h2{font-size:22px;margin:36px 0 6px}p{color:var(--t2);margin:0 0 14px;max-width:72ch}
+.card{background:var(--card);border-radius:22px;padding:6px 20px;color:var(--ink)}
+.night{--card:#121A27;--ink:#E8EDF4;--t2:#A3AEBD;--line:#263142;--ac:#3FCBEB}.day{--card:#FFFFFF;--ink:#0B1220;--t2:#525D6C;--line:#E2E7ED;--ac:#027493}
+.row{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:.5px solid var(--line)}.row:first-child{border:0}
+.tile{width:40px;height:40px;border-radius:11px;background:var(--pri);color:var(--on);display:grid;place-items:center;flex:none}
+.row small{display:block;color:var(--t2);font-size:13px}.row b{font-size:18px;font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.cell{background:var(--card);border-radius:16px;padding:12px;display:grid;gap:8px;justify-items:start}
+.cell .w{display:flex;gap:12px;align-items:center;color:var(--ac)}.cell code{font-size:12px;color:var(--t2);direction:ltr}
+.cell .tile{width:36px;height:36px;border-radius:10px}
+</style></head><body><svg width="0" height="0" style="position:absolute"><symbol id="i-user" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M12 2.5 C14.485 2.5 16.5 4.515 16.5 7 S14.485 11.5 12 11.5 S7.5 9.485 7.5 7 S9.515 2.5 12 2.5 Z M5 21.5 Q3 21.5 3 19.5 C3 15.75 7.35 13.5 12 13.5 S21 15.75 21 19.5 Q21 21.5 19 21.5 Z"/>
+</symbol><symbol id="i-phone" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M7.2 2.7 Q8.25 2.7 8.75 3.8 L10.45 7.55 Q10.95 8.65 10.1 9.5 L8.55 11.05 Q10.15 14.02 13.1 15.55 L14.75 13.95 Q15.55 13.15 16.65 13.65 L20.35 15.35 Q21.5 15.85 21.5 17.05 C21.5 19.85 19.6 21.5 17.1 21.5 C10.75 21.5 2.5 13.2 2.5 6.95 C2.5 4.45 4.35 2.7 7.2 2.7 Z"/>
+</symbol><symbol id="i-plant" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M11 20.75 V16.5 C5.65 16.5 2.65 13.15 2.5 8.25 Q2.45 7.5 3.25 7.5 C7.4 7.5 10.35 9.15 12 12.15 C12.95 6.85 15.95 3 20.8 2.55 Q21.5 2.5 21.5 3.25 C21.5 10.9 18.25 14.8 13.5 16.15 V20.75 Q13.5 22 12.25 22 Q11 22 11 20.75 Z"/>
+</symbol><symbol id="i-device-mobile" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M8 2 H16 Q19.5 2 19.5 5.5 V18.5 Q19.5 22 16 22 H8 Q4.5 22 4.5 18.5 V5.5 Q4.5 2 8 2 Z M10.5 4 H13.5 Q14.5 4 14.5 5 Q14.5 6 13.5 6 H10.5 Q9.5 6 9.5 5 Q9.5 4 10.5 4 Z M8 8 Q7 8 7 9 V18 Q7 19 8 19 H16 Q17 19 17 18 V9 Q17 8 16 8 Z"/>
+</symbol><symbol id="i-laptop" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M6.5 4 H17.5 Q20.5 4 20.5 7 V16.5 L21.75 17.75 Q22 18 22 18.5 Q22 20 20.5 20 H3.5 Q2 20 2 18.5 Q2 18 2.25 17.75 L3.5 16.5 V7 Q3.5 4 6.5 4 Z M7 6.5 Q6 6.5 6 7.5 V14.5 Q6 15.5 7 15.5 H17 Q18 15.5 18 14.5 V7.5 Q18 6.5 17 6.5 Z"/>
+</symbol><symbol id="i-sign-out" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M13.5 6.5 Q12 6.5 12 5 H6.5 Q5.5 5 5.5 6 V18 Q5.5 19 6.5 19 H12 Q12 17.5 13.5 17.5 Q15 17.5 15 19 Q15 22 12 22 H6 Q2.5 22 2.5 18.5 V5.5 Q2.5 2 6 2 H12 Q15 2 15 5 Q15 6.5 13.5 6.5 Z M10.25 13.5 Q9 13.5 9 12.25 Q9 11 10.25 11 H17.4 L15.72 9.32 C14.54 8.14 16.31 6.37 17.49 7.55 L21.31 11.37 Q22 12.25 21.31 13.13 L17.49 16.95 C16.31 18.13 14.54 16.36 15.72 15.18 L17.4 13.5 Z"/>
+</symbol><symbol id="i-warning" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M9.65 4.55 C10.7 2.6 13.3 2.6 14.35 4.55 L21.57 17.8 C22 19.66 21.34 21.5 19.28 21.5 H4.72 C2.66 21.5 2 19.66 2.43 17.8 Z M12 8 Q13.4 8 13.3 9.4 L13.1 13.4 Q13.05 14.5 12 14.5 Q10.95 14.5 10.9 13.4 L10.7 9.4 Q10.6 8 12 8 Z M12 16.5 C12.690 16.5 13.25 17.060 13.25 17.75 S12.690 19 12 19 S10.75 18.440 10.75 17.75 S11.310 16.5 12 16.5 Z"/>
+</symbol><symbol id="i-warning-circle" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M12 2 C17.523 2 22 6.477 22 12 S17.523 22 12 22 S2 17.523 2 12 S6.477 2 12 2 Z M12 6 C12.85 6 13.4 6.6 13.35 7.45 L13.1 12.4 Q13.05 13.5 12 13.5 Q10.95 13.5 10.9 12.4 L10.65 7.45 C10.6 6.6 11.15 6 12 6 Z M12 15.5 C12.690 15.5 13.25 16.060 13.25 16.75 S12.690 18 12 18 S10.75 17.440 10.75 16.75 S11.310 15.5 12 15.5 Z"/>
+</symbol><symbol id="i-warning-octagon" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M9 2.5 H15 Q15.95 2.5 16.65 3.2 L20.8 7.35 Q21.5 8.05 21.5 9 V15 Q21.5 15.95 20.8 16.65 L16.65 20.8 Q15.95 21.5 15 21.5 H9 Q8.05 21.5 7.35 20.8 L3.2 16.65 Q2.5 15.95 2.5 15 V9 Q2.5 8.05 3.2 7.35 L7.35 3.2 Q8.05 2.5 9 2.5 Z M12 6 C12.85 6 13.4 6.6 13.35 7.45 L13.1 12.4 Q13.05 13.5 12 13.5 Q10.95 13.5 10.9 12.4 L10.65 7.45 C10.6 6.6 11.15 6 12 6 Z M12 15.5 C12.690 15.5 13.25 16.060 13.25 16.75 S12.690 18 12 18 S10.75 17.440 10.75 16.75 S11.310 15.5 12 15.5 Z"/>
+</symbol><symbol id="i-info" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M12 2 C17.523 2 22 6.477 22 12 S17.523 22 12 22 S2 17.523 2 12 S6.477 2 12 2 Z M12 6 C12.690 6 13.5 6.560 13.5 7.25 S12.690 8.5 12 8.5 S10.5 7.940 10.5 7.25 S11.310 6 12 6 Z M12 10.5 Q13.5 10.5 13.5 11.75 V16.75 Q13.5 18 12 18 Q10.5 18 10.5 16.75 V11.75 Q10.5 10.5 12 10.5 Z"/>
+</symbol><symbol id="i-question" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M12 2 C17.523 2 22 6.477 22 12 S17.523 22 12 22 S2 17.523 2 12 S6.477 2 12 2 Z M8 8.7 C8.45 6.6 10.05 5.5 12.25 5.5 C14.75 5.5 16.5 6.95 16.5 9.15 C16.5 10.95 15.5 11.85 14.05 12.8 Q13.25 13.35 13.1 14.05 Q12.9 15 11.9 15 Q10.65 15 10.75 13.7 C10.85 12.2 11.6 11.55 12.9 10.6 Q14 9.8 14 9.15 Q14 7.85 12.25 7.85 Q10.9 7.85 10.4 9.25 C9.95 10.7 7.7 10.25 8 8.7 Z M11.9 16.75 C12.590 16.75 13.15 17.310 13.15 18 S12.590 19.25 11.9 19.25 S10.65 18.690 10.65 18 S11.210 16.75 11.9 16.75 Z"/>
+</symbol><symbol id="i-check" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M3.37 12.88 C2.19 11.70 3.96 9.93 5.14 11.11 L9.25 15.22 L18.86 5.61 C20.04 4.43 21.81 6.20 20.63 7.38 L10.13 17.88 Q9.25 18.76 8.37 17.88 Z"/>
+</symbol><symbol id="i-check-circle" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M12 2 C17.523 2 22 6.477 22 12 S17.523 22 12 22 S2 17.523 2 12 S6.477 2 12 2 Z M6.38 12.58 C5.89 12.09 5.89 11.30 6.38 10.81 C6.87 10.32 7.66 10.32 8.15 10.81 L10.5 13.16 L15.85 7.81 C16.34 7.32 17.13 7.32 17.62 7.81 C18.11 8.30 18.11 9.09 17.62 9.58 L11.38 15.82 Q10.5 16.70 9.62 15.82 Z"/>
+</symbol><symbol id="i-x-circle" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M12 2 C17.523 2 22 6.477 22 12 S17.523 22 12 22 S2 17.523 2 12 S6.477 2 12 2 Z M12 10.23 L14.77 7.46 C15.95 6.28 17.72 8.05 16.54 9.23 L13.77 12 L16.54 14.77 C17.72 15.95 15.95 17.72 14.77 16.54 L12 13.77 L9.23 16.54 C8.05 17.72 6.28 15.95 7.46 14.77 L10.23 12 L7.46 9.23 C6.28 8.05 8.05 6.28 9.23 7.46 Z"/>
+</symbol><symbol id="i-seal-check" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M12 2 C13.55 2 14.03 3.5 15.47 3.62 C18.14 3.58 19.38 4.71 19.47 7.05 C19.54 8.82 22 9.55 22 12 C22 14.45 19.54 15.18 19.47 16.95 C19.38 19.29 18.14 20.42 15.47 20.38 C14.03 20.5 13.55 22 12 22 C10.45 22 9.97 20.5 8.53 20.38 C5.86 20.42 4.62 19.29 4.53 16.95 C4.46 15.18 2 14.45 2 12 C2 9.55 4.46 8.82 4.53 7.05 C4.62 4.71 5.86 3.58 8.53 3.62 C9.97 3.5 10.45 2 12 2 Z M6.38 12.58 C5.89 12.09 5.89 11.30 6.38 10.81 C6.87 10.32 7.66 10.32 8.15 10.81 L10.5 13.16 L15.85 7.81 C16.34 7.32 17.13 7.32 17.62 7.81 C18.11 8.30 18.11 9.09 17.62 9.58 L11.38 15.82 Q10.5 16.70 9.62 15.82 Z"/>
+</symbol><symbol id="i-caret-down" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M4.616 9.634 C3.437 8.455 5.205 6.687 6.384 7.866 L12 13.482 L17.616 7.866 C18.795 6.687 20.563 8.455 19.384 9.634 L12.884 16.134 Q12 17.018 11.116 16.134 Z"/>
+</symbol><symbol id="i-caret-up" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M4.616 14.366 C3.437 15.545 5.205 17.313 6.384 16.134 L12 10.518 L17.616 16.134 C18.795 17.313 20.563 15.545 19.384 14.366 L12.884 7.866 Q12 6.982 11.116 7.866 Z"/>
+</symbol><symbol id="i-caret-left" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M14.366 4.616 C15.545 3.437 17.313 5.205 16.134 6.384 L10.518 12 L16.134 17.616 C17.313 18.795 15.545 20.563 14.366 19.384 L7.866 12.884 Q6.982 12 7.866 11.116 Z"/>
+</symbol><symbol id="i-caret-up-down" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M7.116 8.366 C5.937 9.545 7.705 11.313 8.884 10.134 L12 7.018 L15.116 10.134 C16.295 11.313 18.063 9.545 16.884 8.366 L12.884 4.366 Q12 3.482 11.116 4.366 Z M7.116 15.634 C5.937 14.455 7.705 12.687 8.884 13.866 L12 16.982 L15.116 13.866 C16.295 12.687 18.063 14.455 16.884 15.634 L12.884 19.634 Q12 20.518 11.116 19.634 Z"/>
+</symbol><symbol id="i-plus" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M11 4.5a1.25 1.25 0 0 1 2.5 0V11H20a1.25 1.25 0 0 1 0 2.5H13.5V20a1.25 1.25 0 0 1-2.5 0V13.5H4.5a1.25 1.25 0 0 1 0-2.5H11Z"/>
+</symbol><symbol id="i-plus-circle" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M2.5 12.25a9.75 9.75 0 1 0 19.5 0a9.75 9.75 0 1 0 -19.5 0Z M11 8a1.25 1.25 0 0 1 2.5 0V11H16.5a1.25 1.25 0 0 1 0 2.5H13.5V16.5a1.25 1.25 0 0 1-2.5 0V13.5H8a1.25 1.25 0 0 1 0-2.5H11Z"/>
+</symbol><symbol id="i-minus" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M4.5 11H20a1.25 1.25 0 0 1 0 2.5H4.5a1.25 1.25 0 0 1 0-2.5Z"/>
+</symbol><symbol id="i-dots-three" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M2.5 12a2.25 2.25 0 1 0 4.5 0a2.25 2.25 0 1 0 -4.5 0Z M9.75 12a2.25 2.25 0 1 0 4.5 0a2.25 2.25 0 1 0 -4.5 0Z M17.0 12a2.25 2.25 0 1 0 4.5 0a2.25 2.25 0 1 0 -4.5 0Z"/>
+</symbol><symbol id="i-list" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M3.75 5H20.25a1.25 1.25 0 0 1 0 2.5H3.75a1.25 1.25 0 0 1 0-2.5Z M3.75 11H20.25a1.25 1.25 0 0 1 0 2.5H3.75a1.25 1.25 0 0 1 0-2.5Z M3.75 17H20.25a1.25 1.25 0 0 1 0 2.5H3.75a1.25 1.25 0 0 1 0-2.5Z"/>
+</symbol><symbol id="i-list-bullets" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M3.75 5H14.25a1.25 1.25 0 0 1 0 2.5H3.75a1.25 1.25 0 0 1 0-2.5Z M17.5 6.25a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z M3.75 11H14.25a1.25 1.25 0 0 1 0 2.5H3.75a1.25 1.25 0 0 1 0-2.5Z M17.5 12.25a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z M3.75 17H14.25a1.25 1.25 0 0 1 0 2.5H3.75a1.25 1.25 0 0 1 0-2.5Z M17.5 18.25a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"/>
+</symbol><symbol id="i-list-checks" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M3.75 4.5H11.25a1.25 1.25 0 0 1 0 2.5H3.75a1.25 1.25 0 0 1 0-2.5Z M16 5.0l1.15 1.15 2.7-2.9a1.25 1.25 0 0 1 1.83 1.7l-3.58 3.85a1.25 1.25 0 0 1-1.8.03l-2.07-2.07A1.25 1.25 0 0 1 16 5.0Z M3.75 10.5H11.25a1.25 1.25 0 0 1 0 2.5H3.75a1.25 1.25 0 0 1 0-2.5Z M16 11.0l1.15 1.15 2.7-2.9a1.25 1.25 0 0 1 1.83 1.7l-3.58 3.85a1.25 1.25 0 0 1-1.8.03l-2.07-2.07A1.25 1.25 0 0 1 16 11.0Z M3.75 16.5H11.25a1.25 1.25 0 0 1 0 2.5H3.75a1.25 1.25 0 0 1 0-2.5Z M16 17.0l1.15 1.15 2.7-2.9a1.25 1.25 0 0 1 1.83 1.7l-3.58 3.85a1.25 1.25 0 0 1-1.8.03l-2.07-2.07A1.25 1.25 0 0 1 16 17.0Z"/>
+</symbol><symbol id="i-magnifying-glass" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M10.5 2.5a8 8 0 0 1 6.85 12.14l4.07 4.07a1.9 1.9 0 0 1-2.69 2.69l-4.07-4.07A8 8 0 1 1 10.5 2.5Z M6.0 10.5a4.5 4.5 0 1 0 9.0 0a4.5 4.5 0 1 0 -9.0 0Z"/>
+</symbol><symbol id="i-clock" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M2.25 12a9.75 9.75 0 1 0 19.5 0a9.75 9.75 0 1 0 -19.5 0Z M11 7.5a1.25 1.25 0 0 1 2.5 0v4l2.7 1.6a1.25 1.25 0 0 1-1.3 2.15l-3.3-2A1.25 1.25 0 0 1 11 12.2Z"/>
+</symbol><symbol id="i-clock-counter-clockwise" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M5 5.75A9.5 9.5 0 1 1 3.4 15.6a1.25 1.25 0 1 1 2.32-.94A7 7 0 1 0 6.8 7.5H9a1.25 1.25 0 0 1 0 2.5H4a1.5 1.5 0 0 1-1.5-1.5V4a1.25 1.25 0 0 1 2.5 0Z M11 7.5a1.25 1.25 0 0 1 2.5 0v4l2.7 1.6a1.25 1.25 0 0 1-1.3 2.15l-3.3-2A1.25 1.25 0 0 1 11 12.2Z"/>
+</symbol><symbol id="i-hourglass" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M5.5 2.5h13a1.5 1.5 0 0 1 .5 2.91C19 8.5 17.6 10.3 15 12c2.6 1.7 4 3.5 4 6.59a1.5 1.5 0 0 1-.5 2.91h-13a1.5 1.5 0 0 1-.5-2.91c0-3.09 1.4-4.89 4-6.59-2.6-1.7-4-3.5-4-6.59a1.5 1.5 0 0 1 .5-2.91ZM8 5.5c.2 2.1 1.9 3.5 4 4.6 2.1-1.1 3.8-2.5 4-4.6ZM8 18.5h8c-.7-1.6-2.1-2.9-4-4-1.9 1.1-3.3 2.4-4 4Z"/>
+</symbol><symbol id="i-calendar-check" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M6.5 4.5V3.25a1.25 1.25 0 0 1 2.5 0V4.5h6V3.25a1.25 1.25 0 0 1 2.5 0V4.5A3.5 3.5 0 0 1 21 8v10a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 18V8a3.5 3.5 0 0 1 3.5-3.5ZM6.5 7.5a1 1 0 0 0 0 2h11a1 1 0 0 0 0-2ZM8.1 15.4l2.35 2.35a1.25 1.25 0 0 0 1.8-.03l4-4.3a1.25 1.25 0 0 0-1.83-1.7l-3.12 3.35-1.43-1.43a1.25 1.25 0 0 0-1.77 1.76Z"/>
+</symbol><symbol id="i-house" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M2.7 10.2l7.6-6.74a2.55 2.55 0 0 1 3.4 0l7.6 6.74c1.12.99.54 2.8-.85 2.8H19.5v5a3 3 0 0 1-3 3H15a1 1 0 0 1-1-1v-4a2 2 0 0 0-4 0v4a1 1 0 0 1-1 1H7.5a3 3 0 0 1-3-3v-5h-.95c-1.39 0-1.97-1.81-.85-2.8Z"/>
+</symbol><symbol id="i-waves" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M2.75 6.5c2.8-2.1 5.1-2.1 7.9-.3 1.85 1.2 3.05 1.2 4.9 0 2.05-1.33 3.8-1.55 5.7-.7a1.25 1.25 0 0 1-1 2.29c-1.12-.5-1.95-.36-3.35.54-2.68 1.75-4.97 1.75-7.6.03-1.94-1.25-3.11-1.2-5.05.14a1.25 1.25 0 0 1-1.5-2Z M2.75 12c2.8-2.1 5.1-2.1 7.9-.3 1.85 1.2 3.05 1.2 4.9 0 2.05-1.33 3.8-1.55 5.7-.7a1.25 1.25 0 0 1-1 2.29c-1.12-.5-1.95-.36-3.35.54-2.68 1.75-4.97 1.75-7.6.03-1.94-1.25-3.11-1.2-5.05.14a1.25 1.25 0 0 1-1.5-2Z M2.75 17.5c2.8-2.1 5.1-2.1 7.9-.3 1.85 1.2 3.05 1.2 4.9 0 2.05-1.33 3.8-1.55 5.7-.7a1.25 1.25 0 0 1-1 2.29c-1.12-.5-1.95-.36-3.35.54-2.68 1.75-4.97 1.75-7.6.03-1.94-1.25-3.11-1.2-5.05.14a1.25 1.25 0 0 1-1.5-2Z"/>
+</symbol><symbol id="i-drop" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M11 2.95c.5-.78 1.5-.78 2 0 2.1 3.25 6.5 8.1 6.5 12.05a7.5 7 0 0 1-15 0c0-3.95 4.4-8.8 6.5-12.05ZM8 13.5a1.1 1.1 0 0 0-1.1 1.1c0 2.5 1.9 4.5 4.4 4.5a1.1 1.1 0 0 0 0-2.2c-1.25 0-2.2-1-2.2-2.3A1.1 1.1 0 0 0 8 13.5Z"/>
+</symbol><symbol id="i-package" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M10.7 2.8a3 3 0 0 1 2.6 0l6.6 3.15A2.75 2.75 0 0 1 21.5 8.5v7a3 3 0 0 1-1.65 2.68l-6.5 3.25a3 3 0 0 1-2.7 0l-6.5-3.25A3 3 0 0 1 2.5 15.5v-7a2.75 2.75 0 0 1 1.6-2.55ZM6.05 7.18a1.1 1.1 0 0 0-.96 1.98L11 12v5.5a1 1 0 0 0 2 0V12l5.91-2.84a1.1 1.1 0 0 0-.96-1.98L12 10.05Z"/>
+</symbol><symbol id="i-basket" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M5.5 9.5v-.75a6.5 6.5 0 0 1 13 0v.75H20c1.1 0 2 .9 2 2 0 .9-.55 1.65-1.35 1.9l-1.1 5.3A3.5 3.5 0 0 1 16.1 21.5H7.9a3.5 3.5 0 0 1-3.45-2.8l-1.1-5.3C2.55 13.15 2 12.4 2 11.5c0-1.1.9-2 2-2ZM8 9.5h8v-.75a4 4 0 0 0-8 0ZM8 14.5v2.5a1.25 1.25 0 0 0 2.5 0v-2.5a1.25 1.25 0 0 0-2.5 0ZM13.5 14.5v2.5a1.25 1.25 0 0 0 2.5 0v-2.5a1.25 1.25 0 0 0-2.5 0Z"/>
+</symbol><symbol id="i-scales" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M10.5 4a1.5 1.5 0 0 1 3 0v.5H18a1.4 1.4 0 0 1 1.3.95l2.55 7.15c.75 2.25-1.45 4.4-4.1 4.4s-4.85-2.15-4.1-4.4l2-5.6H13.5v11.5H16a1.5 1.5 0 0 1 0 3H8a1.5 1.5 0 0 1 0-3h2.5V7H8.35l2 5.6c.75 2.25-1.45 4.4-4.1 4.4s-4.85-2.15-4.1-4.4L4.7 5.45A1.4 1.4 0 0 1 6 4.5h4.5ZM6.25 8.45 4.85 12.5h2.8ZM17.75 8.45l-1.4 4.05h2.8Z"/>
+</symbol><symbol id="i-truck" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M5.5 4.5h6.75A2.75 2.75 0 0 1 15 7.25V8h1.75c1 0 1.8.4 2.4 1.2l2.13 2.86c.48.65.72 1.36.72 2.19V16a2 2 0 0 1-2 2h-.05a3.25 3.25 0 0 1-6.4 0h-3.1a3.25 3.25 0 0 1-6.4 0A2.1 2.1 0 0 1 2 15.9V8a3.5 3.5 0 0 1 3.5-3.5ZM15 10.5v3h4.5l-1.9-2.55a1.15 1.15 0 0 0-.95-.45Z M6.1 17.5a1.15 1.15 0 1 0 2.3 0a1.15 1.15 0 1 0 -2.3 0Z M15.6 17.5a1.15 1.15 0 1 0 2.3 0a1.15 1.15 0 1 0 -2.3 0Z"/>
+</symbol><symbol id="i-arrows-left-right" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M3 7l4-4a1.25 1.25 0 0 1 1.77 1.77L6.54 7H20a1.25 1.25 0 0 1 0 2.5H6.54l2.23 2.23A1.25 1.25 0 0 1 7 13.5l-4-4Q1.75 8.25 3 7Z
+    M21 17l-4 4a1.25 1.25 0 0 1-1.77-1.77L17.46 17H4a1.25 1.25 0 0 1 0-2.5h13.46l-2.23-2.23A1.25 1.25 0 0 1 17 10.5l4 4q1.25 1.25 0 2.5Z"/>
+</symbol><symbol id="i-hand-coins" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M9.5 6.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0Z
+    M12.75 6.5a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0Z
+    M2 14q0-1.5 1.5-1.5H6q1 0 2 .5l2.5 1.5H14a1.25 1.25 0 0 1 0 2.5h-3q-1 0-1 1t1 1h3q1.5 0 2.5-1.5l2.5-3q1.1-1.3 2.3-.4 1.2.9.25 2.3l-3.25 4.4Q17.25 22 15 22h-4q-1 0-2-.5L5 19.5H3.5Q2 19.5 2 18Z"/>
+</symbol><symbol id="i-credit-card" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M2 9V8q0-4 4-4h12q4 0 4 4v1Z
+    M2 11.5h20V16q0 4-4 4H6q-4 0-4-4Z
+    M6.25 14h3.5a1.25 1.25 0 0 1 0 2.5h-3.5a1.25 1.25 0 0 1 0 -2.5Z"/>
+</symbol><symbol id="i-percent" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M2.5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z
+    M5 7a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z
+    M13.5 17a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z
+    M16 17a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z
+    M5.25 19.3l11.5-16a1.25 1.25 0 0 1 2.03 1.46l-11.5 16a1.25 1.25 0 0 1-2.03-1.46Z"/>
+</symbol><symbol id="i-article" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M8 2h5.5L20 8.5V18q0 4-4 4H8q-4 0-4-4V6q0-4 4-4Z
+    M8.25 10h7.5a1.25 1.25 0 0 1 0 2.5h-7.5a1.25 1.25 0 0 1 0 -2.5Z
+    M8.25 15h4.5a1.25 1.25 0 0 1 0 2.5h-4.5a1.25 1.25 0 0 1 0 -2.5Z"/>
+</symbol><symbol id="i-clipboard-text" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M9 3.5Q9.5 2 11 2h2q1.5 0 2 1.5h1.5q4 0 4 4V18q0 4-4 4h-9q-4 0-4-4V7.5q0-4 4-4Z
+    M10 4.5h4a1 1 0 0 1 0 2h-4a1 1 0 0 1 0 -2Z
+    M8.25 10h7.5a1.25 1.25 0 0 1 0 2.5h-7.5a1.25 1.25 0 0 1 0 -2.5Z
+    M8.25 15h4.5a1.25 1.25 0 0 1 0 2.5h-4.5a1.25 1.25 0 0 1 0 -2.5Z"/>
+</symbol><symbol id="i-note-pencil" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M6.5 3h8q3.4 0 3.9 2.9L10 14.3l-1.5 6.2H6.5q-4 0-4-4V7q0-4 4-4Z
+    M6.75 7h4a1.25 1.25 0 0 1 0 2.5h-4a1.25 1.25 0 0 1 0 -2.5Z
+    M12 15l6.6-6.6q1.1-1.1 2.2 0l.6.6q1.1 1.1 0 2.2l-6.6 6.6-4 1.2Z"/>
+</symbol><symbol id="i-tray" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M6.5 4h11q1.8 0 2.4 2l1.8 6.3q.3 1 .3 2.2V17q0 3-3.5 3h-13Q2 20 2 17v-2.5q0-1.2.3-2.2L4.1 6q.6-2 2.4-2Z
+    M7 7l-1.5 5H9q.6 0 .9.9.5 1.6 2.1 1.6t2.1-1.6q.3-.9.9-.9h3.5L17 7Z"/>
+</symbol><symbol id="i-address-book" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M7 2h9q3 0 3 3v1h1q1 0 1 1v2q0 1-1 1h-1v3h1q1 0 1 1v2q0 1-1 1h-1v2q0 3-3 3H7q-3.5 0-3.5-3.5v-13Q3.5 2 7 2Z
+    M10.25 8.5a2.25 2.25 0 1 0 4.5 0a2.25 2.25 0 1 0 -4.5 0Z
+    M8 16c0 -4.5 9 -4.5 9 0q0 1.5 -1.5 1.5h-6q-1.5 0 -1.5 -1.5Z"/>
+</symbol><symbol id="i-users" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M4.25 7.5a3.75 3.75 0 1 0 7.5 0a3.75 3.75 0 1 0 -7.5 0Z
+    M2 18.5c0 -8 12 -8 12 0q0 1.5 -1.5 1.5h-9q-1.5 0 -1.5 -1.5Z
+    M14.5 8a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z
+    M15 13q5.7-1.7 6.8 4.4.3 2.1-1.8 2.1h-4q.25-3.4-1.7-6.2Z"/>
+</symbol><symbol id="i-users-three" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M8.5 7.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z
+    M2.25 9a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z
+    M16.75 9a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z
+    M6.5 19c0 -8 11 -8 11 0q0 1.5 -1.5 1.5h-8q-1.5 0 -1.5 -1.5Z
+    M2 17.5q0-4.6 4.5-4.5l.5.1q-2 2-2.4 5.4H3q-1 0-1-1Z
+    M22 17.5q0-4.6-4.5-4.5l-.5.1q2 2 2.4 5.4H21q1 0 1-1Z"/>
+</symbol><symbol id="i-user-list" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M4.25 7a3.75 3.75 0 1 0 7.5 0a3.75 3.75 0 1 0 -7.5 0Z
+    M2 18.5c0 -8 12 -8 12 0q0 1.5 -1.5 1.5h-9q-1.5 0 -1.5 -1.5Z
+    M16.25 5h4.5a1.25 1.25 0 0 1 0 2.5h-4.5a1.25 1.25 0 0 1 0 -2.5Z
+    M16.25 10.5h4.5a1.25 1.25 0 0 1 0 2.5h-4.5a1.25 1.25 0 0 1 0 -2.5Z
+    M17.25 16h3.5a1.25 1.25 0 0 1 0 2.5h-3.5a1.25 1.25 0 0 1 0 -2.5Z"/>
+</symbol><symbol id="i-user-circle" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z
+    M9 9a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z
+    M6.5 17c0 -4.2 11 -4.2 11 0q0 1.5 -1.5 1.5h-8q-1.5 0 -1.5 -1.5Z"/>
+</symbol><symbol id="i-user-circle-check" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M11 2.5a9 9 0 0 1 9 9q0 .9-.2 1.8C21.2 14.1 22 15.5 22 17a5 5 0 0 1-8.8 3.2Q12.1 20.5 11 20.5a9 9 0 0 1 0-18Z
+    M7.75 8.5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0Z
+    M5.5 16q.4-3.1 4.75-3.1 2.2 0 3.5 1.1-1.25 1.25-1.75 3H6.5q-1 0-1-1Z
+    M14.2 17.9a1 1 0 0 1 1.42-1.42l1.03 1.03 1.99-2a1 1 0 0 1 1.42 1.42l-2.7 2.7a1 1 0 0 1-1.42 0Z"/>
+</symbol><symbol id="i-buildings" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M2 21V6q0-3.5 3.5-3.5H10q3.5 0 3.5 3.5v15Z
+    M6.25 6.5h3a1.25 1.25 0 0 1 0 2.5h-3a1.25 1.25 0 0 1 0 -2.5Z
+    M6.25 12h3a1.25 1.25 0 0 1 0 2.5h-3a1.25 1.25 0 0 1 0 -2.5Z
+    M15.5 8.5h3q3.5 0 3.5 3.5v9h-6.5Z
+    M18.5 12h0.5q1 0 1 1v2q0 1 -1 1h-0.5q-1 0 -1 -1v-2q0 -1 1 -1Z"/>
+</symbol><symbol id="i-tree-structure" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M10 2.5h4q2 0 2 2v3q0 2-2 2h-.75V12H17q2 0 2 2v1h1q2 0 2 2v2.5q0 2-2 2h-4.5q-2 0-2-2V17q0-2 2-2h1v-.5h-9v.5h1q2 0 2 2v2.5q0 2-2 2H4q-2 0-2-2V17q0-2 2-2h1v-1q0-2 2-2h3.75V9.5H10q-2 0-2-2v-3q0-2 2-2Z"/>
+</symbol><symbol id="i-gear" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M9.400 4.750Q10.000 4.500 10.000 3.750L10.000 3.200Q10.000 2.000 11.200 2.000L12.800 2.000Q14.000 2.000 14.000 3.200L14.000 3.750Q14.000 4.500 14.600 4.750L15.288 5.035Q15.889 5.282 16.419 4.752L16.808 4.363Q17.657 3.515 18.505 4.363L19.637 5.495Q20.485 6.343 19.637 7.192L19.248 7.581Q18.718 8.111 18.965 8.712L19.250 9.400Q19.500 10.000 20.250 10.000L20.800 10.000Q22.000 10.000 22.000 11.200L22.000 12.800Q22.000 14.000 20.800 14.000L20.250 14.000Q19.500 14.000 19.250 14.600L18.965 15.288Q18.718 15.889 19.248 16.419L19.637 16.808Q20.485 17.657 19.637 18.505L18.505 19.637Q17.657 20.485 16.808 19.637L16.419 19.248Q15.889 18.718 15.288 18.965L14.600 19.250Q14.000 19.500 14.000 20.250L14.000 20.800Q14.000 22.000 12.800 22.000L11.200 22.000Q10.000 22.000 10.000 20.800L10.000 20.250Q10.000 19.500 9.400 19.250L8.712 18.965Q8.111 18.718 7.581 19.248L7.192 19.637Q6.343 20.485 5.495 19.637L4.363 18.505Q3.515 17.657 4.363 16.808L4.752 16.419Q5.282 15.889 5.035 15.288L4.750 14.600Q4.500 14.000 3.750 14.000L3.200 14.000Q2.000 14.000 2.000 12.800L2.000 11.200Q2.000 10.000 3.200 10.000L3.750 10.000Q4.500 10.000 4.750 9.400L5.035 8.712Q5.282 8.111 4.752 7.581L4.363 7.192Q3.515 6.343 4.363 5.495L5.495 4.363Q6.343 3.515 7.192 4.363L7.581 4.752Q8.111 5.282 8.712 5.035L9.400 4.750Z
+    M8.4 12a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0Z"/>
+</symbol><symbol id="i-bell" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M10 4q0-2 2-2t2 2q4.8 1.25 4.8 7.5 0 2.1 1.35 3.6 2.25 2.9-1.15 2.9H5q-3.4 0-1.15-2.9 1.35-1.5 1.35-3.6Q5.2 5.25 10 4Z
+    M9.25 20h5.5q-.55 2-2.75 2t-2.75-2Z"/>
+</symbol><symbol id="i-bell-ringing" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M12 3.5 C15.5 3.5 18 6.3 18 10 V12 C18 14.1 18.8 15.1 19.7 16.3 C20.4 17.3 19.7 18.5 18.5 18.5 H5.5 C4.3 18.5 3.6 17.3 4.3 16.3 C5.2 15.1 6 14.1 6 12 V10 C6 6.3 8.5 3.5 12 3.5 Z
+M9.3 20.25 H14.7 C14.3 21.35 13.3 22 12 22 C10.7 22 9.7 21.35 9.3 20.25 Z
+M4.1 3.35 C5.05 2.35 6.65 3.7 5.75 4.8 Q4.6 6.2 4.2 8 C3.9 9.45 2 9.05 2 7.85 Q2.4 5.25 4.1 3.35 Z
+M19.9 3.35 C18.95 2.35 17.35 3.7 18.25 4.8 Q19.4 6.2 19.8 8 C20.1 9.45 22 9.05 22 7.85 Q21.6 5.25 19.9 3.35 Z"/>
+</symbol><symbol id="i-envelope-simple" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M5.5 4.5 H18.5 Q22 4.5 22 8 V16 Q22 19.5 18.5 19.5 H5.5 Q2 19.5 2 16 V8 Q2 4.5 5.5 4.5 Z
+M4.8 7.6 Q4.1 8.55 5.05 9.3 L10.3 13.4 Q12 14.75 13.7 13.4 L18.95 9.3 C20.15 8.35 18.75 6.55 17.55 7.5 L12 11.8 L6.45 7.5 Q5.55 6.8 4.8 7.6 Z"/>
+</symbol><symbol id="i-lock-simple" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M6 9 V8 A6 6 0 0 1 18 8 V9 Q20.5 9.5 20.5 12.5 V18.5 Q20.5 22 17 22 H7 Q3.5 22 3.5 18.5 V12.5 Q3.5 9.5 6 9 Z
+M8.5 9 H15.5 V8 A3.5 3.5 0 0 0 8.5 8 Z
+M10.5 14.5 A1.5 1.5 0 0 1 13.5 14.5 V17 A1.5 1.5 0 0 1 10.5 17 Z"/>
+</symbol><symbol id="i-eye" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M2.28 11 C4.45 7.25 7.9 4.5 12 4.5 C16.1 4.5 19.55 7.25 21.72 11 Q22.28 12 21.72 13 C19.55 16.75 16.1 19.5 12 19.5 C7.9 19.5 4.45 16.75 2.28 13 Q1.72 12 2.28 11 Z
+M17 12 A5 5 0 1 0 7 12 A5 5 0 1 0 17 12 Z
+M14.5 12 A2.5 2.5 0 1 0 9.5 12 A2.5 2.5 0 1 0 14.5 12 Z"/>
+</symbol><symbol id="i-camera" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M5.5 6.5 H7 L8.25 4.5 Q8.9 3.5 10.25 3.5 H13.75 Q15.1 3.5 15.75 4.5 L17 6.5 H18.5 Q22 6.5 22 10 V17 Q22 20.5 18.5 20.5 H5.5 Q2 20.5 2 17 V10 Q2 6.5 5.5 6.5 Z
+M17 13 A5 5 0 1 0 7 13 A5 5 0 1 0 17 13 Z
+M14.5 13 A2.5 2.5 0 1 0 9.5 13 A2.5 2.5 0 1 0 14.5 13 Z"/>
+</symbol><symbol id="i-cloud-arrow-up" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M7.5 19.5 A5.5 5.5 0 0 1 6.08 8.69 C6.98 5.92 9.2 4.5 12 4.5 C15.16 4.5 17.59 6.42 18.28 9.08 C20.6 9.65 22 11.62 22 14.05 C22 17.1 19.71 19.5 16.5 19.5 Z
+M10.75 15.75 V12.28 L9.9 13.13 A1.25 1.25 0 0 1 8.13 11.36 L11.12 8.37 Q12 7.49 12.88 8.37 L15.87 11.36 A1.25 1.25 0 0 1 14.1 13.13 L13.25 12.28 V15.75 A1.25 1.25 0 0 1 10.75 15.75 Z"/>
+</symbol><symbol id="i-cloud-check" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M7.5 19.5 A5.5 5.5 0 0 1 6.08 8.69 C6.98 5.92 9.2 4.5 12 4.5 C15.16 4.5 17.59 6.42 18.28 9.08 C20.6 9.65 22 11.62 22 14.05 C22 17.1 19.71 19.5 16.5 19.5 Z
+M7.87 13.63 A1.25 1.25 0 0 1 9.64 11.86 L11.25 13.47 L14.87 9.85 A1.25 1.25 0 0 1 16.64 11.62 L12.13 16.13 Q11.25 17.01 10.37 16.13 Z"/>
+</symbol><symbol id="i-cloud-slash" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M9.5 5.02 Q10.65 4.5 12 4.5 C15.16 4.5 17.59 6.42 18.28 9.08 C20.6 9.65 22 11.62 22 14.05 Q22 15.85 20.98 17.1 Z
+M5.16 3.39 L20.66 19.64 A1.25 1.25 0 0 1 18.85 21.36 L17.04 19.47 Q16.76 19.5 16.5 19.5 H7.5 A5.5 5.5 0 0 1 6.08 8.69 Q6.26 8.13 6.52 7.76 L3.35 4.61 C2.26 3.43 4.02 2.19 5.16 3.39 Z"/>
+</symbol><symbol id="i-circle-notch" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M22 12 A10 10 0 1 1 12 2 A1.25 1.25 0 0 1 12 4.5 A7.5 7.5 0 1 0 19.5 12 A1.25 1.25 0 0 1 22 12 Z"/>
+</symbol><symbol id="i-circle-half" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M22 12 A10 10 0 1 0 2 12 A10 10 0 1 0 22 12 Z
+M12 4.5 V19.5 A7.5 7.5 0 0 0 12 4.5 Z"/>
+</symbol><symbol id="i-sun" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M17 12 A5 5 0 1 0 7 12 A5 5 0 1 0 17 12 Z
+M20.0000 13.2500 L20.7500 13.2500 A1.25 1.25 0 0 0 20.7500 10.7500 L20.0000 10.7500 A1.25 1.25 0 0 0 20.0000 13.2500 Z
+M16.7730 18.5407 L17.3033 19.0711 A1.25 1.25 0 0 0 19.0711 17.3033 L18.5407 16.7730 A1.25 1.25 0 0 0 16.7730 18.5407 Z
+M10.7500 20.0000 L10.7500 20.7500 A1.25 1.25 0 0 0 13.2500 20.7500 L13.2500 20.0000 A1.25 1.25 0 0 0 10.7500 20.0000 Z
+M5.4593 16.7730 L4.9289 17.3033 A1.25 1.25 0 0 0 6.6967 19.0711 L7.2270 18.5407 A1.25 1.25 0 0 0 5.4593 16.7730 Z
+M4.0000 10.7500 L3.2500 10.7500 A1.25 1.25 0 0 0 3.2500 13.2500 L4.0000 13.2500 A1.25 1.25 0 0 0 4.0000 10.7500 Z
+M7.2270 5.4593 L6.6967 4.9289 A1.25 1.25 0 0 0 4.9289 6.6967 L5.4593 7.2270 A1.25 1.25 0 0 0 7.2270 5.4593 Z
+M13.2500 4.0000 L13.2500 3.2500 A1.25 1.25 0 0 0 10.7500 3.2500 L10.7500 4.0000 A1.25 1.25 0 0 0 13.2500 4.0000 Z
+M18.5407 7.2270 L19.0711 6.6967 A1.25 1.25 0 0 0 17.3033 4.9289 L16.7730 5.4593 A1.25 1.25 0 0 0 18.5407 7.2270 Z"/>
+</symbol><symbol id="i-moon" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M13.3 2.55 C13.95 2.68 14.18 3.42 13.7 3.91 C11.9 5.72 11.25 7.53 11.25 9.65 C11.25 13.78 14.55 16.95 18.65 16.95 Q19.6 16.95 20.52 16.72 C21.25 16.54 21.61 17.25 21.2 17.89 C19.35 20.55 16.3 22 12.9 22 C7.38 22 3 17.6 3 12.16 C3 6.71 7.46 2.4 12.43 2.45 Q12.88 2.45 13.3 2.55 Z"/>
+</symbol><symbol id="i-lightbulb" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M12 2 C16.36 2 19.5 5.05 19.5 9.15 C19.5 12 18.24 13.57 16.72 15.21 Q15.6 16.44 15.25 18 H8.75 Q8.4 16.44 7.28 15.21 C5.76 13.57 4.5 12 4.5 9.15 C4.5 5.05 7.64 2 12 2 Z
+M8.5 20 H15.5 Q15.15 22 13.25 22 H10.75 Q8.85 22 8.5 20 Z"/>
+</symbol><symbol id="i-brain" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M11 5 C11 2.4 7.6 2 6.25 4.45 C4.15 4.6 3.15 6.5 3.55 8.45 C2.55 9.35 2 10.45 2 11.75 C2 13.35 2.95 14.65 4.3 15.17 L5.97 15.81 C7.34 16.35 6.58 18.37 5.15 17.85 L3.8 17.36 C3.8 19.6 5.55 21.45 7.85 21.45 C9.7 21.45 11 20.2 11 18.45 V10.25 L9.05 11.22 C7.7 11.9 6.65 9.92 8.05 9.21 L11 7.73 Z
+M13 5 C13 2.4 16.4 2 17.75 4.45 C19.85 4.6 20.85 6.5 20.45 8.45 C21.45 9.35 22 10.45 22 11.75 C22 13.35 21.05 14.65 19.7 15.17 L18.03 15.81 C16.66 16.35 17.42 18.37 18.85 17.85 L20.2 17.36 C20.2 19.6 18.45 21.45 16.15 21.45 C14.3 21.45 13 20.2 13 18.45 V10.25 L14.95 11.22 C16.3 11.9 17.35 9.92 15.95 9.21 L13 7.73 Z"/>
+</symbol><symbol id="i-heart" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M12 6.2 C9.15 2.2 2 2.8 2 9.4 C2 13.5 6.55 17.56 10.94 20.65 Q12 21.4 13.06 20.65 C17.45 17.56 22 13.5 22 9.4 C22 2.8 14.85 2.2 12 6.2 Z"/>
+</symbol><symbol id="i-heart-break" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M10.95 5.1 C7.65 2.48 2 3.6 2 9.4 C2 13.18 5.97 16.93 10.02 19.99 L12.05 14.06 L8.64 12.35 Q8.02 12.02 8.3 11.3 Z
+M13.25 5.02 L10.89 10.85 L14.34 12.59 Q15 12.92 14.73 13.66 L12.13 21.02 Q12.5 21.02 13.06 20.65 C17.45 17.56 22 13.5 22 9.4 C22 3.6 16.65 2.48 13.25 5.02 Z"/>
+</symbol><symbol id="i-flag" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M4 3.75 Q4 2.5 5.25 2.5 Q6.1 2.5 6.45 3.22 C9.2 2.09 11.55 2.55 14 3.45 C16.1 4.22 17.7 4.27 19.45 3.58 C20.35 3.22 21 3.75 21 4.65 V13.25 Q21 14.26 20.1 14.62 C17.75 15.6 15.23 15.14 12.75 14.22 C10.38 13.35 8.47 13.36 6.5 14.24 V20.75 A1.25 1.25 0 0 1 4 20.75 Z"/>
+</symbol></svg>
+<div class="band"><h1>آیکن‌های اختصاصی آبزیار، نسخهٔ ۲</h1>
+<p>به سبک آیکن‌های پر اپل (SF Symbols) و اپ‌هایی مثل Revolut و Airbnb: هر آیکن یک شکل توپر و پررنگ با جزئیات بریده‌شده، که زیر آفتاب و برای همهٔ سن‌ها خواناست. همهٔ رنگ‌ها فقط از سیستم رنگ آبزیار است: کاشی primary با آیکن سفید (on-primary)، و آیکن تنها به رنگ accent-text.</p>
+<h2>صفحهٔ «حساب من»</h2><p>کاشی توپر رنگ برند با آیکن سفید، مثل ردیف‌های تنظیمات آیفون.</p>
+<div class="two"><div class="card day"><div class="row"><div class="tile"><svg width="22" height="22"><use href="#i-user"/></svg></div><div><small>نام و نام خانوادگی</small><b>مهدی سعادت</b></div></div><div class="row"><div class="tile"><svg width="22" height="22"><use href="#i-phone"/></svg></div><div><small>شماره موبایل</small><b>۰۹۱۲ ۳۴۵ ۶۷۸۹</b></div></div><div class="row"><div class="tile"><svg width="22" height="22"><use href="#i-plant"/></svg></div><div><small>مالک</small><b>مزرعهٔ بندر</b></div></div><div class="row"><div class="tile"><svg width="22" height="22"><use href="#i-laptop"/></svg></div><div><small>دستگاه</small><b>مک‌بوک</b></div></div><div class="row"><div class="tile"><svg width="22" height="22"><use href="#i-device-mobile"/></svg></div><div><small>دستگاه</small><b>Galaxy A14</b></div></div></div><div class="card night"><div class="row"><div class="tile"><svg width="22" height="22"><use href="#i-user"/></svg></div><div><small>نام و نام خانوادگی</small><b>مهدی سعادت</b></div></div><div class="row"><div class="tile"><svg width="22" height="22"><use href="#i-phone"/></svg></div><div><small>شماره موبایل</small><b>۰۹۱۲ ۳۴۵ ۶۷۸۹</b></div></div><div class="row"><div class="tile"><svg width="22" height="22"><use href="#i-plant"/></svg></div><div><small>مالک</small><b>مزرعهٔ بندر</b></div></div><div class="row"><div class="tile"><svg width="22" height="22"><use href="#i-laptop"/></svg></div><div><small>دستگاه</small><b>مک‌بوک</b></div></div><div class="row"><div class="tile"><svg width="22" height="22"><use href="#i-device-mobile"/></svg></div><div><small>دستگاه</small><b>Galaxy A14</b></div></div></div></div>
+<h2>نشان «انجام شد / مانده» در فهرست استخرها: سه گزینه</h2>
+<p>«مانده» باید کارشناس را صدا بزند که برود ثبتش کند، و «انجام شد» حس کار تمام‌شده بدهد. هر کدام را دوست دارید بگویید.</p>
+<div class="two"><div class="card day"><div class="row" style="border:0"><div><b>۱. دفتر ثبت</b><small>مداد آبی یعنی «برو ثبت کن»؛ بعد از ثبت، دفتر سبز بسته با تیک.</small></div></div><div class="row"><div style="width:28px;flex:none"><svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <path fill="#0F7A43" fill-rule="evenodd" clip-rule="evenodd" d="M9 2.5h12a2 2 0 0 1 2 2v14H9a2 2 0 0 0 0 4h12.5a1.5 1.5 0 0 1 0 3H9a5 5 0 0 1-5-5v-13a5 5 0 0 1 5-5Zm.2 9.5 3 3a1.5 1.5 0 0 0 2.1 0l5.5-5.5a1.5 1.5 0 0 0-2.1-2.1l-4.5 4.4-1.9-1.9a1.5 1.5 0 0 0-2.1 2.1Z"/>
+</svg>
+</div><div><b>استخر ۱</b><small>ثبت شد</small></div></div><div class="row"><div style="width:28px;flex:none"><svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <path fill="#0F7A43" fill-rule="evenodd" clip-rule="evenodd" d="M9 2.5h12a2 2 0 0 1 2 2v14H9a2 2 0 0 0 0 4h12.5a1.5 1.5 0 0 1 0 3H9a5 5 0 0 1-5-5v-13a5 5 0 0 1 5-5Zm.2 9.5 3 3a1.5 1.5 0 0 0 2.1 0l5.5-5.5a1.5 1.5 0 0 0-2.1-2.1l-4.5 4.4-1.9-1.9a1.5 1.5 0 0 0-2.1 2.1Z"/>
+</svg>
+</div><div><b>استخر ۲</b><small>ثبت شد</small></div></div><div class="row"><div style="width:28px;flex:none"><svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <path fill="#027493" fill-rule="evenodd" clip-rule="evenodd" d="M4 18.5 16 6.5l5.5 5.5-12 12-5.6 1.1a1.3 1.3 0 0 1-1.5-1.5L3.5 19.5q.1-.6.5-1ZM18 4.5l1.4-1.4a2.8 2.8 0 0 1 4 0l1.5 1.5a2.8 2.8 0 0 1 0 4L23.5 10Z"/>
+</svg>
+</div><div><b>استخر ۳</b><small>هنوز ثبت نشده</small></div></div><div class="row"><div style="width:28px;flex:none"><svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <path fill="#027493" fill-rule="evenodd" clip-rule="evenodd" d="M4 18.5 16 6.5l5.5 5.5-12 12-5.6 1.1a1.3 1.3 0 0 1-1.5-1.5L3.5 19.5q.1-.6.5-1ZM18 4.5l1.4-1.4a2.8 2.8 0 0 1 4 0l1.5 1.5a2.8 2.8 0 0 1 0 4L23.5 10Z"/>
+</svg>
+</div><div><b>استخر ۴</b><small>هنوز ثبت نشده</small></div></div></div><div class="card day"><div class="row" style="border:0"><div><b>۲. پرچم مسیر</b><small>پرچم آبی رو به نام استخر یعنی «ایستگاه بعدی دور»؛ بعد از ثبت، پرچم سبز پایان.</small></div></div><div class="row"><div style="width:28px;flex:none"><svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <path fill="#0F7A43" fill-rule="evenodd" clip-rule="evenodd" d="M4 5c0-1.1.9-2 2-2h15.5a1.75 1.75 0 0 1 1.75 1.75v19a1.75 1.75 0 0 1-3.5 0V18H6a2 2 0 0 1-2-2Zm3 1v4.5h4.5V6Zm9 0v4.5h4.5V6Zm-4.5 4.5V15H16v-4.5Z"/>
+</svg>
+</div><div><b>استخر ۱</b><small>ثبت شد</small></div></div><div class="row"><div style="width:28px;flex:none"><svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <path fill="#0F7A43" fill-rule="evenodd" clip-rule="evenodd" d="M4 5c0-1.1.9-2 2-2h15.5a1.75 1.75 0 0 1 1.75 1.75v19a1.75 1.75 0 0 1-3.5 0V18H6a2 2 0 0 1-2-2Zm3 1v4.5h4.5V6Zm9 0v4.5h4.5V6Zm-4.5 4.5V15H16v-4.5Z"/>
+</svg>
+</div><div><b>استخر ۲</b><small>ثبت شد</small></div></div><div class="row"><div style="width:28px;flex:none"><svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <path fill="#027493" fill-rule="evenodd" clip-rule="evenodd" d="M21 2.5a1.75 1.75 0 0 1 1.75 1.75v19.5a1.75 1.75 0 0 1-3.5 0V18L4 12.5c-1.7-.6-1.7-2.9 0-3.5l15.4-5.6c.3-.6.9-.9 1.6-.9Z"/>
+</svg>
+</div><div><b>استخر ۳</b><small>هنوز ثبت نشده</small></div></div><div class="row"><div style="width:28px;flex:none"><svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <path fill="#027493" fill-rule="evenodd" clip-rule="evenodd" d="M21 2.5a1.75 1.75 0 0 1 1.75 1.75v19.5a1.75 1.75 0 0 1-3.5 0V18L4 12.5c-1.7-.6-1.7-2.9 0-3.5l15.4-5.6c.3-.6.9-.9 1.6-.9Z"/>
+</svg>
+</div><div><b>استخر ۴</b><small>هنوز ثبت نشده</small></div></div></div><div class="card day"><div class="row" style="border:0"><div><b>۳. خط آب (پیشنهاد من)</b><small>شکل استخر با موج بالایش؛ «+» یعنی «ثبت امروز مانده»، بعد از ثبت همان شکل سبز با تیک.</small></div></div><div class="row"><div style="width:28px;flex:none"><svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <path fill="#0F7A43" fill-rule="evenodd" clip-rule="evenodd" d="M2.5 9c0-1 .5-1.7 1.4-2.2C7.5 4.5 11 4.2 15 6c3.2 1.5 5.5 1.7 8.2.3 1.1-.6 2.3.1 2.3 1.4V15c0 5.5-3.8 9-9 9h-5c-5.2 0-9-3.5-9-9Zm5.6 6.4 3.7 3.7a1.5 1.5 0 0 0 2.1 0l6.5-6.5a1.5 1.5 0 0 0-2.1-2.1L12.9 16l-2.7-2.7a1.5 1.5 0 0 0-2.1 2.1Z"/>
+</svg>
+</div><div><b>استخر ۱</b><small>ثبت شد</small></div></div><div class="row"><div style="width:28px;flex:none"><svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <path fill="#0F7A43" fill-rule="evenodd" clip-rule="evenodd" d="M2.5 9c0-1 .5-1.7 1.4-2.2C7.5 4.5 11 4.2 15 6c3.2 1.5 5.5 1.7 8.2.3 1.1-.6 2.3.1 2.3 1.4V15c0 5.5-3.8 9-9 9h-5c-5.2 0-9-3.5-9-9Zm5.6 6.4 3.7 3.7a1.5 1.5 0 0 0 2.1 0l6.5-6.5a1.5 1.5 0 0 0-2.1-2.1L12.9 16l-2.7-2.7a1.5 1.5 0 0 0-2.1 2.1Z"/>
+</svg>
+</div><div><b>استخر ۲</b><small>ثبت شد</small></div></div><div class="row"><div style="width:28px;flex:none"><svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <path fill="#027493" fill-rule="evenodd" clip-rule="evenodd" d="M2.5 9c0-1 .5-1.7 1.4-2.2C7.5 4.5 11 4.2 15 6c3.2 1.5 5.5 1.7 8.2.3 1.1-.6 2.3.1 2.3 1.4V15c0 5.5-3.8 9-9 9h-5c-5.2 0-9-3.5-9-9Zm10 1.5v2.5H10a1.5 1.5 0 0 0 0 3h2.5v2.5a1.5 1.5 0 0 0 3 0V16H18a1.5 1.5 0 0 0 0-3h-2.5v-2.5a1.5 1.5 0 0 0-3 0Z"/>
+</svg>
+</div><div><b>استخر ۳</b><small>هنوز ثبت نشده</small></div></div><div class="row"><div style="width:28px;flex:none"><svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <path fill="#027493" fill-rule="evenodd" clip-rule="evenodd" d="M2.5 9c0-1 .5-1.7 1.4-2.2C7.5 4.5 11 4.2 15 6c3.2 1.5 5.5 1.7 8.2.3 1.1-.6 2.3.1 2.3 1.4V15c0 5.5-3.8 9-9 9h-5c-5.2 0-9-3.5-9-9Zm10 1.5v2.5H10a1.5 1.5 0 0 0 0 3h2.5v2.5a1.5 1.5 0 0 0 3 0V16H18a1.5 1.5 0 0 0 0-3h-2.5v-2.5a1.5 1.5 0 0 0-3 0Z"/>
+</svg>
+</div><div><b>استخر ۴</b><small>هنوز ثبت نشده</small></div></div></div></div>
+<h2>همهٔ 73 آیکن</h2><p>هر خانه: آیکن روی کاشی برند، و آیکن تنها به رنگ accent-text.</p>
+<div class="grid"><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-user"/></svg></div><svg width="24" height="24"><use href="#i-user"/></svg></div><code>user</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-phone"/></svg></div><svg width="24" height="24"><use href="#i-phone"/></svg></div><code>phone</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-plant"/></svg></div><svg width="24" height="24"><use href="#i-plant"/></svg></div><code>plant</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-device-mobile"/></svg></div><svg width="24" height="24"><use href="#i-device-mobile"/></svg></div><code>device-mobile</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-laptop"/></svg></div><svg width="24" height="24"><use href="#i-laptop"/></svg></div><code>laptop</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-sign-out"/></svg></div><svg width="24" height="24"><use href="#i-sign-out"/></svg></div><code>sign-out</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-warning"/></svg></div><svg width="24" height="24"><use href="#i-warning"/></svg></div><code>warning</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-warning-circle"/></svg></div><svg width="24" height="24"><use href="#i-warning-circle"/></svg></div><code>warning-circle</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-warning-octagon"/></svg></div><svg width="24" height="24"><use href="#i-warning-octagon"/></svg></div><code>warning-octagon</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-info"/></svg></div><svg width="24" height="24"><use href="#i-info"/></svg></div><code>info</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-question"/></svg></div><svg width="24" height="24"><use href="#i-question"/></svg></div><code>question</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-check"/></svg></div><svg width="24" height="24"><use href="#i-check"/></svg></div><code>check</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-check-circle"/></svg></div><svg width="24" height="24"><use href="#i-check-circle"/></svg></div><code>check-circle</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-x-circle"/></svg></div><svg width="24" height="24"><use href="#i-x-circle"/></svg></div><code>x-circle</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-seal-check"/></svg></div><svg width="24" height="24"><use href="#i-seal-check"/></svg></div><code>seal-check</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-caret-down"/></svg></div><svg width="24" height="24"><use href="#i-caret-down"/></svg></div><code>caret-down</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-caret-up"/></svg></div><svg width="24" height="24"><use href="#i-caret-up"/></svg></div><code>caret-up</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-caret-left"/></svg></div><svg width="24" height="24"><use href="#i-caret-left"/></svg></div><code>caret-left</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-caret-up-down"/></svg></div><svg width="24" height="24"><use href="#i-caret-up-down"/></svg></div><code>caret-up-down</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-plus"/></svg></div><svg width="24" height="24"><use href="#i-plus"/></svg></div><code>plus</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-plus-circle"/></svg></div><svg width="24" height="24"><use href="#i-plus-circle"/></svg></div><code>plus-circle</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-minus"/></svg></div><svg width="24" height="24"><use href="#i-minus"/></svg></div><code>minus</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-dots-three"/></svg></div><svg width="24" height="24"><use href="#i-dots-three"/></svg></div><code>dots-three</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-list"/></svg></div><svg width="24" height="24"><use href="#i-list"/></svg></div><code>list</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-list-bullets"/></svg></div><svg width="24" height="24"><use href="#i-list-bullets"/></svg></div><code>list-bullets</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-list-checks"/></svg></div><svg width="24" height="24"><use href="#i-list-checks"/></svg></div><code>list-checks</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-magnifying-glass"/></svg></div><svg width="24" height="24"><use href="#i-magnifying-glass"/></svg></div><code>magnifying-glass</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-clock"/></svg></div><svg width="24" height="24"><use href="#i-clock"/></svg></div><code>clock</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-clock-counter-clockwise"/></svg></div><svg width="24" height="24"><use href="#i-clock-counter-clockwise"/></svg></div><code>clock-counter-clockwise</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-hourglass"/></svg></div><svg width="24" height="24"><use href="#i-hourglass"/></svg></div><code>hourglass</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-calendar-check"/></svg></div><svg width="24" height="24"><use href="#i-calendar-check"/></svg></div><code>calendar-check</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-house"/></svg></div><svg width="24" height="24"><use href="#i-house"/></svg></div><code>house</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-waves"/></svg></div><svg width="24" height="24"><use href="#i-waves"/></svg></div><code>waves</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-drop"/></svg></div><svg width="24" height="24"><use href="#i-drop"/></svg></div><code>drop</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-package"/></svg></div><svg width="24" height="24"><use href="#i-package"/></svg></div><code>package</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-basket"/></svg></div><svg width="24" height="24"><use href="#i-basket"/></svg></div><code>basket</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-scales"/></svg></div><svg width="24" height="24"><use href="#i-scales"/></svg></div><code>scales</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-truck"/></svg></div><svg width="24" height="24"><use href="#i-truck"/></svg></div><code>truck</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-arrows-left-right"/></svg></div><svg width="24" height="24"><use href="#i-arrows-left-right"/></svg></div><code>arrows-left-right</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-hand-coins"/></svg></div><svg width="24" height="24"><use href="#i-hand-coins"/></svg></div><code>hand-coins</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-credit-card"/></svg></div><svg width="24" height="24"><use href="#i-credit-card"/></svg></div><code>credit-card</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-percent"/></svg></div><svg width="24" height="24"><use href="#i-percent"/></svg></div><code>percent</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-article"/></svg></div><svg width="24" height="24"><use href="#i-article"/></svg></div><code>article</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-clipboard-text"/></svg></div><svg width="24" height="24"><use href="#i-clipboard-text"/></svg></div><code>clipboard-text</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-note-pencil"/></svg></div><svg width="24" height="24"><use href="#i-note-pencil"/></svg></div><code>note-pencil</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-tray"/></svg></div><svg width="24" height="24"><use href="#i-tray"/></svg></div><code>tray</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-address-book"/></svg></div><svg width="24" height="24"><use href="#i-address-book"/></svg></div><code>address-book</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-users"/></svg></div><svg width="24" height="24"><use href="#i-users"/></svg></div><code>users</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-users-three"/></svg></div><svg width="24" height="24"><use href="#i-users-three"/></svg></div><code>users-three</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-user-list"/></svg></div><svg width="24" height="24"><use href="#i-user-list"/></svg></div><code>user-list</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-user-circle"/></svg></div><svg width="24" height="24"><use href="#i-user-circle"/></svg></div><code>user-circle</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-user-circle-check"/></svg></div><svg width="24" height="24"><use href="#i-user-circle-check"/></svg></div><code>user-circle-check</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-buildings"/></svg></div><svg width="24" height="24"><use href="#i-buildings"/></svg></div><code>buildings</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-tree-structure"/></svg></div><svg width="24" height="24"><use href="#i-tree-structure"/></svg></div><code>tree-structure</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-gear"/></svg></div><svg width="24" height="24"><use href="#i-gear"/></svg></div><code>gear</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-bell"/></svg></div><svg width="24" height="24"><use href="#i-bell"/></svg></div><code>bell</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-bell-ringing"/></svg></div><svg width="24" height="24"><use href="#i-bell-ringing"/></svg></div><code>bell-ringing</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-envelope-simple"/></svg></div><svg width="24" height="24"><use href="#i-envelope-simple"/></svg></div><code>envelope-simple</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-lock-simple"/></svg></div><svg width="24" height="24"><use href="#i-lock-simple"/></svg></div><code>lock-simple</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-eye"/></svg></div><svg width="24" height="24"><use href="#i-eye"/></svg></div><code>eye</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-camera"/></svg></div><svg width="24" height="24"><use href="#i-camera"/></svg></div><code>camera</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-cloud-arrow-up"/></svg></div><svg width="24" height="24"><use href="#i-cloud-arrow-up"/></svg></div><code>cloud-arrow-up</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-cloud-check"/></svg></div><svg width="24" height="24"><use href="#i-cloud-check"/></svg></div><code>cloud-check</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-cloud-slash"/></svg></div><svg width="24" height="24"><use href="#i-cloud-slash"/></svg></div><code>cloud-slash</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-circle-notch"/></svg></div><svg width="24" height="24"><use href="#i-circle-notch"/></svg></div><code>circle-notch</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-circle-half"/></svg></div><svg width="24" height="24"><use href="#i-circle-half"/></svg></div><code>circle-half</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-sun"/></svg></div><svg width="24" height="24"><use href="#i-sun"/></svg></div><code>sun</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-moon"/></svg></div><svg width="24" height="24"><use href="#i-moon"/></svg></div><code>moon</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-lightbulb"/></svg></div><svg width="24" height="24"><use href="#i-lightbulb"/></svg></div><code>lightbulb</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-brain"/></svg></div><svg width="24" height="24"><use href="#i-brain"/></svg></div><code>brain</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-heart"/></svg></div><svg width="24" height="24"><use href="#i-heart"/></svg></div><code>heart</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-heart-break"/></svg></div><svg width="24" height="24"><use href="#i-heart-break"/></svg></div><code>heart-break</code></div><div class="cell"><div class="w"><div class="tile"><svg width="22" height="22"><use href="#i-flag"/></svg></div><svg width="24" height="24"><use href="#i-flag"/></svg></div><code>flag</code></div></div></div>
+</body></html>

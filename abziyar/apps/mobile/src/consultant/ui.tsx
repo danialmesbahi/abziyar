@@ -1,5 +1,5 @@
 import { AzText, PageHeader, ShellPage, useAz } from '@abziyar/ui';
-import { InfoIcon } from 'phosphor-react-native';
+import { InfoIcon } from '@abziyar/ui';
 import { createContext, useContext, type ReactNode } from 'react';
 import { View } from 'react-native';
 

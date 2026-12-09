@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="
+    M2 21V6q0-3.5 3.5-3.5H10q3.5 0 3.5 3.5v15Z
+    M6.25 6.5h3a1.25 1.25 0 0 1 0 2.5h-3a1.25 1.25 0 0 1 0 -2.5Z
+    M6.25 12h3a1.25 1.25 0 0 1 0 2.5h-3a1.25 1.25 0 0 1 0 -2.5Z
+    M15.5 8.5h3q3.5 0 3.5 3.5v9h-6.5Z
+    M18.5 12h0.5q1 0 1 1v2q0 1 -1 1h-0.5q-1 0 -1 -1v-2q0 -1 1 -1Z"/>
+</svg>

@@ -1,7 +1,7 @@
 import {
   AzText, BackButton, Button, Card, Chip, faDigits, formatNumber, ListGroup, ListRow, Sheet, StatTile, StatusPill, TextField, TopBar, useAz,
 } from '@abziyar/ui';
-import { EyeIcon, LightbulbIcon, NotePencilIcon, WarningCircleIcon } from 'phosphor-react-native';
+import { EyeIcon, LightbulbIcon, NotePencilIcon, WarningCircleIcon } from '@abziyar/ui';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useSession } from '@/auth/session';

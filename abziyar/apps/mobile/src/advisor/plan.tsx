@@ -1,5 +1,5 @@
 import { AzText, BackButton, Button, Card, faDigits, ListGroup, ListRow, NumberField, Sheet, StatusPill, TextField, TopBar, useAz, StatTile, LabelValue } from '@abziyar/ui';
-import { CheckCircleIcon, CheckIcon, ClockIcon, InfoIcon, PlusCircleIcon, WarningIcon } from 'phosphor-react-native';
+import { CheckCircleIcon, CheckIcon, ClockIcon, InfoIcon, PlusCircleIcon, WarningIcon } from '@abziyar/ui';
 import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 import { useSession } from '@/auth/session';

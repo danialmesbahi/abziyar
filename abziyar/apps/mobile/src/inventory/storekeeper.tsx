@@ -10,7 +10,7 @@ import {
   type TabItem,
   faDigits, useShell
 } from '@abziyar/ui';
-import { PackageIcon, ListBulletsIcon } from 'phosphor-react-native';
+import { PackageIcon, ListBulletsIcon } from '@abziyar/ui';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSession, type Me } from '@/auth/session';

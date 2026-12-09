@@ -4,7 +4,7 @@ import { AzText, BackButton, Button, Reveal, TopBar, useAz } from '@abziyar/ui';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, View, useWindowDimensions } from 'react-native';
-import { CheckCircleIcon } from 'phosphor-react-native';
+import { CheckCircleIcon } from '@abziyar/ui';
 import { useSession } from '@/auth/session';
 import { AuthFrame, RememberBrowser } from '@/components/auth-frame';
 import { OtpInput } from '@/components/otp-input';

@@ -1,0 +1,73 @@
+user	UserIcon	a person (head and shoulders), "name / role" row
+phone	PhoneIcon	classic telephone handset, the person's mobile number
+plant	PlantIcon	a sprout with two leaves growing from a short stem: a farm
+device-mobile	DeviceMobileIcon	a smartphone seen from the front, rounded body, small speaker slot at top, one of the user's devices
+laptop	LaptopIcon	an open laptop seen from the front, screen and base, one of the user's devices
+sign-out	SignOutIcon	sign out of the account: an open door frame with an arrow leaving it to the right
+warning	WarningIcon	rounded warning triangle with an exclamation mark
+warning-circle	WarningCircleIcon	circle with an exclamation mark
+warning-octagon	WarningOctagonIcon	rounded octagon (stop sign shape) with an exclamation mark: critical alert
+info	InfoIcon	circle with a lowercase i (dot and stem)
+question	QuestionIcon	circle with a question mark: help
+check	CheckIcon	a single check mark
+check-circle	CheckCircleIcon	circle with a check mark inside: done / OK
+x-circle	XCircleIcon	circle with an X inside: failed / rejected
+seal-check	SealCheckIcon	verified badge: a scalloped/rosette seal with a check inside
+caret-down	CaretDownIcon	chevron pointing down
+caret-up	CaretUpIcon	chevron pointing up
+caret-left	CaretLeftIcon	chevron pointing left
+caret-up-down	CaretUpDownIcon	small up chevron above a small down chevron: a picker/select
+plus	PlusIcon	plus sign
+plus-circle	PlusCircleIcon	circle with a plus sign
+minus	MinusIcon	minus sign
+dots-three	DotsThreeIcon	three horizontal dots: more actions
+list	ListIcon	three horizontal lines: menu
+list-bullets	ListBulletsIcon	three lines each with a dot on its leading side: a list
+list-checks	ListChecksIcon	three lines with small checks on the leading side: a checklist / tasks
+magnifying-glass	MagnifyingGlassIcon	search magnifying glass
+clock	ClockIcon	clock face with hands
+clock-counter-clockwise	ClockCounterClockwiseIcon	history: clock face with a counter-clockwise arrow around it
+hourglass	HourglassIcon	hourglass: waiting for approval
+calendar-check	CalendarCheckIcon	calendar page with binding rings and a check inside
+house	HouseIcon	simple house with a door: home / today
+waves	WavesIcon	two or three horizontal wavy lines: a shrimp pond
+drop	DropIcon	a water drop: water quality
+package	PackageIcon	a cardboard box seen in 3/4 view: feed stock in the store
+basket	BasketIcon	a basket with handle: feed meal / feeding tray
+scales	ScalesIcon	balance scales: weighing shrimp samples
+truck	TruckIcon	delivery truck side view: feed delivery
+arrows-left-right	ArrowsLeftRightIcon	two horizontal arrows, one to the left above one to the right: transfer
+hand-coins	HandCoinsIcon	an open hand with a coin above it: payment / loan / earnings
+credit-card	CreditCardIcon	credit card: subscription billing
+percent	PercentIcon	percent sign
+article	ArticleIcon	a document page with text lines: invoice / report
+clipboard-text	ClipboardTextIcon	clipboard with text lines: daily records
+note-pencil	NotePencilIcon	a note page with a pencil writing on its corner: my notes
+tray	TrayIcon	an inbox tray: incoming requests
+address-book	AddressBookIcon	address book / contacts book with a person on the cover
+users	UsersIcon	two people: consultants
+users-three	UsersThreeIcon	three people: team
+user-list	UserListIcon	a person with list lines beside it: users and roles
+user-circle	UserCircleIcon	a person inside a circle: profile / account
+user-circle-check	UserCircleCheckIcon	a person in a circle with a small check: approved profile
+buildings	BuildingsIcon	two office buildings: customers / companies
+tree-structure	TreeStructureIcon	hierarchy: one box connected down to two boxes
+gear	GearIcon	settings gear with 6–8 rounded teeth
+bell	BellIcon	notification bell
+bell-ringing	BellRingingIcon	bell with two small ringing marks
+envelope-simple	EnvelopeSimpleIcon	envelope: message / SMS
+lock-simple	LockSimpleIcon	padlock: locked / read-only
+eye	EyeIcon	eye: view / observation
+camera	CameraIcon	photo camera: take a photo of the pond or the delivery note
+cloud-arrow-up	CloudArrowUpIcon	cloud with an up arrow: syncing / sending
+cloud-check	CloudCheckIcon	cloud with a check: synced
+cloud-slash	CloudSlashIcon	cloud with a diagonal slash: offline
+circle-notch	CircleNotchIcon	an open circle (about 3/4 arc): loading spinner
+circle-half	CircleHalfIcon	circle with the left half filled (a solid ring 2.5 thick whose left half is fully filled): automatic day/night theme
+sun	SunIcon	sun with short rays: day theme
+moon	MoonIcon	crescent moon: night theme
+lightbulb	LightbulbIcon	light bulb: tip / suggestion
+brain	BrainIcon	a brain, simple outline: AI adviser
+heart	HeartIcon	heart: health
+heart-break	HeartBreakIcon	broken heart with a zigzag crack: mortality / losses
+flag	FlagIcon	flag on a pole: important / reported

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { CaretDownIcon } from 'phosphor-react-native';
+import { CaretDownIcon } from '../icons/named';
 import { radius, size } from '@abziyar/tokens/typed';
 import { AzText } from '../primitives/AzText';
 import { Reveal } from '../primitives/Reveal';

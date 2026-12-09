@@ -22,7 +22,7 @@ import {
   formatNumber,
   useAz,
 } from '@abziyar/ui';
-import { CheckIcon, InfoIcon, LockSimpleIcon, CaretDownIcon } from 'phosphor-react-native';
+import { CheckIcon, InfoIcon, LockSimpleIcon, CaretDownIcon } from '@abziyar/ui';
 import { useSession } from '@/auth/session';
 import { ApiError, errorMessage as baseMessage } from '@/utils/api';
 import { pondTitle } from './model';

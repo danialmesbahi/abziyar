@@ -1,7 +1,7 @@
 import { AppShell, AzText, BackButton, ListGroup, ListRow, TabBar, type TabItem, useShell } from '@abziyar/ui';
 import {
   ArticleIcon, BuildingsIcon, ClockCounterClockwiseIcon, DeviceMobileIcon, ListBulletsIcon, UserListIcon, UsersIcon,
-} from 'phosphor-react-native';
+} from '@abziyar/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
 import type { Me } from '@/auth/session';

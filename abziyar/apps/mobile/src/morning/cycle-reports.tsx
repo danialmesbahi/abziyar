@@ -22,7 +22,7 @@ import {
   useAz,
   PageHeader,
 } from '@abziyar/ui';
-import { CaretDownIcon, InfoIcon } from 'phosphor-react-native';
+import { CaretDownIcon, InfoIcon } from '@abziyar/ui';
 import { useSession } from '@/auth/session';
 import { DeskTable } from '@/components/desk-table';
 import { CycleChart } from '@/components/pond-charts';

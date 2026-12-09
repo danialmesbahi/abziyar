@@ -1,6 +1,6 @@
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Animated, Modal, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
-import { CaretDownIcon, CaretUpDownIcon, CheckIcon } from 'phosphor-react-native';
+import { CaretDownIcon, CaretUpDownIcon, CheckIcon } from '../icons/named';
 import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { useReducedMotion } from '../theme/Motion';

@@ -1,6 +1,6 @@
 import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
 import { FieldBox, INPUT_RESET, useFieldFocus } from './Field';
-import { MagnifyingGlassIcon, XCircleIcon } from 'phosphor-react-native';
+import { MagnifyingGlassIcon, XCircleIcon } from '../icons/named';
 import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { textStyle } from '../primitives/AzText';

@@ -1,5 +1,5 @@
 import { AzText, Button, Card, useAz } from '@abziyar/ui';
-import { NotePencilIcon } from 'phosphor-react-native';
+import { NotePencilIcon } from '@abziyar/ui';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { dm, when } from './data';

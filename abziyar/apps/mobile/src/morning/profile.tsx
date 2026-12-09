@@ -21,7 +21,7 @@ import {
   InfoRow,
   StatusPill,
 } from '@abziyar/ui';
-import { DeviceMobileIcon, LaptopIcon, PhoneIcon, PlantIcon, SignOutIcon, UserIcon } from 'phosphor-react-native';
+import { DeviceMobileIcon, LaptopIcon, PhoneIcon, PlantIcon, SignOutIcon, UserIcon } from '@abziyar/ui';
 import { SignOutAction } from '@/components/sign-out-button';
 import { OtpInput } from '@/components/otp-input';
 import { DeskTable } from '@/components/desk-table';

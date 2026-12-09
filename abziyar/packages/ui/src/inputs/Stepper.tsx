@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { MinusIcon, PlusIcon } from 'phosphor-react-native';
+import { MinusIcon, PlusIcon } from '../icons/named';
 import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText } from '../primitives/AzText';

@@ -15,7 +15,7 @@ import {
   formatNumber,
   PageHeader,
 } from '@abziyar/ui';
-import { CaretDownIcon, CloudArrowUpIcon, WarningIcon } from 'phosphor-react-native';
+import { CaretDownIcon, CloudArrowUpIcon, WarningIcon } from '@abziyar/ui';
 import { useSession } from '@/auth/session';
 import { DeskTable } from '@/components/desk-table';
 import { errorMessage } from '@/utils/api';

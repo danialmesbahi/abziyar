@@ -1,5 +1,5 @@
 import { AlertDialog, AppShell, AzText, TabBar, type TabItem, useShell } from '@abziyar/ui';
-import { PlantIcon, TrayIcon, UserCircleIcon } from 'phosphor-react-native';
+import { PlantIcon, TrayIcon, UserCircleIcon } from '@abziyar/ui';
 import { useEffect, useState } from 'react';
 
 import type { Me } from '@/auth/session';

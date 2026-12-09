@@ -1,6 +1,6 @@
 import { AzText, BackButton, Button, Card, faDigits, latinDigits, ListGroup, ListRow, NumberField, Sheet, Switch, useAz, LabelValue } from '@abziyar/ui';
 import { ThemeCard } from '@/components/theme-choice';
-import { ClockIcon, HandCoinsIcon } from 'phosphor-react-native';
+import { ClockIcon, HandCoinsIcon } from '@abziyar/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { SignOutButton } from '@/components/sign-out-button';

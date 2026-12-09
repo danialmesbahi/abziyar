@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
-import { LockSimpleIcon } from 'phosphor-react-native';
+import { LockSimpleIcon } from '@abziyar/ui';
 import {
   AlertDialog,
   AzText,

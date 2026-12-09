@@ -1,7 +1,7 @@
 import { faDigits, ListGroup, ListRow, useAz } from '@abziyar/ui';
 import { useRead } from '@/consultant/data';
 import type { Overview } from './data';
-import { BrainIcon, CalendarCheckIcon } from 'phosphor-react-native';
+import { BrainIcon, CalendarCheckIcon } from '@abziyar/ui';
 
 /**
  * «امروز»: from 19:00 the card «پیش‌بینی غذای فردا» (Mahdi 2026-12-09: a forecast, not an order to follow) (د۱-۱ note 1); on the owner's phone also the way into

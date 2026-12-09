@@ -14,7 +14,7 @@ import {
   Sheet,
   useAz, useShell
 } from '@abziyar/ui';
-import { ClockIcon } from 'phosphor-react-native';
+import { ClockIcon } from '@abziyar/ui';
 import type { DayPond, DayReport, SyncOp } from '@abziyar/sync';
 import { farmClock, measuredAt } from './model';
 import { TimeWheel } from './time-wheel';

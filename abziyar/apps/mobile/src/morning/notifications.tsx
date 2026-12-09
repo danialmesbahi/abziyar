@@ -6,7 +6,7 @@ import {
   WarningOctagonIcon,
   UserCircleCheckIcon,
   CheckIcon,
-} from 'phosphor-react-native';
+} from '@abziyar/ui';
 import {
   AzText,
   BackButton,

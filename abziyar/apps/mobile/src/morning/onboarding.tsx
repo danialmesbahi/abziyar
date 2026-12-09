@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { BellRingingIcon } from 'phosphor-react-native';
+import { BellRingingIcon } from '@abziyar/ui';
 import { AzText, Banner, Button, GlassButton, ListGroup, ListRow, Progress, Screen, TopBar, useAz } from '@abziyar/ui';
 import { useSession } from '@/auth/session';
 import { Logo } from '@/components/logo';

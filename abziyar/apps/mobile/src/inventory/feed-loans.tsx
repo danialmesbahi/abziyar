@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { AzText, BackButton, Button, Card, ChoiceList, MenuField, SelectBox, lift, InlineWarning, ListGroup, ListRow, MotionModal, SectionHeader, SegmentedControl, Sheet, StatTile, StatusPill, TextField, TopBar, faDigits, formatNumber, latinDigits, parseNumber, useAz, PageHeader } from '@abziyar/ui';
-import { TruckIcon } from 'phosphor-react-native';
+import { TruckIcon } from '@abziyar/ui';
 import { useSession } from '@/auth/session';
 import { DeskTable } from '@/components/desk-table';
 import { errorMessage } from '@/utils/api';

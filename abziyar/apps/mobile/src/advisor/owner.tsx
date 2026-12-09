@@ -2,7 +2,7 @@ import {
   AlertDialog, AzText, Button, Card, ChoiceList, faDigits, ListGroup, ListRow, SegmentedControl, StatTile, StatusPill, useAz,
   PageHeader,
 } from '@abziyar/ui';
-import { CaretDownIcon, ClockIcon, WarningIcon } from 'phosphor-react-native';
+import { CaretDownIcon, ClockIcon, WarningIcon } from '@abziyar/ui';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSession } from '@/auth/session';

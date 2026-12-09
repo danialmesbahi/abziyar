@@ -1,6 +1,6 @@
 import { AzText, AzThemeProvider, clear, enterEase, ListGroup, PressFeedback, useAz, useReducedMotion, useShell, type SchemePreference } from '@abziyar/ui';
 import { colors, duration } from '@abziyar/tokens/typed';
-import { CircleHalfIcon, MoonIcon, SunIcon } from 'phosphor-react-native';
+import { CircleHalfIcon, MoonIcon, SunIcon } from '@abziyar/ui';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, useColorScheme, View } from 'react-native';
 import { read, write } from '@/morning/storage';

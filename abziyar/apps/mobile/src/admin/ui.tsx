@@ -1,5 +1,5 @@
 import { AzText, Chip, ListGroup, ListRow, SearchField, Sheet, TextField, useAz } from '@abziyar/ui';
-import { CaretDownIcon } from 'phosphor-react-native';
+import { CaretDownIcon } from '@abziyar/ui';
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useFrame } from '@/consultant/ui';

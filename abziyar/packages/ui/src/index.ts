@@ -13,6 +13,10 @@ export { Glass, type GlassProps } from './primitives/Glass';
 export { Reveal, Collapsible, useShake, usePop } from './primitives/Reveal';
 export { ring, shadowList, splitShadow } from './primitives/shadow';
 export type { AzIcon, IconWeight } from './primitives/icon';
+export { Icon, type IconProps } from './icons/Icon';
+export type { IconName } from './icons/glyphs';
+export * from './icons/named';
+export { TaskMark } from './icons/TaskMark';
 
 export { Disclosure } from './actions/Disclosure';
 export { Button, type ButtonProps, type ButtonKind, type ButtonSize } from './actions/Button';

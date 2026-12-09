@@ -6,7 +6,7 @@ import { AzText, type TypeVariant } from '../primitives/AzText';
 import { ring } from '../primitives/shadow';
 import { PressFeedback } from './PressFeedback';
 import { useReducedMotion } from '../theme/Motion';
-import { CircleNotchIcon } from 'phosphor-react-native';
+import { CircleNotchIcon } from '../icons/named';
 import type { AzIcon } from '../primitives/icon';
 
 export type ButtonKind = 'primary' | 'secondary' | 'plain' | 'danger' | 'destructive';

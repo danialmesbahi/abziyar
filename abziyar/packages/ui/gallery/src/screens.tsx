@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import {
   HouseIcon, WavesIcon, PackageIcon, ListIcon, HeartIcon, DropIcon, CameraIcon, ScalesIcon, PercentIcon, BasketIcon,
   ClockIcon, CaretDownIcon, CheckCircleIcon,
-} from 'phosphor-react-native';
+} from '../../src/icons/named';
 import {
   AzText, Button, BackButton, GlassButton, ActionTiles, NumberField, Card, ListGroup, ListRow, SectionHeader, StatTile,
   StatusPill, SyncBar, Progress, SheetPanel, AlertPanel, TopBar, LargeTitle, TabBar, TAB_BAR_SPACE, Screen, useAz,

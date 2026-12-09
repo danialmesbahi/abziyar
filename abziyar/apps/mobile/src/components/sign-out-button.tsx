@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AlertDialog, Button } from '@abziyar/ui';
-import { SignOutIcon } from 'phosphor-react-native';
+import { SignOutIcon } from '@abziyar/ui';
 
 /** The «خروج از حساب» control: exit icon and label, centred on the page. */
 export function SignOutAction({ onPress, danger = false }: { onPress: () => void; danger?: boolean }) {

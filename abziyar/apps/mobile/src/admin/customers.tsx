@@ -1,7 +1,7 @@
 import {
   AzText, BackButton, Button, Card, faDigits, formatNumber, GlassButton, ListGroup, ListRow, NumberField, parseNumber, Sheet, TextField, TopBar, useAz,
 } from '@abziyar/ui';
-import { PlusIcon } from 'phosphor-react-native';
+import { PlusIcon } from '@abziyar/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { DeskTable } from '@/components/desk-table';

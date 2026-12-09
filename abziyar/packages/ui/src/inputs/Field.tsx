@@ -1,6 +1,6 @@
 import { useCallback, useRef, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Platform, Pressable, View, type PressableProps, type StyleProp, TextInput, type TextStyle, type ViewStyle } from 'react-native';
-import { WarningIcon } from 'phosphor-react-native';
+import { WarningIcon } from '../icons/named';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText } from '../primitives/AzText';
 import { Reveal } from '../primitives/Reveal';

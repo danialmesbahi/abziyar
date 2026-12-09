@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { PlusIcon } from 'phosphor-react-native';
+import { PlusIcon } from '@abziyar/ui';
 import {
   AlertDialog,
   AzText,

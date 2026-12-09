@@ -1,6 +1,6 @@
 import { useState, type ReactNode, type Ref } from 'react';
 import { TextInput, View } from 'react-native';
-import { WarningCircleIcon } from 'phosphor-react-native';
+import { WarningCircleIcon } from '../icons/named';
 import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText, textStyle } from '../primitives/AzText';

@@ -27,7 +27,7 @@ import { Keyboard, Platform, Pressable, TextInput, View } from 'react-native';
 import { roundColumns } from './table-layout';
 import { signalFeedback } from './feedback';
 import { TimeWheel } from './time-wheel';
-import { CaretDownIcon, ClockIcon, DotsThreeIcon, LockSimpleIcon } from 'phosphor-react-native';
+import { CaretDownIcon, ClockIcon, DotsThreeIcon, LockSimpleIcon } from '@abziyar/ui';
 import {
   emptyForm,
   farmClock,

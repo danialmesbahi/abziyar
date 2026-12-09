@@ -1,7 +1,7 @@
 import {
   AlertDialog, AzText, BackButton, Button, Card, faDigits, ListGroup, ListRow, Sheet, TextField, TopBar, useAz,
 } from '@abziyar/ui';
-import { CheckIcon } from 'phosphor-react-native';
+import { CheckIcon } from '@abziyar/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { DeskTable } from '@/components/desk-table';

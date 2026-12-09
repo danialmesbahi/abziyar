@@ -12,7 +12,7 @@ import {
   TextField,
   useAz, useShell
 } from '@abziyar/ui';
-import { CameraIcon } from 'phosphor-react-native';
+import { CameraIcon } from '@abziyar/ui';
 import type { OpResult, SyncOp } from '@abziyar/sync';
 import { ApiError } from '@/utils/api';
 import { useNet } from '@/sync/net';

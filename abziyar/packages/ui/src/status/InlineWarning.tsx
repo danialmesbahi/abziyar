@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { CheckCircleIcon, InfoIcon, WarningIcon, WarningOctagonIcon } from 'phosphor-react-native';
+import { CheckCircleIcon, InfoIcon, WarningIcon, WarningOctagonIcon } from '../icons/named';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText } from '../primitives/AzText';
 

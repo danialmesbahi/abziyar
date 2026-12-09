@@ -1,5 +1,5 @@
 import { AzText, Button, faDigits, ListGroup, ListRow, Sheet, TextField, useAz } from '@abziyar/ui';
-import { DotsThreeIcon } from 'phosphor-react-native';
+import { DotsThreeIcon } from '@abziyar/ui';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { PhoneBar } from '@/advisor/plan';

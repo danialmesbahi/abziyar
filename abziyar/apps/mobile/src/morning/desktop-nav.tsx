@@ -26,7 +26,7 @@ import {
   TrayIcon,
   UserCircleIcon,
   WavesIcon,
-} from 'phosphor-react-native';
+} from '@abziyar/ui';
 import { Pressable, ScrollView, View } from 'react-native';
 import './desktop-nav.css';
 import { Logo } from '@/components/logo';
