@@ -8,9 +8,9 @@ export const Frame = createContext<{ wide: boolean; rail: boolean; bar: ReactNod
 export const useFrame = () => useContext(Frame);
 
 /** One page of the consultant or the admin, the tab bar always under it on the phone (Mahdi, 2026-12-09). */
-export function Page({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+export function Page({ children, footer, top }: { children: ReactNode; footer?: ReactNode; top?: ReactNode }) {
   const { bar } = useFrame();
-  return <ShellPage bar={bar} footer={footer}>{children}</ShellPage>;
+  return <ShellPage bar={bar} footer={footer} top={top}>{children}</ShellPage>;
 }
 
 /** The desktop page head: title, the grey line under it, and actions at the far end. */

@@ -1,4 +1,4 @@
-import { AzText, Button, Card, faDigits, ListGroup, ListRow, Sheet, TAB_BAR_SPACE, TextField, EmptyState, TrayIcon } from '@abziyar/ui';
+import { AzText, Button, Card, faDigits, ListGroup, ListRow, Sheet, TAB_BAR_SPACE, TextField, EmptyState, TrayIcon, LargeTitle } from '@abziyar/ui';
 import { useState } from 'react';
 import { Image, Linking, Platform, View } from 'react-native';
 import { PhoneBar } from '@/advisor/plan';
@@ -38,8 +38,8 @@ export function AdvisersPage() {
   const tabs = [{ key: 'queue' as Tab, label: 'منتظر تأیید (' + faDigits(of('queue').length) + ')' }, { key: 'verified' as Tab, label: 'تأییدشده (' + faDigits(of('verified').length) + ')' },
     { key: 'fix' as Tab, label: 'نیاز به اصلاح (' + faDigits(of('fix').length) + ')' }];
   return (
-    <Page>
-      {wide ? <DeskHead title="مشاوران" sub="تأیید هویت، مدرک و هزینه" /> : <AzText variant="largeTitle" accessibilityRole="header">مشاوران</AzText>}
+    <Page top={wide ? undefined : <LargeTitle title="مشاوران" subtitle="تأیید هویت، مدرک و هزینه" />}>
+      {wide && <DeskHead title="مشاوران" sub="تأیید هویت، مدرک و هزینه" />}
       <Filters items={tabs} value={tab} onChange={(t) => (setTab(t), setChosen(null))} />
       {!!r.error && <AzText color="crit">{r.error}</AzText>}
       {wide ? (
