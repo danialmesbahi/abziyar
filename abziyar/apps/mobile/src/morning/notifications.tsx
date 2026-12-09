@@ -25,6 +25,7 @@ import {
   TextField,
   TopBar,
   useAz,
+  PageHeader,
 } from '@abziyar/ui';
 import { DeskTable } from '@/components/desk-table';
 import { useSession } from '@/auth/session';
@@ -162,16 +163,10 @@ export function Notifications({ wide, back, open, settings, advisors = true }: {
     const shown = items.filter((i) => inGroup(i, group));
     return (
       <View style={{ gap: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
-          <View style={{ gap: 4 }}>
-            <AzText variant="dTitle1" accessibilityRole="header">اعلان‌ها</AzText>
-            {inbox && <AzText variant="subhead" color="text2">{inbox.unread ? faDigits(inbox.unread) + ' خوانده‌نشده' : 'همه خوانده شده'}</AzText>}
-          </View>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
+        <PageHeader title="اعلان‌ها" sub={inbox ? inbox.unread ? faDigits(inbox.unread) + ' خوانده‌نشده' : 'همه خوانده شده' : undefined} actions={<>
             {!!inbox?.unread && <Button size="desk" kind="secondary" label="همه خوانده شد" onPress={() => void markRead()} />}
             <Button size="desk" kind="secondary" label="تنظیم اعلان‌ها" onPress={settings} />
-          </View>
-        </View>
+        </>} />
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
           {(Object.keys(groups) as Group[]).filter((g) => advisors || g !== 'advisors').map((g) => <Chip key={g} label={groups[g]} selected={group === g} onPress={() => setGroup(g)} />)}
         </View>

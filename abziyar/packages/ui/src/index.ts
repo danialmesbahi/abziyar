@@ -55,3 +55,4 @@ export { TabBar, tabBarBottom, TAB_BAR_SPACE, type TabItem } from './navigation/
 export { Screen } from './navigation/Screen';
 export { DESKTOP_MIN, RAIL_MIN } from './navigation/breakpoints';
 export { AppShell, ShellPage, useShell } from './navigation/AppShell';
+export { PageHeader } from './navigation/PageHeader';

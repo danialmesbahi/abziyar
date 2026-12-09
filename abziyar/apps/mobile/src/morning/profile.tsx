@@ -17,6 +17,7 @@ import {
   TextField,
   TopBar,
   useAz,
+  PageHeader,
 } from '@abziyar/ui';
 import { SignOutAction } from '@/components/sign-out-button';
 import { OtpInput } from '@/components/otp-input';
@@ -328,13 +329,7 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, 
     const others = (devices ?? []).filter((d) => !d.current);
     return (
       <View style={{ gap: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
-          <View style={{ gap: 4 }}>
-            <AzText variant="dTitle1" accessibilityRole="header">حساب من</AzText>
-            <AzText variant="subhead" color="text2">از نام بالای ستون کناری باز می‌شود</AzText>
-          </View>
-          <Button size="desk" kind="secondary" label="خروج از حساب" onPress={onSignOut} />
-        </View>
+        <PageHeader title="حساب من" sub={'از نام بالای ستون کناری باز می‌شود'} actions={<Button size="desk" kind="secondary" label="خروج از حساب" onPress={onSignOut} />} />
         <View style={{ flexDirection: 'row', gap: 16, alignItems: 'stretch', flexWrap: 'wrap' }}>
           <Card gap={12} style={{ flex: 1, minWidth: 340 }}>
             <AzText variant="footnote" color="text2">مشخصات</AzText>

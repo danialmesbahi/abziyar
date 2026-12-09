@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { AzText, BackButton, Button, Card, ChoiceList, SelectBox, lift, InlineWarning, ListGroup, ListRow, MotionModal, SectionHeader, SegmentedControl, Sheet, StatTile, StatusPill, TextField, TopBar, faDigits, formatNumber, latinDigits, parseNumber, useAz } from '@abziyar/ui';
+import { AzText, BackButton, Button, Card, ChoiceList, SelectBox, lift, InlineWarning, ListGroup, ListRow, MotionModal, SectionHeader, SegmentedControl, Sheet, StatTile, StatusPill, TextField, TopBar, faDigits, formatNumber, latinDigits, parseNumber, useAz, PageHeader } from '@abziyar/ui';
 import { TruckIcon } from 'phosphor-react-native';
 import { useSession } from '@/auth/session';
 import { DeskTable } from '@/components/desk-table';
@@ -479,16 +479,10 @@ export function LoansPage({ farmName, farmId, items, loans, send }: {
   const faded = (l: Loan, v: ReactNode) => (l.status === 'closed' && typeof v === 'string' ? <AzText key="f" variant="dBody" color="text3">{v}</AzText> : v);
   return (
     <>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 16 }}>
-        <View style={{ gap: 4, flex: 1 }}>
-          <AzText variant="dTitle1" accessibilityRole="header">قرض‌ها و انتقال‌ها</AzText>
-          <AzText variant="subhead" color="text2">{farmName + ' | ' + faDigits(openCount) + ' قرض باز'}</AzText>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
+      <PageHeader title="قرض‌ها و انتقال‌ها" sub={farmName + ' | ' + faDigits(openCount) + ' قرض باز'} actions={<>
           {loans.keeper && <Button size="desk" kind="secondary" label="ثبت برگشت" disabled={!returnable.length} onPress={() => setForm('return')} />}
           {loans.keeper && <Button size="desk" label="انتقال یا قرض" disabled={!items.length} onPress={() => setForm('loan')} />}
-        </View>
-      </View>
+      </>} />
       {loans.loans.filter((l) => l.incoming).map((l) => <IncomingCard key={l.id} loan={l} day={loans.day} send={send} />)}
       {rows.length ? (
         <DeskTable

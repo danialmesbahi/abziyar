@@ -17,6 +17,7 @@ import {
   TextField,
   faDigits,
   useAz,
+  PageHeader,
 } from '@abziyar/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
@@ -191,13 +192,7 @@ export function FarmTeam({
     const dim = (m: Member) => (m.revokedAt ? 'text3' : undefined);
     return (
       <>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
-          <View style={{ gap: 4 }}>
-            <AzText variant="dTitle1" accessibilityRole="header">کارکنان و گوشی‌ها</AzText>
-            <AzText variant="subhead" color="text2">{counts}</AzText>
-          </View>
-          <Button label="دعوت همکار" size="desk" onPress={() => setInviting(true)} />
-        </View>
+        <PageHeader title="کارکنان و گوشی‌ها" sub={counts} actions={<Button label="دعوت همکار" size="desk" onPress={() => setInviting(true)} />} />
         {banner}
         <DeskTable
           columns={[1.2, 1.2, 1.2, 1, 1, 1.4, 0.3]}

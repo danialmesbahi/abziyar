@@ -1,5 +1,6 @@
 import {
   AlertDialog, AzText, Button, Card, ChoiceList, faDigits, ListGroup, ListRow, SegmentedControl, StatTile, StatusPill, useAz,
+  PageHeader,
 } from '@abziyar/ui';
 import { CaretDownIcon, ClockIcon, WarningIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
@@ -88,14 +89,10 @@ function OverviewPage({ base, farmName, h, setH, wide, go, ro, back }: {
   if (wide)
     return (
       <>
-        <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start' }}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <AzText variant="dTitle1" accessibilityRole="header">مشاور هوشمند</AzText>
-            <AzText variant="subhead" color="text2">{farmName + (d?.updatedAt ? ' | به‌روز ' + faDigits(d.updatedAt) + ' بعد از دور صبح' : '')}</AzText>
-          </View>
-          {!ro && <Button size="deskSm" kind="secondary" label="دقت پیش‌بینی" onPress={() => go({ kind: 'accuracy' })} />}
-          <Button size="deskSm" kind="secondary" label="برنامه فردا" onPress={() => go({ kind: 'plan' })} />
-        </View>
+        <PageHeader title="مشاور هوشمند" sub={farmName + (d?.updatedAt ? ' | به‌روز ' + faDigits(d.updatedAt) + ' بعد از دور صبح' : '')} actions={<>
+            {!ro && <Button size="deskSm" kind="secondary" label="دقت پیش‌بینی" onPress={() => go({ kind: 'accuracy' })} />}
+            <Button size="deskSm" kind="secondary" label="برنامه فردا" onPress={() => go({ kind: 'plan' })} />
+        </>} />
         <Horizons h={h} setH={setH} wide />
         {!d ? <AzText color="text2">{o.error}</AzText> : (
           <>
@@ -214,13 +211,9 @@ function PondPage({ base, id, h, setH, wide, back, solutions }: {
     const range = (x: typeof now, i: number) => (i >= 2 ? ' | ' + n1(x.wLo) + ' تا ' + n1(x.wHi) : '');
     return (
       <>
-        <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start' }}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <AzText variant="dTitle1" accessibilityRole="header">{title}</AzText>
-            <AzText variant="subhead" color="text2">{'روز ' + faDigits(f.day) + ' دوره' + (f.updatedAt ? ' | به‌روز ' + faDigits(f.updatedAt) : '')}</AzText>
-          </View>
-          {solutions && <Button size="deskSm" label="راهکارها و سناریو" onPress={solutions} />}
-        </View>
+        <PageHeader title={title} sub={'روز ' + faDigits(f.day) + ' دوره' + (f.updatedAt ? ' | به‌روز ' + faDigits(f.updatedAt) : '')} actions={<>
+            {solutions && <Button size="deskSm" label="راهکارها و سناریو" onPress={solutions} />}
+        </>} />
         <View style={{ flexDirection: 'row', gap: 16 }}>
           <View style={{ flex: 1 }}>{weight}</View>
           {o2.length > 1 && (
@@ -469,12 +462,7 @@ function AccuracyPage({ base, wide, back, openPond }: { base: string; wide: bool
   if (wide)
     return (
       <>
-        <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start' }}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <AzText variant="dTitle1" accessibilityRole="header">دقت مشاور هوشمند</AzText>
-            <AzText variant="subhead" color="text2">{faDigits(a.since) + ' روز گذشته'}</AzText>
-          </View>
-        </View>
+        <PageHeader title="دقت مشاور هوشمند" sub={faDigits(a.since) + ' روز گذشته'} />
         <View style={{ flexDirection: 'row', gap: 16 }}>
           <StatTile desk {...errorTile} />
           <StatTile desk {...followTile} />

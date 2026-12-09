@@ -18,6 +18,7 @@ import {
   latinDigits,
   parseNumber,
   useAz,
+  PageHeader,
 } from '@abziyar/ui';
 import { CaretDownIcon, CaretUpIcon, InfoIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
@@ -71,17 +72,11 @@ export function FarmOverview({
   return (
     <>
       {wide && (
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
-          <View style={{ gap: 4 }}>
-            <AzText variant="dTitle1" accessibilityRole="header">مزرعه و استخرها</AzText>
-            {!!counts && <AzText variant="subhead" color="text2">{counts}</AzText>}
-          </View>
-          <View style={{ flexDirection: 'row', gap: 12 }}>
+        <PageHeader title="مزرعه و استخرها" sub={counts ? counts : undefined} actions={<>
             {importHistory && <Button kind="secondary" label="وارد کردن سابقه از اکسل" size="desk" onPress={importHistory} />}
             {canOrder && <Button kind="secondary" label="تغییر ترتیب استخرها" size="desk" onPress={() => setOrdering(true)} />}
             {ponds && <Button label="افزودن استخر" size="desk" onPress={() => setAdding(true)} />}
-          </View>
-        </View>
+        </>} />
       )}
       {ponds && (
         <AddPond
