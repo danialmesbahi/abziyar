@@ -52,6 +52,10 @@ export const pushRequest = z.object({
   protocol: z.int(),
   farmId: z.uuid(),
   ops: z.array(syncOp).min(1).max(MAX_OPS_PER_PUSH),
+  /** Operations still waiting on this device after this push; the owner's «در صف» column (م۲-۲). */
+  queued: z.int().min(0).max(100_000).optional(),
+  /** The app's version, for the team's «سلامت گوشی‌ها» (ت۳-۱). */
+  appVersion: z.string().max(20).optional(),
 });
 export type PushRequest = z.infer<typeof pushRequest>;
 
@@ -72,13 +76,21 @@ export const REJECT_REASONS = [
   'cycle_closed',
   'edit_window_passed',
   'unknown_pond_or_cycle',
+  /** ک۹: the pond already has an open cycle (started on another phone). */
+  'cycle_open',
+  /** The phone's clock is ahead of real time by more than CLOCK_GRACE_MS, so the round's times cannot be trusted. */
+  'clock_ahead',
 ] as const;
+/** A phone clock this far ahead of the server is still accepted (minutes of drift are common). */
+export const CLOCK_GRACE_MS = 5 * 60_000;
 export type RejectReason = (typeof REJECT_REASONS)[number];
 
 export type OpResult =
   | { opId: string; status: 'applied'; seq: number; version: number; repeated?: boolean }
   | { opId: string; status: 'rejected'; reason: RejectReason; detail?: string; repeated?: boolean }
-  | { opId: string; status: 'conflict'; currentVersion: number; repeated?: boolean };
+  | { opId: string; status: 'conflict'; currentVersion: number; repeated?: boolean }
+  /** Received after the user's access was revoked: kept for the owner's review (board م۶), not in any number yet. */
+  | { opId: string; status: 'held'; repeated?: boolean };
 
 export type PushResponse = { protocol: number; epoch: string; results: OpResult[] };
 
@@ -86,7 +98,8 @@ export type Change = { entity: Entity; seq: number; record: Record<string, unkno
 export type PullResponse = {
   protocol: number;
   epoch: string;
-  /** True when the phone's epoch is not the server's: drop the cursor, pull from 0, resend pending ops. */
+  /** True when the phone's epoch is not the server's, or its cursor is past the server's last change
+   * (restored without a new epoch): drop the cursor, pull from 0, resend pending ops. */
   epochChanged: boolean;
   changes: Change[];
   /** Pass as `after` on the next pull. */

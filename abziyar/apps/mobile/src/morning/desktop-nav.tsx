@@ -1,5 +1,14 @@
-import { AzText, Glass, type AzIcon, useAz } from '@abziyar/ui';
+import { AzText, clear, CountBadge, faDigits, Glass, PressFeedback, type AzIcon, useAz } from '@abziyar/ui';
+import { useInbox } from './notifications';
+import { ThemeToggle } from '@/components/theme-choice';
 import {
+  AddressBookIcon,
+  ArticleIcon,
+  BuildingsIcon,
+  ClockCounterClockwiseIcon,
+  DeviceMobileIcon,
+  UserListIcon,
+  ArrowsLeftRightIcon,
   BellIcon,
   BrainIcon,
   UsersIcon,
@@ -8,13 +17,16 @@ import {
   CaretDownIcon,
   CloudArrowUpIcon,
   GearIcon,
+  HandCoinsIcon,
+  NotePencilIcon,
   HouseIcon,
   ListChecksIcon,
   PackageIcon,
   QuestionIcon,
+  TrayIcon,
   UserCircleIcon,
   WavesIcon,
-} from 'phosphor-react-native';
+} from '@abziyar/ui';
 import { Pressable, ScrollView, View } from 'react-native';
 import './desktop-nav.css';
 import { Logo } from '@/components/logo';
@@ -30,9 +42,21 @@ export type Destination =
   | 'profile' | 'support' | 'about' | 'pondOrder'
   | 'guide'
   | 'account'
-  | 'alerts';
+  | 'alerts'
+  | 'notifications' | 'notifySettings'
+  | 'consultants'
+  | 'history'
+  | 'subscription'
+  | 'reports'
+  | 'loans'
+  | 'review'
+  | 'requests' | 'capacity' | 'earnings' | 'notes'
+  | 'advisor' | 'plan'
+  | 'customers' | 'users' | 'billing' | 'advisers' | 'payouts' | 'devices' | 'access';
 export const destinationTitle = {
   today: 'امروز',
+  advisor: 'مشاور هوشمند',
+  plan: 'پیش‌بینی غذای فردا',
   ponds: 'استخرها',
   stock: 'انبار',
   records: 'ثبت‌های امروز',
@@ -43,7 +67,28 @@ export const destinationTitle = {
   profile:'حساب من',support:'تماس با پشتیبانی',about:'درباره',pondOrder:'ترتیب استخرها',
   account: 'حساب کاربری',
   alerts: 'اعلان‌ها',
+  notifications: 'اعلان‌ها',
+  notifySettings: 'تنظیم اعلان‌ها',
+  consultants: 'مشاورها',
+  history: 'وارد کردن سابقه از اکسل',
+  subscription: 'اشتراک آبزیار',
+  reports: 'گزارش دوره‌ها',
+  loans: 'قرض‌ها و انتقال‌ها',
+  review: 'در انتظار بررسی',
+  requests: 'مزرعه‌ها و درخواست‌ها',
+  capacity: 'پروفایل و ظرفیت',
+  earnings: 'دریافتی‌ها',
+  notes: 'یادداشت‌های من',
+  customers: 'مشتری‌ها',
+  users: 'کاربران و نقش‌ها',
+  billing: 'استخر فعال و صورتحساب',
+  advisers: 'مشاوران',
+  payouts: 'پرداخت به مشاوران',
+  devices: 'سلامت گوشی‌ها',
+  access: 'سابقه دسترسی',
 };
+// Web only: the hover tint fades in instead of snapping (react-native-web passes these through to CSS).
+
 export function DesktopNav({
   farm,
   person,
@@ -51,6 +96,9 @@ export function DesktopNav({
   open,
   farms,
   owner = false,
+  keeper = false,
+  consultant = false,
+  admin = false,
 }: {
   farm: string;
   person: string;
@@ -58,19 +106,28 @@ export function DesktopNav({
   open: (d: Destination) => void;
   farms?: () => void;
   owner?: boolean;
+  /** The store keeper's menu (boards ب۱-۳, ب۳-۴): «انبار» and «قرض‌ها و انتقال‌ها». */
+  keeper?: boolean;
+  /** The consultant's menu (boards ش۱-۲, ش۱-۷, ش۲-۳, ش۳-۱); `farm` is the farm chosen in «مزرعه‌ها و درخواست‌ها». */
+  consultant?: boolean;
+  /** The Abziyar team's panel (boards ت۱ to ت۵); `farm` is «پنل مدیریت آبزیار». */
+  admin?: boolean;
 }) {
   const { c, isNight } = useAz();
+  const unread = useInbox().inbox?.unread ?? 0;
   function item(label: string, Icon: AzIcon, d?: Destination) {
-    const on = active === d;
+    // م۱۲: the Excel import is a page of «مزرعه و استخرها».
+    const on = active === d || (d === 'settings' && active === 'history') || (d === 'ponds' && active === 'reports');
     return (
-      <Pressable
+      <PressFeedback
+        scale={0.97}
         accessibilityRole="button"
         accessibilityLabel={label}
         aria-current={on ? 'page' : undefined}
         disabled={!d}
         accessibilityState={{ selected: on, disabled: !d }}
         onPress={() => d && open(d)}
-        style={{
+        style={({ pressed }) => ({
           outlineColor: c.focus,
           height: 40,
           paddingHorizontal: 12,
@@ -78,28 +135,43 @@ export function DesktopNav({
           borderRadius: 12,
           flexDirection: 'row',
           alignItems: 'center',
-          backgroundColor: on ? c.glassTint : 'transparent',
-        }}
+          backgroundColor: on ? c.glassTint : d && pressed ? c.fill2 : clear(c.fill2),
+        })}
       >
         <Icon size={20} weight={on ? 'fill' : 'regular'} color={on ? c.accentText : c.text2} />
         <AzText variant="dBody" color={d ? 'text' : 'text3'} weight={on ? 600 : 400}>
           {label}
         </AzText>
-      </Pressable>
+      </PressFeedback>
     );
   }
   return (
+    // The sidebar paints its own strip of the page background (c.bg under the bg-tint gradient, as the pages do), so its
+    // glass always blurs the same colours, whatever page or role it sits in. Before, a page that did not paint that
+    // background itself (the store keeper's, the consultant's, the admin's) got a lighter, flat sidebar.
+    <View
+      style={{
+        zIndex: 1,
+        paddingVertical: 12,
+        paddingStart: 12,
+        backgroundColor: c.bg,
+        backgroundImage: `linear-gradient(180deg, ${c.bgTint} 0px, ${c.bg} 260px)`,
+      }}
+    >
     <Glass
       radius={20}
       material="sidebar"
-      style={{ width: 248, marginVertical: 12, marginStart: 12, zIndex: 1 }}
+      style={{ width: 248, flex: 1 }}
       contentStyle={{ flex: 1, paddingVertical: 16, paddingHorizontal: 12 }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingTop: 8, paddingBottom: 16 }}>
         <Logo size={28} />
         <AzText variant="headline" weight={700} style={{ fontSize: 17, lineHeight: 24 }}>آبزیار</AzText>
+        <View style={{ flex: 1 }} />
+        <ThemeToggle />
       </View>
-      <Pressable
+      {consultant ? null : <PressFeedback
+        scale={0.96}
         accessibilityRole={farms ? 'button' : undefined}
         disabled={!farms}
         onPress={farms}
@@ -123,12 +195,38 @@ export function DesktopNav({
           </AzText>
           {farms && <CaretDownIcon size={14} color={c.text2} />}
         </Glass>
-      </Pressable>
+      </PressFeedback>}
       <ScrollView nativeID="expert-desktop-menu" style={{ flex: 1 }} contentContainerStyle={{ gap: 2 }}>
-        {item('امروز', HouseIcon, 'today')}
-        {owner && item('مشاور هوشمند', BrainIcon)}
-        {item('استخرها', WavesIcon, 'ponds')}
+        {admin ? (
+          <>
+            {item('مشتری‌ها', BuildingsIcon, 'customers')}
+            {item('کاربران و نقش‌ها', UserListIcon, 'users')}
+            {item('استخر فعال و صورتحساب', ArticleIcon, 'billing')}
+            {item('مشاوران', UsersIcon, 'advisers')}
+            {item('پرداخت به مشاوران', HandCoinsIcon, 'payouts')}
+            {item('سلامت گوشی‌ها', DeviceMobileIcon, 'devices')}
+            {item('سابقه دسترسی', ClockCounterClockwiseIcon, 'access')}
+          </>
+        ) : consultant ? (
+          <>
+            {item('مزرعه‌ها و درخواست‌ها', TrayIcon, 'requests')}
+            {item('پروفایل و ظرفیت', UserCircleIcon, 'capacity')}
+            {item('دریافتی‌ها', HandCoinsIcon, 'earnings')}
+            {!!farm && (
+              <AzText variant="caption" color="text3" weight={600} style={{ paddingHorizontal: 12, paddingTop: 16, paddingBottom: 4 }}>
+                {farm}
+              </AzText>
+            )}
+            {item('امروز', HouseIcon, farm ? 'today' : undefined)}
+            {item('استخرها', WavesIcon, farm ? 'ponds' : undefined)}
+            {item('یادداشت‌های من', NotePencilIcon, 'notes')}
+          </>
+        ) : <>
+        {!keeper && item('امروز', HouseIcon, 'today')}
+        {owner && item('مشاور هوشمند', BrainIcon, 'advisor')}
+        {!keeper && item('استخرها', WavesIcon, 'ponds')}
         {item('انبار', PackageIcon,'stock')}
+        {keeper && item('قرض‌ها و انتقال‌ها', ArrowsLeftRightIcon, 'loans')}
         {owner && item('هشدارها', BellIcon, 'alerts')}
         <AzText
           variant="caption"
@@ -141,11 +239,13 @@ export function DesktopNav({
         {owner ? (
           <>
             {item('کارکنان و گوشی‌ها', UsersIcon, 'staff')}
-            {item('مشاورها', UserCircleIcon)}
-            {item('در انتظار بررسی', ListChecksIcon)}
+            {item('مشاورها', AddressBookIcon, 'consultants')}
+            {item('در انتظار بررسی', TrayIcon, 'review')}
             {item('مزرعه و استخرها', TreeStructureIcon, 'settings')}
-            {item('اشتراک آبزیار', CreditCardIcon)}
+            {item('اشتراک آبزیار', CreditCardIcon, 'subscription')}
           </>
+        ) : keeper ? (
+          item('راهنما', QuestionIcon, 'guide')
         ) : (
           <>
             {item('ثبت‌های امروز', ListChecksIcon, 'records')}
@@ -154,6 +254,7 @@ export function DesktopNav({
             {item('راهنما', QuestionIcon, 'guide')}
           </>
         )}
+        </>}
       </ScrollView>
       <View
         style={{
@@ -167,33 +268,46 @@ export function DesktopNav({
           gap: 8,
         }}
       >
-        <Pressable
+        <PressFeedback
+          scale={0.95}
           accessibilityRole="button"
           accessibilityLabel="حساب کاربری"
           onPress={() => open('account')}
-          style={{
+          style={({ pressed }) => ({
+            borderRadius: 12,
+            backgroundColor: pressed ? c.fill2 : clear(c.fill2),
             height: 44,
             flex: 1,
             flexDirection: 'row',
             alignItems: 'center',
             gap: 8,
             paddingHorizontal: 8,
-          }}
+          })}
         >
           <UserCircleIcon size={22} color={c.text2} />
           <AzText variant="dBody" weight={600}>
             {person}
           </AzText>
-        </Pressable>
-        <Pressable
+        </PressFeedback>
+        <PressFeedback
+          scale={0.95}
           accessibilityRole="button"
-          accessibilityLabel="اعلان‌ها"
-          onPress={() => open('alerts')}
-          style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+          accessibilityLabel={unread ? 'اعلان‌ها، ' + faDigits(unread) + ' خوانده‌نشده' : 'اعلان‌ها'}
+          onPress={() => open('notifications')}
+          style={({ pressed }) => ({
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: pressed ? c.fill2 : clear(c.fill2),
+          })}
         >
           <BellIcon size={22} color={c.text2} />
-        </Pressable>
+          {!!unread && <CountBadge count={unread} style={{ position: 'absolute', top: 4, right: 4 }} />}
+        </PressFeedback>
       </View>
     </Glass>
+    </View>
   );
 }

@@ -1,0 +1,38 @@
+{
+  "frame": "پ-۵",
+  "scenario": "phone-stock",
+  "before": {
+    "dayDifferingPixels": 130516,
+    "nightDifferingPixels": 109351
+  },
+  "themes": {
+    "day": {
+      "status": "different-pixels",
+      "referenceSize": [
+        393,
+        798
+      ],
+      "actualSize": [
+        393,
+        798
+      ],
+      "differingPixels": 14327,
+      "totalPixels": 313614
+    },
+    "night": {
+      "status": "different-pixels",
+      "referenceSize": [
+        393,
+        798
+      ],
+      "actualSize": [
+        393,
+        798
+      ],
+      "differingPixels": 13679,
+      "totalPixels": 313614
+    }
+  },
+  "displayedValues": "همه مقدارهای نمایش‌داده‌شده با مرجع یکی است",
+  "open": "فلش ردیف‌های خوراک در مرجع هست ولی مقصدش در هیچ قاب یا یادداشتی تعریف نشده؛ بدون مقصد اضافه نشد"
+}

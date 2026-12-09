@@ -1,0 +1,1150 @@
+{
+ "status": "blocked",
+ "total": 200,
+ "flows": 47,
+ "matched": 4,
+ "missing": 126,
+ "geometryDifferences": [],
+ "scope": "web",
+ "visualStatus": "blocked",
+ "behaviorVerified": 2,
+ "motionVerified": 0,
+ "componentsVerified": false,
+ "componentSuite": null,
+ "runtimeFailures": [],
+ "motionSuite": {
+  "passed": false,
+  "errors": [
+   "No current-export measurement"
+  ]
+ },
+ "behaviorFailures": [],
+ "mode": "scoped",
+ "boards": [
+  {
+   "flow": "base",
+   "id": "پ-۱",
+   "name": "امروز، شروع روز",
+   "notes": [
+    {
+     "number": 1,
+     "title": "سرصفحه",
+     "requirement": "عنوان بزرگ «امروز» با تاریخ شمسی و نام مزرعه. اگر کاربر بیش از یک مزرعه داشته باشد، نام مزرعه از «بیشتر» عوض می‌شود."
+    },
+    {
+     "number": 2,
+     "title": "وضعیت ارسال",
+     "requirement": "همیشه بالای صفحه‌های اصلی است. سه حالت دارد: «همه رسید» با ساعت آخرین ارسال، «n ثبت در صف ارسال» و «ارسال نشد». ذخیره هیچ‌وقت منتظر اینترنت نمی‌ماند."
+    },
+    {
+     "number": 3,
+     "title": "کار بعدی",
+     "requirement": "نزدیک‌ترین کار به ساعت فعلی بزرگ و جدا نشان داده می‌شود و «شروع» تنها دکمه اصلی صفحه است. یک لمس تا ثبت اولین عدد."
+    },
+    {
+     "number": 4,
+     "title": "کارهای دیگر امروز",
+     "requirement": "بقیه دورها به ترتیب ساعت. هر ردیف مستقیم همان دور را باز می‌کند. ساعت هر دور در تنظیم مزرعه تعیین می‌شود."
+    },
+    {
+     "number": 5,
+     "title": "پایان ثبت امروز",
+     "requirement": "دکمه فرعی ته صفحه. صاحب مزرعه بعد از آن «روز بسته شد» می‌بیند؛ اگر ثبتی مانده باشد، با نام همان ثبت‌ها: «روز بسته شد؛ ۱ ثبت ناقص». رسیدن ثبت‌ها و کامل بودن روز دو چیز جدا هستند (مسیر ک۷)."
+    },
+    {
+     "number": 6,
+     "title": "نوار زبانه‌ها",
+     "requirement": "چهار زبانه برای کارشناس: امروز، استخرها، انبار، بیشتر. انباردار فقط انبار و بیشتر را دارد. در صفحه پهن همین‌ها ستون کناری می‌شوند."
+    }
+   ],
+   "scenario": "phone-today",
+   "themes": {
+    "day": {
+     "status": "different-pixels",
+     "referenceSize": [
+      393,
+      798
+     ],
+     "actualSize": [
+      393,
+      798
+     ],
+     "differingPixels": 17073,
+     "totalPixels": 313614
+    },
+    "night": {
+     "status": "different-pixels",
+     "referenceSize": [
+      393,
+      798
+     ],
+     "actualSize": [
+      393,
+      798
+     ],
+     "differingPixels": 12027,
+     "totalPixels": 313614
+    }
+   },
+   "behavior": [
+    {
+     "number": 1,
+     "title": "سرصفحه",
+     "requirement": "عنوان بزرگ «امروز» با تاریخ شمسی و نام مزرعه. اگر کاربر بیش از یک مزرعه داشته باشد، نام مزرعه از «بیشتر» عوض می‌شود.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 2,
+     "title": "وضعیت ارسال",
+     "requirement": "همیشه بالای صفحه‌های اصلی است. سه حالت دارد: «همه رسید» با ساعت آخرین ارسال، «n ثبت در صف ارسال» و «ارسال نشد». ذخیره هیچ‌وقت منتظر اینترنت نمی‌ماند.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 3,
+     "title": "کار بعدی",
+     "requirement": "نزدیک‌ترین کار به ساعت فعلی بزرگ و جدا نشان داده می‌شود و «شروع» تنها دکمه اصلی صفحه است. یک لمس تا ثبت اولین عدد.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 4,
+     "title": "کارهای دیگر امروز",
+     "requirement": "بقیه دورها به ترتیب ساعت. هر ردیف مستقیم همان دور را باز می‌کند. ساعت هر دور در تنظیم مزرعه تعیین می‌شود.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 5,
+     "title": "پایان ثبت امروز",
+     "requirement": "دکمه فرعی ته صفحه. صاحب مزرعه بعد از آن «روز بسته شد» می‌بیند؛ اگر ثبتی مانده باشد، با نام همان ثبت‌ها: «روز بسته شد؛ ۱ ثبت ناقص». رسیدن ثبت‌ها و کامل بودن روز دو چیز جدا هستند (مسیر ک۷).",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 6,
+     "title": "نوار زبانه‌ها",
+     "requirement": "چهار زبانه برای کارشناس: امروز، استخرها، انبار، بیشتر. انباردار فقط انبار و بیشتر را دارد. در صفحه پهن همین‌ها ستون کناری می‌شوند.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    }
+   ],
+   "motion": {
+    "required": [],
+    "missing": [],
+    "status": "unverified"
+   }
+  },
+  {
+   "flow": "base",
+   "id": "پ-۲",
+   "name": "امروز، وسط روز",
+   "notes": [
+    {
+     "number": 1,
+     "title": "ارسال در حالت آفلاین",
+     "requirement": "تعداد ثبت‌هایی که روی گوشی مانده‌اند و هنوز نرسیده‌اند. «ارسال» وقتی اینترنت برگردد خودکار هم انجام می‌شود؛ لمس آن صفحه وضعیت ارسال را باز می‌کند (ک۸)."
+    },
+    {
+     "number": 2,
+     "title": "هشدار باز",
+     "requirement": "هشدار بحرانی که اقدامش ثبت نشده، بالای همه کارها می‌ماند تا «هواده روشن شد» زده شود. نشانه شکل و متن دارد، نه فقط رنگ."
+    },
+    {
+     "number": 3,
+     "title": "کار بعدی",
+     "requirement": "بعد از تمام شدن دور صبح، کار بعدی به وعده ۲ می‌رسد. مقدار دیروز کمک می‌کند کارشناس بداند چه در پیش دارد."
+    },
+    {
+     "number": 4,
+     "title": "کارهای انجام‌شده",
+     "requirement": "دورهای تمام‌شده با تیک، ساعت پایان و خلاصه یک‌خطی. لمس هر کدام خلاصه ثبت‌شده همان دور را فقط برای دیدن باز می‌کند؛ دور ثبت‌شده قفل است."
+    }
+   ],
+   "scenario": null,
+   "themes": {
+    "day": {
+     "status": "missing"
+    },
+    "night": {
+     "status": "missing"
+    }
+   },
+   "behavior": [
+    {
+     "number": 1,
+     "title": "ارسال در حالت آفلاین",
+     "requirement": "تعداد ثبت‌هایی که روی گوشی مانده‌اند و هنوز نرسیده‌اند. «ارسال» وقتی اینترنت برگردد خودکار هم انجام می‌شود؛ لمس آن صفحه وضعیت ارسال را باز می‌کند (ک۸).",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 2,
+     "title": "هشدار باز",
+     "requirement": "هشدار بحرانی که اقدامش ثبت نشده، بالای همه کارها می‌ماند تا «هواده روشن شد» زده شود. نشانه شکل و متن دارد، نه فقط رنگ.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 3,
+     "title": "کار بعدی",
+     "requirement": "بعد از تمام شدن دور صبح، کار بعدی به وعده ۲ می‌رسد. مقدار دیروز کمک می‌کند کارشناس بداند چه در پیش دارد.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 4,
+     "title": "کارهای انجام‌شده",
+     "requirement": "دورهای تمام‌شده با تیک، ساعت پایان و خلاصه یک‌خطی. لمس هر کدام خلاصه ثبت‌شده همان دور را فقط برای دیدن باز می‌کند؛ دور ثبت‌شده قفل است.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    }
+   ],
+   "motion": {
+    "required": [],
+    "missing": [],
+    "status": "unverified"
+   }
+  },
+  {
+   "flow": "base",
+   "id": "پ-۳",
+   "name": "استخرها",
+   "notes": [
+    {
+     "number": 1,
+     "title": "سرصفحه",
+     "requirement": "تعداد استخرها و دوره‌های باز. ترتیب ردیف‌ها همان ترتیب راه رفتن کارشناس است که در تنظیم مزرعه تعیین می‌شود."
+    },
+    {
+     "number": 2,
+     "title": "صافی",
+     "requirement": "سه حالت: همه، نیاز به توجه (هشدار باز، داده‌ای که دیر شده، زیست‌سنجی قدیمی) و بدون دوره."
+    },
+    {
+     "number": 3,
+     "title": "ردیف با هشدار",
+     "requirement": "روز دوره، آخرین اکسیژن و پیشرفت وعده‌ها در یک خط. هشدار با نشان «بحرانی» و آیکن کنار نام است."
+    },
+    {
+     "number": 4,
+     "title": "استخر بدون دوره",
+     "requirement": "در دورهای امروز نمی‌آید. لمس آن صفحه استخر را با دکمه «شروع دوره» باز می‌کند (ک۹)."
+    }
+   ],
+   "scenario": "phone-pond-list",
+   "themes": {
+    "day": {
+     "status": "different-displayed-values",
+     "missingValues": [
+      "3.6",
+      "6:48"
+     ],
+     "extraValues": [
+      "2.8"
+     ],
+     "pixels": {
+      "status": "different-pixels",
+      "referenceSize": [
+       393,
+       798
+      ],
+      "actualSize": [
+       393,
+       798
+      ],
+      "differingPixels": 4654,
+      "totalPixels": 313614
+     }
+    },
+    "night": {
+     "status": "different-displayed-values",
+     "missingValues": [
+      "3.6",
+      "6:48"
+     ],
+     "extraValues": [
+      "2.8"
+     ],
+     "pixels": {
+      "status": "different-pixels",
+      "referenceSize": [
+       393,
+       798
+      ],
+      "actualSize": [
+       393,
+       798
+      ],
+      "differingPixels": 4624,
+      "totalPixels": 313614
+     }
+    }
+   },
+   "behavior": [
+    {
+     "number": 1,
+     "title": "سرصفحه",
+     "requirement": "تعداد استخرها و دوره‌های باز. ترتیب ردیف‌ها همان ترتیب راه رفتن کارشناس است که در تنظیم مزرعه تعیین می‌شود.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 2,
+     "title": "صافی",
+     "requirement": "سه حالت: همه، نیاز به توجه (هشدار باز، داده‌ای که دیر شده، زیست‌سنجی قدیمی) و بدون دوره.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 3,
+     "title": "ردیف با هشدار",
+     "requirement": "روز دوره، آخرین اکسیژن و پیشرفت وعده‌ها در یک خط. هشدار با نشان «بحرانی» و آیکن کنار نام است.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 4,
+     "title": "استخر بدون دوره",
+     "requirement": "در دورهای امروز نمی‌آید. لمس آن صفحه استخر را با دکمه «شروع دوره» باز می‌کند (ک۹).",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    }
+   ],
+   "motion": {
+    "required": [],
+    "missing": [],
+    "status": "unverified"
+   }
+  },
+  {
+   "flow": "base",
+   "id": "پ-۴",
+   "name": "صفحه یک استخر",
+   "notes": [
+    {
+     "number": 1,
+     "title": "حال استخر",
+     "requirement": "روز دوره و تاریخ ذخیره‌سازی، با تازه‌ترین اکسیژن و اقدام ثبت‌شده. «هواده روشن شد» هشدار را نمی‌بندد: هشدار تا وقتی اندازه‌گیری دوباره بالای آستانه نرود باز و قرمز می‌ماند. هر وضعیت متن و نشانه دارد."
+    },
+    {
+     "number": 2,
+     "title": "کارهای امروز همین استخر",
+     "requirement": "آنچه امروز برای این استخر ثبت شده یا مانده. بعد از هشدار بحرانی، «اندازه‌گیری دوباره» با ساعت بعدی‌اش یک کار جدا در صفحه امروز است تا اکسیژن بالای آستانه برود. وعده نگه‌داشته‌شده با همین نام دیده می‌شود، نه به شکل عدد."
+    },
+    {
+     "number": 3,
+     "title": "ثبت تازه",
+     "requirement": "شش ثبتی که فقط از صفحه استخر انجام می‌شوند، به شکل کاشی‌های ساده مثل صفحه مخاطبین iOS: آیکون و متن آبی یعنی لمس‌شدنی. هر دکمه یک برگه کوتاه باز می‌کند (ک۴، ک۵، ک۹، ک۱۰)."
+    },
+    {
+     "number": 4,
+     "title": "عددهای محاسبه‌شده",
+     "requirement": "هر عدد مبنا و تازگی‌اش را می‌گوید: «تخمینی»، «۳ روز پیش» یا «قابل محاسبه نیست» با دلیل."
+    },
+    {
+     "number": 5,
+     "title": "پیش‌بینی",
+     "requirement": "مهم‌ترین خبر مشاور هوشمند برای همین استخر در یک خط؛ پیش‌بینی کامل و راهکارها را باز می‌کند (د۲-۳). برای استخری که داده کم دارد، «هنوز پیش‌بینی ندارد» (د۴-۱)."
+    }
+   ],
+   "scenario": "phone-pond-detail",
+   "themes": {
+    "day": {
+     "status": "different-displayed-values",
+     "missingValues": [
+      "1",
+      "1,860",
+      "3.6",
+      "6:48",
+      "7:20"
+     ],
+     "extraValues": [],
+     "pixels": {
+      "status": "different-pixels",
+      "referenceSize": [
+       393,
+       798
+      ],
+      "actualSize": [
+       393,
+       798
+      ],
+      "differingPixels": 208235,
+      "totalPixels": 313614
+     }
+    },
+    "night": {
+     "status": "different-displayed-values",
+     "missingValues": [
+      "1",
+      "1,860",
+      "3.6",
+      "6:48",
+      "7:20"
+     ],
+     "extraValues": [],
+     "pixels": {
+      "status": "different-pixels",
+      "referenceSize": [
+       393,
+       798
+      ],
+      "actualSize": [
+       393,
+       798
+      ],
+      "differingPixels": 181741,
+      "totalPixels": 313614
+     }
+    }
+   },
+   "behavior": [
+    {
+     "number": 1,
+     "title": "حال استخر",
+     "requirement": "روز دوره و تاریخ ذخیره‌سازی، با تازه‌ترین اکسیژن و اقدام ثبت‌شده. «هواده روشن شد» هشدار را نمی‌بندد: هشدار تا وقتی اندازه‌گیری دوباره بالای آستانه نرود باز و قرمز می‌ماند. هر وضعیت متن و نشانه دارد.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 2,
+     "title": "کارهای امروز همین استخر",
+     "requirement": "آنچه امروز برای این استخر ثبت شده یا مانده. بعد از هشدار بحرانی، «اندازه‌گیری دوباره» با ساعت بعدی‌اش یک کار جدا در صفحه امروز است تا اکسیژن بالای آستانه برود. وعده نگه‌داشته‌شده با همین نام دیده می‌شود، نه به شکل عدد.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 3,
+     "title": "ثبت تازه",
+     "requirement": "شش ثبتی که فقط از صفحه استخر انجام می‌شوند، به شکل کاشی‌های ساده مثل صفحه مخاطبین iOS: آیکون و متن آبی یعنی لمس‌شدنی. هر دکمه یک برگه کوتاه باز می‌کند (ک۴، ک۵، ک۹، ک۱۰).",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 4,
+     "title": "عددهای محاسبه‌شده",
+     "requirement": "هر عدد مبنا و تازگی‌اش را می‌گوید: «تخمینی»، «۳ روز پیش» یا «قابل محاسبه نیست» با دلیل.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 5,
+     "title": "پیش‌بینی",
+     "requirement": "مهم‌ترین خبر مشاور هوشمند برای همین استخر در یک خط؛ پیش‌بینی کامل و راهکارها را باز می‌کند (د۲-۳). برای استخری که داده کم دارد، «هنوز پیش‌بینی ندارد» (د۴-۱).",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    }
+   ],
+   "motion": {
+    "required": [],
+    "missing": [],
+    "status": "unverified"
+   }
+  },
+  {
+   "flow": "base",
+   "id": "پ-۵",
+   "name": "انبار",
+   "notes": [
+    {
+     "number": 1,
+     "title": "موجودی",
+     "requirement": "موجودی هر خوراک با ساعت آخرین محاسبه. موجودی روی گوشی از ثبت‌های همین گوشی هم کم می‌شود، حتی بی‌اینترنت."
+    },
+    {
+     "number": 2,
+     "title": "چند روز کافی است",
+     "requirement": "از میانگین مصرف هفت روز گذشته. کارشناس و مالک پیش از تمام شدن کمبود را می‌بینند."
+    },
+    {
+     "number": 3,
+     "title": "موجودی منفی",
+     "requirement": "ثبت غذا هیچ‌وقت متوقف نمی‌شود. موجودی منفی فقط علامت می‌گیرد و پرسش «ورود خوراک ثبت نشده؟» دارد."
+    },
+    {
+     "number": 4,
+     "title": "گردش‌ها",
+     "requirement": "هر کم و زیاد با ثبت‌کننده و زمان. مصرف هر دور غذا یک ردیف است."
+    },
+    {
+     "number": 5,
+     "title": "ورود خوراک",
+     "requirement": "برای کارشناس و انباردار. مسیر کامل در ب۱."
+    }
+   ],
+   "scenario": "phone-stock",
+   "themes": {
+    "day": {
+     "status": "different-displayed-values",
+     "missingValues": [
+      "1",
+      "7:20"
+     ],
+     "extraValues": [
+      "5"
+     ],
+     "pixels": {
+      "status": "different-pixels",
+      "referenceSize": [
+       393,
+       798
+      ],
+      "actualSize": [
+       393,
+       798
+      ],
+      "differingPixels": 130516,
+      "totalPixels": 313614
+     }
+    },
+    "night": {
+     "status": "different-displayed-values",
+     "missingValues": [
+      "1",
+      "7:20"
+     ],
+     "extraValues": [
+      "5"
+     ],
+     "pixels": {
+      "status": "different-pixels",
+      "referenceSize": [
+       393,
+       798
+      ],
+      "actualSize": [
+       393,
+       798
+      ],
+      "differingPixels": 109351,
+      "totalPixels": 313614
+     }
+    }
+   },
+   "behavior": [
+    {
+     "number": 1,
+     "title": "موجودی",
+     "requirement": "موجودی هر خوراک با ساعت آخرین محاسبه. موجودی روی گوشی از ثبت‌های همین گوشی هم کم می‌شود، حتی بی‌اینترنت.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 2,
+     "title": "چند روز کافی است",
+     "requirement": "از میانگین مصرف هفت روز گذشته. کارشناس و مالک پیش از تمام شدن کمبود را می‌بینند.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 3,
+     "title": "موجودی منفی",
+     "requirement": "ثبت غذا هیچ‌وقت متوقف نمی‌شود. موجودی منفی فقط علامت می‌گیرد و پرسش «ورود خوراک ثبت نشده؟» دارد.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 4,
+     "title": "گردش‌ها",
+     "requirement": "هر کم و زیاد با ثبت‌کننده و زمان. مصرف هر دور غذا یک ردیف است.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 5,
+     "title": "ورود خوراک",
+     "requirement": "برای کارشناس و انباردار. مسیر کامل در ب۱.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    }
+   ],
+   "motion": {
+    "required": [],
+    "missing": [],
+    "status": "unverified"
+   }
+  },
+  {
+   "flow": "base",
+   "id": "پ-۶",
+   "name": "بیشتر",
+   "notes": [
+    {
+     "number": 1,
+     "title": "حساب",
+     "requirement": "نام، نقش و شماره موبایل. اگر یک نفر چند نقش داشته باشد، همه این‌جا نوشته می‌شوند و زبانه‌ها از جمع نقش‌ها ساخته می‌شوند."
+    },
+    {
+     "number": 2,
+     "title": "ثبت‌ها و ارسال",
+     "requirement": "دو راه همیشگی: فهرست ثبت‌های امروز برای دیدن و گزارش اشتباه (ک۶) و صفحه وضعیت ارسال (ک۸)."
+    },
+    {
+     "number": 3,
+     "title": "مزرعه",
+     "requirement": "عوض کردن مزرعه، آستانه‌های هشدار (ک۱۱) و ترتیب راه رفتن بین استخرها. نقش‌هایی که اجازه ندارند این ردیف‌ها را فقط‌خواندنی می‌بینند."
+    },
+    {
+     "number": 4,
+     "title": "کمک",
+     "requirement": "راهنمای کوتاه، تماس با پشتیبانی و نسخه اپ برای گزارش مشکل."
+    },
+    {
+     "number": 5,
+     "title": "خروج",
+     "requirement": "خروج هیچ ثبتی را پاک نمی‌کند. اگر ثبتی در صف باشد، پیش از خروج می‌گوید «۳ ثبت هنوز نرسیده؛ روی همین گوشی می‌مانند و بعد از ورود دوباره با همین حساب فرستاده می‌شوند». صف جدا برای هر حساب و مزرعه نگه داشته می‌شود و حساب دیگری روی همین گوشی آن را نمی‌بیند. کار پیش‌فرض پنجره «اول بفرست» است."
+    }
+   ],
+   "scenario": "phone-more",
+   "themes": {
+    "day": {
+     "status": "different-displayed-values",
+     "missingValues": [
+      "1.0.0",
+      "3",
+      "38"
+     ],
+     "extraValues": [
+      "0",
+      "0.1.0"
+     ],
+     "pixels": {
+      "status": "different-pixels",
+      "referenceSize": [
+       393,
+       798
+      ],
+      "actualSize": [
+       393,
+       798
+      ],
+      "differingPixels": 54243,
+      "totalPixels": 313614
+     }
+    },
+    "night": {
+     "status": "different-displayed-values",
+     "missingValues": [
+      "1.0.0",
+      "3",
+      "38"
+     ],
+     "extraValues": [
+      "0",
+      "0.1.0"
+     ],
+     "pixels": {
+      "status": "different-pixels",
+      "referenceSize": [
+       393,
+       798
+      ],
+      "actualSize": [
+       393,
+       798
+      ],
+      "differingPixels": 37223,
+      "totalPixels": 313614
+     }
+    }
+   },
+   "behavior": [
+    {
+     "number": 1,
+     "title": "حساب",
+     "requirement": "نام، نقش و شماره موبایل. اگر یک نفر چند نقش داشته باشد، همه این‌جا نوشته می‌شوند و زبانه‌ها از جمع نقش‌ها ساخته می‌شوند.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 2,
+     "title": "ثبت‌ها و ارسال",
+     "requirement": "دو راه همیشگی: فهرست ثبت‌های امروز برای دیدن و گزارش اشتباه (ک۶) و صفحه وضعیت ارسال (ک۸).",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 3,
+     "title": "مزرعه",
+     "requirement": "عوض کردن مزرعه، آستانه‌های هشدار (ک۱۱) و ترتیب راه رفتن بین استخرها. نقش‌هایی که اجازه ندارند این ردیف‌ها را فقط‌خواندنی می‌بینند.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 4,
+     "title": "کمک",
+     "requirement": "راهنمای کوتاه، تماس با پشتیبانی و نسخه اپ برای گزارش مشکل.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 5,
+     "title": "خروج",
+     "requirement": "خروج هیچ ثبتی را پاک نمی‌کند. اگر ثبتی در صف باشد، پیش از خروج می‌گوید «۳ ثبت هنوز نرسیده؛ روی همین گوشی می‌مانند و بعد از ورود دوباره با همین حساب فرستاده می‌شوند». صف جدا برای هر حساب و مزرعه نگه داشته می‌شود و حساب دیگری روی همین گوشی آن را نمی‌بیند. کار پیش‌فرض پنجره «اول بفرست» است.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    }
+   ],
+   "motion": {
+    "required": [],
+    "missing": [],
+    "status": "unverified"
+   }
+  },
+  {
+   "flow": "base",
+   "id": "پ-۷",
+   "name": "امروز در صفحه پهن",
+   "notes": [
+    {
+     "number": 1,
+     "title": "وضعیت در وب",
+     "requirement": "وب آنلاین کار می‌کند. به‌جای صف ارسال، وضعیت اتصال و پیش‌نویس‌های ثبت‌نشده نشان داده می‌شود. اگر اتصال قطع شود، پیش‌نویس در مرورگر می‌ماند."
+    },
+    {
+     "number": 2,
+     "title": "کار بعدی",
+     "requirement": "همان کار بعدی گوشی. در صفحه پهن «شروع» جدول همه استخرها را باز می‌کند، نه استخربه‌استخر (ک۲-۱۴)."
+    },
+    {
+     "number": 3,
+     "title": "کارهای دیگر",
+     "requirement": "همان فهرست گوشی. زبانه‌های پایین گوشی در صفحه پهن ستون کناری راست می‌شوند؛ تبلت عمودی ریل باریک دارد و همان مسیر گوشی را در ستونی به پهنای ۵۶۰ نشان می‌دهد."
+    }
+   ],
+   "scenario": "desktop-today",
+   "themes": {
+    "day": {
+     "status": "different-pixels",
+     "referenceSize": [
+      1440,
+      860
+     ],
+     "actualSize": [
+      1440,
+      860
+     ],
+     "differingPixels": 15594,
+     "totalPixels": 1238400
+    },
+    "night": {
+     "status": "different-pixels",
+     "referenceSize": [
+      1440,
+      860
+     ],
+     "actualSize": [
+      1440,
+      860
+     ],
+     "differingPixels": 16509,
+     "totalPixels": 1238400
+    }
+   },
+   "behavior": [
+    {
+     "number": 1,
+     "title": "وضعیت در وب",
+     "requirement": "وب آنلاین کار می‌کند. به‌جای صف ارسال، وضعیت اتصال و پیش‌نویس‌های ثبت‌نشده نشان داده می‌شود. اگر اتصال قطع شود، پیش‌نویس در مرورگر می‌ماند.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 2,
+     "title": "کار بعدی",
+     "requirement": "همان کار بعدی گوشی. در صفحه پهن «شروع» جدول همه استخرها را باز می‌کند، نه استخربه‌استخر (ک۲-۱۴).",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 3,
+     "title": "کارهای دیگر",
+     "requirement": "همان فهرست گوشی. زبانه‌های پایین گوشی در صفحه پهن ستون کناری راست می‌شوند؛ تبلت عمودی ریل باریک دارد و همان مسیر گوشی را در ستونی به پهنای ۵۶۰ نشان می‌دهد.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    }
+   ],
+   "motion": {
+    "required": [],
+    "missing": [],
+    "status": "unverified"
+   }
+  },
+  {
+   "flow": "m10",
+   "id": "م۱۰-۱",
+   "name": "مزرعه و استخرها",
+   "notes": [
+    {
+     "number": 1,
+     "title": "افزودن استخر",
+     "requirement": "پنجره م۱۰-۲. شمار استخرها و استخرهای فعال در عنوان است تا هزینه اشتراک روشن باشد."
+    },
+    {
+     "number": 2,
+     "title": "مزرعه",
+     "requirement": "نام و نشانی مزرعه. تغییر نام در همه گوشی‌ها با ارسال بعدی دیده می‌شود."
+    },
+    {
+     "number": 3,
+     "title": "استخر بدون دوره",
+     "requirement": "استخری که دوره باز ندارد. نوع هر استخر (خاکی، لاینر، نرسری، مخزن آب) در ستون دوم است و در پنجره افزودن تعیین می‌شود (م۱۰-۲). شروع دوره از صفحه استخر است (ک۹). منوی هر ردیف: ویرایش و «کنار گذاشتن استخر»؛ استخری که ثبت دارد هرگز پاک نمی‌شود و فقط با سابقه‌اش کنار می‌رود."
+    }
+   ],
+   "scenario": "desktop-owner-farm",
+   "themes": {
+    "day": {
+     "status": "different-displayed-values",
+     "missingValues": [
+      "1.2",
+      "1.6",
+      "2,000",
+      "22",
+      "28",
+      "29",
+      "3,000",
+      "4.5"
+     ],
+     "extraValues": [
+      "8:10"
+     ],
+     "pixels": {
+      "status": "different-pixels",
+      "referenceSize": [
+       1440,
+       860
+      ],
+      "actualSize": [
+       1440,
+       860
+      ],
+      "differingPixels": 261488,
+      "totalPixels": 1238400
+     }
+    },
+    "night": {
+     "status": "different-displayed-values",
+     "missingValues": [
+      "1.2",
+      "1.6",
+      "2,000",
+      "22",
+      "28",
+      "29",
+      "3,000",
+      "4.5"
+     ],
+     "extraValues": [
+      "8:10"
+     ],
+     "pixels": {
+      "status": "different-pixels",
+      "referenceSize": [
+       1440,
+       860
+      ],
+      "actualSize": [
+       1440,
+       860
+      ],
+      "differingPixels": 203573,
+      "totalPixels": 1238400
+     }
+    }
+   },
+   "behavior": [
+    {
+     "number": 1,
+     "title": "افزودن استخر",
+     "requirement": "پنجره م۱۰-۲. شمار استخرها و استخرهای فعال در عنوان است تا هزینه اشتراک روشن باشد.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 2,
+     "title": "مزرعه",
+     "requirement": "نام و نشانی مزرعه. تغییر نام در همه گوشی‌ها با ارسال بعدی دیده می‌شود.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 3,
+     "title": "استخر بدون دوره",
+     "requirement": "استخری که دوره باز ندارد. نوع هر استخر (خاکی، لاینر، نرسری، مخزن آب) در ستون دوم است و در پنجره افزودن تعیین می‌شود (م۱۰-۲). شروع دوره از صفحه استخر است (ک۹). منوی هر ردیف: ویرایش و «کنار گذاشتن استخر»؛ استخری که ثبت دارد هرگز پاک نمی‌شود و فقط با سابقه‌اش کنار می‌رود.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    }
+   ],
+   "motion": {
+    "required": [],
+    "missing": [],
+    "status": "unverified"
+   }
+  },
+  {
+   "flow": "m10",
+   "id": "م۱۰-۳",
+   "name": "مزرعه و استخرها در گوشی",
+   "notes": [
+    {
+     "number": 1,
+     "title": "افزودن",
+     "requirement": "برگه افزودن استخر (م۱۰-۴)."
+    },
+    {
+     "number": 2,
+     "title": "مزرعه",
+     "requirement": "نام و نشانی؛ تغییر نام با ارسال بعدی در همه گوشی‌ها دیده می‌شود."
+    },
+    {
+     "number": 3,
+     "title": "استخرها",
+     "requirement": "نوع، اندازه، عمق و روز دوره. لمس هر استخر ویرایش و «کنار گذاشتن استخر» را دارد؛ استخری که ثبت دارد پاک نمی‌شود و فقط با سابقه‌اش کنار می‌رود."
+    }
+   ],
+   "scenario": "phone-owner-farm",
+   "themes": {
+    "day": {
+     "status": "different-displayed-values",
+     "missingValues": [
+      "1.2",
+      "1.6",
+      "2,000",
+      "3,000",
+      "4.5"
+     ],
+     "extraValues": [],
+     "pixels": {
+      "status": "different-pixels",
+      "referenceSize": [
+       393,
+       798
+      ],
+      "actualSize": [
+       393,
+       798
+      ],
+      "differingPixels": 91106,
+      "totalPixels": 313614
+     }
+    },
+    "night": {
+     "status": "different-displayed-values",
+     "missingValues": [
+      "1.2",
+      "1.6",
+      "2,000",
+      "3,000",
+      "4.5"
+     ],
+     "extraValues": [],
+     "pixels": {
+      "status": "different-pixels",
+      "referenceSize": [
+       393,
+       798
+      ],
+      "actualSize": [
+       393,
+       798
+      ],
+      "differingPixels": 83088,
+      "totalPixels": 313614
+     }
+    }
+   },
+   "behavior": [
+    {
+     "number": 1,
+     "title": "افزودن",
+     "requirement": "برگه افزودن استخر (م۱۰-۴).",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 2,
+     "title": "مزرعه",
+     "requirement": "نام و نشانی؛ تغییر نام با ارسال بعدی در همه گوشی‌ها دیده می‌شود.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 3,
+     "title": "استخرها",
+     "requirement": "نوع، اندازه، عمق و روز دوره. لمس هر استخر ویرایش و «کنار گذاشتن استخر» را دارد؛ استخری که ثبت دارد پاک نمی‌شود و فقط با سابقه‌اش کنار می‌رود.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    }
+   ],
+   "motion": {
+    "required": [],
+    "missing": [],
+    "status": "unverified"
+   }
+  },
+  {
+   "flow": "n1",
+   "id": "ن۱-۱",
+   "name": "امروز در تبلت",
+   "notes": [
+    {
+     "number": 1,
+     "title": "ستون ۵۶۰",
+     "requirement": "همان صفحه گوشی، بی‌هیچ تغییر در ترتیب یا متن، در ستونی به پهنای ۵۶۰ وسط صفحه. خط‌ها بلندتر نمی‌شوند تا خواندن آسان بماند."
+    },
+    {
+     "number": 2,
+     "title": "کار بعدی",
+     "requirement": "همان «شروع»؛ مسیر دور هم همان مسیر گوشی است (ن۱-۲)."
+    },
+    {
+     "number": 3,
+     "title": "ریل ناوبری",
+     "requirement": "همان چهار زبانه گوشی، عمودی و در لبه راست. زبانه‌های پایین گوشی در تبلت این‌جا می‌آیند."
+    }
+   ],
+   "scenario": "tablet-today",
+   "themes": {
+    "day": {
+     "status": "different-pixels",
+     "referenceSize": [
+      768,
+      970
+     ],
+     "actualSize": [
+      768,
+      970
+     ],
+     "differingPixels": 91814,
+     "totalPixels": 744960
+    },
+    "night": {
+     "status": "different-pixels",
+     "referenceSize": [
+      768,
+      970
+     ],
+     "actualSize": [
+      768,
+      970
+     ],
+     "differingPixels": 92184,
+     "totalPixels": 744960
+    }
+   },
+   "behavior": [
+    {
+     "number": 1,
+     "title": "ستون ۵۶۰",
+     "requirement": "همان صفحه گوشی، بی‌هیچ تغییر در ترتیب یا متن، در ستونی به پهنای ۵۶۰ وسط صفحه. خط‌ها بلندتر نمی‌شوند تا خواندن آسان بماند.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 2,
+     "title": "کار بعدی",
+     "requirement": "همان «شروع»؛ مسیر دور هم همان مسیر گوشی است (ن۱-۲).",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 3,
+     "title": "ریل ناوبری",
+     "requirement": "همان چهار زبانه گوشی، عمودی و در لبه راست. زبانه‌های پایین گوشی در تبلت این‌جا می‌آیند.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    }
+   ],
+   "motion": {
+    "required": [],
+    "missing": [],
+    "status": "unverified"
+   }
+  }
+ ],
+ "note": "Scoped run, Chromium, fixture day 2026-10-28, after the pond list fixes."
+}

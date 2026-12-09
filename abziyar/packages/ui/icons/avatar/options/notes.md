@@ -1,0 +1,4 @@
+- **1. Mist** — A pale disc holds teal initials or a pair of seed shapes that meet at their tips.
+- **2. Nameplate** — A short cyan rule signs a deep-ink squircle, with the initials or a folded tab aligned to its right edge.
+- **3. Halo** — Two fine rings frame the initials on white, with a small open ring when the name is absent.
+- **4. Pond** — A teal drop tapers to the upper right, carrying white initials or a single drop-shaped opening.

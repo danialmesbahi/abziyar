@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { WarningIcon } from 'phosphor-react-native';
+import { WarningIcon } from '../icons/named';
 import { colors, radius, size } from '@abziyar/tokens/typed';
 import { AzText } from '../primitives/AzText';
 
 import { useAz } from '../theme/ThemeProvider';
 import { MotionModal } from './MotionModal';
+import { homeIndicatorBand } from '../navigation/Screen';
 import { PressFeedback } from '../actions/PressFeedback';
 import { Button } from '../actions/Button';
 
@@ -31,6 +32,9 @@ export interface CriticalScreenProps {
 }
 
 /** Full-screen critical alert above everything: solid red, white text, white primary button. */
+const SOFT_WHITE = 'rgba(255,255,255,0.92)';
+const stepText = { color: SOFT_WHITE, fontSize: 17, lineHeight: 28 } as const;
+
 export function CriticalScreen({
   title,
   value,
@@ -44,6 +48,7 @@ export function CriticalScreen({
   dialog,
 }: CriticalScreenProps) {
   const insets = useSafeAreaInsets();
+  const win = useWindowDimensions();
   const { c, shadow } = useAz();
   const reading = [[value, unit].filter(Boolean).join(' '), detail].filter(Boolean).join(' | ');
   if (dialog)
@@ -133,7 +138,7 @@ export function CriticalScreen({
               justifyContent: 'center',
             }}
           >
-            <WarningIcon size={32} color={WHITE} weight="bold" />
+            <WarningIcon size={32} color={WHITE} />
           </View>
           <AzText
             variant="title2"
@@ -154,30 +159,29 @@ export function CriticalScreen({
               backgroundColor: 'rgba(11,18,32,0.18)',
               borderRadius: radius.card,
               padding: 16,
-              gap: 6,
+              gap: 10,
             }}
           >
-            <AzText variant="headline" style={{ color: WHITE }}>
+            <AzText variant="headline" style={{ color: WHITE, lineHeight: 26 }}>
               کار فوری طبق دستورالعمل مزرعه
             </AzText>
-            {steps.length === 0 && <AzText variant="subhead" style={{color: WHITE}}>دستورالعمل این مزرعه هنوز ثبت نشده است.</AzText>}
-            {steps.map((s, i) => (
-              <AzText
-                key={i}
-                variant="subhead"
-                style={{ color: WHITE }}
-              >{`${'۱۲۳۴۵۶۷۸۹'[i] ?? i + 1}. ${s}`}</AzText>
-            ))}
+            {/* Board ک۲-۴ `.p-card.soft .t-sub`: one block of 17/28 lines, white at 92%. */}
+            <View>
+              {steps.length === 0 && <AzText variant="body" style={stepText}>دستورالعمل این مزرعه هنوز ثبت نشده است.</AzText>}
+              {steps.map((s, i) => (
+                <AzText key={i} variant="body" style={stepText}>{`${'۱۲۳۴۵۶۷۸۹'[i] ?? i + 1}. ${s}`}</AzText>
+              ))}
+            </View>
           </View>
         ) : null}
         {status && (
-          <AzText variant="footnote" style={{ color: WHITE }}>
+          <AzText variant="footnote" style={{ color: SOFT_WHITE, lineHeight: 20 }}>
             {status}
           </AzText>
         )}
         {children}
         <View style={{ flex: 1 }} />
-        <View style={{ gap: 8, paddingBottom: insets.bottom }}>
+        <View style={{ gap: 6, paddingTop: 8, paddingBottom: homeIndicatorBand(insets.bottom, win.width, win.height) }}>
           <PressFeedback
             onPress={primary.onPress}
             accessibilityRole="button"
@@ -190,7 +194,7 @@ export function CriticalScreen({
               transform: [{ scale: pressed ? 0.97 : 1 }],
             })}
           >
-            <AzText variant="headline" weight={600} style={{ color: RED }}>
+            <AzText variant="headline" weight={500} style={{ color: RED }}>
               {primary.label}
             </AzText>
           </PressFeedback>
@@ -198,8 +202,9 @@ export function CriticalScreen({
             <PressFeedback
               onPress={secondary.onPress}
               accessibilityRole="button"
+              // Board ک۲-۴ `.btn.plain.full`: the regular 44 capsule, 16 medium, under the large primary.
               style={({ pressed }) => ({
-                height: size.buttonLg,
+                height: size.buttonMd,
                 borderRadius: radius.pill,
                 boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.85)',
                 alignItems: 'center',
@@ -207,7 +212,7 @@ export function CriticalScreen({
                 opacity: pressed ? 0.7 : 1,
               })}
             >
-              <AzText variant="headline" weight={500} style={{ color: WHITE }}>
+              <AzText variant="headline" weight={500} style={{ color: WHITE, fontSize: 16 }}>
                 {secondary.label}
               </AzText>
             </PressFeedback>

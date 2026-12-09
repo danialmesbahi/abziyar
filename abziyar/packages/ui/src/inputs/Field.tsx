@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react';
-import { Platform, View, type TextStyle } from 'react-native';
-import { WarningCircleIcon, WarningIcon } from 'phosphor-react-native';
+import { useCallback, useRef, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { Platform, Pressable, View, type PressableProps, type StyleProp, TextInput, type TextStyle, type ViewStyle } from 'react-native';
+import { WarningIcon } from '../icons/named';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText } from '../primitives/AzText';
+import { Reveal } from '../primitives/Reveal';
+import { duration } from '@abziyar/tokens/typed';
 
 export interface FieldFrameProps {
   label?: string;
@@ -34,18 +36,23 @@ export function FieldFrame({ desk, label, labelNote, helper, error, warning, chi
       ) : null}
       {children}
       {error ? (
+        // A new message slides in under the field instead of popping (Reveal keys on the text).
+        <Reveal key={'e' + error} offset={-4} time={duration.base}>
         <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }} accessibilityLiveRegion="polite">
-          <WarningCircleIcon size={16} color={c.crit} weight="bold" style={{ marginTop: 2 }} />
+          <WarningIcon size={16} color={c.crit} style={{ marginTop: 1 }} />
           <AzText variant="footnote" weight={600} color="crit" style={{ flex: 1 }}>{error}</AzText>
         </View>
+        </Reveal>
       ) : warning ? (
+        <Reveal key={'w' + warning} offset={-4} time={duration.base}>
         <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
           <WarningIcon size={16} color={c.warn} weight="bold" style={{ marginTop: 2 }} />
           <AzText variant="footnote" weight={600} color="warn" style={{ flex: 1 }}>{warning}</AzText>
         </View>
+        </Reveal>
       ) : null}
       {helpers.length ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
           {helpers.map((h, i) => (typeof h === 'string' ? <AzText key={i} variant="footnote" color="text2" style={desk ? { lineHeight: 24 } : undefined}>{h}</AzText> : <View key={i}>{h}</View>))}
         </View>
       ) : null}
@@ -60,3 +67,31 @@ export const INPUT_RESET: TextStyle = {
   // the browser focus ring (outline-style auto ignores width); RN's type only lists solid/dotted/dashed
   ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null),
 };
+
+/**
+ * The whole box of an input takes the tap, not only the line of text in it: padding, unit and empty space focus
+ * the input too. Keeps a ref given from outside working.
+ */
+type Input = ComponentRef<typeof TextInput>;
+export function useFieldFocus(outer?: Ref<Input>) {
+  const inner = useRef<Input | null>(null);
+  const ref = useCallback(
+    (el: Input | null) => {
+      inner.current = el;
+      if (typeof outer === 'function') outer(el);
+      else if (outer) (outer as { current: Input | null }).current = el;
+    },
+    [outer],
+  );
+  return { ref, focus: () => inner.current?.focus() };
+}
+
+/** The box around an input: a press anywhere in it focuses the input. Not a tab stop of its own. */
+export function FieldBox({ focus, style, children, disabled }: { focus: () => void; style: StyleProp<ViewStyle>; children: ReactNode; disabled?: boolean } & Pick<PressableProps, 'testID'>) {
+  return (
+    <Pressable onPress={disabled ? undefined : focus} accessible={false} focusable={false} importantForAccessibility="no"
+      style={[style, Platform.OS === 'web' ? ({ cursor: disabled ? 'default' : 'text' } as unknown as ViewStyle) : null]}>
+      {children}
+    </Pressable>
+  );
+}

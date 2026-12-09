@@ -1,8 +1,9 @@
 import { QueryClient, useQuery } from '@tanstack/react-query';
-import { AzText, Banner, Button, TextField, faDigits, formatNumber } from '@abziyar/ui';
+import { InlineWarning, AzText, Banner, Button, TextField, faDigits, formatNumber, EmptyState, BellIcon } from '@abziyar/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useSession } from '@/auth/session';
+import { pondTitle } from './model';
 
 type Alert = {
   id: string;
@@ -13,15 +14,25 @@ type Alert = {
   threshold: number;
   actionAt: string | null;
   closedAt: string | null;
+  rechecks?: { at: string; oxygen: number }[];
+  resolvedAt?: string | null;
 };
 export function OwnerCriticalAlerts({
   farmId,
   timeZone = 'Asia/Tehran',
   showEmpty = false,
+  wide = false,
+  names,
+  held,
 }: {
   farmId: string;
   timeZone?: string;
   showEmpty?: boolean;
+  wide?: boolean;
+  /** Staff names by user id, so the card can say who acted (م۲-۲). */
+  names?: Record<string, string | null>;
+  /** «وعده ۱ نگه داشته شد» by pond label, read after the re-measure (م۲-۱, ن۱-۳). */
+  held?: Record<string, string>;
 }) {
   const session = useSession();
   const user = session.status === 'signedIn' ? session.me?.user.id : null;
@@ -37,43 +48,64 @@ export function OwnerCriticalAlerts({
     client,
   );
   const [expanded, setExpanded] = useState(false);
-  const active = (result.data ?? []).filter((x) => !x.closedAt);
-  const latestClosed = result.data?.find((x) => x.closedAt);
+  // A re-measure at or above the threshold closes the alert like a correction does (پ-۴ note 2).
+  const active = (result.data ?? []).filter((x) => !x.closedAt && !x.resolvedAt);
+  const latestClosed = result.data?.find((x) => x.closedAt || x.resolvedAt);
   const sorted = [...active, ...(latestClosed ? [latestClosed] : [])];
   if (!sorted.length)
     return result.isError ? (
       <Button kind="plain" label="دریافت دوباره هشدارهای اکسیژن" onPress={() => void result.refetch()} />
     ) : showEmpty && result.isSuccess ? (
-      <AzText color="text2">هشدار اکسیژنی ثبت نشده است.</AzText>
+      <EmptyState icon={BellIcon} title="هشدار اکسیژنی نیست">اگر اکسیژن استخری از حد هشدار پایین‌تر برود، اینجا نشان داده می‌شود.</EmptyState>
     ) : null;
   const clock = (time: string) =>
-    new Intl.DateTimeFormat('fa-IR', { timeZone, hour: '2-digit', minute: '2-digit' }).format(
+    new Intl.DateTimeFormat('fa-IR', { timeZone, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).format(
       new Date(time),
     );
   return (
     <View style={{ gap: 8 }}>
-      {(expanded ? sorted : sorted.slice(0, 1)).map((a) => (
+      {(expanded ? sorted : sorted.slice(0, 1)).map((a) => {
+        const last = a.rechecks?.at(-1);
+        const n = (v: number) => formatNumber(v, { decimals: 1 });
+        if (last) return (
+          <Banner key={a.authorId + a.id} kind={a.resolvedAt || a.closedAt ? 'info' : 'crit'}
+            title={pondTitle(a.pond) + (a.resolvedAt ? ': اکسیژن به ' + n(last.oxygen) + ' رسید' : ': اکسیژن هنوز زیر آستانه ' + n(a.threshold))}>
+            {[
+              clock(a.occurredAt) + ': ' + n(a.oxygen),
+              // The desktop (م۲-۲) names who acted; the phone and tablet (م۲-۱, ن۱-۳) do not.
+              a.actionAt && 'هواده روشن ' + clock(a.actionAt) + (wide && names?.[a.authorId] ? '، ' + names[a.authorId] : ''),
+              'دوباره ' + clock(last.at) + ': ' + n(last.oxygen),
+              !a.resolvedAt && held?.[a.pond],
+            ].filter(Boolean).join(' | ')}
+          </Banner>
+        );
+        return (
         <Banner
           key={a.authorId + a.id}
           kind={a.closedAt ? 'info' : 'crit'}
           title={
+            // Boards م۲-۱, ن۲-۲: «استخر ۳: اکسیژن ۲٫۸ در ۶:۱۵»; desktop م۲-۲ adds the threshold to the title.
             'استخر ' +
             faDigits(a.pond) +
-            (a.closedAt ? ' | هشدار با اصلاح پیش از ثبت بسته شد' : ' | اکسیژن بحرانی')
+            ': اکسیژن ' +
+            formatNumber(a.oxygen, { decimals: 1 }) +
+            ' در ' +
+            clock(a.occurredAt) +
+            (wide ? '، زیر آستانه ' + formatNumber(a.threshold, { decimals: 1 }) : '')
           }
         >
-          {formatNumber(a.oxygen, { decimals: 1 }) +
-            ' میلی‌گرم در لیتر | زیر آستانه ' +
-            formatNumber(a.threshold, { decimals: 1 }) +
-            ' | ساعت ' +
-            clock(a.occurredAt) +
-            (a.actionAt
-              ? ' | هواده روشن شد ' + clock(a.actionAt)
+          {[
+            ...(wide ? [] : ['زیر آستانه ' + formatNumber(a.threshold, { decimals: 1 })]),
+            a.actionAt
+              ? 'هواده روشن شد ' + clock(a.actionAt)
               : a.closedAt
-                ? ''
-                : ' | اقدام هنوز ثبت نشده')}
+                ? 'هشدار با اصلاح پیش از ثبت بسته شد'
+                : 'اقدام هنوز ثبت نشده',
+            ...(wide && a.actionAt && names?.[a.authorId] ? [names[a.authorId]!] : []),
+          ].join(' | ')}
         </Banner>
-      ))}
+        );
+      })}
       {sorted.length > 1 && (
         <Button
           size="sm"
@@ -133,7 +165,7 @@ function ProtocolForm({ farmId, initialSteps }: { farmId: string; initialSteps: 
         onChangeText={setText}
         error={!valid ? 'حداکثر ۸ گام و ۲۴۰ حرف در هر گام مجاز است.' : undefined}
       />
-      {!!error && <AzText color="crit">{error}</AzText>}
+      {!!error && <InlineWarning kind="crit">{error}</InlineWarning>}
       <Button
         label="ذخیره دستورالعمل"
         loading={busy}

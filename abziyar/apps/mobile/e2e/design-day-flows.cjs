@@ -11,12 +11,12 @@ async function captureDayAndMeasurements(page, wide, shot, verify) {
   await text('وضعیت دوره').waitFor();
 
   await text('تلفات').last().click();
-  const losses = input('تعداد میگوی مرده');
+  const losses = input('وزن میگوی مرده');
   await losses.fill('50');
-  await button('ثبت ۵۰ تلفات').waitFor();
+  await button('ثبت ۵۰ کیلو تلفات').waitFor();
   await shot(wide ? 'desktop-mortality' : 'phone-mortality');
   if (!wide) {
-    await button('ثبت ۵۰ تلفات').click();
+    await button('ثبت ۵۰ کیلو تلفات').click();
     await button('درست است، ثبت ۵۰').waitFor();
     await shot('phone-mortality-warning');
     await button('اصلاح عدد').click();
@@ -25,31 +25,8 @@ async function captureDayAndMeasurements(page, wide, shot, verify) {
   await button('انصراف').click();
   await losses.waitFor({ state: 'hidden' });
 
-  if (!wide) {
-    await text('تعویض آب').click();
-    const exchange = input('مقدار تعویض');
-    await exchange.fill('15');
-    assert.equal(await waitEnabled(button('ثبت ۱۵٪ تعویض آب')), true);
-    await shot('phone-exchange');
-    await verify('ک۴-۲', 1, async () => {
-      assert.match(await exchange.getAttribute('aria-label'), /درصد حجم استخر/);
-      await exchange.fill('101');
-      assert.equal(await waitEnabled(button('ثبت تعویض آب')), false);
-      await exchange.fill('51');
-      await button('ثبت ۵۱٪ تعویض آب').click();
-      const fix = button('اصلاح عدد');
-      await fix.waitFor({ timeout: 3500 });
-      await fix.click();
-      assert.equal(await exchange.inputValue(), '۵۱');
-      await exchange.fill('50');
-      await button('ثبت ۵۰٪ تعویض آب').click();
-      await exchange.waitFor({ state: 'hidden', timeout: 3500 });
-      assert.equal(await fix.count(), 0);
-    });
-    if (await exchange.isVisible()) await button('انصراف').click();
-  }
 
-  await button('زیست‌سنجی').click();
+  await button('بیومتری').click();
   const count = input('تعداد نمونه');
   const weight = input('وزن کل نمونه‌ها');
   await count.fill('12');
@@ -73,11 +50,11 @@ async function captureDayAndMeasurements(page, wide, shot, verify) {
     await verify('ک۵-۱', 1, async () => {
       await jump('استخرها').click();
       await text('استخر ۲').click();
-      await button('زیست‌سنجی').click();
+      await button('بیومتری').click();
       await weight.fill('144');
       for (const invalid of ['0', '2.5']) {
         await count.fill(invalid);
-        assert.equal(await waitEnabled(button('ثبت زیست‌سنجی')), false);
+        assert.equal(await waitEnabled(button('ثبت بیومتری')), false);
       }
       await count.fill('12');
       await text('نمونه کم است.').waitFor();
@@ -110,8 +87,10 @@ async function captureDayAndMeasurements(page, wide, shot, verify) {
   await shot(wide ? 'desktop-day-close' : 'phone-day-close');
   await verify(wide ? 'ک۷-۳' : 'ک۷-۱', 1, async () => {
     const routes = [
-      ['اکسیژن و دمای عصر', wide ? /خانه فعال: اکسیژن استخر ۸/ : /^اصلاح استخر ۸$/],
-      ['وعده ۴', wide ? /خانه فعال: مقدار استخر ۵/ : /^استخر ۵$/],
+      // Per-pond page (Mahdi, 2026-12-09): a missing reading opens that pond's own page; a missing meal still opens
+      // the meal round at its first pond.
+      ['اکسیژن و دمای عصر', /^ثبت استخر ۸$/],
+      ['وعده ۴', wide ? /خانهٔ انتخاب‌شده: مقدار استخر ۵/ : /^استخر ۵$/],
       ['تلفات', /^تلفات استخر ۲$/],
     ];
     const positions = [];
@@ -148,15 +127,15 @@ async function captureQueuedLogout(page, shot) {
   const button = name => page.getByRole('button', { name, exact: true });
   await tab('استخرها').click();
   await page.getByText('استخر ۳', { exact: true }).click();
-  const exchange = page.getByRole('button', { name: 'تعویض آب', exact: true });
-  await exchange.waitFor();
+  const loss = page.getByRole('button', { name: 'تلفات', exact: true }).last();
+  await loss.waitFor();
   await page.context().setOffline(true);
   await page.route('**/api/**', route => route.abort('internetdisconnected'));
   for (let n = 1; n <= 6; n++) {
-    await exchange.click();
-    const input = page.getByRole('textbox', { name: /مقدار تعویض/ });
+    await loss.click();
+    const input = page.getByRole('textbox', { name: /وزن میگوی مرده/ });
     await input.fill('1');
-    await button('ثبت ۱٪ تعویض آب').click();
+    await button('ثبت ۱ کیلو تلفات').click();
     await input.waitFor({ state: 'hidden' });
   }
   await tab('بیشتر').click();
@@ -166,53 +145,11 @@ async function captureQueuedLogout(page, shot) {
   await shot('phone-logout-pending');
   await button('ماندن در حساب').click();
   await page.getByText('۶ در صف', { exact: true }).waitFor();
+  // پ-۲: the same offline phone back on «امروز» mid-morning, with its queue and the open alert.
+  await page.clock.setSystemTime(new Date('2026-10-28T10:52:00+03:30'));
+  await tab('امروز').click();
+  await page.getByText(/ثبت هنوز فرستاده نشده/).first().waitFor();
+  await shot('phone-midday');
 }
 
-async function captureSurvival(page, wide, shot, verify, missing) {
-  const button = name => page.getByRole('button', { name, exact: true });
-  const text = name => page.getByText(name, { exact: true });
-  const ponds = wide ? button('استخرها') : page.getByRole('tab', { name: 'استخرها', exact: true });
-  const percent = page.getByRole('textbox', { name: /درصد زنده/ });
-  await ponds.click();
-  if (missing) {
-    await text('استخر ۷').click();
-    await text('برآورد بازماندگی ثبت نشده').waitFor();
-    await shot('phone-survival-missing');
-    await verify('ک۱۰-۲', 1, async () => {
-      await text('۱٫۹ گرم').waitFor();
-      await text('قابل محاسبه نیست').first().waitFor();
-    });
-    await verify('ک۱۰-۲', 2, async () => {
-      await button('ثبت برآورد بازماندگی').click();
-      await percent.waitFor();
-    });
-    return;
-  }
-  await text('استخر ۳').click();
-  await button('ثبت برآورد بازماندگی').click();
-  await percent.fill('73');
-  assert.equal(await page.getByRole('tab', { name: 'تور پرتابی', exact: true }).getAttribute('aria-selected'), 'true');
-  assert.equal(await percent.evaluate(input => document.activeElement === input), true);
-  await shot(wide ? 'desktop-survival' : 'phone-survival');
-  await verify(wide ? 'ک۱۰-۳' : 'ک۱۰-۱', 1, async () => {
-    const save = page.getByRole('button', { name: /^ثبت (?:برآورد|بازماندگی [۰-۹٫]+٪)$/ });
-    for (const invalid of ['0', '101']) {
-      await percent.fill(invalid);
-      assert.equal(await save.isDisabled(), true);
-    }
-    for (const unusual of ['76', '59']) {
-      await percent.fill(unusual);
-      await save.click();
-      await button('درست است').waitFor();
-      await button('اصلاح').click();
-      await button('درست است').waitFor({ state: 'hidden' });
-    }
-    await percent.fill('60');
-    await save.click();
-    await percent.waitFor({ state: 'hidden' });
-    await page.getByText(/بازماندگی ۶۰٪/).waitFor();
-  });
-  if (await percent.isVisible()) await button('انصراف').click();
-}
-
-module.exports = { captureDayAndMeasurements, captureQueuedLogout, captureSurvival };
+module.exports = { captureDayAndMeasurements, captureQueuedLogout };

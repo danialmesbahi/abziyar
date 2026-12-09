@@ -1,7 +1,9 @@
+import { SignOutAction } from '@/components/sign-out-button';
+import { ThemeCard } from '@/components/theme-choice';
 import { useEffect, useState } from 'react';
-import { Linking, Platform, View } from 'react-native';
+import { Linking, Platform, useWindowDimensions, View } from 'react-native';
 import Constants from 'expo-constants';
-import { UserIcon } from 'phosphor-react-native';
+import { Avatar as AzAvatar, EmptyState, AddressBookIcon } from '@abziyar/ui';
 import { formatIranMobile } from '@abziyar/domain';
 import {
   AlertDialog,
@@ -20,6 +22,9 @@ import { keys, read } from './storage';
 import { needsReceipt } from './delivery';
 import type { Context, Round } from './model';
 import type { Destination } from './desktop-nav';
+import { NotifyReminder } from './onboarding';
+import { SignOutDialog } from './profile';
+import { useInbox } from './notifications';
 
 export const appVersion = faDigits(Constants.expoConfig?.version ?? '').replaceAll('.', '٫');
 const dayLabel = (s: string) =>
@@ -32,26 +37,20 @@ type Device = {
   createdAt: string;
 };
 
-function Avatar({ large = false }: { large?: boolean }) {
-  const { c } = useAz();
-  const size = large ? 60 : 36;
-  return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: c.fill2,
-      }}
-    >
-      <UserIcon size={large ? 34 : 22} weight="fill" color={c.text2} />
-    </View>
-  );
+/** The person's avatar: the shared «آبزیار» avatar with the first letter of their name (see @abziyar/ui Avatar). */
+export function Avatar({ large = false, name }: { large?: boolean; name?: string | null }) {
+  return <AzAvatar name={name} size={large ? 64 : 40} />;
 }
 
-async function pendingCounts(user: string, farm: string, day: string) {
+/** What stays on this phone once a push of `sending` operations lands: the owner's «در صف» (م۲-۲). */
+export async function queuedAfter(user: string, farm: string, sending: number) {
+  try {
+    return Math.max(0, (await pendingCounts(user, farm, '')).total - sending);
+  } catch {
+    return undefined;
+  }
+}
+export async function pendingCounts(user: string, farm: string, day: string) {
   const result = { total: 0, today: 0 };
   for (const key of await keys('round:' + user + ':' + farm + ':')) {
     const round = await read<Round>(key);
@@ -88,6 +87,7 @@ async function pendingCounts(user: string, farm: string, day: string) {
 }
 
 export function AccountMenu({
+  sidebar,
   person,
   role,
   farm,
@@ -96,6 +96,7 @@ export function AccountMenu({
   open,
   chooseFarm,
   signOut,
+  sendAll,
 }: {
   person: string;
   role: Me['farms'][number]['role'];
@@ -105,11 +106,17 @@ export function AccountMenu({
   open: (d: Destination) => void;
   chooseFarm?: () => void;
   signOut: () => void;
+  sendAll?: () => void;
+  /** Desktop: the sidebar already lists the day's records, sending, farm settings, the guide, the farm picker and the
+   * bell, so this page keeps only what the sidebar lacks (Mahdi, 2026-12-09: no item twice). The phone keeps them all. */
+  sidebar?: boolean;
 }) {
   const s = useSession();
   const mobile = s.status === 'signedIn' && s.me ? formatIranMobile(s.me.user.mobile) : '';
   const [pending, setPending] = useState<{ total: number; today: number } | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const unread = useInbox().inbox?.unread ?? 0;
+  const phone = useWindowDimensions().width < 600;
   useEffect(() => {
     let active = true;
     const update = () =>
@@ -128,16 +135,17 @@ export function AccountMenu({
     };
   }, [user, farm.id, context.day]);
   return (
-    <View style={{ gap: 16 }}>
+    <View style={{ gap: 16, flexGrow: 1 }}>
       <ListGroup>
         <ListRow
           title={person}
           subtitle={farmRoleNames({ ...farm, role }).join('، ') + ' | ⁦' + mobile + '⁩'}
-          lead={<Avatar />}
+          lead={<Avatar name={person} />}
           onPress={() => open('profile')}
         />
       </ListGroup>
-      <ListGroup>
+      <NotifyReminder user={user} />
+      {!sidebar && <ListGroup>
         <ListRow
           title="ثبت‌های امروز"
           value={
@@ -152,131 +160,24 @@ export function AccountMenu({
           value={pending ? (pending.total ? faDigits(pending.total) + ' در صف' : 'صف خالی است') : undefined}
           onPress={() => open('sync')}
         />
-      </ListGroup>
+        <ListRow title="اعلان‌ها" value={unread ? faDigits(unread) + ' تازه' : undefined} onPress={() => open('notifications')} />
+      </ListGroup>}
       <ListGroup>
-        <ListRow title="مزرعه" value={farm.name} onPress={chooseFarm} />
-        <ListRow title="آستانه هشدار" onPress={() => open('settings')} />
+        {!sidebar && <ListRow title="مزرعه" value={farm.name} onPress={chooseFarm} />}
+        {!sidebar && <ListRow title="آستانه هشدار" onPress={() => open('settings')} />}
         <ListRow title="ترتیب استخرها" onPress={() => open('pondOrder')} />
       </ListGroup>
+      <ThemeCard />
       <ListGroup>
-        <ListRow title="راهنما" onPress={() => open('guide')} />
+        {!sidebar && <ListRow title="راهنما" onPress={() => open('guide')} />}
         <ListRow title="تماس با پشتیبانی" onPress={() => open('support')} />
         <ListRow title="درباره" value={'نسخه ' + appVersion} onPress={() => open('about')} />
       </ListGroup>
-      <Button label="خروج از حساب" kind="destructive" full onPress={() => setConfirm(true)} />
-      <AlertDialog
-        visible={confirm}
-        title={pending?.total ? faDigits(pending.total) + ' ثبت هنوز ارسال نشده' : 'خروج از حساب؟'}
-        message={
-          pending?.total
-            ? 'ثبت‌ها روی این دستگاه برای همین حساب می‌مانند و پس از ورود دوباره ارسال می‌شوند.'
-            : undefined
-        }
-        onDismiss={() => setConfirm(false)}
-        actions={[
-          { label: 'ماندن در حساب', style: 'default', onPress: () => setConfirm(false) },
-          { label: 'خروج از حساب', style: 'destructive', onPress: signOut },
-        ]}
-      />
-    </View>
-  );
-}
-
-export function AccountProfile() {
-  const s = useSession();
-  const { authed } = s;
-  const me = s.status === 'signedIn' ? s.me : null;
-  const [devices, setDevices] = useState<Device[] | null>(null);
-  const [error, setError] = useState('');
-  const [target, setTarget] = useState<Device | null>(null);
-  const [version, reload] = useState(0);
-  useEffect(() => {
-    let active = true;
-    void authed<Device[]>('/auth/devices')
-      .then((d) => {
-        if (active) {
-          setDevices(d);
-          setError('');
-        }
-      })
-      .catch(() => {
-        if (active) setError('فهرست دستگاه‌ها دریافت نشد.');
-      });
-    return () => {
-      active = false;
-    };
-  }, [authed, version]);
-  if (!me) return null;
-  const name = me.user.fullName || formatIranMobile(me.user.mobile);
-  const roleNames = [...new Set(me.farms.flatMap(farmRoleNames))].join('، ');
-  return (
-    <View style={{ gap: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-        <Avatar large />
-        <View>
-          <AzText variant="title2">{name}</AzText>
-          <AzText variant="footnote" color="text2">
-            {roleNames}
-          </AzText>
-        </View>
-      </View>
-      <ListGroup>
-        <ListRow title="نام" value={name} />
-        <ListRow title="شماره موبایل" value={'⁦' + formatIranMobile(me.user.mobile) + '⁩'} />
-      </ListGroup>
-      <SectionHeader title="نقش‌ها" />
-      <ListGroup>
-        {me.farms.map((f) => (
-          <ListRow
-            key={f.id}
-            title={farmRoleNames(f).join('، ')}
-            subtitle={f.name + (f.joinedAt ? ' | از ' + dayLabel(f.joinedAt) : '')}
-          />
-        ))}
-      </ListGroup>
-      <SectionHeader title="دستگاه‌هایی که با این حساب وارد شده‌اند" />
-      {!!error && (
-        <>
-          <InlineWarning>{error}</InlineWarning>
-          <Button label="دوباره" kind="plain" onPress={() => reload((n) => n + 1)} />
-        </>
-      )}
-      {devices && (
-        <ListGroup>
-          {devices.map((d) => (
-            <ListRow
-              key={d.id}
-              title={d.current ? (Platform.OS === 'web' ? 'همین مرورگر' : 'این گوشی') : d.label || 'دستگاه'}
-              subtitle={[d.current ? d.label : null, dayLabel(d.lastSeenAt ?? d.createdAt)]
-                .filter(Boolean)
-                .join(' | ')}
-              value={d.current ? undefined : 'خروج'}
-              onPress={d.current ? undefined : () => setTarget(d)}
-            />
-          ))}
-        </ListGroup>
-      )}
-      <AlertDialog
-        visible={!!target}
-        title="خروج این دستگاه از حساب؟"
-        onDismiss={() => setTarget(null)}
-        actions={[
-          { label: 'انصراف', style: 'default', onPress: () => setTarget(null) },
-          {
-            label: 'خروج این دستگاه',
-            style: 'destructive',
-            onPress: () => {
-              if (!target) return;
-              const id = target.id;
-              setTarget(null);
-              void s
-                .authed('/auth/devices/' + id + '/revoke', { method: 'POST' })
-                .then(() => reload((n) => n + 1))
-                .catch(() => setError('خروج این دستگاه انجام نشد.'));
-            },
-          },
-        ]}
-      />
+      {/* ع۱-۳, پ-۶: on a phone «خروج از حساب» sits at the foot of the page; wider screens keep it under the list. */}
+      {phone && <View style={{ flexGrow: 1 }} />}
+      <SignOutAction danger onPress={() => setConfirm(true)} />
+      <SignOutDialog visible={confirm} onClose={() => setConfirm(false)} user={user} farm={farm.id} day={context.day}
+        signOut={signOut} sendAll={sendAll} />
     </View>
   );
 }
@@ -299,7 +200,7 @@ export function Support() {
           )}
         </ListGroup>
       ) : (
-        <AzText color="text2">اطلاعات تماس پشتیبانی هنوز ثبت نشده است.</AzText>
+        <EmptyState compact icon={AddressBookIcon} title="شمارهٔ پشتیبانی هنوز ثبت نشده است" />
       )}
       {!!error && <InlineWarning>{error}</InlineWarning>}
     </View>

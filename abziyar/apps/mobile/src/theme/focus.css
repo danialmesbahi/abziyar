@@ -1,0 +1,21 @@
+/*
+ * Focus rings for keyboard users only. A row, tile or button clicked with the mouse gets no ring, even when a closing
+ * window hands focus back to it (Escape is not navigation). Tab or the arrow keys turn rings on until the next pointer
+ * press. Text fields draw their own ring (Field.tsx).
+ */
+html:not([data-keyboard-nav]) :focus:not(input):not(textarea) {
+  outline: none;
+}
+html[data-keyboard-nav] :focus-visible:not(input):not(textarea) {
+  outline: 2px solid var(--az-focus, currentColor);
+  outline-offset: -2px;
+}
+/*
+ * A square element inside a rounded card (list rows, table rows) would have its ring cut at the card's corners. It
+ * gets a rounded ring set inside instead. _layout.tsx marks it and, for a row in a corner of its card, gives that
+ * corner the card's radius so the ring follows the card's curve 2px inside it.
+ */
+html[data-keyboard-nav] [data-focus-round]:focus-visible {
+  border-radius: var(--az-focus-radius, 12px);
+  outline-offset: -4px;
+}

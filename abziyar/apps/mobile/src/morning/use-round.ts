@@ -11,6 +11,7 @@ import { importDraft } from './import-draft';
 import { needsReceipt, sendPending, withReceipts } from './delivery';
 import { applyNoticeReceipt, pendingNotices, type CriticalNotice } from './critical-delivery';
 import { keys, read, write } from './storage';
+import { queuedAfter } from './account';
 
 export const newId = () =>
   uuidv7(Date.now(), (b) => {
@@ -46,26 +47,59 @@ export function useRound(user: string, farm: string, requestedDay: string | null
   const farmScope = 'round:' + user + ':' + farm;
   const scope = slot === 'morning' ? farmScope : farmScope + ':evening';
   const [otherSlotSaved, setOtherSlotSaved] = useState(false);
+  const shown = useRef('');
   useEffect(() => {
     let alive = true;
     current.current = null;
-    // Clear the previous farm's editable data while its replacement loads.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLoaded(null);
-    setUnsaved({});
+    // Clear the previous farm's editable data while its replacement loads. Switching only between the morning and the
+    // evening round of the same farm keeps the page on screen (Mahdi 2026-12-09: the app jumped to an empty page);
+    // nothing can be saved until the other round is in, since `change` needs `current`.
+    const where = user + ':' + farm + ':' + (requestedDay ?? '');
+    if (shown.current !== where) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLoaded(null);
+      setUnsaved({});
+    }
+    shown.current = where;
     setProblem(null);
+    // Today's plan this phone already has draws at once (a slot switch or a reopened farm never waits on the
+    // network); the fresh one replaces it in place a moment later (Mahdi 2026-12-09: every tap felt like a lag).
     async function load() {
+      const kept = requestedDay ? null : await read<Context>(scope + ':context').catch(() => null);
+      if (!alive) return;
+      if (kept && farmClock(kept.timeZone).day === kept.day) await build({ ...kept, slot }).catch(() => {});
+      if (!alive) return;
       let context: Context;
       try {
         const response = await authed<Context>('/me/farms/' + farm + '/morning' + (slot === 'evening' ? '?slot=evening' : ''));
         context = { ...response, slot };
         await write(scope + ':context', context);
       } catch (e) {
+        if (current.current && (!(e instanceof ApiError && e.status === 0) || Platform.OS === 'web')) return;
         if (!(e instanceof ApiError && e.status === 0) || Platform.OS === 'web') throw e;
         const cached = await read<Context>(scope + ':context') ?? await read<Context>(farmScope + ':context');
         if (!cached) throw e;
         context = offlineContext(cached, slot);
       }
+      if (!alive) return;
+      // The other slot's plan is fetched behind this one, so switching morning/evening draws at once the first time too.
+      if (!requestedDay) {
+        const other = slot === 'morning' ? 'evening' : 'morning';
+        void authed<Context>('/me/farms/' + farm + '/morning' + (other === 'evening' ? '?slot=evening' : ''))
+          .then((r) => write((other === 'morning' ? farmScope : farmScope + ':evening') + ':context', { ...r, slot: other }))
+          .catch(() => {});
+      }
+      const shownRound = current.current;
+      // Drawn from the kept plan: only the plan is refreshed, so nothing typed meanwhile is lost.
+      if (shownRound && shownRound.context.day === context.day && shownRound.round.revision > 0) {
+        current.current = { ...shownRound, context: shownRound.key.endsWith(':' + context.day) ? context : shownRound.context, liveEpoch: context.epoch };
+        setToday(context.day);
+        setLoaded(current.current);
+        return;
+      }
+      await build(context);
+    }
+    async function build(context: Context) {
       const liveDay = context.day;
       const liveEpoch = context.epoch;
       const storedKeys = await keys(farmScope + ':');
@@ -86,7 +120,26 @@ export function useRound(user: string, farm: string, requestedDay: string | null
         scratch: {},
         revision: 0,
       };
-      if (!existing && slot === 'morning') {
+      // A round sent from another phone or browser: every pond's reading is already on the server, so it shows as done.
+      const fromServer = context.ponds.length > 0 && context.ponds.every((p) => p.today);
+      if (!existing && day === liveDay && fromServer) {
+        for (const p of context.ponds) {
+          const t = p.today!;
+          round.rows[p.id] = {
+            form: {
+              oxygen: t.oxygen == null ? '' : String(t.oxygen), temp: t.temp == null ? '' : String(t.temp),
+              time: farmClock(context.timeZone, new Date(t.occurredAt)).time, note: '', confirmed: {},
+              ...(t.skipped && { reason: t.skipped as Form['reason'] }),
+            },
+            occurredAt: t.occurredAt,
+            critical: false,
+            receipt: { opId: 'server', status: 'applied', seq: 0, version: 1 },
+          };
+        }
+        round.submitted = true;
+        round.submittedAt = context.ponds.map((p) => p.today!.occurredAt).sort().at(-1);
+      }
+      if (!existing && !fromServer && slot === 'morning') {
         const prior = await readLegacy(user, farm, context.day);
         if (prior) {
           importDraft(prior, context, round);
@@ -147,6 +200,8 @@ export function useRound(user: string, farm: string, requestedDay: string | null
       setProblem(null);
     });
     queue.current = task.catch((e) => {
+      // A slot or day switch while a keystroke was queued is not a storage fault: that draft belongs to the round left.
+      if (e?.message === 'scope_changed') return;
       if (current.current?.key === target)
         setProblem(
           e?.message === 'draft_changed'
@@ -157,7 +212,7 @@ export function useRound(user: string, farm: string, requestedDay: string | null
             : {
                 kind: 'storage',
                 message: e?.name === 'QuotaExceededError' || /SQLITE_FULL|database or disk is full/i.test(String(e?.message))
-                  ? 'حافظه دستگاه پر است. فضا آزاد کنید و دوباره بزنید. عددها پاک نمی‌شوند.'
+                  ? 'حافظه گوشی پر است. چند عکس یا فایل را پاک کنید و دوباره بزنید. عددها پاک نمی‌شوند.'
                   : 'فضای دستگاه را بررسی کنید و دوباره بزنید. عددها در همین صفحه مانده‌اند.',
               },
         );
@@ -187,13 +242,14 @@ export function useRound(user: string, farm: string, requestedDay: string | null
     if (!base || sending.current) return;
     sending.current = true;
     setBusy(true);
-    const push = (body: PushRequest) => authed<PushResponse>('/sync/push', { body });
+    const push = async (body: PushRequest) =>
+      authed<PushResponse>('/sync/push', { body: { ...body, queued: await queuedAfter(user, farm, body.ops.length) } });
     try {
       const sendNotices = async (round: Round, update: (fn: (round: Round) => Round) => Promise<void>) => {
         for (const notice of pendingNotices(round, base.liveEpoch)) {
-          const { id, pondId, occurredAt, oxygen, threshold, actionAt, closedAt }: CriticalNotice = notice;
+          const { id, pondId, occurredAt, oxygen, threshold, actionAt, closedAt, rechecks, resolvedAt }: CriticalNotice = notice;
           const receipt = await authed<{ id: string; receivedAt: string }>('/me/farms/' + farm + '/oxygen-alerts/' + id,
-            { method: 'PUT', body: { pondId, occurredAt, oxygen, threshold, actionAt, closedAt } });
+            { method: 'PUT', body: { pondId, occurredAt, oxygen, threshold, actionAt, closedAt, rechecks, resolvedAt } });
           if (receipt.id !== id || !Number.isFinite(Date.parse(receipt.receivedAt))) throw new Error('missing_alert_receipt');
           if (current.current?.key !== base.key) throw new Error('scope_changed');
           await update(r => applyNoticeReceipt(r, notice, receipt.receivedAt, base.liveEpoch));

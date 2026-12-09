@@ -1,21 +1,28 @@
 import { duration, easing } from '@abziyar/tokens/typed';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
-type Props = { children: ReactNode; screen?: string; focused?: boolean; enterInitially?: boolean };
+type Props = {
+  children: ReactNode; screen?: string; focused?: boolean; enterInitially?: boolean;
+  /** Peer screens (tab bar or sidebar destinations): switching between two of them is a quick dissolve, not a push. */
+  peers?: readonly string[];
+};
 
 /** The element stays mounted between workspace screens so field drafts and focus are preserved. */
 export function RouteTransition({ children, screen = '', focused = true, enterInitially = true }: Props) {
   const panel = useRef<HTMLDivElement>(null);
-  const previous = useRef<string | null>(null);
+  const shown = useRef(false);
   useLayoutEffect(() => {
     const node = panel.current;
     if (!node || !focused) {
-      previous.current = null;
+      shown.current = false;
       return;
     }
-    const enter = previous.current !== null || enterInitially;
-    previous.current = screen;
-    if (!enter) return;
+    // Moving between pages inside the app is instant (Mahdi 2026-12-09): a page that fades or slides in after a
+    // tap, or fades in again on the way back, reads as lag. Only a route or form page coming into view eases in;
+    // a page that needs data shows its own loading state instead.
+    const first = !shown.current;
+    shown.current = true;
+    if (!first || !enterInitially) return;
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     const curve = 'cubic-bezier(' + easing.standard.join(',') + ')';
     const animation = node.animate(media.matches

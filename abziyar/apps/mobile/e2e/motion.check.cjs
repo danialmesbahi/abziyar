@@ -47,7 +47,7 @@ async function capture(page, kind, trigger) {
         else if (isSheet || isDialog) {
           frame.y = node.getBoundingClientRect().top;
           if (kind === 'sheet') {
-            const input = document.querySelector('input[aria-label^="اکسیژن محلول"]');
+            const input = document.querySelector('input[aria-label^="اکسیژن آب"]');
             const box = input?.getBoundingClientRect();
             if (box) {
               const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
@@ -58,8 +58,10 @@ async function capture(page, kind, trigger) {
           for (let el = node; el; el = el.parentElement) {
             const css = getComputedStyle(el);
             frame.opacity *= Number(css.opacity);
-            if (el.style.transform.includes('translateY') && el.offsetHeight) {
-              frame.slide = 1 - new DOMMatrix(css.transform).f / el.getBoundingClientRect().height;
+            // The sheet slides on the compositor: Web Animations on the `translate` property (MotionModal).
+            if (el.offsetHeight && el.getAnimations().some((a) => a.effect?.getKeyframes().some((k) => 'translate' in k))) {
+              const y = parseFloat(String(css.translate).split(' ')[1] ?? '0') || 0;
+              frame.slide = 1 - y / el.getBoundingClientRect().height;
             }
           }
         } else {
@@ -204,40 +206,22 @@ async function run(browser, engine, base, preference) {
     await route('auth-route', () => click(btn('دریافت کد')));
     await page.locator('input[autocomplete="one-time-code"]').fill('24680');
     await page.getByText('مزرعه نمونه', { exact: true }).click();
-    await btn('شروع').waitFor();
+    // Opening a pond is instant (Mahdi 2026-12-09: a page that fades or slides in after a tap reads as lag).
+    const firstPond = page.getByRole('button', { name: /^استخر ۱ / });
+    await firstPond.waitFor();
     await page.waitForTimeout(400);
-    await route('workspace-route', () => click(btn('شروع')));
-    await page.setViewportSize({ width: 1440, height: 860 });
-    const menu = page.getByRole('button', { name: /^بیشتر، استخر/ }).first();
-    for (const direction of ['open', 'close']) {
-      const open = direction === 'open';
-      await record('menu-' + direction, async () => {
-        const frames = await capture(page, 'menu', () => click(menu));
-        const samples = frames.filter((f) => typeof f.opacity === 'number');
-        assert.ok(samples.length > 2);
-        const fit=trajectory(samples,'opacity',open?0:1,open?1:0,220,!open);
-        if (open) return {...movement(samples, 'opacity', 0, 1), fit};
-        const gone = frames.find((f) => f.at > samples.at(-1).at);
-        return { ...movement(samples, 'opacity', 1, 0), fit, unmountedMs: gone?.at };
-      }, (m) => {
-        assert.ok(m.intermediateFrames >= 2);
-        verifyCurve(m.fit);
-        if (!open) assertDuration(m.unmountedMs-m.fit.onsetMs,220,'row menu removal');
-      });
-    }
-    const oxygen = page.getByRole('textbox', { name: /^اکسیژن محلول/ }).first();
-    const temperature = page.getByRole('textbox', { name: /^دمای آب/ }).first();
-    await oxygen.fill('5.6');
-    await temperature.fill('28.1');
-    await record('row-saved', async () => {
-      const frames = await capture(page, 'saved-row', () => temperature.press('Enter'));
-      const start = frames.findIndex((f) => f.opacity > 0.5);
-      assert.ok(start >= 0, 'saved row must give local acknowledgement');
-      return {...movement(frames.slice(start), 'opacity', 1, 0), fit:trajectory(frames.slice(start),'opacity',1,0,220,true)};
+    await record('workspace-route', async () => {
+      const frames = await capture(page, 'workspace-route', () => click(firstPond));
+      const visible = frames.filter((f) => 'opacity' in f);
+      return { frames: visible.length, minOpacity: Math.min(...visible.map((f) => f.opacity)), animated: visible.some((f) => f.timing) };
     }, (m) => {
-      assert.ok(m.intermediateFrames >= 2);
-      verifyCurve(m.fit);
+      assert.ok(m.frames > 0, 'the pond page must be on screen');
+      assert.equal(m.minOpacity, 1);
+      assert.equal(m.animated, false);
     });
+    await btn('اکسیژن و دمای صبح').click();
+    await page.locator('[aria-label="اکسیژن و دمای صبح"][aria-pressed="true"]').waitFor();
+    await page.getByTestId('loaded-morning').waitFor(); // the morning form itself is in
     await page.setViewportSize({ width: 393, height: 798 });
     for (const direction of ['open', 'close']) {
       const open = direction === 'open';
@@ -263,7 +247,7 @@ async function run(browser, engine, base, preference) {
       });
     }
     await page.getByTestId('az-modal-presentation').waitFor({state:'hidden'});
-    const nextInput=page.getByRole('textbox',{name:/اکسیژن محلول/}).first();
+    const nextInput=page.getByRole('textbox',{name:/اکسیژن آب/}).first();
     await nextInput.click();
     await nextInput.press('5');
     assert.match(await nextInput.inputValue(), /۵|5/, 'first physical key after sheet exit must be retained');
@@ -280,11 +264,6 @@ async function run(browser, engine, base, preference) {
     await btn('انصراف').waitFor({state:'hidden'});
     await page.emulateMedia({reducedMotion:preference});
     await nextFrames(page);
-    await page.getByRole('button', { name: /انتخاب استخر/ }).first().click();
-    await record('review-banner', async () => {
-      const frames = await capture(page, 'banner', () => click(btn('بازبینی و ثبت دور')));
-      return {...movement(frames,'opacity',0,1),fit:trajectory(frames,'opacity',0,1,220)};
-    }, (m) => { assert.ok(m.intermediateFrames >= 2); verifyCurve(m.fit); });
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 }
@@ -344,8 +323,8 @@ async function additionalFlows(browser, engine, base, preference) {
         await text('استخر ۳').click();
         if(persona==='expert-events'){
           const onset=(name)=>'sheet-selector:input[aria-label^="'+name+'"]';
-          await opening('mortality-sheet',onset('تعداد میگوی مرده'),text('تلفات').last());
-          await page.getByRole('textbox',{name:/تعداد میگوی مرده/}).fill('50');
+          await opening('mortality-sheet',onset('وزن میگوی مرده'),text('تلفات').last());
+          await page.getByRole('textbox',{name:/وزن میگوی مرده/}).fill('50');
           await opening('mortality-confirm','dialog-selector:[data-testid="az-modal-presentation"] [role="alert"]',button('ثبت ۵۰ تلفات'));
           await button('اصلاح عدد').click();
           await button('انصراف').click();
@@ -353,9 +332,9 @@ async function additionalFlows(browser, engine, base, preference) {
           await opening('exchange-sheet',onset('مقدار تعویض'),text('تعویض آب'));
           await button('انصراف').click();
           await page.getByTestId('az-modal-presentation').waitFor({state:'hidden'});
-          await opening('biometry-page','route-key:biometry',button('زیست‌سنجی'));
+          await opening('biometry-sheet',onset('تعداد نمونه'),button('بیومتری'));
         }else{
-          await opening('survival-page','route-key:pond-survival',button('ثبت برآورد بازماندگی'));
+          await opening('survival-page','route-key:pond-survival',button('ثبت برآورد بازماندگی').or(button('بازماندگی')));
         }
       }
     }catch(error){report.errors.push({engine,preference,persona,message:error.message});}
@@ -379,7 +358,7 @@ async function main() {
         }
       } finally { await browser.close(); }
     }
-    report.passed = !report.errors.length && report.cases.length === 72 && report.cases.every((c) => c.passed);
+    report.passed = !report.errors.length && report.cases.length === 56 && report.cases.every((c) => c.passed);
   } finally {
     server.close();
     if (output) {

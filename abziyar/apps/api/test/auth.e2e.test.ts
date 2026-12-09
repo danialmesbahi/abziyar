@@ -63,7 +63,7 @@ describe('OTP login', () => {
     const t = await signIn('۰۹۱۲ ۰۰۰ ۰۰۰۱');
     expect(lastCode('+989120000001')).toMatch(/^\d{5}$/);
     const me = await http().get('/me').set('authorization', `Bearer ${t.accessToken}`).expect(200);
-    expect(me.body).toEqual({ user: { id: t.userId, mobile: '+989120000001', fullName: null }, farms: [] });
+    expect(me.body).toEqual({ user: { id: t.userId, mobile: '+989120000001', fullName: null }, farms: [], consultant: null });
   });
 
   it('refuses numbers nobody invited', async () => {

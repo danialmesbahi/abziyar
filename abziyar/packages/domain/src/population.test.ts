@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type CycleFacts, fcr, standingBiomassKg, standingPopulation } from './index';
+import { type CycleFacts, fcr, standingBiomassKg, standingPopulation, survivalFraction } from './index';
 
 const base: CycleFacts = {
   stockedCount: 100_000,
@@ -97,5 +97,44 @@ describe('«قابل محاسبه نیست» cases', () => {
     const r = fcr(c);
     expect(r).toMatchObject({ ok: true, flags: [] });
     expect(r.ok && r.value).toBeCloseTo(2000 / 1600, 6);
+  });
+});
+
+describe('mortality in kg drives biomass and survival (Mahdi, 2026-12-09)', () => {
+  const facts: CycleFacts = {
+    stockedCount: 100_000,
+    stockedBiomassKg: 0,
+    transfersIn: [],
+    transfersOut: [],
+    harvests: [],
+    latestSurvival: null,
+    latestBiometry: { date: '2026-11-20', avgWeightG: 10 },
+    biometries: [{ date: '2026-11-20', avgWeightG: 10 }],
+    totalFeedKg: 0,
+    mortalities: [],
+  };
+  it('no loss: everything stocked still stands', () => {
+    expect(standingBiomassKg(facts)).toMatchObject({ ok: true, value: 1000 });
+    expect(survivalFraction(facts)).toMatchObject({ ok: true, value: 1 });
+  });
+  it('100 kg of loss at 10 g is 10,000 shrimp, so 100 kg less biomass and 90% survival', () => {
+    const f = { ...facts, mortalities: [{ date: '2026-11-25', weightKg: 100 }] };
+    expect(standingPopulation(f)).toMatchObject({ ok: true, value: 90_000 });
+    expect(standingBiomassKg(f)).toMatchObject({ ok: true, value: 900 });
+    expect(survivalFraction(f)).toMatchObject({ ok: true, value: 0.9 });
+  });
+  it('a 300 kg harvest comes off the biomass too, and does not lower survival', () => {
+    const f = { ...facts, mortalities: [{ date: '2026-11-25', weightKg: 100 }],
+      harvests: [{ date: '2026-11-28', weightKg: 300, sampleAvgWeightG: 10 }] };
+    expect(standingBiomassKg(f)).toMatchObject({ ok: true, value: 600 });
+    expect(survivalFraction(f)).toMatchObject({ ok: true, value: 0.9 });
+  });
+  it('older counted records count as they are', () => {
+    const f = { ...facts, mortalities: [{ date: '2026-11-21', count: 5_000 }] };
+    expect(standingPopulation(f)).toMatchObject({ ok: true, value: 95_000 });
+  });
+  it('a weighed loss with no weight to convert it is not computable', () => {
+    const f = { ...facts, latestBiometry: null, biometries: [], mortalities: [{ date: '2026-11-21', weightKg: 1 }] };
+    expect(standingPopulation(f).ok).toBe(false);
   });
 });

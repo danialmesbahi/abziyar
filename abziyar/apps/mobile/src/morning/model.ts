@@ -9,6 +9,8 @@ export const reasonLabel: Record<SkipReason, string> = {
 };
 export type Pond = {
   lastFeedItemId?: string | null;
+  /** This round's reading already on the server (sent from any phone), or null. */
+  today?: { oxygen: number | null; temp: number | null; skipped: string | null; occurredAt: string } | null;
   id: string;
   label: string;
   cycleId: string;
@@ -21,10 +23,17 @@ export type Pond = {
     tempDay?: string;
     oxygenSlot?: string;
     tempSlot?: string;
+    /** When that reading was taken; the desktop round shows «قبلی: ۵٫۲ دیروز ۶:۰۵». */
+    oxygenAt?: string | null;
+    tempAt?: string | null;
   } | null;
 };
 export type Context = {
   activityCount?:number;
+  /** When this user's last record reached the server; the phone's sent line shows it. */
+  lastReceivedAt?: string | null;
+  /** ک۸-۴ «گوشی شما»: this person's most recently seen phone and when it last sent. */
+  phone?: { label: string | null; sentAt: string | null } | null;
   criticalSteps?: string[] | null;
   province?: string | null;
   county?: string | null;
@@ -33,9 +42,14 @@ export type Context = {
   day: string;
   timeZone: string;
   threshold: number | null;
+  mortalityThreshold?: number | null;
+  /** ک۹-۲: hatcheries this farm stocked from, newest first. */
+  hatcheries?: string[];
   ponds: Pond[];
   directory?: DirectoryPond[];
   feedTargets?: { cycleId: string; meal: number; kg: number }[];
+  /** د۱-۱: from 19:00 farm time tomorrow's plan is offered on «امروز». */
+  planReady?: boolean;
   recentMeals?: {cycleId:string;meal:number;day:string;kg:number;itemId:string|null;skipReason:string|null;occurredAt:string}[];
   schedule?: { title: string; time?: string }[];
 };
@@ -48,12 +62,28 @@ export type DirectoryPond = {
   cycleId: string | null;
   stockedOn: string | null;
   threshold?: number | null;
+  mortalityThreshold?: number | null;
+  /** ک۹-۱: when the pond's last cycle was closed by its final harvest. */
+  lastClosedOn?: string | null;
+  /** ک۹-۴: the latest harvest of the open cycle. */
+  harvest?: { day: string; kg: number; kind: 'partial' | 'final' } | null;
+  /** ک۱۲: the open cycle's stocked count and its feed so far. */
+  stockedCount?: number | null;
+  cycleFeedKg?: number | null;
+  /** ک۱۲-۴: a cycle that began with a move from a nursery carries the source's facts. */
+  transferIn?: TransferIn | null;
   meals: number | null;
   feedKg?: number | null;
   mortalities: number | null;
   survival?: { day: string; percent: number; method: import('@abziyar/sync').SurvivalMethod | null } | null;
   sample: { day: string; weight: number } | null;
+  /** Worked out by the server from stocking, losses (kg), harvests and transfers: never entered (2026-12-09). */
+  biomassKg?: number | null;
+  survivalPct?: number | null;
+  /** Losses of the whole cycle, kg. */
+  lostKg?: number | null;
   morning: { oxygen: number | null; temp: number | null; skipped: string | null; actionAt: string | null; occurredAt?: string; submittedAt?: string | null; receivedAt?: string } | null;
+  evening?: { oxygen: number | null; temp: number | null; skipped: string | null } | null;
 };
 export function offlineContext(cached: Context, slot: NonNullable<Context['slot']>, now = new Date()): Context {
   const day = farmClock(cached.timeZone, now).day;
@@ -67,10 +97,18 @@ export type Form = {
   oxygen: string;
   temp: string;
   time: string;
+  /** The time was picked by hand, so the chip drops «، الان». */
+  manualTime?: boolean;
   reason?: SkipReason;
   note: string;
   oxygenAlert?: { value: number; time: string; action: 'started' | 'later'; actionAt?: string };
   confirmed: Partial<Record<Field, Confirmation>>;
+  /** Morning only, sent when the round is submitted: today's dead shrimp (kg) and a biometry (mean g, sample count). */
+  lossKg?: string;
+  bioG?: string;
+  bioN?: string;
+  /** Kilos typed for each meal number, sent with the pond (Mahdi 2026-12-09: everything on the pond's page). */
+  meals?: Record<string, string>;
 };
 export type Row = {
   form: Form;
@@ -98,6 +136,48 @@ export type Round = {
   submitted?: boolean;
   submittedAt?: string;
 };
+/**
+ * Day of the cycle as the reference counts it: days elapsed since stocking, so a pond stocked
+ * on ۶ مهر is «روز ۳۰» on ۶ آبان (v19 review: «مهر ۳۰ روز دارد … ۳۰ روز است»).
+ */
+export type TransferIn = {
+  from: string;
+  fromType: DirectoryPond['type'] | null;
+  day: string;
+  at: string;
+  by: string | null;
+  count: number;
+  weightKg: number | null;
+  avgWeightG: number | null;
+  sourceStockedOn: string;
+  sourceHatchery: string | null;
+  sourceCount: number | null;
+  feedTotalKg: number;
+  share: number | null;
+};
+/** A pond's name as people say it: «استخر ۴a» for a numbered pond, the name itself for «نرسری ۱». */
+export function pondTitle(label: string) {
+  const fa = label.replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[+d]!);
+  return /^[0-9۰-۹]/.test(label) ? 'استخر ' + fa : fa;
+}
+export function cycleDay(stockedOn: string, day: string) {
+  return Math.round((Date.parse(day) - Date.parse(stockedOn)) / 86_400_000);
+}
+
+/** Biometry older than a week is due again: the boards report weekly growth from a 7-day-old sample. */
+export const BIOMETRY_DUE_DAYS = 7;
+
+/** «۲۱:۴۰», «دیروز ۲۱:۴۰» or «۴ آبان ۲۱:۴۰» in the farm's clock, as in the SyncBar of frame پ-۱. */
+export function receiptLabel(at: string, timeZone: string, today: string) {
+  const when = farmClock(timeZone, new Date(at));
+  const time = new Intl.DateTimeFormat('fa-IR', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone }).format(new Date(at));
+  if (when.day === today) return time;
+  const yesterday = new Date(Date.parse(today + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
+  if (when.day === yesterday) return 'دیروز ' + time;
+  const date = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', timeZone }).format(new Date(at));
+  return date + ' ' + time;
+}
+
 export function farmClock(timeZone: string, date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone,
@@ -113,6 +193,11 @@ export function farmClock(timeZone: string, date = new Date()) {
     day: [get('year'), get('month'), get('day')].join('-'),
     time: get('hour') + ':' + get('minute'),
   };
+}
+/** The reading round the clock is in now: evening from the evening reading's scheduled time (15:00 by default). */
+export function slotNow(context: Pick<Context, 'timeZone' | 'schedule'>): 'morning' | 'evening' {
+  const from = context.schedule?.find((x) => x.title === 'اکسیژن و دمای عصر')?.time ?? '15:00';
+  return farmClock(context.timeZone).time >= from ? 'evening' : 'morning';
 }
 export const emptyForm = (): Form => ({ oxygen: '', temp: '', time: '', note: '', confirmed: {} });
 

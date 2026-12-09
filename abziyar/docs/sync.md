@@ -77,8 +77,13 @@ cursor) and `hasMore`.
 
 ## Epoch: server restored from backup
 
-`farm_sync.epoch` changes when the database is restored from a backup. When a
-push or pull shows an epoch other than the phone's, the phone:
+`farm_sync.epoch` changes when the database is restored from a backup: a
+restore does not do this by itself, so every restore runs
+`pnpm --filter @abziyar/db rotate-epochs` before the API starts (runbook and
+drill: `handoff/verification/dan-20/README.fa.md`). As a fallback, a pull whose
+cursor is past the farm's last change, or a new op numbered at or below the
+phone's cursor, is treated the same as a new epoch. When a push or pull shows
+an epoch other than the phone's, the phone:
 
 1. drops its copy of the farm's records and sets its cursor to 0,
 2. marks its applied ops as pending again (the backup may not have them; the

@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { ArrowsClockwiseIcon, CheckCircleIcon, CloudSlashIcon, WarningCircleIcon } from 'phosphor-react-native';
+import { CloudArrowUpIcon, CloudCheckIcon, CloudSlashIcon, WarningCircleIcon } from '../icons/named';
 import { radius } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText } from '../primitives/AzText';
@@ -13,7 +13,8 @@ export type SyncState = 'sending' | 'sent' | 'offline' | 'failed';
  */
 export function SyncBar({ state, text, action, onAction }: { state: SyncState; text: string; action?: string; onAction?: () => void }) {
   const { c, shadow } = useAz();
-  const Icon = { sending: ArrowsClockwiseIcon, sent: CheckCircleIcon, offline: CloudSlashIcon, failed: WarningCircleIcon }[state];
+  // Final UI frames پ-۱، ک۲ and م۲ draw cloud-check for sent and cloud-arrow-up for waiting (icon guide: «در صف ارسال»).
+  const Icon = { sending: CloudArrowUpIcon, sent: CloudCheckIcon, offline: CloudSlashIcon, failed: WarningCircleIcon }[state];
   const col = { sending: c.text2, sent: c.ok, offline: c.warn, failed: c.crit }[state];
   const edge = state === 'offline' ? ring(1.5, c.warnSolid) : state === 'failed' ? ring(2, c.critSolid) : undefined;
   return (

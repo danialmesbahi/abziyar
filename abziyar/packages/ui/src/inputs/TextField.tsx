@@ -4,7 +4,8 @@ import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText, textStyle } from '../primitives/AzText';
 import { ring } from '../primitives/shadow';
-import { FieldFrame, INPUT_RESET, type FieldFrameProps } from './Field';
+import { useFullCap } from './cap';
+import { FieldBox, FieldFrame, INPUT_RESET, useFieldFocus, type FieldFrameProps } from './Field';
 
 export interface TextFieldProps
   extends Omit<TextInputProps, 'style' | 'editable'>,
@@ -23,6 +24,13 @@ export interface TextFieldProps
   desk?: boolean;
   /** Unit after the text, e.g. «تومان». */
   unit?: string;
+  /**
+   * The text is complete (a mobile number's 11 digits, a 24-digit IBAN): another key at the end is refused by the
+   * keyboard instead of drawn and then dropped by onChangeText.
+   */
+  full?: boolean;
+  /** Height of a multi-line box when a board sets one (ک۴-۳: 96); 112 otherwise. */
+  multilineHeight?: number;
 }
 
 /** Text field: 48 on phones (17 text, radius 14), 36 on desktop; white control fill, 1px edge, 2px focus ring. */
@@ -40,12 +48,17 @@ export function TextField({
   desk,
   unit,
   multiline,
+  multilineHeight = 112,
+  full = false,
   onFocus,
   onBlur,
+  ref: outerRef,
   ...input
 }: TextFieldProps) {
   const { c } = useAz();
+  const box = useFieldFocus(outerRef);
   const [focus, setFocus] = useState(false);
+  const cap = useFullCap(String(input.value ?? ''), full, input.maxLength);
   const edge = error
     ? ring(2, c.crit)
     : warning
@@ -58,9 +71,9 @@ export function TextField({
   const h = desk ? size.dField : size.field;
   return (
     <FieldFrame desk={desk} label={label} labelNote={labelNote} helper={helper} error={error} warning={warning}>
-      <View
+      <FieldBox focus={box.focus} disabled={disabled || readOnly}
         style={{
-          minHeight: multiline ? 112 : h,
+          minHeight: multiline ? multilineHeight : h,
           borderRadius: desk ? radius.dField : radius.md,
           backgroundColor: disabled || (readOnly && !confirmedNumber) ? c.fill1 : c.control,
           boxShadow: edge,
@@ -74,6 +87,12 @@ export function TextField({
       >
         <TextInput
           {...input}
+          maxLength={cap.maxLength}
+          onSelectionChange={(e) => {
+            cap.onSelectionChange(e);
+            input.onSelectionChange?.(e);
+          }}
+          ref={box.ref}
           multiline={multiline}
           editable={!disabled && !readOnly}
           accessibilityLabel={input.accessibilityLabel ?? label}
@@ -96,7 +115,7 @@ export function TextField({
               paddingVertical: 0,
               textAlign: ltr && !confirmedNumber ? 'left' : 'right',
               writingDirection: ltr ? 'ltr' : 'rtl',
-              minHeight: multiline ? 88 : undefined,
+              minHeight: multiline ? multilineHeight - 24 : undefined,
               textAlignVertical: multiline ? 'top' : 'center',
             },
           ]}
@@ -126,7 +145,7 @@ export function TextField({
             {unit}
           </AzText>
         ) : null}
-      </View>
+      </FieldBox>
     </FieldFrame>
   );
 }

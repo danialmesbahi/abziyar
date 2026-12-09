@@ -4,6 +4,8 @@ import { AppState, Platform } from 'react-native';
 import { useSession } from '@/auth/session';
 import { ApiError } from '@/utils/api';
 import { keys, read, write } from './storage';
+import { queuedAfter } from './account';
+import { sendNotePhotos } from './notes';
 import type { Round } from './model';
 
 type LocalOp={op:SyncOp; result?:OpResult};
@@ -45,18 +47,24 @@ export function useDayReport(user:string,farm:string,day?:string) {
     const currentDay=day;
     const api=(date:string)=>'/me/farms/'+farm+'/days/'+date;
     let alive=true,loading=false;
+    // The report this phone kept for the day shows at once; the load below refreshes it.
+    void read<DayReport>(dayKey).then(kept=>{if(alive&&kept)setState(s=>s?.key===dayKey?s:{key:dayKey,report:kept});}).catch(()=>{});
     async function load() {
       if(loading)return;loading=true;
       try {
         const opPrefix='pond-op:'+user+':'+farm+':';
-        for(const key of await keys(opPrefix)){
+        // Oldest first: a transfer's cycles reach the server before the moves that need them.
+        for(const key of (await keys(opPrefix)).sort()){
           const r=await read<LocalOp>(key);if(!alive)return;if(!r||r.result)continue;
           try {
-            const res=await authed<PushResponse>('/sync/push',{body:{protocol:1,farmId:farm,ops:[r.op]}});
+            const res=await authed<PushResponse>('/sync/push',{body:{protocol:1,farmId:farm,ops:[r.op],queued:await queuedAfter(user,farm,1)}});
             const result=res.results.find(x=>x.opId===r.op.opId);
             if(result)await write(key,{...r,result});
           } catch { break; }
         }
+        // ک۴-۳: photos follow their notes once the server has them.
+        await sendNotePhotos(user,farm,authed).catch(()=>{});
+        if(!alive)return;
         // A closure is durable before transmission and can be delivered after midnight.
         for(const key of await keys(scope+'close:')) {
           const close=await read<PendingClose&{received?:boolean}>(key);if(!alive)return;if(!close||close.received)continue;
@@ -125,9 +133,10 @@ export function useDayReport(user:string,farm:string,day?:string) {
     }catch{setFailure('بستن روز روی دستگاه ذخیره نشد. دوباره تلاش کنید.');refresh();return false;}
     finally{lock.current=false;setBusy(false);}
   }
-  async function enqueue(op:SyncOp) {
+  /** `onDay` files an op without a date (a cycle that a transfer starts) under the day of the records that need it, so it is sent first. */
+  async function enqueue(op:SyncOp, onDay?:string) {
     if(!day || report?.closure || await read(scope+'close:'+day))throw new Error('day_closed');
-    const recordDay = op.kind === 'create' && typeof op.data.localDate === 'string' ? op.data.localDate : day;
+    const recordDay = onDay ?? (op.kind === 'create' && typeof op.data.localDate === 'string' ? op.data.localDate : day);
     if(recordDay > day || (recordDay !== day && await read(scope+'close:'+recordDay))) throw new Error('day_closed');
     await write('pond-op:'+user+':'+farm+':'+recordDay+':'+op.opId,{op},0);
     refresh();

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { AppState, Platform, Pressable, View, type KeyDownEvent, type ViewStyle } from 'react-native';
 import {
   AlertDialog,
+  Chip,
   Screen,
   TopBar,
   AzText,
@@ -33,12 +35,13 @@ import {
   type SyncOp,
 } from '@abziyar/sync';
 import { useSession } from '@/auth/session';
-import { CaretDownIcon, ClockIcon } from 'phosphor-react-native';
+import { CaretDownIcon, ClockIcon } from '@abziyar/ui';
 import { TimeWheel } from '@/morning/time-wheel';
-import { farmClock, measuredAt, type Context, type Pond } from '@/morning/model';
+import { farmClock, measuredAt, pondTitle, type Context, type Pond } from '@/morning/model';
 import { ReviewFrame } from '@/morning/round-review';
 import { newId } from '@/morning/use-round';
 import { keys, read, write } from '@/morning/storage';
+import { queuedAfter } from '@/morning/account';
 import type { InventoryData } from './inventory';
 
 type Row = {
@@ -69,7 +72,7 @@ async function deliver(key: string, farm: string, send: Send) {
   for (let i = 0; i < pending.length; i += MAX_OPS_PER_PUSH) {
     const ops = pending.slice(i, i + MAX_OPS_PER_PUSH);
     const result = await send<PushResponse>('/sync/push', {
-      body: { protocol: 1, farmId: farm, ops } satisfies PushRequest,
+      body: { protocol: 1, farmId: farm, ops, queued: await queuedAfter(key.split(':')[1]!, farm, ops.length) } satisfies PushRequest,
     });
     const byId = new Map(result.results.map((r) => [r.opId, r]));
     const rows = { ...meal.rows };
@@ -216,7 +219,7 @@ export function MealRound({
         if (!stock) setError('موجودی انبار دریافت نشد.');
       }
     })().catch(() => {
-      if (active) setError('خواندن پیش‌نویس وعده ممکن نشد.');
+      if (active) setError('وعدهٔ نیمه‌کاره باز نشد.');
     });
     return () => {
       active = false;
@@ -239,7 +242,7 @@ export function MealRound({
       queue.current = task.then(
         () => {},
         () => {
-          if (alive.current) setError('ذخیره انجام نشد. پیش‌نویس را دوباره باز کنید.');
+          if (alive.current) setError('ذخیره نشد. وعده را دوباره باز کنید.');
         },
       );
       return task;
@@ -248,11 +251,16 @@ export function MealRound({
   );
   if (!meal)
     return (
-      <>
-        <BackButton label="امروز" onPress={close} />
-        <AzText>{error || 'در حال دریافت وعده…'}</AzText>
-        <Button kind="plain" label="دوباره" onPress={() => reload((n) => n + 1)} />
-      </>
+      // Mahdi, 2026-12-09: while the meal loads the page already has its own top bar, the same as once it is in.
+      <Screen
+        gradientHeight={wide ? 260 : 300}
+        maxWidth={wide ? undefined : 560}
+        contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: wide ? 26 : 8 }}
+        top={wide ? undefined : <TopBar title={'وعده ' + faDigits(number)} start={<BackButton label="امروز" onPress={close} />} />}
+      >
+        {wide && <BackButton label="امروز" onPress={close} />}
+        {error ? <InlineWarning retry={() => reload((n) => n + 1)}>{error}</InlineWarning> : <PageSkeleton label="در حال دریافت وعده…" />}
+      </Screen>
     );
   const ponds = context.ponds;
   const pond = ponds.find((p) => p.id === meal.current) ?? ponds[0];
@@ -580,7 +588,7 @@ export function MealRound({
           </View>
           {!locked && Platform.OS === 'web' && (
             <View style={{ maxWidth: '48%' }}>
-              <SyncBar state="sent" text="پیش‌نویس در این مرورگر نگه داشته می‌شود" />
+              <SyncBar state="sent" text="کار نیمه‌کاره در همین مرورگر می‌ماند" />
             </View>
           )}
         </View>
@@ -655,7 +663,8 @@ export function MealRound({
                 >
                   <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
                     {values.map((v, i) => (
-                      <AzText key={headers[i]} variant="subhead" style={reviewCells[i]}>
+                      // Board `.p-table .cells`: 23 high, every cell right-aligned, numbers too.
+                      <AzText key={headers[i]} variant="subhead" style={[reviewCells[i], { lineHeight: 23, writingDirection: 'rtl' }]}>
                         {v}
                       </AzText>
                     ))}
@@ -669,8 +678,8 @@ export function MealRound({
               );
             })}
           </View>
-          <Card>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Card variant={wide ? 'plain' : 'soft'}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 26 }}>
               <AzText variant="headline">جمع این وعده</AzText>
               <AzText variant="headline">{formatNumber(total, { decimals: 1 }) + ' کیلوگرم'}</AzText>
             </View>
@@ -801,7 +810,7 @@ export function MealRound({
                         : r.saved
                           ? 'وارد شد'
                           : meal.rows[p.id]?.amount
-                            ? 'پیش‌نویس'
+                            ? 'نیمه‌کاره'
                             : 'مانده'}
                     </AzText>
                   </View>
@@ -822,7 +831,7 @@ export function MealRound({
             <Card>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
                 <AzText variant="dBody" weight={600}>
-                  {'خانه فعال: مقدار استخر ' + faDigits(activePond.label)}
+                  {'خانهٔ انتخاب‌شده: مقدار استخر ' + faDigits(activePond.label)}
                 </AzText>
                 <AzText variant="dFootnote" color="text2">
                   {[
@@ -866,40 +875,26 @@ export function MealRound({
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={'استخر ' + faDigits(pond.label) + '، انتخاب استخر'}
+                  accessibilityLabel={pondTitle(pond.label) + '، انتخاب استخر'}
                   onPress={() => setSheet('pond')}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 }}
+                  hitSlop={4}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 }}
                 >
                   <AzText variant="title2" style={{ fontSize: 28, lineHeight: 36 }}>
-                    {'استخر ' + faDigits(pond.label)}
+                    {pondTitle(pond.label)}
                   </AzText>
                   <CaretDownIcon size={16} color={c.text} />
                 </Pressable>
-                <Pressable
-                  accessibilityRole="button"
+                <Chip
                   accessibilityLabel="ساعت وعده"
+                  icon={ClockIcon}
                   disabled={!editable}
+                  label={faDigits(inputTime) + (active.manualTime || active.saved ? '' : '، الان')}
                   onPress={() => {
                     setPendingTime(inputTime);
                     setSheet('time');
                   }}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 6,
-                    minHeight: 36,
-                    paddingHorizontal: 12,
-                    borderRadius: 24,
-                    backgroundColor: c.surface,
-                    borderColor: c.controlLine,
-                    borderWidth: 1,
-                  }}
-                >
-                  <ClockIcon size={16} color={c.accentText} />
-                  <AzText variant="footnote">
-                    {faDigits(inputTime) + (active.manualTime || active.saved ? '' : '، الان')}
-                  </AzText>
-                </Pressable>
+                />
               </View>
               {active.reason && !editable ? (
                 <AzText>{active.reason}</AzText>
@@ -911,7 +906,6 @@ export function MealRound({
                   unitInLabel
                   big
                   autoFocus={!!editable}
-                  selectTextOnFocus
                   locked={!editable}
                   value={active.amount}
                   onChangeValue={(amount) => put(pond, { amount, saved: false, reason: undefined })}
@@ -926,8 +920,10 @@ export function MealRound({
                 <ListRow
                   title="خوراک"
                   value={activeItem?.name ?? 'انتخاب خوراک'}
-                  end={
-                    activeItem && activeItem.balance < 0 ? <StatusPill tone="warn" label="منفی" /> : undefined
+                  titleEnd={
+                    activeItem && activeItem.balance < 0 ? (
+                      <StatusPill tone="warn" label="منفی" icon={null} />
+                    ) : undefined
                   }
                   chevron={!!editable}
                   onPress={editable ? () => openFeed(pond) : undefined}
@@ -939,6 +935,7 @@ export function MealRound({
                     formatNumber(
                       Math.abs(activeItem.balance) + (Math.max(0, parseNumber(active.amount)) || 0),
                     ) +
+                    // Board ک۳-۳ adds «؛ به انباردار خبر داده می‌شود»; held back until the storekeeper is really notified.
                     ' کیلو می‌رسد. شاید ورود خوراک ثبت نشده است.'}
                 </Banner>
               )}
@@ -952,7 +949,7 @@ export function MealRound({
             {ponds.map((p) => (
               <ListRow
                 key={p.id}
-                title={'استخر ' + faDigits(p.label)}
+                title={pondTitle(p.label)}
                 checked={p.id === pond.id}
                 subtitle={rowOf(p).saved ? 'وارد شد' : 'مانده'}
                 onPress={() => select(p, () => setSheet(null))}
@@ -1093,7 +1090,7 @@ export function MealRound({
       <AlertDialog
         visible={partial}
         title={faDigits(remaining.length) + ' استخر مانده است'}
-        message={remaining.map((p) => 'استخر ' + faDigits(p.label)).join('، ')}
+        message={remaining.map((p) => pondTitle(p.label)).join('، ')}
         onDismiss={() => setPartial(false)}
         actions={[
           {

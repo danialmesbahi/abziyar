@@ -199,6 +199,14 @@ export class SqliteStore implements LocalStore {
     });
   }
 
+  /** Farms with ops still waiting to be sent, including one this account no longer has access to (م۶). */
+  farmsWithPending(): Promise<string[]> {
+    return this.run(async () => {
+      const rows = await this.db.getAllAsync<{ farm_id: string }>("SELECT DISTINCT farm_id FROM outbox WHERE status = 'pending'");
+      return rows.map((r) => r.farm_id);
+    });
+  }
+
   /** For the home screen: ops not yet sent, ops refused, and when the last full sync finished. */
   status(farmId: string): Promise<{ pending: number; refused: number; syncedAt: string | null }> {
     return this.run(async () => {

@@ -31,7 +31,11 @@ export class AuthService {
     const mobile = normalizeIranMobile(rawMobile);
     if (!mobile) throw fail(HttpStatus.BAD_REQUEST, 'invalid_mobile');
     if (!(await mobileCanSignIn(this.db, mobile))) throw fail(HttpStatus.FORBIDDEN, 'not_invited');
+    return this.issueChallenge(mobile);
+  }
 
+  /** Rate limits, then a new code to this number. */
+  private async issueChallenge(mobile: string): Promise<{ challengeId: string; expiresIn: number; resendIn: number }> {
     const recent = await this.db
       .select({ createdAt: otpChallenges.createdAt, attempts: otpChallenges.attempts })
       .from(otpChallenges)
@@ -67,6 +71,56 @@ export class AuthService {
   }
 
   async verifyCode(challengeId: string, code: string, deviceLabel?: string): Promise<TokenPair & { userId: string }> {
+    const ch = await this.checkCode(challengeId, code);
+    const userId = await upsertUserByMobile(this.db, ch.mobile);
+    const refresh = newRefreshToken();
+    const sessionId = uuidv7();
+    const expiresAt = this.refreshExpiry();
+    await this.db.insert(sessions).values({
+      id: sessionId,
+      userId,
+      refreshHash: refresh.hash,
+      deviceLabel: deviceLabel?.slice(0, 120),
+      expiresAt,
+      lastSeenAt: new Date(),
+    });
+    return { userId, ...(await this.pair(userId, sessionId, refresh.token, expiresAt)) };
+  }
+
+  /** Board ع۱-۲: a code to the new number; a number another account uses is refused at once. */
+  async requestMobileChange(userId: string, rawMobile: string) {
+    const mobile = normalizeIranMobile(rawMobile);
+    if (!mobile) throw fail(HttpStatus.BAD_REQUEST, 'invalid_mobile');
+    const inUse = await this.db.execute<{ taken: boolean }>(sql`select app.mobile_in_use(${mobile}, ${userId}) as taken`);
+    if (inUse.rows[0]?.taken) throw fail(HttpStatus.CONFLICT, 'mobile_taken');
+    return this.issueChallenge(mobile);
+  }
+
+  /**
+   * After the code: sign-in is by the new number only. This phone stays signed in; every other device signs in again.
+   * The old number hears of it (ع۱-۲ note 2).
+   */
+  async confirmMobileChange(userId: string, sessionId: string, challengeId: string, code: string) {
+    const ch = await this.checkCode(challengeId, code);
+    let old: string | undefined;
+    try {
+      old = (await this.db.execute<{ old: string }>(sql`select app.change_user_mobile(${userId}, ${ch.mobile}) as old`)).rows[0]?.old;
+    } catch (e) {
+      if ((e as { code?: string; cause?: { code?: string } }).code === '23505' || (e as { cause?: { code?: string } }).cause?.code === '23505')
+        throw fail(HttpStatus.CONFLICT, 'mobile_taken');
+      throw e;
+    }
+    await this.revokeOtherDevices(userId, sessionId);
+    if (old && old !== ch.mobile) await this.sms.sendMobileChanged(old, ch.mobile).catch(() => {});
+    return { mobile: ch.mobile };
+  }
+
+  async revokeOtherDevices(userId: string, current: string) {
+    await this.db.update(sessions).set({ revokedAt: new Date() })
+      .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt), sql`${sessions.id} <> ${current}`));
+  }
+
+  private async checkCode(challengeId: string, code: string) {
     // Count the attempt first, atomically, so parallel guesses can't exceed the limit.
     const [ch] = await this.db
       .update(otpChallenges)
@@ -95,20 +149,7 @@ export class AuthService {
       .where(and(eq(otpChallenges.id, ch.id), isNull(otpChallenges.consumedAt)))
       .returning({ id: otpChallenges.id });
     if (consumed.length === 0) throw fail(HttpStatus.UNAUTHORIZED, 'otp_expired');
-
-    const userId = await upsertUserByMobile(this.db, ch.mobile);
-    const refresh = newRefreshToken();
-    const sessionId = uuidv7();
-    const expiresAt = this.refreshExpiry();
-    await this.db.insert(sessions).values({
-      id: sessionId,
-      userId,
-      refreshHash: refresh.hash,
-      deviceLabel: deviceLabel?.slice(0, 120),
-      expiresAt,
-      lastSeenAt: new Date(),
-    });
-    return { userId, ...(await this.pair(userId, sessionId, refresh.token, expiresAt)) };
+    return ch;
   }
 
   /**

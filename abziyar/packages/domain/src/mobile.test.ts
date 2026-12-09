@@ -30,3 +30,22 @@ it('toPersianDigits and formatIranMobile', async () => {
   expect(formatIranMobile('+989123456789')).toBe('۰۹۱۲ ۳۴۵ ۶۷۸۹');
   expect(formatIranMobile('+989123456789', false)).toBe('0912 345 6789');
 });
+
+import { typeIranMobile as typed } from './mobile';
+describe('typeIranMobile', () => {
+  it('groups 4 3 4 while typing and adds the leading 0', () => {
+    expect(typed('9')).toBe('۰۹');
+    expect(typed('0912')).toBe('۰۹۱۲');
+    expect(typed('09123')).toBe('۰۹۱۲ ۳');
+    expect(typed('9123456789')).toBe('۰۹۱۲ ۳۴۵ ۶۷۸۹');
+    expect(typed('۰۹۱۲ ۳۴۵ ۶۷۸۹۹')).toBe('۰۹۱۲ ۳۴۵ ۶۷۸۹');
+    expect(typed('+989123456789')).toBe('۰۹۱۲ ۳۴۵ ۶۷۸۹');
+    expect(typed('00989123456789')).toBe('۰۹۱۲ ۳۴۵ ۶۷۸۹');
+    expect(typed('')).toBe('');
+    expect(typed('+')).toBe('+');
+    expect(typed('+۹۸')).toBe('+۹۸');
+    expect(typed('+۹۸۹')).toBe('۰۹');
+    expect(typed('00')).toBe('۰۰');
+    expect(typed('0')).toBe('۰');
+  });
+});

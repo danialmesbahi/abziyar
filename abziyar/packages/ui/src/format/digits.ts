@@ -14,6 +14,14 @@ export function faDigits(input: string | number): string {
   });
 }
 
+/**
+ * Marks a run of numbers as right-to-left («۲٫۸ | ۲۸٫۴»). Persian digits are weak for bidi, so a value made
+ * only of numbers and «|» otherwise lays out left to right and the first number lands on the left.
+ */
+export function rtlRun(input: string): string {
+  return '\u200F' + input;
+}
+
 /** Turns Persian/Arabic digits and separators back into a plain Latin number string ("2.8"). */
 export function latinDigits(input: string): string {
   return input
@@ -41,7 +49,7 @@ export function formatNumber(value: number, opts: { decimals?: number; grouping?
 
 /** Parses what a person typed in a number field (Persian or Latin digits, «٫» or "."). NaN when empty or invalid. */
 export function parseNumber(input: string): number {
-  const s = latinDigits(input.trim());
+  const s = latinDigits(input.trim()).split(THOUSANDS).join('');
   if (!/^-?\d*(\.\d*)?$/.test(s) || s === '' || s === '.' || s === '-') return NaN;
   return Number(s);
 }
@@ -50,12 +58,13 @@ export function parseNumber(input: string): number {
  * Cleans the live text of a number field: keeps digits and one decimal separator,
  * shows them in Persian, and caps the fraction length.
  */
-export function cleanNumberInput(input: string, maxDecimals = 2): string {
+export function cleanNumberInput(input: string, maxDecimals = 2, grouped = false): string {
   const raw = latinDigits(input);
   const sign = /^[-−]/.test(raw) ? '-' : '';
   const s = raw.replace(/[^0-9.]/g, '');
   const [int = '', ...rest] = s.split('.');
   const hasDot = s.includes('.');
   const frac = rest.join('').slice(0, maxDecimals);
-  return faDigits(sign + int + (hasDot && maxDecimals > 0 ? DECIMAL + frac : ''));
+  const whole = grouped ? int.replace(/\B(?=(\d{3})+(?!\d))/g, THOUSANDS) : int;
+  return faDigits(sign + whole + (hasDot && maxDecimals > 0 ? DECIMAL + frac : ''));
 }

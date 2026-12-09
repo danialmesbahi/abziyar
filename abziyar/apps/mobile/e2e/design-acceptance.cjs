@@ -7,7 +7,7 @@ const motionCases = {
   'phone-mortality': ['mortality-sheet'],
   'phone-mortality-warning': ['mortality-confirm'],
   'phone-exchange': ['exchange-sheet'],
-  'phone-biometry': ['biometry-page'],
+  'phone-biometry': ['biometry-sheet'],
   'phone-survival': ['survival-page'],
   'phone-entry': ['workspace-route'],
   'desktop-table': ['menu-open', 'menu-close', 'row-saved'],

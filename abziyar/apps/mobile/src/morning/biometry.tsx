@@ -1,6 +1,5 @@
-import { type ComponentRef, useEffect, useRef, useState } from 'react';
+import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from 'react';
 import { TextInput, View } from 'react-native';
-import { FormPageModal } from '@/utils/form-page-modal';
 import {
   AzText,
   Button,
@@ -11,12 +10,10 @@ import {
   ListGroup,
   ListRow,
   MotionModal,
+  Sheet,
   NumberField,
   parseNumber,
   SectionHeader,
-  Screen,
-  TopBar,
-  BackButton,
   useAz,
 } from '@abziyar/ui';
 import type { OpResult, SyncOp } from '@abziyar/sync';
@@ -32,12 +29,20 @@ type Props = {
   farm: string;
   canRecord: boolean;
   enqueue: (op: SyncOp) => Promise<void>;
+  /** Controlled by a «ثبت تازه» tile (frame پ-۴): only the form is rendered, opened by the parent. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Controlled mode draws the cycle tiles with the latest sample, this device's queued one included. */
+  renderSummary?: (sample: { day: string; weight: number } | null) => ReactNode;
 };
 type Local = { op: SyncOp; result?: OpResult };
 
-export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }: Props) {
+export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue, open, onOpenChange, renderSummary }: Props) {
   const { c } = useAz();
-  const [form, setForm] = useState(false);
+  const [ownForm, setOwnForm] = useState(false);
+  const controlled = open !== undefined;
+  const form = controlled ? open : ownForm;
+  const setForm = onOpenChange ?? setOwnForm;
   const [sampleCount, setCount] = useState('');
   const [sampleGrams, setGrams] = useState('');
   const [warning, setWarning] = useState(false);
@@ -61,7 +66,7 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }
     }
     const run = () =>
       void load().catch(() => {
-        if (active) setError('خواندن زیست‌سنجی این دستگاه ممکن نشد.');
+        if (active) setError('بیومتری‌های این گوشی باز نشد.');
       });
     run();
     const timer = setInterval(run, 10000);
@@ -86,7 +91,7 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }
   const growth = valid && prev && elapsed > 0 ? ((avg - prev.weight) * 7) / elapsed : null;
   const unusual = valid && prev && (avg < prev.weight || (growth != null && growth > 5));
   const previousLabel = prev
-    ? 'آخرین زیست‌سنجی: ' + formatNumber(prev.weight) + ' گرم، ' + formatNumber(elapsed) + ' روز پیش'
+    ? 'آخرین بیومتری: ' + formatNumber(prev.weight) + ' گرم، ' + formatNumber(elapsed) + ' روز پیش'
     : undefined;
   const rejected = local?.result && local.result.status !== 'applied';
   const stored = local && !rejected && local.op.kind === 'create' ? local.op.data : null;
@@ -119,13 +124,13 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }
       setForm(false);
       setError('');
     } catch {
-      setError('ذخیره زیست‌سنجی ممکن نشد. دوباره تلاش کنید.');
+      setError('بیومتری ذخیره نشد. دوباره امتحان کنید.');
     } finally {
       guard.current = false;
       setBusy(false);
     }
   }
-  const title = 'زیست‌سنجی استخر ' + faDigits(pond.label);
+  const title = 'بیومتری استخر ' + faDigits(pond.label);
   const dismiss = () => {
     if (!guard.current) setForm(false);
   };
@@ -140,7 +145,7 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }
           ? 'درست است'
           : valid
             ? 'ثبت ' + formatNumber(n) + ' نمونه | ' + formatNumber(avg, { decimals: 1 }) + ' گرم'
-            : 'ثبت زیست‌سنجی'
+            : 'ثبت بیومتری'
       }
       onPress={() => void save()}
     />
@@ -212,7 +217,7 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }
           </AzText>
         )}
       </Card>
-      {warning && <InlineWarning>وزن با زیست‌سنجی قبلی فرق دارد. درست است؟</InlineWarning>}
+      {warning && <InlineWarning>وزن با بیومتری قبلی فرق دارد. درست است؟</InlineWarning>}
       {!!error && <InlineWarning>{error}</InlineWarning>}
       {wide && (
         <>
@@ -227,14 +232,15 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }
   );
   return (
     <>
+      {!controlled && <>
       <SectionHeader title="وضعیت دوره" />
       <ListGroup>
         <ListRow
           title="میانگین وزن"
-          value={latest == null ? 'زیست‌سنجی ثبت نشده' : formatNumber(latest, { decimals: 1 }) + ' گرم'}
+          value={latest == null ? 'بیومتری ثبت نشده' : formatNumber(latest, { decimals: 1 }) + ' گرم'}
           subtitle={
             latestDay
-              ? 'زیست‌سنجی ' +
+              ? 'بیومتری ' +
                 (latestDay === day
                   ? 'امروز'
                   : formatNumber((Date.parse(day) - Date.parse(latestDay)) / 86400000) + ' روز پیش')
@@ -242,14 +248,16 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }
           }
         />
       </ListGroup>
+      </>}
+      {controlled && renderSummary?.(latest != null && latestDay ? { day: latestDay, weight: latest } : null)}
       {!!rejected && (
-        <InlineWarning>سرور این زیست‌سنجی را نپذیرفت. ثبت‌های امروز را بررسی کنید.</InlineWarning>
+        <InlineWarning>سرور این بیومتری را نپذیرفت. ثبت‌های امروز را بررسی کنید.</InlineWarning>
       )}
       {!!error && !form && <InlineWarning>{error}</InlineWarning>}
-      {canRecord && !dayTaken && (
+      {!controlled && canRecord && !dayTaken && (
         <Button
           size={wide ? 'desk' : 'md'}
-          label="زیست‌سنجی"
+          label="بیومتری"
           onPress={() => {
             setForm(true);
             setWarning(false);
@@ -257,24 +265,19 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue }
         />
       )}
       {wide ? (
-        <MotionModal visible={form} maxWidth={560} onClose={dismiss}>
+        <MotionModal visible={form && (!controlled || (canRecord && !dayTaken))} maxWidth={560} onClose={dismiss} keepOpen={!!(sampleCount.trim() || sampleGrams.trim())}>
           {panel}
         </MotionModal>
       ) : (
-        <FormPageModal visible={form} screen="biometry" onClose={dismiss}>
-          <Screen
-            top={<TopBar title={title} start={<BackButton label="انصراف" onPress={dismiss} />} />}
-            footer={
-              <View style={{ gap: 4 }}>
-                {submitButton}
-                {caption}
-              </View>
-            }
-            bottomSpace={16}
-          >
-            {panel}
-          </Screen>
-        </FormPageModal>
+        // Phone: a bottom sheet like «تلفات» and «یادداشت و عکس» (Mahdi 2026-12-09).
+        <Sheet visible={form && (!controlled || (canRecord && !dayTaken))} title={title} cancelLabel="انصراف" onClose={dismiss}
+          keepOpen={!!(sampleCount.trim() || sampleGrams.trim())}>
+          {panel}
+          <View style={{ gap: 6 }}>
+            {caption}
+            {submitButton}
+          </View>
+        </Sheet>
       )}
     </>
   );

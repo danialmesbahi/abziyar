@@ -91,7 +91,7 @@ describe('syncFarm', () => {
 
     expect(server.pushes).toBe(3);
     expect(server.pulls).toBe(1);
-    expect(r).toEqual({ applied: count, rejected: 0, conflicts: 0, received: count, complete: true });
+    expect(r).toEqual({ applied: count, rejected: 0, conflicts: 0, held: 0, received: count, complete: true });
     expect(phone.table('mortalities').size).toBe(count);
     expect(phone.state.get(farm)).toEqual({ after: count, epoch: server.epoch, syncedAt: new Date('2026-11-16T10:00:00Z') });
   });
@@ -158,6 +158,24 @@ describe('syncFarm', () => {
     expect(server.changes).toHaveLength(2);
     expect(phone.table('mortalities').size).toBe(2);
     expect(phone.state.get(farm)?.epoch).toBe(server.epoch);
+  });
+
+  it('after a restore that kept the old epoch, a new change numbered below the cursor starts over', async () => {
+    const server = new FakeServer();
+    const phone = new MemoryStore();
+    for (let i = 0; i < 3; i++) phone.enqueue(farm, op());
+    await syncFarm(farm, phone, server);
+
+    const epoch = server.epoch;
+    server.restore(2);
+    server.epoch = epoch; // restored without the epoch step
+    phone.enqueue(farm, op()); // gets change 2, below the phone's cursor 3
+    const r = await syncFarm(farm, phone, server);
+
+    expect(r.complete).toBe(true);
+    expect(server.changes).toHaveLength(4);
+    expect(phone.table('mortalities').size).toBe(4);
+    expect(phone.state.get(farm)?.after).toBe(4);
   });
 
   it('gives up when the epoch changes twice in one sync', async () => {

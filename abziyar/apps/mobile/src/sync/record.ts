@@ -9,7 +9,13 @@ export class InvalidRecord extends Error {
   }
 }
 
-const newId = () => uuidv7(Date.now(), (b) => void getRandomValues(b));
+// Ids made in one go (a transfer's cycles, then its moves) keep their order: the pending ops are sent sorted by id.
+let lastMs = 0;
+const newId = () => {
+  const now = Date.now();
+  lastMs = now > lastMs ? now : lastMs + 1;
+  return uuidv7(lastMs, (b) => void getRandomValues(b));
+};
 
 /**
  * Builds an op from what the user entered, checked against the same rules the

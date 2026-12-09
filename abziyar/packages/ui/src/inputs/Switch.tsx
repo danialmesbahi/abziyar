@@ -49,7 +49,7 @@ function WebSwitch({ value, onValueChange, disabled, label }: SwitchProps) {
     return () => anim.stop();
   }, [value, x, reduced]);
   const travel = size.switch - 27 - 4;
-  // logical `start`: off = thumb at the start edge (right in RTL, like iOS), on = the end edge
+  // Physical `left`, not `start`: off = thumb on the left and on = thumb on the right, in RTL too (the way people here read a switch).
   return (
     <AnimatedSwitchTrack
       onPress={() => onValueChange(!value)}
@@ -76,7 +76,7 @@ function WebSwitch({ value, onValueChange, disabled, label }: SwitchProps) {
           backgroundColor: '#FFFFFF',
           boxShadow: shadow.thumb,
           position: 'absolute',
-          start: x.interpolate({ inputRange: [0, 1], outputRange: [2, 2 + travel] }),
+          left: x.interpolate({ inputRange: [0, 1], outputRange: [2, 2 + travel] }),
         }}
       />
     </AnimatedSwitchTrack>

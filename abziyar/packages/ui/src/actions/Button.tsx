@@ -1,11 +1,12 @@
-import { ActivityIndicator, Platform, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Platform, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import { DESKTOP_MIN } from '../navigation/breakpoints';
 import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText, type TypeVariant } from '../primitives/AzText';
 import { ring } from '../primitives/shadow';
 import { PressFeedback } from './PressFeedback';
 import { useReducedMotion } from '../theme/Motion';
-import { CircleNotchIcon } from 'phosphor-react-native';
+import { CircleNotchIcon } from '../icons/named';
 import type { AzIcon } from '../primitives/icon';
 
 export type ButtonKind = 'primary' | 'secondary' | 'plain' | 'danger' | 'destructive';
@@ -28,6 +29,8 @@ export interface ButtonProps {
   loading?: boolean;
   /** Stretches to the parent's width (default for `lg`). */
   full?: boolean;
+  /** Red label on a `plain` button (`.btn.plain.danger`), e.g. «خروج از حساب». */
+  danger?: boolean;
   accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -45,16 +48,21 @@ export function Button({
   label,
   onPress,
   kind = 'primary',
-  size: sz = 'md',
+  size: asked = 'md',
   icon: Icon,
   disabled,
   loading,
   full,
+  danger,
   accessibilityHint,
   style,
 }: ButtonProps) {
   const { c } = useAz();
   const reduced = useReducedMotion();
+  // Mahdi, 2026-12-09: one button for every screen. In the desktop layout a phone size becomes the desktop size and
+  // the button sizes to its label instead of spreading across a card or page, so no page has to pick sizes by width.
+  const desktop = useWindowDimensions().width >= DESKTOP_MIN;
+  const sz: ButtonSize = desktop ? (asked === 'lg' || asked === 'md' ? 'desk' : asked === 'sm' ? 'deskSm' : asked) : asked;
   const s = SIZES[sz];
   const off = disabled || loading;
   const fg = off
@@ -62,7 +70,9 @@ export function Button({
     : kind === 'primary' || kind === 'danger'
       ? c.onPrimary
       : kind === 'plain'
-        ? c.accentText
+        ? danger
+          ? c.crit
+          : c.accentText
         : kind === 'destructive'
           ? c.crit
           : c.text;
@@ -102,7 +112,8 @@ export function Button({
             alignItems: 'center',
             justifyContent: 'center',
             gap: 8,
-            alignSelf: full || sz === 'lg' ? 'stretch' : 'flex-start',
+            // `full` is a form's own submit (sign-in, a sheet's save): it keeps the form's width on desktop too.
+            alignSelf: full || (!desktop && sz === 'lg') ? 'stretch' : 'flex-start',
             opacity: pressed && kind === 'plain' ? 0.6 : 1,
             filter: pressed && kind === 'danger' ? 'brightness(0.9)' : undefined,
           },

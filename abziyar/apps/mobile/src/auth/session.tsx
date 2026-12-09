@@ -21,6 +21,10 @@ type Tokens = {
 export type Me = {
   user: { id: string; mobile: string; fullName: string | null };
   farms: { id: string; name: string; joinedAt?: string; pondCount?: number; hasStorekeeperRole?: boolean; role: 'owner' | 'farm_expert' | 'storekeeper' }[];
+  /** ش۴, ش۱: someone with no farm may be a consultant, or invited to become one. */
+  consultant?: 'new' | 'review' | 'fix' | 'verified' | null;
+  /** ت۱ to ت۵: a member of the Abziyar team. */
+  staff?: boolean;
 };
 
 type State = { status: 'loading' } | { status: 'signedOut' } | { status: 'signedIn'; me: Me | null };
@@ -30,6 +34,11 @@ type Session = State & {
   signOut: () => Promise<void>;
   /** Calls the API with a fresh access token, refreshing it once if needed. */
   authed: <T>(path: string, init?: { method?: string; body?: unknown }) => Promise<T>;
+  /**
+   * The last answer to a GET of `path` in this session, if there was one. A page starts from it, so going back to a tab
+   * shows its content at once instead of an empty page that fills in, while its own read refreshes it.
+   */
+  peek: <T>(path: string) => T | null;
 };
 
 const Ctx = createContext<Session | null>(null);
@@ -41,6 +50,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const generation = useRef(0);
   const [queryServer] = useState(createServerReads);
+  const lastReads = useRef(new Map<string, unknown>());
   const store = useCallback(async (t: Tokens) => {
     access.current = { token: t.accessToken, until: Date.now() + (t.accessExpiresIn - 30) * 1000 };
     refresh.current = t.refreshToken;
@@ -97,7 +107,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           throw e;
         }
       };
-      return !init.body && (init.method ?? 'GET') === 'GET' ? queryServer(owner, path, request) : request();
+      if (init.body || (init.method ?? 'GET') !== 'GET') return request();
+      const result = await queryServer(owner, path, request);
+      if (owner === generation.current) lastReads.current.set(owner + ' ' + path, result);
+      return result;
     },
     [freshAccess, queryServer],
   );
@@ -154,7 +167,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setState({ status: 'signedOut' });
   }, [authed]);
 
-  const value = useMemo(() => ({ ...state, signIn, signOut, authed }), [state, signIn, signOut, authed]);
+  const peek = useCallback(<T,>(path: string) => (lastReads.current.get(generation.current + ' ' + path) as T | undefined) ?? null, []);
+  const value = useMemo(() => ({ ...state, signIn, signOut, authed, peek }), [state, signIn, signOut, authed, peek]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

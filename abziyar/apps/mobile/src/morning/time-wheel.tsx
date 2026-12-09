@@ -1,6 +1,6 @@
 import { AzText, faDigits, useAz } from '@abziyar/ui';
 import { type ComponentRef, useLayoutEffect, useRef } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 
 const height = 40;
 function Wheel({
@@ -91,8 +91,10 @@ export function TimeWheel({ value, onChange }: { value: string; onChange: (s: st
   return (
     <View
       testID="time-wheel"
+      // Hours stay left of minutes: Yoga `direction` on native, the HTML `dir` attribute on the web (no such style there).
+      {...(Platform.OS === 'web' ? ({ dir: 'ltr' } as object) : {})}
       style={{
-        direction: 'ltr',
+        ...(Platform.OS === 'web' ? null : { direction: 'ltr' as const }),
         borderRadius: 18,
         paddingVertical: 8,
         backgroundColor: c.fill1,

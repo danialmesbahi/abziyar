@@ -1,3 +1,4 @@
+import { Children, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { radius } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
@@ -30,6 +31,32 @@ export function StatTile({ label, value, unit, sub, tag, tone = 'default', desk,
   );
 }
 
+/**
+ * A row of stat tiles that never squeezes them (Mahdi 2026-12-09: no label breaking mid-word, no clipped number).
+ * It measures its own width and puts as many tiles on a line as fit at `min` points each (default 136, 156 with
+ * `desk`), all of one width; the rest move to the next line and a short last line keeps the same tile width.
+ * Text is never made smaller to fit.
+ */
+export function StatGrid({ children, min, desk, max, gap = 8 }: { children: ReactNode; min?: number; desk?: boolean; max?: number; gap?: number }) {
+  const items = Children.toArray(children).filter(Boolean);
+  const [width, setWidth] = useState(0);
+  const least = min ?? (desk ? 156 : 136);
+  const fit = width ? Math.max(1, Math.floor((width + gap) / (least + gap))) : items.length;
+  const columns = Math.max(1, Math.min(items.length, max ?? items.length, fit));
+  const rows: ReactNode[][] = [];
+  for (let i = 0; i < items.length; i += columns) rows.push(items.slice(i, i + columns));
+  return (
+    <View style={{ gap }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      {rows.map((row, r) => (
+        <View key={r} style={{ flexDirection: 'row', gap }}>
+          {row}
+          {rows.length > 1 && Array.from({ length: columns - row.length }, (_, i) => <View key={`p${i}`} style={{ flex: 1 }} />)}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export interface Fact {
   label: string;
   value: string;
@@ -58,6 +85,16 @@ export function Facts({ items, columns = 2 }: { items: Fact[]; columns?: 2 | 3 }
           {Array.from({ length: columns - row.length }, (_, i) => <View key={`p${i}`} style={{ flex: 1 }} />)}
         </View>
       ))}
+    </View>
+  );
+}
+
+/** One «label … value» line inside a card (a plan's totals, a fee and what is paid): label grey at the start, value at the end. */
+export function LabelValue({ label, value, desk }: { label: string; value: string; desk?: boolean }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+      <AzText variant={desk ? 'dBody' : 'subhead'} color="text2" style={{ flexShrink: 1 }}>{label}</AzText>
+      <AzText variant={desk ? 'dBody' : 'subhead'} weight={600}>{value}</AzText>
     </View>
   );
 }

@@ -1,13 +1,14 @@
 import { useState, type ReactNode, type Ref } from 'react';
 import { TextInput, View } from 'react-native';
-import { WarningCircleIcon } from 'phosphor-react-native';
+import { WarningCircleIcon } from '../icons/named';
 import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText, textStyle } from '../primitives/AzText';
 import { ring } from '../primitives/shadow';
 import { Button } from '../actions/Button';
-import { cleanNumberInput, parseNumber } from '../format/digits';
-import { FieldFrame, INPUT_RESET, type FieldFrameProps } from './Field';
+import { cleanNumberInput, DECIMAL, latinDigits, parseNumber } from '../format/digits';
+import { useFullCap } from './cap';
+import { FieldBox, FieldFrame, INPUT_RESET, useFieldFocus, type FieldFrameProps } from './Field';
 
 export interface NumberFieldProps extends Omit<FieldFrameProps, 'children' | 'warning' | 'after'> {
   /** The text as shown (Persian digits, «٫»). Keep it in state and pass it back. */
@@ -36,6 +37,8 @@ export interface NumberFieldProps extends Omit<FieldFrameProps, 'children' | 'wa
     confirmLabel?: string;
     fixLabel?: string;
   };
+  /** Show the whole part in thousands groups while typing («۱۸۰٬۰۰۰»): counts, weights in kilograms, prices. */
+  grouped?: boolean;
   /** Locked after «ثبت» (only the owner may correct it, with a reason, within the time limit). */
   locked?: boolean;
   autoFocus?: boolean;
@@ -48,6 +51,8 @@ export interface NumberFieldProps extends Omit<FieldFrameProps, 'children' | 'wa
   returnKeyType?: 'done' | 'next';
   unitInLabel?: boolean;
   trailing?: ReactNode;
+  /** Grey text in the empty field, e.g. «اختیاری» (ک۹-۲). */
+  placeholder?: string;
 }
 
 /**
@@ -63,6 +68,7 @@ export function NumberField({
   value,
   onChangeValue,
   unit,
+  placeholder,
   decimals = 1,
   validateInteger,
   big = true,
@@ -74,13 +80,19 @@ export function NumberField({
   onFocus,
   onBlur,
   compact,
+  grouped,
   onSubmitEditing,
   returnKeyType,
   trailing,
   unitInLabel,
+  desk,
 }: NumberFieldProps) {
   const { c } = useAz();
+  const box = useFieldFocus(inputRef);
   const [focus, setFocus] = useState(false);
+  // The allowed fraction digits are typed: one more key is refused instead of showing and then dropping it.
+  const places = validateInteger ? Math.max(decimals, 2) : decimals;
+  const cap = useFullCap(value, places > 0 && value.includes(DECIMAL) && latinDigits(value.split(DECIMAL)[1] ?? '').replace(/\D/g, '').length >= places);
   const edge = error
     ? ring(2, c.crit)
     : focus
@@ -90,6 +102,7 @@ export function NumberField({
         : ring(1, c.controlLine);
   return (
     <FieldFrame
+      desk={desk}
       label={compact ? undefined : label}
       labelNote={unitInLabel ? unit : labelNote}
       helper={helper}
@@ -121,26 +134,31 @@ export function NumberField({
         ) : null
       }
     >
-      <View
+      <FieldBox focus={box.focus} disabled={locked}
         style={{
-          height: compact ? size.dField : big ? size.fieldNumber : size.field,
-          borderRadius: radius.md,
+          // Desktop (desk): the 36 d-field with its radius, like TextField desk.
+          height: compact || desk ? size.dField : big ? size.fieldNumber : size.field,
+          borderRadius: desk ? radius.dField : radius.md,
           backgroundColor: locked ? c.fill1 : c.control,
           boxShadow: edge,
-          paddingHorizontal: 14,
+          paddingHorizontal: desk ? 12 : 14,
           flexDirection: 'row',
           alignItems: 'center',
           gap: 8,
         }}
       >
         <TextInput
-          ref={inputRef}
+          ref={box.ref}
           value={value}
+          placeholder={placeholder}
+          placeholderTextColor={c.text3}
           onChangeText={(t) => {
-            const clean = cleanNumberInput(t, validateInteger ? Math.max(decimals, 2) : decimals);
+            const clean = cleanNumberInput(t, places, grouped);
             onChangeValue(clean, parseNumber(clean));
           }}
           editable={!locked}
+          maxLength={cap.maxLength}
+          onSelectionChange={cap.onSelectionChange}
           keyboardType={decimals > 0 ? 'decimal-pad' : 'number-pad'}
           inputMode={decimals > 0 ? 'decimal' : 'numeric'}
           autoFocus={autoFocus}
@@ -158,7 +176,7 @@ export function NumberField({
             onBlur?.();
           }}
           style={[
-            big ? textStyle('numEntry') : textStyle('body'),
+            desk ? textStyle('dBody') : big ? textStyle('numEntry') : textStyle('body'),
             INPUT_RESET,
             {
               color: c.text,
@@ -177,7 +195,7 @@ export function NumberField({
         ) : null}
         {!compact && !unitInLabel && <View style={{ flex: 1 }} />}
         {trailing}
-      </View>
+      </FieldBox>
     </FieldFrame>
   );
 }

@@ -63,8 +63,12 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const farmList = useCallback(async (store: SqliteStore) => {
-    // Only synchronize farms in this account’s current or verified offline profile.
-    return ids.current ?? [];
+    // This account's farms, plus any farm whose access was revoked while this phone still held unsent records: the
+    // server keeps those for the owner's review (م۶) instead of losing them.
+    const list = ids.current ?? [];
+    if (!ids.current) return list;
+    const left = (await store.farmsWithPending()).filter((id) => !list.includes(id));
+    return [...list, ...left];
   }, []);
 
   const runOnce = useCallback(async () => {
@@ -76,7 +80,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     for (const farmId of list) {
       try {
         const r = await syncFarm(farmId, store, transport);
-        changed += r.received + r.applied + r.rejected + r.conflicts;
+        changed += r.received + r.applied + r.rejected + r.conflicts + r.held;
       } catch (e) {
         if (e instanceof ApiError && e.status === 0) stop = 'offline';
         else if (e instanceof ApiError && e.status === 426) stop = 'update_required';

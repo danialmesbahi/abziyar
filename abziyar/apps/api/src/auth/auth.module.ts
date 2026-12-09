@@ -23,10 +23,10 @@ import { AUTH } from '../config';
       inject: [CONFIG],
       useFactory: (c: Config) =>
         c.SMS_PROVIDER === 'kavenegar'
-          ? new KavenegarSmsSender(c.KAVENEGAR_API_KEY ?? '', c.KAVENEGAR_TEMPLATE)
+          ? new KavenegarSmsSender(c.KAVENEGAR_API_KEY ?? '', c.KAVENEGAR_TEMPLATE, c.KAVENEGAR_INVITE_TEMPLATE, c.KAVENEGAR_SUPPORT_TEMPLATE)
           : new DevSmsSender(),
     },
   ],
-  exports: [TokenService, AuthGuard],
+  exports: [TokenService, AuthGuard, SMS],
 })
 export class AuthModule {}

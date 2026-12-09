@@ -72,12 +72,15 @@ async function verifyAuthentication(page, wide, verify) {
         .filter({ hasText: 'کارشناس مزرعه، انباردار | ۴ استخر' }).waitFor();
       onlyOne = true;
       await page.reload();
-      await button('شروع').waitFor();
+      // One farm opens straight on its «امروز»: the expert's pond list.
+      await page.getByRole('button', { name: /^استخر ۱ / }).waitFor();
       assert.equal(await page.getByText('انتخاب مزرعه', { exact: true }).count(), 0);
     });
   } else {
     await verify('ک۱-۸', 2, async () => {
-      assert.equal(await phone.isVisible(), true);
+      // Mahdi, 2026-12-09: after the code is sent the number is shown as text, no longer a field.
+      assert.equal(await phone.count(), 0);
+      await page.getByText(/فرستاده شد/).first().waitFor();
       await page.route('**/api/auth/otp/verify', route => {
         remaining--;
         return route.fulfill({ status: 400, json: { code: 'otp_wrong', attemptsLeft: remaining,

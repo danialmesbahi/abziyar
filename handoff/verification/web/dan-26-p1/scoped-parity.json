@@ -1,0 +1,486 @@
+{
+ "status": "blocked",
+ "total": 200,
+ "flows": 47,
+ "matched": 4,
+ "missing": 126,
+ "geometryDifferences": [],
+ "scope": "web",
+ "visualStatus": "blocked",
+ "behaviorVerified": 2,
+ "motionVerified": 0,
+ "componentsVerified": false,
+ "componentSuite": null,
+ "runtimeFailures": [],
+ "motionSuite": {
+  "passed": false,
+  "errors": [
+   "No current-export measurement"
+  ]
+ },
+ "behaviorFailures": [],
+ "mode": "scoped",
+ "boards": [
+  {
+   "flow": "base",
+   "id": "پ-۱",
+   "name": "امروز، شروع روز",
+   "notes": [
+    {
+     "number": 1,
+     "title": "سرصفحه",
+     "requirement": "عنوان بزرگ «امروز» با تاریخ شمسی و نام مزرعه. اگر کاربر بیش از یک مزرعه داشته باشد، نام مزرعه از «بیشتر» عوض می‌شود."
+    },
+    {
+     "number": 2,
+     "title": "وضعیت ارسال",
+     "requirement": "همیشه بالای صفحه‌های اصلی است. سه حالت دارد: «همه رسید» با ساعت آخرین ارسال، «n ثبت در صف ارسال» و «ارسال نشد». ذخیره هیچ‌وقت منتظر اینترنت نمی‌ماند."
+    },
+    {
+     "number": 3,
+     "title": "کار بعدی",
+     "requirement": "نزدیک‌ترین کار به ساعت فعلی بزرگ و جدا نشان داده می‌شود و «شروع» تنها دکمه اصلی صفحه است. یک لمس تا ثبت اولین عدد."
+    },
+    {
+     "number": 4,
+     "title": "کارهای دیگر امروز",
+     "requirement": "بقیه دورها به ترتیب ساعت. هر ردیف مستقیم همان دور را باز می‌کند. ساعت هر دور در تنظیم مزرعه تعیین می‌شود."
+    },
+    {
+     "number": 5,
+     "title": "پایان ثبت امروز",
+     "requirement": "دکمه فرعی ته صفحه. صاحب مزرعه بعد از آن «روز بسته شد» می‌بیند؛ اگر ثبتی مانده باشد، با نام همان ثبت‌ها: «روز بسته شد؛ ۱ ثبت ناقص». رسیدن ثبت‌ها و کامل بودن روز دو چیز جدا هستند (مسیر ک۷)."
+    },
+    {
+     "number": 6,
+     "title": "نوار زبانه‌ها",
+     "requirement": "چهار زبانه برای کارشناس: امروز، استخرها، انبار، بیشتر. انباردار فقط انبار و بیشتر را دارد. در صفحه پهن همین‌ها ستون کناری می‌شوند."
+    }
+   ],
+   "scenario": "phone-today",
+   "themes": {
+    "day": {
+     "status": "different-pixels",
+     "referenceSize": [
+      393,
+      798
+     ],
+     "actualSize": [
+      393,
+      798
+     ],
+     "differingPixels": 17073,
+     "totalPixels": 313614
+    },
+    "night": {
+     "status": "different-pixels",
+     "referenceSize": [
+      393,
+      798
+     ],
+     "actualSize": [
+      393,
+      798
+     ],
+     "differingPixels": 12027,
+     "totalPixels": 313614
+    }
+   },
+   "behavior": [
+    {
+     "number": 1,
+     "title": "سرصفحه",
+     "requirement": "عنوان بزرگ «امروز» با تاریخ شمسی و نام مزرعه. اگر کاربر بیش از یک مزرعه داشته باشد، نام مزرعه از «بیشتر» عوض می‌شود.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 2,
+     "title": "وضعیت ارسال",
+     "requirement": "همیشه بالای صفحه‌های اصلی است. سه حالت دارد: «همه رسید» با ساعت آخرین ارسال، «n ثبت در صف ارسال» و «ارسال نشد». ذخیره هیچ‌وقت منتظر اینترنت نمی‌ماند.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 3,
+     "title": "کار بعدی",
+     "requirement": "نزدیک‌ترین کار به ساعت فعلی بزرگ و جدا نشان داده می‌شود و «شروع» تنها دکمه اصلی صفحه است. یک لمس تا ثبت اولین عدد.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 4,
+     "title": "کارهای دیگر امروز",
+     "requirement": "بقیه دورها به ترتیب ساعت. هر ردیف مستقیم همان دور را باز می‌کند. ساعت هر دور در تنظیم مزرعه تعیین می‌شود.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 5,
+     "title": "پایان ثبت امروز",
+     "requirement": "دکمه فرعی ته صفحه. صاحب مزرعه بعد از آن «روز بسته شد» می‌بیند؛ اگر ثبتی مانده باشد، با نام همان ثبت‌ها: «روز بسته شد؛ ۱ ثبت ناقص». رسیدن ثبت‌ها و کامل بودن روز دو چیز جدا هستند (مسیر ک۷).",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 6,
+     "title": "نوار زبانه‌ها",
+     "requirement": "چهار زبانه برای کارشناس: امروز، استخرها، انبار، بیشتر. انباردار فقط انبار و بیشتر را دارد. در صفحه پهن همین‌ها ستون کناری می‌شوند.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    }
+   ],
+   "motion": {
+    "required": [],
+    "missing": [],
+    "status": "unverified"
+   }
+  },
+  {
+   "flow": "base",
+   "id": "پ-۷",
+   "name": "امروز در صفحه پهن",
+   "notes": [
+    {
+     "number": 1,
+     "title": "وضعیت در وب",
+     "requirement": "وب آنلاین کار می‌کند. به‌جای صف ارسال، وضعیت اتصال و پیش‌نویس‌های ثبت‌نشده نشان داده می‌شود. اگر اتصال قطع شود، پیش‌نویس در مرورگر می‌ماند."
+    },
+    {
+     "number": 2,
+     "title": "کار بعدی",
+     "requirement": "همان کار بعدی گوشی. در صفحه پهن «شروع» جدول همه استخرها را باز می‌کند، نه استخربه‌استخر (ک۲-۱۴)."
+    },
+    {
+     "number": 3,
+     "title": "کارهای دیگر",
+     "requirement": "همان فهرست گوشی. زبانه‌های پایین گوشی در صفحه پهن ستون کناری راست می‌شوند؛ تبلت عمودی ریل باریک دارد و همان مسیر گوشی را در ستونی به پهنای ۵۶۰ نشان می‌دهد."
+    }
+   ],
+   "scenario": "desktop-today",
+   "themes": {
+    "day": {
+     "status": "different-pixels",
+     "referenceSize": [
+      1440,
+      860
+     ],
+     "actualSize": [
+      1440,
+      860
+     ],
+     "differingPixels": 15594,
+     "totalPixels": 1238400
+    },
+    "night": {
+     "status": "different-pixels",
+     "referenceSize": [
+      1440,
+      860
+     ],
+     "actualSize": [
+      1440,
+      860
+     ],
+     "differingPixels": 16509,
+     "totalPixels": 1238400
+    }
+   },
+   "behavior": [
+    {
+     "number": 1,
+     "title": "وضعیت در وب",
+     "requirement": "وب آنلاین کار می‌کند. به‌جای صف ارسال، وضعیت اتصال و پیش‌نویس‌های ثبت‌نشده نشان داده می‌شود. اگر اتصال قطع شود، پیش‌نویس در مرورگر می‌ماند.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 2,
+     "title": "کار بعدی",
+     "requirement": "همان کار بعدی گوشی. در صفحه پهن «شروع» جدول همه استخرها را باز می‌کند، نه استخربه‌استخر (ک۲-۱۴).",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 3,
+     "title": "کارهای دیگر",
+     "requirement": "همان فهرست گوشی. زبانه‌های پایین گوشی در صفحه پهن ستون کناری راست می‌شوند؛ تبلت عمودی ریل باریک دارد و همان مسیر گوشی را در ستونی به پهنای ۵۶۰ نشان می‌دهد.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    }
+   ],
+   "motion": {
+    "required": [],
+    "missing": [],
+    "status": "unverified"
+   }
+  },
+  {
+   "flow": "m2",
+   "id": "م۲-۱",
+   "name": "نگاه صبح",
+   "notes": [
+    {
+     "number": 1,
+     "title": "ساعت نگاه",
+     "requirement": "زمان فعلی کنار تاریخ، چون همه عددها «تا این لحظه»اند."
+    },
+    {
+     "number": 2,
+     "title": "رسیدن داده",
+     "requirement": "از کدام گوشی و تا چه ساعتی داده رسیده. مالک «نرسیده» را با «همه‌چیز خوب است» اشتباه نمی‌گیرد."
+    },
+    {
+     "number": 3,
+     "title": "هشدار باز یا اقدام‌شده",
+     "requirement": "بالای همه، با عدد، آستانه و اقدام کارشناس و ساعتش."
+    },
+    {
+     "number": 4,
+     "title": "مشاور هوشمند",
+     "requirement": "یک خط از پیش‌بینی ۱۰ روزه: استخرهایی که اقدام لازم دارند یا فرصت دارند. پیش‌بینی همه استخرها را باز می‌کند (د۲-۱)."
+    },
+    {
+     "number": 5,
+     "title": "کارت استخر",
+     "requirement": "به ترتیب نیاز به توجه: هشدار اول. هر کارت اکسیژن، غذا در برابر دیروز و تلفات دارد و یکی از سه وضعیت داده: نرسیده، ممکن است کامل نباشد، کامل."
+    },
+    {
+     "number": 6,
+     "title": "نرسیده و بدون دوره",
+     "requirement": "کارت خاکستری با دلیل، نه سبز و نه قرمز. استخری که داده‌اش نرسیده «نرسیده» با زمان آخرین ثبت؛ استخر بی‌دوره «بدون دوره». «ثبت نشده» یعنی هنوز چیزی نیامده، نه صفر؛ تلفات صفر «۰» نوشته می‌شود."
+    }
+   ],
+   "scenario": "phone-owner-today",
+   "themes": {
+    "day": {
+     "status": "different-displayed-values",
+     "missingValues": [
+      "0",
+      "3.6",
+      "5",
+      "5.5",
+      "6:48",
+      "7",
+      "8:02"
+     ],
+     "extraValues": [
+      "2",
+      "5.4",
+      "6:31",
+      "6:46"
+     ],
+     "pixels": {
+      "status": "different-pixels",
+      "referenceSize": [
+       393,
+       798
+      ],
+      "actualSize": [
+       393,
+       798
+      ],
+      "differingPixels": 121451,
+      "totalPixels": 313614
+     }
+    },
+    "night": {
+     "status": "different-displayed-values",
+     "missingValues": [
+      "0",
+      "3.6",
+      "5",
+      "5.5",
+      "6:48",
+      "7",
+      "8:02"
+     ],
+     "extraValues": [
+      "2",
+      "5.4",
+      "6:31",
+      "6:46"
+     ],
+     "pixels": {
+      "status": "different-pixels",
+      "referenceSize": [
+       393,
+       798
+      ],
+      "actualSize": [
+       393,
+       798
+      ],
+      "differingPixels": 101982,
+      "totalPixels": 313614
+     }
+    }
+   },
+   "behavior": [
+    {
+     "number": 1,
+     "title": "ساعت نگاه",
+     "requirement": "زمان فعلی کنار تاریخ، چون همه عددها «تا این لحظه»اند.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 2,
+     "title": "رسیدن داده",
+     "requirement": "از کدام گوشی و تا چه ساعتی داده رسیده. مالک «نرسیده» را با «همه‌چیز خوب است» اشتباه نمی‌گیرد.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 3,
+     "title": "هشدار باز یا اقدام‌شده",
+     "requirement": "بالای همه، با عدد، آستانه و اقدام کارشناس و ساعتش.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 4,
+     "title": "مشاور هوشمند",
+     "requirement": "یک خط از پیش‌بینی ۱۰ روزه: استخرهایی که اقدام لازم دارند یا فرصت دارند. پیش‌بینی همه استخرها را باز می‌کند (د۲-۱).",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 5,
+     "title": "کارت استخر",
+     "requirement": "به ترتیب نیاز به توجه: هشدار اول. هر کارت اکسیژن، غذا در برابر دیروز و تلفات دارد و یکی از سه وضعیت داده: نرسیده، ممکن است کامل نباشد، کامل.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 6,
+     "title": "نرسیده و بدون دوره",
+     "requirement": "کارت خاکستری با دلیل، نه سبز و نه قرمز. استخری که داده‌اش نرسیده «نرسیده» با زمان آخرین ثبت؛ استخر بی‌دوره «بدون دوره». «ثبت نشده» یعنی هنوز چیزی نیامده، نه صفر؛ تلفات صفر «۰» نوشته می‌شود.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    }
+   ],
+   "motion": {
+    "required": [],
+    "missing": [],
+    "status": "unverified"
+   }
+  },
+  {
+   "flow": "n1",
+   "id": "ن۱-۱",
+   "name": "امروز در تبلت",
+   "notes": [
+    {
+     "number": 1,
+     "title": "ستون ۵۶۰",
+     "requirement": "همان صفحه گوشی، بی‌هیچ تغییر در ترتیب یا متن، در ستونی به پهنای ۵۶۰ وسط صفحه. خط‌ها بلندتر نمی‌شوند تا خواندن آسان بماند."
+    },
+    {
+     "number": 2,
+     "title": "کار بعدی",
+     "requirement": "همان «شروع»؛ مسیر دور هم همان مسیر گوشی است (ن۱-۲)."
+    },
+    {
+     "number": 3,
+     "title": "ریل ناوبری",
+     "requirement": "همان چهار زبانه گوشی، عمودی و در لبه راست. زبانه‌های پایین گوشی در تبلت این‌جا می‌آیند."
+    }
+   ],
+   "scenario": "tablet-today",
+   "themes": {
+    "day": {
+     "status": "different-pixels",
+     "referenceSize": [
+      768,
+      970
+     ],
+     "actualSize": [
+      768,
+      970
+     ],
+     "differingPixels": 91814,
+     "totalPixels": 744960
+    },
+    "night": {
+     "status": "different-pixels",
+     "referenceSize": [
+      768,
+      970
+     ],
+     "actualSize": [
+      768,
+      970
+     ],
+     "differingPixels": 92184,
+     "totalPixels": 744960
+    }
+   },
+   "behavior": [
+    {
+     "number": 1,
+     "title": "ستون ۵۶۰",
+     "requirement": "همان صفحه گوشی، بی‌هیچ تغییر در ترتیب یا متن، در ستونی به پهنای ۵۶۰ وسط صفحه. خط‌ها بلندتر نمی‌شوند تا خواندن آسان بماند.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 2,
+     "title": "کار بعدی",
+     "requirement": "همان «شروع»؛ مسیر دور هم همان مسیر گوشی است (ن۱-۲).",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    },
+    {
+     "number": 3,
+     "title": "ریل ناوبری",
+     "requirement": "همان چهار زبانه گوشی، عمودی و در لبه راست. زبانه‌های پایین گوشی در تبلت این‌جا می‌آیند.",
+     "themes": {
+      "day": "unverified",
+      "night": "unverified"
+     }
+    }
+   ],
+   "motion": {
+    "required": [],
+    "missing": [],
+    "status": "unverified"
+   }
+  }
+ ],
+ "note": "Scoped run (pnpm design:check), Chromium, sample fixture day 2026-10-28, after the end-of-day button fix."
+}

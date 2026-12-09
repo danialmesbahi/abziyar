@@ -1,5 +1,5 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { TextInput, useWindowDimensions, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 import {
   AlertDialog,
   AzText,
@@ -12,9 +12,9 @@ import {
   NumberField,
   parseNumber,
   Sheet,
-  useAz,
+  useAz, useShell
 } from '@abziyar/ui';
-import { ClockIcon } from 'phosphor-react-native';
+import { ClockIcon } from '@abziyar/ui';
 import type { DayPond, DayReport, SyncOp } from '@abziyar/sync';
 import { farmClock, measuredAt } from './model';
 import { TimeWheel } from './time-wheel';
@@ -30,7 +30,7 @@ type Props = {
 
 export function PondObservation({ kind, pond, report, onSave, onClose }: Props) {
   const loss = kind === 'mortality';
-  const wide = useWindowDimensions().width >= 840;
+  const wide = useShell().wide;
   const { c, shadow } = useAz();
   const [value, setValue] = useState('');
   const [time, setTime] = useState<string | null>(null);
@@ -41,28 +41,30 @@ export function PondObservation({ kind, pond, report, onSave, onClose }: Props) 
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const lock = useRef(false);
   const number = parseNumber(value);
-  const max = loss ? Math.min(pond.liveCount ?? 1_000_000, 1_000_000) : 100;
+  // Losses are weighed in kg (Mahdi, 2026-12-09): they come off the pond's biomass.
+  const max = loss ? 100_000 : 100;
   const valid =
-    Number.isFinite(number) && number >= 0 && number <= max && (!loss || Number.isInteger(number));
+    Number.isFinite(number) && number >= 0 && number <= max;
   const unusual = loss
     ? report.mortalityThreshold != null && number + (pond.mortality ?? 0) > report.mortalityThreshold
     : number > 50;
   const name = loss ? 'تلفات' : 'تعویض آب';
   const title = name + ' استخر ' + faDigits(pond.label);
   const now = () => farmClock(report.timeZone).time;
-  const total = 'امروز تا الان: ' + faDigits(pond.mortality ?? 0);
+  const kg = (v: number) => formatNumber(v, { decimals: Number.isInteger(v) ? 0 : 1 }) + ' کیلو';
+  const total = 'امروز تا الان: ' + kg(pond.mortality ?? 0);
   const history = loss
     ? [
-        pond.previousLoss == null ? 'قبلی ندارد' : 'دیروز: ' + faDigits(pond.previousLoss),
-        report.mortalityThreshold != null ? 'آستانه روزانه ' + faDigits(report.mortalityThreshold) : '',
+        pond.previousLoss == null ? 'قبلی ندارد' : 'دیروز: ' + kg(pond.previousLoss),
+        report.mortalityThreshold != null ? 'حد هشدار روزانه ' + kg(report.mortalityThreshold) : '',
         wide && total,
       ]
     : [
         pond.previousExchange != null ? 'آخرین بار: ' + formatNumber(pond.previousExchange) : '',
         'ناممکن بالای ۱۰۰',
       ];
-  const unit = loss ? ' تلفات' : '٪ تعویض آب';
-  const caption = 'بعد از ثبت، فقط صاحب مزرعه می‌تواند اصلاح کند.';
+  const unit = loss ? ' کیلو تلفات' : '٪ تعویض آب';
+  const caption = 'بعد از ثبت، فقط صاحب مزرعه می‌تواند اصلاح کند';
   const cancel = () => {
     if (!lock.current) onClose();
   };
@@ -74,7 +76,7 @@ export function PondObservation({ kind, pond, report, onSave, onClose }: Props) 
     if (!valid || lock.current) return;
     const at = measuredAt(report.day, time ?? now(), report.timeZone);
     if (!at) {
-      setError('ساعت ثبت را بررسی کنید.');
+      setError('ساعت را درست کنید؛ نمی‌شود بعد از الان باشد.');
       return;
     }
     if (unusual && !consent) {
@@ -94,13 +96,13 @@ export function PondObservation({ kind, pond, report, onSave, onClose }: Props) 
           pondId: pond.id,
           cycleId: pond.cycleId,
           localDate: report.day,
-          ...(loss ? { count: number } : { percent: number }),
+          ...(loss ? { weightKg: number } : { percent: number }),
         },
       });
       onClose();
     } catch {
       setAsking(false);
-      setError('ثبت روی دستگاه انجام نشد. وضعیت روز و فضای ذخیره‌سازی را بررسی کنید.');
+      setError('ثبت نشد. شاید روز بسته شده یا حافظهٔ گوشی پر است. دوباره امتحان کنید.');
     } finally {
       lock.current = false;
       setBusy(false);
@@ -121,14 +123,13 @@ export function PondObservation({ kind, pond, report, onSave, onClose }: Props) 
       <NumberField
         autoFocus
         inputRef={input}
-        label={loss ? 'تعداد میگوی مرده' : 'مقدار تعویض'}
-        unit={loss ? 'عدد' : 'درصد حجم استخر'}
+        label={loss ? 'وزن میگوی مرده' : 'مقدار تعویض'}
+        unit={loss ? 'کیلوگرم' : 'درصد حجم استخر'}
         big={!wide}
         unitInLabel
         desk={wide}
         value={value}
-        validateInteger={loss}
-        decimals={loss ? 0 : 1}
+        decimals={1}
         onChangeValue={setValue}
         onSubmitEditing={() => void save()}
         helper={wide ? history.filter(Boolean).join(' | ') : history.filter((line): line is string => !!line)}
@@ -159,11 +160,12 @@ export function PondObservation({ kind, pond, report, onSave, onClose }: Props) 
           </View>
         </>
       ) : (
-        <View style={{ gap: 4 }}>
-          {submit}
+        // Board ک۴-۱ `.p-cta`: the note above the button, 6 apart.
+        <View style={{ gap: 6 }}>
           <AzText variant="footnote" color="text2" align="center">
             {caption}
           </AzText>
+          {submit}
         </View>
       )}
     </>
@@ -172,7 +174,7 @@ export function PondObservation({ kind, pond, report, onSave, onClose }: Props) 
   return (
     <>
       {wide ? (
-        <MotionModal visible={showForm} maxWidth={520} onClose={cancel}>
+        <MotionModal visible={showForm} maxWidth={520} onClose={cancel} keepOpen={value.trim() !== ''}>
           <View
             style={{
               backgroundColor: c.raised,
@@ -193,6 +195,7 @@ export function PondObservation({ kind, pond, report, onSave, onClose }: Props) 
           cancelLabel="انصراف"
           height={loss ? 400 : 380}
           onClose={cancel}
+          keepOpen={value.trim() !== ''}
         >
           {content}
         </Sheet>
@@ -218,11 +221,11 @@ export function PondObservation({ kind, pond, report, onSave, onClose }: Props) 
         message={
           loss
             ? formatNumber(number) +
-              ' میگو در استخر ' +
+              ' کیلو در استخر ' +
               faDigits(pond.label) +
-              '، بالاتر از آستانه روزانه ' +
-              formatNumber(report.mortalityThreshold ?? 0) +
-              (pond.previousLoss == null ? '' : ' و دیروز ' + faDigits(pond.previousLoss)) +
+              '، بیشتر از حد هشدار روزانه ' +
+              kg(report.mortalityThreshold ?? 0) +
+              (pond.previousLoss == null ? '' : ' و دیروز ' + kg(pond.previousLoss)) +
               '. ' +
               caption
             : 'مقدار تعویض آب بیشتر از ۵۰٪ حجم استخر است. ' + caption

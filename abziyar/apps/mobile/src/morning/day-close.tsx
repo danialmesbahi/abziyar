@@ -1,8 +1,9 @@
-import {
+import { InlineWarning,
   AzText,
   BackButton,
   Banner,
   Button,
+  Card,
   ListGroup,
   ListRow,
   Screen,
@@ -10,11 +11,14 @@ import {
   faDigits,
   useAz,
 } from '@abziyar/ui';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { taskLabel, type DayReport, type DayTask } from '@abziyar/sync';
 import { QueryClient, useQuery } from '@tanstack/react-query';
 import { useSession } from '@/auth/session';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { CheckCircleIcon, WarningCircleIcon } from '@abziyar/ui';
+import { pondTitle } from './model';
 
 export function DayCloseScreen({
   report,
@@ -49,7 +53,7 @@ export function DayCloseScreen({
   );
   const lockNote = (
     <AzText variant="footnote" color="text2" align={wide ? undefined : 'center'}>
-      روز بسته‌شده دوباره باز نمی‌شود.
+      روز بسته‌شده دوباره باز نمی‌شود
     </AzText>
   );
   const names = (ids: string[]) => {
@@ -67,9 +71,10 @@ export function DayCloseScreen({
       footer={
         !wide &&
         action && (
-          <View style={{ gap: 4 }}>
-            {action}
+          // Board ک۷-۱ `.p-cta`: the note sits above the button, 6 apart.
+          <View style={{ gap: 6 }}>
             {lockNote}
+            {action}
           </View>
         )
       }
@@ -89,7 +94,7 @@ export function DayCloseScreen({
               }).format(new Date(report.day + 'T12:00:00Z')) +
                 ' | ' +
                 new Intl.DateTimeFormat('fa-IR', {
-                  hour: '2-digit',
+                  hour: 'numeric',
                   minute: '2-digit',
                   timeZone: report.timeZone,
                 }).format(new Date())}
@@ -98,14 +103,10 @@ export function DayCloseScreen({
         </View>
       )}
       {!!error && (
-        <Banner
-          kind="warn"
-          title={error}
-          actions={<Button kind="plain" label="دوباره" onPress={refresh} />}
-        />
+        <InlineWarning retry={refresh}>{error}</InlineWarning>
       )}
       {!report ? (
-        !error && <AzText color="text2">در حال دریافت ثبت‌های امروز…</AzText>
+        !error && <PageSkeleton label="در حال دریافت ثبت‌های امروز…" />
       ) : report.closure ? (
         <ClosedDay report={report} />
       ) : (
@@ -214,7 +215,7 @@ export function ClosedDay({ report, owner = false }: { report: DayReport; owner?
   if (!c) return null;
   const time = new Intl.DateTimeFormat('fa-IR', {
     timeZone: report.timeZone,
-    hour: '2-digit',
+    hour: 'numeric',
     minute: '2-digit',
   }).format(new Date(c.closedAt));
   const missing = report.rows.filter((r) => r.missing.length);
@@ -246,7 +247,7 @@ export function ClosedDay({ report, owner = false }: { report: DayReport; owner?
               key={r.task}
               title={taskLabel(r.task)}
               subtitle={r.missing
-                .map((id) => 'استخر ' + faDigits(report.ponds.find((p) => p.id === id)?.label ?? ''))
+                .map((id) => pondTitle(report.ponds.find((p) => p.id === id)?.label ?? ''))
                 .join('، ')}
               value="ثبت نشد"
             />
@@ -256,17 +257,53 @@ export function ClosedDay({ report, owner = false }: { report: DayReport; owner?
     </View>
   );
 }
-export function OwnerClosedDay({ farmId, day }: { farmId: string; day: string }) {
+/** The owner's view of the farm day: closed or not, and which tasks each pond still misses (م۲-۳). */
+export function useOwnerDay(farmId: string, day: string | undefined) {
   const { authed } = useSession();
   const [client] = useState(() => new QueryClient());
   const state = useQuery(
     {
       queryKey: ['owner-day', farmId, day],
       queryFn: () => authed<DayReport>('/me/farms/' + farmId + '/days/' + day),
+      enabled: !!day,
       refetchInterval: 30000,
       staleTime: 5000,
     },
     client,
   );
-  return state.data?.closure ? <ClosedDay report={state.data} owner /> : null;
+  return state.data?.closure ? state.data : null;
+}
+
+/** «عصر استخر ۸ و وعده ۴ استخر ۵ و ۶»: the short names of board م۲-۳. */
+const shortTask = (task: DayTask) => (task === 'morning' ? 'صبح' : task === 'evening' ? 'عصر' : taskLabel(task));
+const and = (items: string[]) => (items.length < 2 ? items.join('') : items.slice(0, -1).join('، ') + ' و ' + items.at(-1));
+
+/**
+ * Board م۲-۳ note 1: the day is complete only when the expert closed it and every record has arrived. Closing and
+ * arriving are said apart, and missing work is named by pond and task, never called complete.
+ */
+export function OwnerDaySummary({ report, wide }: { report: DayReport; wide: boolean }) {
+  const { c: colors } = useAz();
+  const c = report.closure!;
+  const clock = (at: string) =>
+    new Intl.DateTimeFormat('fa-IR', { timeZone: report.timeZone, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).format(new Date(at));
+  const label = (id: string) => faDigits(report.ponds.find((p) => p.id === id)?.label ?? '');
+  const missing = report.rows.filter((r) => r.missing.length);
+  const arrived = !c.waiting && !!c.receivedAt;
+  const title = 'روز بسته شد، ' + (arrived ? 'همه ثبت‌ها رسید' : c.waiting ? faDigits(c.waiting) + ' ثبت هنوز نرسیده' : 'خبرش هنوز نرسیده');
+  const body = [
+    (c.closedBy ?? 'کارشناس مزرعه') + ' روز را ' + clock(c.closedAt) + ' بست' + (c.receivedAt ? '؛ گوشی ' + clock(c.receivedAt) + ' فرستاد.' : '.'),
+    missing.length ? 'ناقص: ' + and(missing.map((r) => shortTask(r.task) + ' استخر ' + and(r.missing.map(label)))) + '.' : 'همه کارهای امروز ثبت شد.',
+    c.rejected ? faDigits(c.rejected) + ' ثبت پذیرفته نشد.' : '',
+  ].filter(Boolean).join(' ');
+  const Icon = arrived && !c.rejected ? CheckCircleIcon : WarningCircleIcon;
+  return (
+    <Card gap={4} style={wide ? { borderRadius: 20, paddingHorizontal: 18 } : undefined}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Icon size={wide ? 20 : 22} color={arrived && !c.rejected ? colors.ok : colors.warn} />
+        <AzText variant={wide ? 'dTitle3' : 'headline'} style={{ flexShrink: 1 }}>{title}</AzText>
+      </View>
+      <AzText variant={wide ? 'dBody' : 'subhead'} accessibilityLiveRegion="polite">{body}</AzText>
+    </Card>
+  );
 }

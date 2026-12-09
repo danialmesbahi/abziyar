@@ -1,75 +1,105 @@
-import { ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from 'phosphor-react-native';
+import { SignOutButton } from '@/components/sign-out-button';
+import { registerPonds } from '@/navigation/url';
+import { NotFoundPage, usePageMissing } from '@/screens/not-found';
+import { AdvisorEntry } from '@/advisor/entry';
+import { useWarmRead } from '@/consultant/data';
+import { PlanPage } from '@/advisor/plan';
+import { PageHeader, CheckIcon, EmptyState, ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from '@abziyar/ui';
 import {
   AzText,
   BackButton,
   Banner,
   Button,
   Card,
+  Chip,
   CriticalScreen,
   GlassButton,
-  GlassScene,
+  AppShell,
   TopBar,
   TabBar,
   TAB_BAR_SPACE,
   type TabItem,
   LargeTitle,
   SyncBar,
-  StatusPill,
   Sheet,
   AlertDialog,
   faDigits,
   latinDigits,
   formatNumber,
+  SectionHeader,
   InlineWarning,
   ListGroup,
   ListRow,
   Progress,
   Screen,
   useAz,
+  Reveal, useShell,
+  parseNumber,
 } from '@abziyar/ui';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Keyboard, Platform, useWindowDimensions, View } from 'react-native';
+import { duration } from '@abziyar/tokens/typed';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Keyboard, Platform, View } from 'react-native';
 import type { Me } from '@/auth/session';
 import {
+  farmClock,
   inspect,
   measuredAt,
   nextPond,
+  pondTitle,
   operation,
   reading,
   reasonLabel,
+  receiptLabel,
+  slotNow,
   type Form,
   type Pond,
   type Row,
 } from './model';
+import { createOp } from '@/sync/record';
 import { roundColumns } from './table-layout';
 import { RouteTransition } from '@/utils/route-transition';
 import { signalFeedback } from './feedback';
 import { needsReceipt } from './delivery';
 import { DesktopNav, destinationTitle, type Destination } from './desktop-nav';
 import { MealRound, useMealReceipts } from '@/inventory/meal-round';
-import { Inventory } from '@/inventory/inventory';
+import { Inventory, useWarmInventory } from '@/inventory/inventory';
 import { DailyRecords } from './daily-records';
-import { AccountMenu, AccountProfile, appVersion, Support } from './account';
+import { PageSkeleton } from '@/components/page-skeleton';
+import { AccountMenu, appVersion, pendingCounts, Support } from './account';
+import { AccountProfile } from './profile';
+import { NotificationSettings, Notifications } from './notifications';
 import { useDayReport } from './use-day-report';
 import { ClosedDay, DayCloseScreen } from './day-close';
 import { PondObservation } from './observation';
+import { PondNote } from './notes';
+import { useSession } from '@/auth/session';
 import type { DayTask } from '@abziyar/sync';
 import { PondDirectory } from './pond-directory';
+import { Thresholds } from './thresholds';
 import { ReviewFrame, RoundReview } from './round-review';
-import { latestNotice, openNotice, updateNotice } from './critical-delivery';
+import { nextRecheck, openAlerts, openNotice, updateNotice, addRecheck } from './critical-delivery';
+import { RecheckForm } from './recheck';
 import { PondEntry } from './pond-entry';
+import { PhoneCard, SyncStatusPage, SystemBanners } from './sync-status';
+import { Intro, Onboarding, useOnboarding } from './onboarding';
+import { useNet } from '@/sync/net';
 import { newId, useRound } from './use-round';
+import { PondList, pondMeals } from './today-board';
+import { read as readStore, write as writeStore } from './storage';
 import type { WorkspaceNavigation } from './use-workspace-navigation';
 
 type ExpertTab = 'today' | 'ponds' | 'stock' | 'account';
 const expertTabs: TabItem<ExpertTab>[] = [
-  { key: 'today', label: 'امروز', icon: HouseIcon },
-  { key: 'ponds', label: 'استخرها', icon: WavesIcon },
-  { key: 'stock', label: 'انبار', icon: PackageIcon },
-  { key: 'account', label: 'بیشتر', icon: ListBulletsIcon },
+  { key: 'today', label: 'امروز', icon: HouseIcon, sf: 'house', sfSelected: 'house.fill' },
+  { key: 'ponds', label: 'استخرها', icon: WavesIcon, sf: 'water.waves' },
+  { key: 'stock', label: 'انبار', icon: PackageIcon, sf: 'shippingbox', sfSelected: 'shippingbox.fill' },
+  { key: 'account', label: 'بیشتر', icon: ListBulletsIcon, sf: 'list.bullet' },
 ];
 
 type Page = 'today' | 'entry' | 'review';
+/** Top-level screens: the phone tab bar, and on desktop every sidebar destination. */
+const PHONE_PEERS = ['today', 'ponds', 'stock', 'account'] as const;
+const DESK_PEERS = ['today', ...Object.keys(destinationTitle)];
 function rowSummary(row?: Row) {
   if (!row) return 'مانده';
   if (row.form.reason)
@@ -99,30 +129,53 @@ export function MorningWorkspace({
   onBack?: () => void;
   signOut: () => void;
 }) {
+  // «صفحه پیدا نشد» in the middle of this page, when the address names no page of this role (home.tsx).
+  const missing = usePageMissing();
   const { c } = useAz();
-  const { view, patch, registerGuard } = navigation;
+  const { view, patch, settle, registerGuard } = navigation;
   const state = useRound(user, farm.id, view.day, view.slot);
   const dayReport = useDayReport(user,farm.id,state.loaded?.context.day);
+  // The pond pages' addresses use these names (`/ponds/4a`).
+  const loadedContext = state.loaded?.context;
+  useEffect(() => {
+    if (loadedContext) registerPonds(loadedContext.directory ?? loadedContext.ponds);
+  }, [loadedContext]);
   const closed = !!dayReport.report?.closure;
-  const slotLabel = view.slot === 'evening' ? 'عصر' : 'صبح';
+  // Today is open for per-pond entry unless its report says it was closed. Not waiting for the report keeps the
+  // page from drawing the older layout first and swapping it a moment later (Mahdi 2026-12-09).
+  const openToday = !closed && !view.day;
+  const slotLabel = (state.loaded?.context.slot ?? view.slot) === 'evening' ? 'عصر' : 'صبح';
   const roundTitle = 'اکسیژن و دمای ' + slotLabel;
   const [discard, setDiscard] = useState<string | null>(null);
   const [savedRow, setSavedRow] = useState<{ pond: string; revision: number } | null>(null);
   const [formReset, resetForm] = useState(0);
+  const [recordOpen, setRecordOpen] = useState(false);
   const [desktopField, setDesktopField] = useState<'oxygen' | 'temp' | 'time'>('oxygen');
   const [desktopFocus, focusPond] = useState<string | null>(null);
   const { destination, skipPond, chooser: showPonds, partial: confirmPartial } = view;
   const meals = useMealReceipts(user, farm.id, state.loaded?.context.day);
+  const sendAll = () => { void state.send(); meals.refresh(); dayReport.refresh(); };
+  useWarmInventory(user, farm.id);
+  useWarmRead('/me/farms/' + farm.id + '/records');
+  const onboarding = useOnboarding(user, farm.id);
+  const net = useNet();
   const roundState = state.loaded?.round;
   const editing =
     view.editing && state.loaded?.context.ponds.some((p) => p.id === view.editing) ? view.editing : null;
   // Replaying a pre-submit entry must not unlock a row the server has already accepted.
-  const page =
+  const wanted =
     view.page === 'entry' &&
     roundState?.submitted &&
-    !(editing && (roundState.rows[editing]?.receipt?.status === 'rejected' || (!roundState.rows[editing] && roundState.day === state.today)))
+    !(editing && (roundState.rows[editing]?.receipt?.status === 'rejected' ||
+      (roundState.day === state.today && (!roundState.rows[editing] || openToday))))
       ? 'review'
       : closed && view.page === 'entry' ? 'today' : view.page;
+  // A pond opened in the evening asks for the evening round: until it has loaded, the page it was opened from stays
+  // on screen, so the morning form never shows for a moment before the evening one (Mahdi 2026-12-09).
+  const slotPending = !!state.loaded && state.loaded.context.slot !== view.slot;
+  const lastPage = useRef(wanted);
+  const page = slotPending && wanted === 'entry' ? lastPage.current : wanted;
+  lastPage.current = page;
   const setPage = (page: Page) => patch({ page });
   const setDestination = (destination: Destination) => patch({ destination });
   const setEditing = (editing: string | null) => patch({ editing });
@@ -134,10 +187,22 @@ export function MorningWorkspace({
   const [saveBlocked, setSaveBlocked] = useState(false);
   const saveEntry = useRef<(() => void) | null>(null);
   const submitLock = useRef(false);
-  const { width } = useWindowDimensions();
-  const wide = width >= 840;
-  const medium = !wide && width >= 600;
-  const showTabs = !wide && (medium || (page === 'today' && view.meal == null && !view.closing));
+  // Switching morning/evening is an in-place change: only what belonged to the other slot's round is dropped.
+  const loadedSlot = state.loaded?.context.slot;
+  // «امروز» always lists the round the clock is in now; a pond's morning/evening chip changes only that pond's page.
+  const liveContext = state.loaded?.context;
+  const clockSlot = liveContext && !view.day ? slotNow(liveContext) : null;
+  useLayoutEffect(() => {
+    if (view.page === 'today' && clockSlot && view.slot !== clockSlot && !Object.keys(state.unsaved).length) settle({ slot: clockSlot });
+  }, [view.page, view.slot, clockSlot, settle, state.unsaved]);
+  useEffect(() => {
+    setDiscard(null); setSavedRow(null); setRecordOpen(false); setSaveBlocked(false);
+    submitLock.current = false; responseLock.current = false;
+  }, [loadedSlot]);
+  const { width, wide, rail: medium } = useShell();
+  // ک۱۱-۱: the threshold page is a sub-page of «بیشتر» without the tab bar, like the board.
+  // Mahdi, 2026-12-09: the tab bar never disappears on the phone, not even on a pushed page or a form.
+  const showTabs = !wide;
   const bottomSpace = showTabs && !medium ? TAB_BAR_SPACE + 16 : 16;
   const home = () => {
     setDestination('today');
@@ -146,7 +211,8 @@ export function MorningWorkspace({
     setPage('today');
     setEditing(null);
     setShowPonds(false);
-    patch({ closing:false, observation:null, taskPond:null, partial: false, timePond: null, directoryPond: null, meal: null, slot: 'morning' });
+    patch({ closing:false, observation:null, taskPond:null, partial: false, timePond: null, directoryPond: null, meal: null,
+      ...(clockSlot && { slot: clockSlot }) });
   };
   const title = page === 'today' ? 'امروز' : page === 'review' ? 'بازبینی دور ' + slotLabel : roundTitle;
   const { loaded, change } = state;
@@ -169,14 +235,68 @@ export function MorningWorkspace({
       }),
     [registerGuard, loaded, state.unsaved, view.farm, view.day, view.slot],
   );
+  // Everything still on this device (round, meals, pond records, stock), for the offline line on «امروز».
+  const [queued, setQueued] = useState(0);
+  const [offlineAt, setOfflineAt] = useState<string | null>(null);
+  const [recheckPond, setRecheckPond] = useState<string | null>(null);
+  const [noteSaves, setNoteSaves] = useState(0);
+  const { authed } = useSession();
+  const [sentMeals, setSentMeals] = useState<Record<string, number>>({});
+  const [mealFailure, setMealFailure] = useState<string | null>(null);
+  const [askCommit, setAskCommit] = useState(true);
+  const [storeItem, setStoreItem] = useState<string | null>(null);
+  useEffect(() => {
+    void readStore<boolean>('commit-confirm-off:' + user).then((off) => setAskCommit(!off)).catch(() => {});
+  }, [user]);
+  const stock = useCallback(() => authed<{ items: { id: string; balance: number }[] }>('/me/farms/' + farm.id + '/inventory'), [authed, farm.id]);
+  useEffect(() => {
+    let live = true;
+    stock().then((s) => live && setStoreItem([...s.items].sort((a, b) => b.balance - a.balance)[0]?.id ?? null)).catch(() => {});
+    return () => { live = false; };
+  }, [stock]);
+  // A phone has no browser «offline» event: a request that never reached the server also counts as offline here.
+  const online = state.connected && !net.offlineSince;
+  useEffect(() => setOfflineAt((v) => (online ? null : v ?? net.offlineSince ?? new Date().toISOString())), [online, net.offlineSince]);
+  useEffect(() => {
+    if (online) return;
+    let active = true;
+    const update = () => void pendingCounts(user, farm.id, view.day ?? '').then((v) => active && setQueued(v.total)).catch(() => {});
+    update();
+    const timer = setInterval(update, 5000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [online, user, farm.id, view.day]);
+  // ک۱-۵ to ک۱-۷: a phone's first open of this farm downloads what offline work needs, then the intro and notifications.
+  if (onboarding.loading) return null;
+  if (onboarding.step)
+    return <Onboarding step={onboarding.step} user={user} farm={farm.id} farmName={farm.name} finish={(step) => {
+      onboarding.finish(step);
+      if (step === 'prepare') state.reload();
+    }} />;
   if (!loaded)
     return (
       <Screen maxWidth={640}>
-        <AzText variant="largeTitle">امروز</AzText>
-        <AzText>{state.error || 'در حال دریافت برنامه مزرعه…'}</AzText>
-        {state.error && <Button label="تلاش دوباره" onPress={state.reload} />}
+        {state.error ? (
+          <>
+            <AzText variant="largeTitle">امروز</AzText>
+            <InlineWarning retry={state.reload}>{state.error}</InlineWarning>
+            <>
         {onBack && <Button kind="plain" label="انتخاب مزرعه" onPress={onBack} />}
-        <Button kind="plain" label="خروج از حساب" onPress={signOut} />
+        <SignOutButton onConfirm={signOut} />
+      </>
+          </>
+        ) : (
+          // The today page in outline while the farm's plan arrives; after 6 s the way out shows under it.
+          <PageSkeleton title="امروز" label="در حال دریافت برنامه مزرعه…" slow={<>
+            <AzText color="text2">دریافت برنامه مزرعه بیشتر از معمول طول کشیده است.</AzText>
+            <>
+        {onBack && <Button kind="plain" label="انتخاب مزرعه" onPress={onBack} />}
+        <SignOutButton onConfirm={signOut} />
+      </>
+          </>} />
+        )}
       </Screen>
     );
   const { round, context } = loaded;
@@ -199,14 +319,62 @@ export function MorningWorkspace({
     return n == null || !completedMeal(n);
   });
   const nextTask = round.submitted ? scheduled.find(task => mealNumber(task.title) || task.title === 'اکسیژن و دمای عصر') : undefined;
+  // پ-۲ «انجام شده»: once a meal is done, finished rounds are listed (check, end time, one line) instead of the round banner.
+  const yesterday = new Date(Date.parse(context.day + 'T12:00:00Z') - 86_400_000).toISOString().slice(0, 10);
+  const mealsOn = (day: string, n: number) => context.recentMeals?.filter((m) => m.day === day && m.meal === n) ?? [];
+  const doneMeals = laterTasks.map((t) => mealNumber(t.title)).filter((n): n is number => n != null && completedMeal(n));
+  const clockOf = (at: string) =>
+    new Intl.DateTimeFormat('fa-IR', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: context.timeZone }).format(new Date(at));
+  const nextMeal = nextTask ? mealNumber(nextTask.title) : null;
+  const yesterdayKg = nextMeal ? mealsOn(yesterday, nextMeal).reduce((sum, m) => sum + m.kg, 0) : 0;
   const openTask = (title: string) => {
     if(closed)return;
-    if(title === 'تلفات و تعویض آب'){patch({destination:'ponds',directoryPond:null});return;}
+    if(title === 'تلفات'){patch({destination:'ponds',directoryPond:null});return;}
     const n = mealNumber(title);
     if (n) patch({ meal:n, destination:'today', page:'today' });
     else if (title === 'اکسیژن و دمای عصر') patch({ slot:'evening', page:'entry', editing:null, chooser:false, timePond:null, skipPond:null });
   };
   const TaskPanel = wide ? Card : View;
+  // Desktop «کار بعدی»: one tile per pond for that task (the oxygen rounds: today's entry, a draft, or the last
+  // reading against its threshold; a meal: given today, or yesterday's kilos). Tiles share the card's height.
+  const PondGlance = () => {
+    const meal = nextTask ? mealNumber(nextTask.title) : null;
+    const shown = ponds.slice(0, ponds.length > 8 ? 7 : 8);
+    const tile = (key: string, title: string, line: string, tone: 'text2' | 'ok' | 'warn' | 'crit' | 'accentText', done?: boolean) => (
+      <View key={key} style={{ flexGrow: 1, flexBasis: '22%', minWidth: 120, justifyContent: 'center', gap: 2,
+        paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: c.fill1 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <AzText variant="dBodyStrong">{title}</AzText>
+          {done && <CheckIcon size={14} weight="bold" color={c.ok} />}
+        </View>
+        <AzText variant="dFootnote" color={tone}>{line}</AzText>
+      </View>
+    );
+    return (
+      <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'stretch', gap: 8 }}>
+        {shown.map((p) => {
+          const name = pondTitle(p.label);
+          if (meal) {
+            const today = mealsOn(context.day, meal).some((m) => m.cycleId === p.cycleId);
+            const kg = mealsOn(yesterday, meal).filter((m) => m.cycleId === p.cycleId).reduce((sum, m) => sum + m.kg, 0);
+            return today ? tile(p.id, name, 'داده شد', 'ok', true)
+              : tile(p.id, name, kg > 0 ? 'دیروز ' + formatNumber(kg) + ' کیلو' : 'دیروز ثبت نشد', 'text2');
+          }
+          const row = round.rows[p.id];
+          if (row) {
+            const o = row.form.oxygen ? 'اکسیژن ' + faDigits(row.form.oxygen) : 'اندازه‌گیری نشد';
+            return tile(p.id, name, (nextTask ? 'صبح: ' : '') + o, row.critical ? 'crit' : nextTask ? 'text2' : 'ok', !nextTask);
+          }
+          if (state.unsaved[p.id] || round.scratch[p.id]) return tile(p.id, name, 'نیمه‌کاره', 'accentText');
+          const last = p.previous?.oxygen ?? null;
+          if (last == null) return tile(p.id, name, 'اندازهٔ قبلی ندارد', 'text2');
+          const low = p.threshold != null && last < p.threshold;
+          return tile(p.id, name, 'قبلی ' + formatNumber(last, { decimals: 1 }) + (low ? '، زیر حد هشدار' : ''), low ? 'warn' : 'text2');
+        })}
+        {ponds.length > shown.length && tile('more', '+' + faDigits(ponds.length - shown.length), 'استخر دیگر', 'text2')}
+      </View>
+    );
+  };
   const count = faDigits(completed) + ' از ' + faDigits(ponds.length) + ' استخر';
   const pond =
     ponds.find((p) => p.id === (editing ?? desktopFocus ?? round.current)) ?? remaining[0] ?? ponds[0];
@@ -237,6 +405,18 @@ export function MorningWorkspace({
     else patch({closing:false,destination:'today',page:'today',meal:Number(task.slice(5)),taskPond:id});
   }
   const observation = view.observation && dayReport.report?.ponds.find(p=>p.id===view.observation?.pond);
+  // پ-۴ note 2: an alert stays open until a re-measure reaches the threshold; the today page leads with it.
+  const alerts = view.day || closed ? [] : openAlerts(round).filter((n) => ponds.some((p) => p.id === n.pondId));
+  const pondLabel = (id: string) => ponds.find((p) => p.id === id)?.label ?? '';
+  const recheckNotice = recheckPond ? alerts.find((n) => n.pondId === recheckPond) : undefined;
+  function aeratorOn(pondId: string) {
+    const at = new Date().toISOString();
+    void change((base) => {
+      const previous = base.rows[pondId];
+      const rows = previous && !previous.action ? { ...base.rows, [pondId]: { ...previous, action: 'started' as const, actionAt: at } } : base.rows;
+      return updateNotice({ ...base, rows }, pondId, { actionAt: at });
+    }).then(() => signalFeedback('pondSaved')).catch(() => {});
+  }
   function select(p: Pond) {
     if (page === 'review') setEditing(p.id);
     else {
@@ -246,26 +426,63 @@ export function MorningWorkspace({
     setShowPonds(false);
     setPage('entry');
   }
+  // Mahdi 2026-12-09: each pond is sent on its own, once, from its page; after that only the farm owner corrects it.
+  const liveCommit = openToday;
+  async function sendMeals(p: Pond, m: Record<number, number>, at?: string) {
+    const item = [...(context.recentMeals ?? [])].reverse().find((x) => x.cycleId === p.cycleId && x.itemId)?.itemId ?? p.lastFeedItemId ?? storeItem;
+    if (!Object.keys(m).length) return;
+    if (!item) {
+      setMealFailure('وعده‌های ' + pondTitle(p.label) + ' ثبت نشد: خوراکی در انبار نیست. اول خوراک را در انبار ثبت کنید.');
+      return;
+    }
+    setMealFailure(null);
+    for (const [n, kg] of Object.entries(m)) {
+      const op = createOp('feedings', { pondId: p.id, cycleId: p.cycleId, localDate: context.day, meal: Number(n), feedKg: kg, feedItemId: item });
+      await dayReport.enqueue(at ? { ...op, occurredAt: at } : op);
+      setSentMeals((x) => ({ ...x, [p.id + ':' + n]: kg }));
+    }
+  }
+  async function sendExtras(p: Pond, row: Row) {
+    const f = row.form;
+    const base = { pondId: p.id, cycleId: p.cycleId, localDate: context.day };
+    if (view.slot !== 'evening' && !f.reason) {
+      const loss = f.lossKg?.trim() ? parseNumber(f.lossKg) : null;
+      const g = f.bioG?.trim() ? parseNumber(f.bioG) : null;
+      const n = f.bioN?.trim() ? Math.round(parseNumber(f.bioN)) : null;
+      if (loss != null && loss > 0) await dayReport.enqueue({ ...createOp('mortalities', { ...base, weightKg: loss }), occurredAt: row.occurredAt });
+      if (g != null && g > 0 && n != null && n >= 1)
+        await dayReport.enqueue({ ...createOp('biometries', { ...base, sampleCount: n, avgWeightG: g }), occurredAt: row.occurredAt });
+    }
+  }
   async function save(pond: Pond, row: Row) {
     if(closed)throw new Error('day_closed');
+    const commit = liveCommit;
     await change((base) => {
       const scratch = { ...base.scratch };
       delete scratch[pond.id];
       const previous = base.rows[pond.id];
       if (previous?.op && previous.receipt?.status !== 'rejected') throw new Error('locked');
       const saved: Row = { ...row };
-      if (base.submitted) {
+      if (base.submitted || commit) {
         if (!previous && base.day !== state.today) throw new Error('round_closed');
         saved.op = operation({ ...saved, op: previous?.op }, pond, base, new Date().toISOString(), newId);
       }
       const rows = { ...base.rows, [pond.id]: saved };
       const corrected = !row.critical ? updateNotice(base, pond.id, { closedAt: new Date().toISOString() }) : base;
       return { ...corrected, rows, scratch, current: nextPond(ponds, rows, pond.id),
+        ...(commit && !base.submitted && { submitted: true, submittedAt: new Date().toISOString() }),
         ...(previous?.receipt?.status === 'rejected' && { rejectedHistory: [...(base.rejectedHistory ?? []), { pondId: pond.id, row: previous }] }) };
     });
     setSavedRow(previous => ({ pond: pond.id, revision: (previous?.revision ?? 0) + 1 }));
     signalFeedback('pondSaved');
     setSkipPond(null);
+    if (commit) {
+      focusPond(null);
+      setEditing(null);
+      home();
+      await sendExtras(pond, row);
+      return;
+    }
     if (editing || (!round.rows[pond.id] && completed + 1 >= ponds.length)) setPage('review');
     focusPond(null);
     setEditing(null);
@@ -288,6 +505,21 @@ export function MorningWorkspace({
         }
         return { ...base, submitted: true, submittedAt: at, rows };
       });
+      // The morning's losses and biometries (pond-entry extras) go with the round.
+      if (view.slot !== 'evening') {
+        for (const p of ponds) {
+          const f = round.rows[p.id]?.form;
+          if (!f || f.reason) continue;
+          const at = round.rows[p.id]!.occurredAt;
+          const base = { pondId: p.id, cycleId: p.cycleId, localDate: context.day };
+          const loss = f.lossKg?.trim() ? parseNumber(f.lossKg) : null;
+          const g = f.bioG?.trim() ? parseNumber(f.bioG) : null;
+          const n = f.bioN?.trim() ? Math.round(parseNumber(f.bioN)) : null;
+          if (loss != null && loss > 0) await dayReport.enqueue({ ...createOp('mortalities', { ...base, weightKg: loss }), occurredAt: at });
+          if (g != null && g > 0 && n != null && n >= 1)
+            await dayReport.enqueue({ ...createOp('biometries', { ...base, sampleCount: n, avgWeightG: g }), occurredAt: at });
+        }
+      }
       signalFeedback('roundSubmitted');
       setConfirmPartial(false);
     } catch {
@@ -369,13 +601,12 @@ export function MorningWorkspace({
         value={formatNumber(reading(row.form.oxygen))}
         unit="میلی‌گرم در لیتر"
         detail={
-          'زیر آستانه ' + formatNumber(row.threshold ?? context.threshold ?? NaN, { decimals: 1 }) +
-          ' | ساعت ' + faDigits(row.form.time)
+          'زیر حد هشدار ' + formatNumber(row.threshold ?? context.threshold ?? NaN, { decimals: 1 }) +
+          ' | ساعت ' + faDigits(row.form.time.replace(/^0(?=\d:)/, ''))
         }
-        steps={context.criticalSteps ?? []}
-        status={latestNotice(round, alertPond.id)?.receivedAt
-          ? 'عدد در پیش‌نویس ذخیره شد | خبر هشدار به صندوق صاحب مزرعه رسید.'
-          : 'عدد در پیش‌نویس ذخیره شد | خبر هشدار در صف ارسال به صاحب مزرعه است.'}
+        // The farm's steps say «این استخر»; board ک۲-۴ names the pond.
+        steps={(context.criticalSteps ?? []).map((step) => step.replaceAll('این استخر', pondTitle(alertPond.label)))}
+        status="خبر این هشدار جدا از دور برای صاحب مزرعه فرستاده می‌شود؛ بی‌اینترنت، در صف می‌ماند و با برگشت اینترنت اول از همه می‌رود."
         primary={{ label: 'هواده روشن شد', onPress: () => respond('started') }}
         secondary={{ label: 'بعداً، ادامه دور', onPress: () => respond('later') }}
       >
@@ -384,6 +615,17 @@ export function MorningWorkspace({
     );
     if (wide) desktopAlert = alert;
     else return alert;
+  }
+  // Board ک۲-۷ shortens the skip reason in the pond list.
+  const listReason: Partial<Record<keyof typeof reasonLabel, string>> = { equipment_failure: 'دستگاه خراب است' };
+  /** « دیروز ۶:۰۵» after the previous value (ک۲-۱۴); the day counts from the round's day, as on the phone. */
+  function previousWhen(previous: NonNullable<Pond['previous']>, field: 'oxygen' | 'temp') {
+    const at = previous[field === 'oxygen' ? 'oxygenAt' : 'tempAt'];
+    if (!at) return '';
+    const from = previous[field === 'oxygen' ? 'oxygenDay' : 'tempDay'] ?? previous.day;
+    const days = Math.round((Date.parse(context.day) - Date.parse(from)) / 86400000);
+    if (days !== 1) return ' ' + receiptLabel(at, context.timeZone, context.day);
+    return ' دیروز ' + new Intl.DateTimeFormat('fa-IR', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: context.timeZone }).format(new Date(at));
   }
   function pondList() {
     return (
@@ -396,20 +638,21 @@ export function MorningWorkspace({
               ? 'اندازه‌گیری نشد'
               : 'وارد شد'
             : draft
-              ? 'پیش‌نویس'
+              ? 'نیمه‌کاره'
               : 'مانده';
           return (
             <ListRow
               key={p.id}
-              title={'استخر ' + faDigits(p.label)}
+              title={pondTitle(p.label)}
               subtitle={
                 row
                   ? row.form.reason
-                    ? 'اندازه‌گیری نشد | ' + reasonLabel[row.form.reason]
+                    ? 'اندازه‌گیری نشد | ' + (listReason[row.form.reason] ?? reasonLabel[row.form.reason])
                     : 'وارد شد | ' +
                       formatNumber(reading(row.form.oxygen)) +
                       ' و ' +
-                      formatNumber(reading(row.form.temp))
+                      formatNumber(reading(row.form.temp)) +
+                      (row.critical ? ' | بحرانی' : '')
                   : p.id === pond?.id
                     ? 'الان این‌جا هستید | ' + status
                     : status
@@ -417,7 +660,6 @@ export function MorningWorkspace({
               selected={p.id === pond?.id}
               strong={p.id === pond?.id}
               done={!!row && !row.form.reason}
-              titleEnd={row?.critical ? <StatusPill label="بحرانی" tone="crit" /> : undefined}
               onPress={() => select(p)}
             />
           );
@@ -425,51 +667,83 @@ export function MorningWorkspace({
       </ListGroup>
     );
   }
-  const entryPhone = !wide && page === 'entry';
+  // Mahdi 2026-12-09: desktop gets the same one-pond page as the phone while ponds are sent one by one.
+  const entryWide = wide && !liveCommit;
+  const entryPhone = !entryWide && page === 'entry';
   const reviewDialog = wide && page === 'review' && !round.submitted;
 
   const openPonds = () => {
     Keyboard.dismiss();
     setShowPonds(true);
   };
-  const syncText = !state.connected
-    ? 'اتصال قطع است. پیش‌نویس در این مرورگر می‌ماند.'
+  // پ-۲: offline with records still on this device shows how many wait and «ارسال» (opens the sync status page).
+  const offlineCount = Math.max(waiting, queued);
+  const offlineQueue = !online && offlineCount > 0;
+  const syncText = net.updateRequired
+    ? 'تا برنامه را به‌روز نکنید، ثبت‌ها فرستاده نمی‌شوند'
+    : offlineQueue
+    ? 'اینترنت قطع' + (offlineAt ? ' از ' + clockOf(offlineAt) : '') + ' | ' + faDigits(offlineCount) + ' ثبت هنوز فرستاده نشده'
+    : !online
+    ? 'اینترنت قطع است. کار نیمه‌کاره ' + (Platform.OS === 'web' ? 'در همین مرورگر' : 'روی همین گوشی') + ' می‌ماند.'
     : rejected
       ? faDigits(rejected) + ' ثبت نیاز به اصلاح دارد'
       : waiting
-        ? faDigits(waiting) + ' ثبت در صف ارسال'
+        ? faDigits(waiting) + ' ثبت هنوز فرستاده نشده'
         : round.submitted
           ? 'همه ثبت‌های دور رسید'
           : Object.keys(state.unsaved).length
-            ? 'پیش‌نویس در انتظار ذخیره روی دستگاه'
+            ? 'نیمه‌کاره، هنوز ذخیره نشده'
             : anyDraft
-              ? 'پیش‌نویس روی این دستگاه ذخیره شده'
-              : 'آنلاین | پیش‌نویسی نیست';
+              ? 'نیمه‌کاره روی همین گوشی مانده'
+              : !wide && context.lastReceivedAt
+                ? 'همه رسید | ' + receiptLabel(context.lastReceivedAt, context.timeZone, context.day)
+                : 'اینترنت وصل است | کار نیمه‌کاره‌ای نیست';
   const status = (
     <SyncBar
-      state={!state.connected ? 'offline' : rejected ? 'failed' : waiting ? 'sending' : 'sent'}
+      state={!online ? 'offline' : rejected || net.updateRequired ? 'failed' : waiting ? 'sending' : 'sent'}
       text={syncText}
+      {...(offlineQueue && destination !== 'sync' ? { action: 'ارسال', onAction: () => setDestination('sync') } : {})}
     />
   );
-  const header = wide ? undefined : page === 'today' ? (
+  const entryButton = (desk: boolean) => pond && !(liveCommit && round.rows[pond.id]?.op && round.rows[pond.id]?.receipt?.status !== 'rejected') && (
+    <Button
+                    size={desk ? 'desk' : 'lg'}
+                    label={
+                      state.errorKind === 'storage'
+                        ? 'دوباره'
+                        : liveCommit
+                          ? 'ثبت ' + pondTitle(pond.label)
+                        : round.submitted
+                          ? (round.rows[pond.id] ? 'ثبت دوباره استخر ' : 'ثبت استخر ') + faDigits(pond.label)
+                        : editing || round.rows[pond.id]
+                          ? 'ذخیره و بازگشت'
+                          : remaining.length === 1
+                            ? 'ذخیره و بازبینی دور'
+                            : 'ذخیره و استخر بعدی'
+                    }
+                    disabled={saveBlocked}
+                    onPress={() => saveEntry.current?.()}
+                  />
+  );
+  const header = wide || (medium && liveCommit && page === 'entry') ? undefined : page === 'today' ? (
     <LargeTitle title="امروز" subtitle={date + ' | ' + farm.name} />
   ) : (
     <TopBar
       title={
         page === 'review'
           ? 'بازبینی دور ' + slotLabel
-          : editing && pond
+          : editing && pond && !liveCommit
             ? 'اصلاح استخر ' + faDigits(pond.label)
-            : undefined
+            : liveCommit && pond && page === 'entry' ? pondTitle(pond.label) : undefined
       }
       start={
-        editing ? <GlassButton label="انصراف" showLabel onPress={() => {
+        editing && !liveCommit ? <GlassButton label="انصراف" showLabel onPress={() => {
           setEditing(null);
           setPage('review');
         }} /> : <BackButton label="امروز" onPress={home} />
       }
       end={
-        entryPhone && pond && (!editing || round.rows[pond.id]?.receipt?.status === 'rejected') ? (
+        entryPhone && pond && !liveCommit && (!editing || round.rows[pond.id]?.receipt?.status === 'rejected') ? (
           <GlassButton
             label="اندازه‌گیری نشد"
             showLabel
@@ -482,7 +756,7 @@ export function MorningWorkspace({
       }
     />
   );
-  const reviewFooter = <View style={{ gap: 8 }}>
+  const reviewFooter = <View style={{ gap: 6 }}>
     {!!remaining.length && <AzText variant="footnote" color="text2" align="center">
                   {(remaining.length === 1 ? 'استخر ' : 'استخرهای ') + remaining.map(p => faDigits(p.label)).join('، ') + (remaining.length === 1 ? ' هنوز مانده است.' : ' هنوز مانده‌اند.')}
                 </AzText>}
@@ -501,33 +775,21 @@ export function MorningWorkspace({
     <TabBar
       rail={medium}
       items={expertTabs}
-      value={destination === 'today' ? 'today' : destination === 'ponds' ? 'ponds' : destination === 'stock' ? 'stock' : 'account'}
+      value={destination === 'today' || destination === 'plan' ? 'today' : destination === 'ponds' ? 'ponds' : destination === 'stock' ? 'stock' : 'account'}
       onChange={(key) => {
         openDestination(key);
       }}
     />
   );
+  const subPage = !wide && !recordOpen && !['today', 'account', 'profile', 'notifications', 'notifySettings', 'plan', 'ponds', 'stock', 'settings', 'sync'].includes(destination);
+  // ک۱-۶ note 1: on the phone «بیشتر، راهنما» opens the intro again.
+  if (destination === 'guide' && !wide) return <Intro close={() => openDestination('account')} />;
   return (
-    <View
-      style={{
-        flex: 1,
-        flexDirection: 'row',
-        backgroundColor: c.bg,
-        backgroundImage: wide ? `linear-gradient(180deg, ${c.bgTint} 0px, ${c.bg} 260px)` : undefined,
-      }}
-    >
-      {medium && tabs}
-      {wide && (
-        <DesktopNav
-          farm={farm.name}
-          person={person}
-          active={destination}
-          open={openDestination}
-          farms={onBack}
-        />
-      )}
-      <GlassScene overlay={!medium && tabs}>
-        <RouteTransition enterInitially={false} screen={
+    // The page arrives with a short fade once the farm plan is in, instead of popping over the empty frame.
+    <Reveal offset={0} time={duration.base} style={{ flex: 1 }}>
+    <AppShell bar={tabs} sidebar={<DesktopNav farm={farm.name} person={person} active={destination} open={openDestination} farms={onBack} />}>
+      {missing ? <NotFoundPage onHome={missing} /> : <>
+        <RouteTransition enterInitially={false} peers={wide ? DESK_PEERS : PHONE_PEERS} screen={
           destination !== 'today' ? destination : view.closing ? 'day-close' : view.meal != null
             ? 'meal-' + view.meal : reviewDialog ? 'entry' : page
         }>
@@ -537,68 +799,56 @@ export function MorningWorkspace({
               close={home} onSubmitted={meals.refresh}/>
         ) : destination !== 'today' ? (
           <Screen
+            // Mahdi, 2026-12-09: a sub-page of «بیشتر» on the phone has the same top bar as every inner page (the round
+            // back button and the centred title on one row), not a back button above a large title.
+            top={subPage ? <TopBar title={destinationTitle[destination]} start={<BackButton label="بیشتر" onPress={() => openDestination('account')} />} /> : undefined}
             gradientHeight={wide ? 260 : 300}
             bottomSpace={bottomSpace}
             maxWidth={wide ? undefined : 560}
-            contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: 26 }}
+            contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: wide ? 26 : 2 }}
           >
-            {!wide && destination !== 'account' && destination !== 'ponds' && destination !== 'stock' && (
-              <BackButton label="بیشتر" onPress={() => openDestination('account')} />
-            )}
             {destination === 'stock' ? <Inventory farm={farm} user={user} wide={wide}/> : destination === 'ponds' ? (
-              <PondDirectory biometry={{user,farm:farm.id,canRecord:!closed && !!dayReport.report,enqueue:dayReport.enqueue}} observe={closed || !dayReport.report ? undefined : (kind,pond)=>patch({observation:{kind,pond}})} context={context} round={round} wide={wide} selected={view.directoryPond}
-                open={(directoryPond) => patch({ directoryPond })} />
-            ) : <>
-            <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header">
+              <PondDirectory notes={{authed,user,farm:farm.id,refresh:noteSaves}} biometry={{user,farm:farm.id,canRecord:!closed && !!dayReport.report,enqueue:dayReport.enqueue}} observe={closed || !dayReport.report ? undefined : (kind,pond)=>patch({observation:{kind,pond}})} recheck={closed || view.day ? undefined : setRecheckPond} context={context} round={round} wide={wide} selected={view.directoryPond}
+                open={(directoryPond) => patch({ directoryPond })} reload={state.reload} />
+            ) : (destination === 'records' && recordOpen) || destination === 'settings' || ['profile', 'notifications', 'notifySettings', 'plan'].includes(destination) || (destination === 'sync' && !wide) ? null : (
+            // Phone: final UI .p-large (title, 2 to the grey line, 10 + 8 to the content); desktop keeps the 16 gap.
+            <View style={{ gap: wide ? 16 : 2, marginBottom: wide ? 0 : 2 }}>
+            {/* Mahdi, 2026-12-09: a desktop page opened from «حساب کاربری» has the shared back beside its title too. */}
+            {wide && ['support', 'about', 'pondOrder'].includes(destination) ? (
+              <PageHeader title={destinationTitle[destination]} back={{ label: 'حساب کاربری', onPress: () => openDestination('account') }} />
+            ) : !subPage && <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header" style={wide ? undefined : { letterSpacing: -0.2 }}>
               {!wide && destination === 'account' ? 'بیشتر' : destinationTitle[destination]}
-            </AzText>
+            </AzText>}
             {['records','sync','settings','guide','alerts'].includes(destination) && <AzText variant="subhead" color="text2">{date + ' | ' + farm.name}</AzText>}
-            </>}
+            </View>
+            )}
             {destination === 'records' && <>
-              <DailyRecords farm={farm.id} user={user} context={context} wide={wide}/>
-              {!round.submitted && <Button kind="plain" label="بازبینی دور" onPress={()=>{home();setPage('review');}}/>}
+              <DailyRecords farm={farm.id} user={user} context={context} wide={wide} onDetailChange={setRecordOpen}/>
+              {!round.submitted && !recordOpen && <Button kind="plain" label="بازبینی دور" onPress={()=>{home();setPage('review');}}/>}
             </>}
             {destination === 'sync' && (
-              <Card title="وضعیت ارسال دور صبح">
-                {status}
-                {round.submitted && (
-                  <RoundReview
-                    ponds={ponds}
-                    round={round}
-                    epoch={loaded.liveEpoch}
-                    timeZone={context.timeZone}
-                    onSelect={(p) => {
-                      setDestination('today');
-                      setEditing(p.id);
-                      setPage('entry');
-                    }}
-                  />
-                )}
-                {waiting > 0 && (
-                  <Button
-                    label="تلاش دوباره برای ارسال"
-                    onPress={() => void state.send()}
-                    loading={state.busy}
-                  />
-                )}
-              </Card>
+              <SyncStatusPage user={user} farm={farm.id} context={context} wide={wide} label={pondLabel} revision={meals.finished.length}
+                back={() => openDestination('account')}
+                sendNow={sendAll}
+                fix={(item) => {
+                  const o = item.open;
+                  if (!o) return;
+                  if (o.kind === 'pond') {
+                    openDestination('ponds');
+                    patch({ directoryPond: o.pond });
+                  } else if (o.kind === 'meal') {
+                    openDestination('today');
+                    patch({ meal: o.meal });
+                  } else {
+                    setDestination('today');
+                    setEditing(o.pond);
+                    setPage('entry');
+                  }
+                }} />
             )}
-            {destination === 'settings' && (
-              <Card title={farm.name}>
-                <ListGroup>
-                  <ListRow title="منطقه زمانی" value={context.timeZone} />
-                  <ListRow
-                    title="آستانه اکسیژن مزرعه"
-                    value={
-                      context.threshold == null
-                        ? 'تعیین نشده'
-                        : formatNumber(context.threshold, { decimals: 1 }) + ' میلی‌گرم در لیتر'
-                    }
-                  />
-                </ListGroup>
-              </Card>
-            )}
-            {destination === 'guide' && (
+            {destination === 'settings' && <Thresholds farm={farm.id} farmName={farm.name} wide={wide} timeZone={context.timeZone}
+              back={() => openDestination('account')} onSaved={state.reload} />}
+            {destination === 'guide' && wide && (
               <Card title="ثبت اکسیژن و دمای صبح">
                 <AzText>
                   از «امروز» دور را شروع کنید. برای هر استخر اکسیژن و دما را وارد کنید. برای تغییر ساعت روی
@@ -611,12 +861,21 @@ export function MorningWorkspace({
               </Card>
             )}
             {destination === 'account' && <AccountMenu person={person} role={farm.role} farm={farm} user={user}
-              context={context} open={openDestination} chooseFarm={onBack} signOut={signOut}/>}
-            {destination === 'profile' && <AccountProfile/>}
+              context={context} open={openDestination} chooseFarm={onBack} signOut={signOut} sendAll={sendAll} sidebar={wide}/>}
+            {destination === 'profile' && <AccountProfile wide={wide} back={() => openDestination('account')} signOut={signOut} sendAll={sendAll}
+              user={user} farm={farm.id} day={context.day}/>}
+            {(destination === 'notifications' || (wide && destination === 'notifySettings')) && (
+              <Notifications wide={wide} back={() => openDestination('account')} settings={() => openDestination('notifySettings')}
+                open={(i) => openDestination(i.kind === 'alert' ? 'alerts' : 'today')} />
+            )}
+            {destination === 'notifySettings' && <NotificationSettings wide={wide} owner={farm.role === 'owner'} back={() => openDestination('notifications')} />}
             {destination === 'support' && <Support/>}
+            {destination === 'plan' && <PlanPage farmId={farm.id} owner={farm.role === 'owner'} wide={wide} back={() => openDestination('today')} />}
             {destination === 'about' && <ListGroup><ListRow title="آبزیار" value={'نسخه '+appVersion}/></ListGroup>}
-            {destination === 'pondOrder' && <ListGroup>{(context.directory??ponds).map((p,i)=><ListRow key={p.id}
-              title={'استخر '+faDigits(p.label)} value={faDigits(i+1)} />)}</ListGroup>}
+            {/* Mahdi, 2026-12-09: a farm with no pond says so instead of an empty page. */}
+            {destination === 'pondOrder' && ((context.directory??ponds).length ? <ListGroup>{(context.directory??ponds).map((p,i)=><ListRow key={p.id}
+              title={'استخر '+faDigits(p.label)} value={faDigits(i+1)} />)}</ListGroup>
+              : <EmptyState icon={WavesIcon} title="هنوز استخری نیست">صاحب مزرعه استخرها را در «مزرعه و استخرها» می‌افزاید. ترتیبشان اینجا دیده می‌شود.</EmptyState>)}
             {destination === 'alerts' && (
               <Card title="هشدارهای دور صبح">
                 {ponds.some((p) => round.rows[p.id]?.critical) ? (
@@ -640,36 +899,19 @@ export function MorningWorkspace({
             top={header}
             bottomSpace={bottomSpace}
             footer={
-              !wide && page === 'review' && !round.submitted ? reviewFooter : entryPhone &&
-              pond && (
-                <Button
-                  size="lg"
-                  label={
-                    state.errorKind === 'storage'
-                      ? 'دوباره'
-                      : round.submitted
-                        ? (round.rows[pond.id] ? 'ثبت دوباره استخر ' : 'ثبت استخر ') + faDigits(pond.label)
-                      : editing || round.rows[pond.id]
-                        ? 'ذخیره و بازگشت'
-                        : remaining.length === 1
-                          ? 'ذخیره و بازبینی دور'
-                          : 'ذخیره و استخر بعدی'
-                  }
-                  disabled={saveBlocked}
-                  onPress={() => saveEntry.current?.()}
-                />
-              )
+              !wide && page === 'review' && !round.submitted ? reviewFooter : !wide && !(medium && liveCommit) && entryPhone && pond && entryButton(false)
             }
             gradientHeight={wide ? 260 : 300}
-            maxWidth={wide ? undefined : 560}
+            maxWidth={wide || (medium && entryPhone && liveCommit) ? undefined : 560}
             contentStyle={{
               flexGrow: 1,
-              gap: wide ? 20 : 16,
+              // Board ک۲-۹ packs the review page at 12.
+              gap: wide ? 20 : page === 'review' ? 12 : 16,
               paddingHorizontal: wide ? 32 : 16,
               paddingTop: wide ? 26 : 8,
             }}
           >
-            {wide && (
+            {wide && !entryPhone && (
               <View
                 style={{
                   flexDirection: 'row',
@@ -683,13 +925,23 @@ export function MorningWorkspace({
                     {page === 'entry' ? 'دور ' + roundTitle : title}
                   </AzText>
                   <AzText variant="subhead" color="text2" style={{fontSize:14,lineHeight:24}}>
-                    {date} | {farm.name}
+                    {/* ک۲-۱۴: the round page counts its ponds; today names the farm (پ-۷). */}
+                    {date} | {page === 'entry' ? faDigits(ponds.length) + ' استخر' : farm.name}
                   </AzText>
                 </View>
                 {page === 'today' && status}
               </View>
             )}
-            {!state.connected && page !== 'today' && <InlineWarning>{syncText}</InlineWarning>}
+            {page === 'today' && <SystemBanners />}
+            {!state.connected && page !== 'today' && (wide && page === 'entry' ? (
+              // ک۸-۴: the web keeps no queue; it says where the draft stays and offers a retry.
+              <Banner kind="warn" title="اتصال قطع شد"
+                actions={<Button kind="secondary" size="sm" label="دوباره امتحان کنید" onPress={() => {
+                  if (Platform.OS !== 'web' || navigator.onLine) state.reload();
+                }} />}>
+                عددهای واردشده در همین مرورگر نگه داشته شده‌اند. با برگشت اتصال، «بازبینی و ثبت دور» دوباره فعال می‌شود.
+              </Banner>
+            ) : <InlineWarning>{syncText}</InlineWarning>)}
             {(page !== 'entry' || state.errorKind !== 'storage') && error}
             {state.errorKind === 'conflict' && (
               <Button
@@ -728,20 +980,53 @@ export function MorningWorkspace({
             {page === 'today' && !closed && (
               <>
                 {!wide && status}
-                {round.submitted && <Banner kind="ok" title={'دور صبح ثبت شد' + (round.submittedAt ? '، ' + new Intl.DateTimeFormat('fa-IR',{hour:'2-digit',minute:'2-digit',timeZone:context.timeZone}).format(new Date(round.submittedAt)) : '')}
+                {!!mealFailure && <InlineWarning kind="crit">{mealFailure}</InlineWarning>}
+                {context.planReady && <AdvisorEntry wide={wide} ready plan={() => openDestination('plan')} />}
+                {!view.day && slotPending && <PageSkeleton wide={wide} label="در حال دریافت اطلاعات استخرها…" />}
+                {!view.day && !slotPending && (
+                  <PondList context={context} round={round} slotLabel={slotLabel} sent={sentMeals} open={(p) => patch({ closing: false, destination: 'today', page: 'entry', editing: p.id, taskPond: p.id,
+                    slot: slotNow(context) })} />
+                )}
+                {alerts.map((n) => {
+                  const last = n.rechecks?.at(-1);
+                  const label = faDigits(pondLabel(n.pondId));
+                  const oxygen = (v: number) => formatNumber(v, { decimals: 1 });
+                  return (
+                    <Banner
+                      key={n.pondId}
+                      kind="crit"
+                      title={n.actionAt ? 'استخر ' + label + ': اکسیژن هنوز زیر حد هشدار ' + oxygen(n.threshold) : 'استخر ' + label + ': اکسیژن ' + oxygen(n.oxygen) + '، بحرانی'}
+                      actions={n.actionAt
+                        ? <Button kind="plain" size="sm" label="اندازه‌گیری دوباره" onPress={() => setRecheckPond(n.pondId)} />
+                        : <Button kind="plain" size="sm" label="هواده روشن شد" onPress={() => aeratorOn(n.pondId)} />}
+                    >
+                      {n.actionAt
+                        ? 'هواده روشن شد ' + clockOf(n.actionAt) + (last ? ' | دوباره ' + oxygen(last.oxygen) + ' ' + clockOf(last.at) : ' | دوباره ' + clockOf(nextRecheck(n)))
+                        : 'اقدام هنوز ثبت نشده'}
+                    </Banner>
+                  );
+                })}
+                {round.submitted && doneMeals.length === 0 && !liveCommit && <Banner kind="ok" title={'دور صبح ثبت شد' + (round.submittedAt ? '، ' + new Intl.DateTimeFormat('fa-IR',{hour:'numeric',minute:'2-digit',hourCycle:'h23',timeZone:context.timeZone}).format(new Date(round.submittedAt)) : '')}
                   actions={<Button kind="plain" label="مشاهده دور" size="sm" onPress={()=>setPage('review')}/>}>{count + ' | قفل شد'}</Banner>}
-                <View
+                {/* Mahdi 2026-12-09: with every pond entered on its own page, the next-task card and «بقیه کارهای امروز» go. */}
+                {!liveCommit && (<View
                   style={{
                     flexDirection: wide ? 'row' : 'column',
-                    alignItems: wide ? 'flex-start' : 'stretch',
+                    // Side by side only while both keep a readable width; narrower, the lists drop under the card.
+                    flexWrap: wide ? 'wrap' : 'nowrap',
+                    // Side-by-side cards share one height. On the desktop the next task carries a glance at every
+                    // pond for that task, which fills its height with something to read instead of empty space.
+                    alignItems: 'stretch',
                     gap: 16,
                   }}
                 >
                   <Card
                     variant="hero"
-                    gap={wide ? 12 : 10}
-                    style={wide ? { flex: 1, paddingHorizontal: 18, borderRadius: 20 } : undefined}
+                    gap={wide ? 16 : 10}
+                    style={wide ? { flexGrow: 1.5, flexShrink: 1, flexBasis: 520, paddingHorizontal: 20, paddingVertical: 18, borderRadius: 20 } : undefined}
                   >
+                    <View style={wide ? { flexDirection: 'row', alignItems: 'flex-start', gap: 16 } : { gap: 10 }}>
+                    <View style={{ flex: wide ? 1 : undefined, gap: wide ? 6 : 10 }}>
                     <AzText variant="caption" color="text3" weight={400}>
                       {nextTask ? 'کار بعدی' : resume ? 'ادامه دور' : anyDraft ? 'دور صبح' : 'کار بعدی'}
                     </AzText>
@@ -753,11 +1038,12 @@ export function MorningWorkspace({
                       />
                     )}
                     <AzText variant="footnote" color="text2">
-                      {nextTask ? faDigits(ponds.length) + ' استخر' + (nextTask.time ? ' | از ' + faDigits(nextTask.time.replace(/^0/, '')) : '') : resume
+                      {nextTask ? faDigits(ponds.length) + ' استخر' + (nextTask.time ? ' | از ' + faDigits(nextTask.time.replace(/^0/, '')) : '') +
+                        (yesterdayKg > 0 ? ' | دیروز ' + formatNumber(yesterdayKg) + ' کیلوگرم' : '') : resume
                         ? 'ادامه از استخر ' +
                           faDigits(resumePond.label) +
                           (state.unsaved[resumePond.id] || round.scratch[resumePond.id]
-                            ? ' | پیش‌نویس دارد'
+                            ? ' | نیمه‌کاره'
                             : '')
                         : ponds.length
                           ? anyDraft
@@ -768,6 +1054,7 @@ export function MorningWorkspace({
                               (wide ? ' | جدول ورود برای همه استخرها' : '')
                           : 'استخری با دوره فعال وجود ندارد.'}
                     </AzText>
+                    </View>
                     {ponds.length > 0 && (!round.submitted || !!nextTask) && (
                       <Button
                         label={
@@ -779,7 +1066,7 @@ export function MorningWorkspace({
                         }
                         size={wide ? 'desk' : 'md'}
                         full={!wide}
-                        style={wide ? { alignSelf: 'flex-start' } : undefined}
+                        style={wide ? { minWidth: 120 } : undefined}
                         onPress={() => {
                           if (nextTask) {openTask(nextTask.title);return;}
                           if (resume) focusPond(resumePond.id);
@@ -787,8 +1074,47 @@ export function MorningWorkspace({
                         }}
                       />
                     )}
+                    </View>
+                    {wide && ponds.length > 0 && <PondGlance />}
                   </Card>
-                  {laterTasks.length ? (
+                  <View style={wide ? { flexGrow: 1, flexShrink: 1, flexBasis: 320, gap: 16 } : { gap: 16 }}>
+                  {round.submitted && doneMeals.length > 0 && (() => {
+                    const rows = ponds.map((p) => round.rows[p.id]).filter(Boolean);
+                    const critical = rows.filter((r) => r!.critical);
+                    const unacted = critical.some((r) => !r!.action);
+                    return (
+                      <View style={{ gap: 16, flex: wide ? 1 : undefined }}>
+                        <SectionHeader title="انجام شده" />
+                        <ListGroup>
+                          <ListRow
+                            title="اکسیژن و دمای صبح"
+                            icon={CheckIcon}
+                            subtitle={count.replace(' استخر', '') + (critical.length ? ' | ' + faDigits(critical.length) + ' بحرانی' + (unacted ? '، اقدام ثبت نشده' : '') : '')}
+                            value={round.submittedAt ? clockOf(round.submittedAt) : undefined}
+                            onPress={() => setPage('review')}
+                          />
+                          {doneMeals.map((n) => {
+                            const fed = mealsOn(context.day, n);
+                            const held = ponds.filter((p) => fed.some((m) => m.cycleId === p.cycleId && m.skipReason));
+                            const last = fed.reduce<string | null>((at, m) => (!at || m.occurredAt > at ? m.occurredAt : at), null);
+                            const reached = fed.length ? new Set(fed.map((m) => m.cycleId)).size : ponds.length;
+                            return (
+                              <ListRow
+                                key={n}
+                                title={'وعده ' + faDigits(n)}
+                                icon={CheckIcon}
+                                subtitle={faDigits(reached) + ' از ' + faDigits(ponds.length) +
+                                  (held.length ? ' | استخر ' + held.map((p) => faDigits(p.label)).join('، ') + ' نگه داشته شد' : '')}
+                                value={last ? clockOf(last) : undefined}
+                                onPress={() => patch({ meal: n, destination: 'today', page: 'today' })}
+                              />
+                            );
+                          })}
+                        </ListGroup>
+                      </View>
+                    );
+                  })()}
+                  {laterTasks.length || alerts.some((n) => n.actionAt) ? (
                     <TaskPanel
                       style={
                         wide
@@ -813,8 +1139,17 @@ export function MorningWorkspace({
                         )}
                       </View>
                       <ListGroup>
+                        {alerts.filter((n) => n.actionAt).map((n) => (
+                          <ListRow
+                            key={'recheck' + n.pondId}
+                            title="اندازه‌گیری دوباره"
+                            subtitle={pondTitle(pondLabel(n.pondId))}
+                            value={clockOf(nextRecheck(n))}
+                            onPress={() => setRecheckPond(n.pondId)}
+                          />
+                        ))}
                         {scheduled.filter(s => s !== nextTask).map(s => {
-                          const opensTask = !view.day && (mealNumber(s.title) || s.title === 'اکسیژن و دمای عصر' || s.title=== 'تلفات و تعویض آب');
+                          const opensTask = !view.day && (mealNumber(s.title) || s.title === 'اکسیژن و دمای عصر' || s.title=== 'تلفات');
                           return (
                             <ListRow
                               key={s.title}
@@ -832,15 +1167,30 @@ export function MorningWorkspace({
                       برنامه دیگری برای امروز ثبت نشده است.
                     </AzText>
                   )}
-                </View>
+                  </View>
+                </View>)}
               </>
             )}
             {page === 'today' && !view.day && (dayReport.report?.closure
               ? <ClosedDay report={dayReport.report}/>
-              : <Button kind="secondary" size={wide?'desk':'lg'} label="پایان ثبت امروز" onPress={()=>{dayReport.refresh();patch({closing:true});}}/>)}
+              // پ-۱ note 5: a secondary 44 pt button at the foot of the page, after a flexible spacer.
+              : <>{!wide && <View style={{ flexGrow: 1 }} />}<Button kind="secondary" size={wide?'desk':'md'} full={!wide} label="پایان ثبت امروز" onPress={()=>{dayReport.refresh();patch({closing:true});}}/></>)}
             {(page === 'entry' || reviewDialog) && pond && (
               <>
-                {!wide && (
+                {(wide || medium) && liveCommit && (
+                  // The pond page's own desktop header (پ-۸): back, the pond as the page title, the day under it.
+                  <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
+                    <BackButton label="امروز" onPress={home} />
+                    <View style={{ flex: 1, minWidth: 240, gap: 4 }}>
+                      <AzText variant="dTitle1" accessibilityRole="header">{pondTitle(pond.label)}</AzText>
+                      <AzText variant="subhead" color="text2" style={{ fontSize: 14, lineHeight: 24 }}>{date + ' | ' + farm.name}</AzText>
+                    </View>
+                    <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', paddingTop: 4 }}>
+                      {entryButton(true)}
+                    </View>
+                  </View>
+                )}
+                {!entryWide && !liveCommit && (
                   <Progress
                     label={
                       (editing ? '' : roundTitle + ' | ') +
@@ -852,9 +1202,10 @@ export function MorningWorkspace({
                     value={completed / ponds.length}
                   />
                 )}
-                {!wide && (
+                {!entryWide && (
                   <Sheet
                     title="استخرهای این دور"
+                    cancelLabel={null}
                     height={700}
                     visible={showPonds}
                     onClose={() => setShowPonds(false)}
@@ -876,7 +1227,7 @@ export function MorningWorkspace({
                 )}
                 <View
                   style={
-                    wide
+                    entryWide
                       ? {
                           borderRadius: 18,
                           overflow: Platform.OS === 'web' ? 'visible' : 'hidden',
@@ -885,7 +1236,7 @@ export function MorningWorkspace({
                       : { flexGrow: 1 }
                   }
                 >
-                  {wide && (
+                  {entryWide && (
                     <View
                       nativeID="expert-round-table-header"
                       style={{
@@ -925,16 +1276,16 @@ export function MorningWorkspace({
                   )}
                   {ponds.map((p) => {
                     const row = round.rows[p.id];
-                    const visible = (wide && !round.submitted) || p.id === pond.id;
+                    const visible = (entryWide && !round.submitted) || p.id === pond.id;
                     if (!visible) return null;
                     return (
                       <PondEntry
-                        saveRef={!wide ? saveEntry : undefined}
-                        onSaveBlocked={!wide ? setSaveBlocked : undefined}
-                        key={p.id + ':' + formReset}
+                        saveRef={!entryWide ? saveEntry : undefined}
+                        onSaveBlocked={!entryWide ? setSaveBlocked : undefined}
+                        key={p.id + ':' + state.loaded?.context.slot + ':' + formReset}
                         pond={p}
                         context={context}
-                        wide={wide}
+                        wide={entryWide}
                         active={p.id === (desktopFocus ?? pond.id)}
                         allowShortcut={!reviewDialog && !alertPond && !round.submitted && !showPonds && !confirmPartial}
                         select={(field) => {
@@ -943,7 +1294,7 @@ export function MorningWorkspace({
                         }}
                         initial={state.unsaved[p.id] ?? round.scratch[p.id]}
                         registerOxygen={
-                          wide
+                          entryWide
                             ? (node) => {
                                 if (node) oxygenInputs.current.set(p.id, node);
                                 else oxygenInputs.current.delete(p.id);
@@ -954,6 +1305,13 @@ export function MorningWorkspace({
                         saved={row}
                         savedRevision={savedRow?.pond === p.id ? savedRow.revision : 0}
                         skipOpen={skipPond === p.id}
+                        openSkip={liveCommit ? () => { Keyboard.dismiss(); setSkipPond(p.id); } : undefined}
+                        slotSwitch={!entryWide && liveCommit ? (
+                          <View style={{ flexDirection: 'row', gap: 8 }}>
+                            <Chip label="صبح" accessibilityLabel="اکسیژن و دمای صبح" selected={view.slot !== 'evening'} onPress={() => patch({ slot: 'morning' })} />
+                            <Chip label="عصر" accessibilityLabel="اکسیژن و دمای عصر" selected={view.slot === 'evening'} onPress={() => patch({ slot: 'evening' })} />
+                          </View>
+                        ) : undefined}
                         timeOpen={view.timePond === p.id}
                         setTimeOpen={(open) => patch({ timePond: open ? p.id : null })}
                         closeSkip={() => setSkipPond(null)}
@@ -979,10 +1337,22 @@ export function MorningWorkspace({
                         }}
                         onSave={async (value) => {
                           await save(p, value);
-                          if (wide && !editing) {
+                          if (entryWide && !editing) {
                             const next = nextPond(ponds, { ...round.rows, [p.id]: value }, p.id);
                             if (next) oxygenInputs.current.get(next)?.focus();
                           }
+                        }}
+                        extras={liveCommit}
+                        meals={liveCommit ? pondMeals(context, p, sentMeals) : undefined}
+                        desk={(wide || medium) && liveCommit}
+                        locked={liveCommit && !!row?.op && row.receipt?.status !== 'rejected'}
+                        confirmCommit={askCommit}
+                        onNeverAsk={() => {
+                          setAskCommit(false);
+                          void writeStore('commit-confirm-off:' + user, true).catch(() => {});
+                        }}
+                        onMeals={async (m) => {
+                          await sendMeals(p, m);
                         }}
                         onCancel={() => {
                           setEditing(null);
@@ -993,30 +1363,37 @@ export function MorningWorkspace({
                     );
                   })}
                 </View>
-                {wide && (
+                                {entryWide && state.connected && (
                   <View style={{ flexDirection: 'row', gap: 24, alignItems: 'center', flexWrap: 'wrap',
                     backgroundColor: c.fill1, borderRadius: 16, padding: 16 }}>
-                    <AzText variant="headline">{'خانه فعال: ' + (desktopField === 'oxygen' ? 'اکسیژن' : desktopField === 'temp' ? 'دما' : 'ساعت') + ' استخر ' + faDigits(pond.label)}</AzText>
+                    <AzText variant="headline">{'خانهٔ انتخاب‌شده: ' + (desktopField === 'oxygen' ? 'اکسیژن' : desktopField === 'temp' ? 'دما' : 'ساعت') + ' استخر ' + faDigits(pond.label)}</AzText>
                     <AzText variant="footnote" color="text2">{desktopField === 'time' ? 'ساعت اندازه‌گیری | ۲۴ ساعته' :
-                      (pond.previous?.[desktopField] != null ? 'قبلی: ' + formatNumber(pond.previous[desktopField]!, { decimals: 1 }) : 'قبلی ندارد') +
+                      (pond.previous?.[desktopField] != null
+                        ? 'قبلی: ' + formatNumber(pond.previous[desktopField]!, { decimals: 1 }) +
+                          previousWhen(pond.previous, desktopField)
+                        : 'قبلی ندارد') +
                       (desktopField === 'oxygen' ? ((pond.threshold ?? context.threshold) != null ? ' | هشدار زیر ' + formatNumber((pond.threshold ?? context.threshold)!, { decimals: 1 }) : '') + ' | ناممکن زیر ۰ و بالای ۲۰' : ' | عادی ۲۰ تا ۳۵ | ناممکن زیر ۵ و بالای ۴۵')}</AzText>
                   </View>
                 )}
-                {wide && (
+                {entryWide && (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                     <Button
                       label="بازبینی و ثبت دور"
                       size="desk"
+                      disabled={!state.connected}
                       onPress={() => {
                         setEditing(null);
                         setPage('review');
                       }}
                     />
                     <AzText variant="footnote" color="text2">
-                      {faDigits(completed) + ' استخر وارد شده، ' + faDigits(remaining.length) + ' مانده.'}
+                      {state.connected
+                        ? faDigits(completed) + ' استخر وارد شده، ' + faDigits(remaining.length) + ' مانده. پیش از ثبت، بازبینی همه ردیف‌ها باز می‌شود.'
+                        : 'بدون اینترنت از مرورگر ثبت نمی‌شود. اگر در مزرعه‌اید، با برنامهٔ گوشی ادامه دهید.'}
                     </AzText>
                   </View>
                 )}
+                {entryWide && !state.connected && <PhoneCard phone={context.phone} context={context} />}
               </>
             )}
             {page === 'review' && (
@@ -1026,7 +1403,7 @@ export function MorningWorkspace({
                     عددها را یک بار نگاه کنید. بعد از ثبت، فقط صاحب مزرعه می‌تواند اصلاح کند.
                   </Banner>
                 )}
-                <AzText variant="caption" color="text2">
+                <AzText variant="caption" weight={400} color="text3">
                   اکسیژن: میلی‌گرم در لیتر | دما: درجه سانتی‌گراد
                 </AzText>
                 {round.submitted && rejected > 0 && <Banner kind="warn" title={faDigits(Object.values(round.rows).filter(r => r.receipt?.status === 'applied').length) + ' ثبت رسید، ' + faDigits(rejected) + ' ثبت پذیرفته نشد'}>
@@ -1101,9 +1478,24 @@ export function MorningWorkspace({
           </Screen>
         )}
         </RouteTransition>
-      </GlassScene>
-      {view.observation && observation && dayReport.report && !closed && <PondObservation key={view.observation.kind+observation.id} kind={view.observation.kind} pond={observation} report={dayReport.report} onSave={dayReport.enqueue} onClose={()=>patch({observation:null})}/>}
+      {recheckNotice && (
+        <RecheckForm
+          notice={recheckNotice}
+          pond={pondLabel(recheckNotice.pondId)}
+          day={context.day}
+          timeZone={context.timeZone}
+          onSave={async (at, oxygen) => {
+            await change((base) => addRecheck(base, recheckNotice.pondId, at, oxygen));
+            signalFeedback('pondSaved');
+          }}
+          onClose={() => setRecheckPond(null)}
+        />
+      )}
+      {view.observation?.kind === 'note' && observation && dayReport.report && !closed && <PondNote key={'note'+observation.id} pond={observation} user={user} farm={farm.id} day={dayReport.report.day} timeZone={dayReport.report.timeZone} onSave={dayReport.enqueue} onClose={()=>{patch({observation:null});setNoteSaves(n=>n+1);}}/>}
+      {view.observation && view.observation.kind !== 'note' && observation && dayReport.report && !closed && <PondObservation key={view.observation.kind+observation.id} kind={view.observation.kind} pond={observation} report={dayReport.report} onSave={dayReport.enqueue} onClose={()=>patch({observation:null})}/>}
       {desktopAlert}
-    </View>
+          </>}
+    </AppShell>
+    </Reveal>
   );
 }

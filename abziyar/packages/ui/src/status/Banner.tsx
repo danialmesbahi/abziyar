@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Animated, Platform, View } from 'react-native';
-import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon } from 'phosphor-react-native';
+import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon } from '../icons/named';
 import { enterEase } from '../theme/Motion';
 import { duration, radius } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
@@ -61,7 +61,8 @@ export function Banner({
         alignItems: 'flex-start',
       }}
     >
-      <Icon size={24} color={col} weight={kind === 'info' ? 'regular' : 'fill'} />
+      {/* Board `.p-banner .ic`: the regular (outline) icon for every kind. */}
+      <Icon size={24} color={col} weight="regular" />
       <View style={{ flex: 1, minWidth: 0 }}>
         <AzText
           variant="callout"
