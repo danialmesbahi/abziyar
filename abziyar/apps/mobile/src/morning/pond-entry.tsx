@@ -87,9 +87,9 @@ type Props = {
   openSkip?: () => void;
 };
 /** One value of the one-pond page: the name, its unit and a short helper on the start, the small field at the end. */
-function FieldRow({ desk, title, unit, helper, error, children }: { desk: boolean; title: string; unit?: string; helper?: string | string[];
-  error?: string; children: React.ReactNode }) {
-  return (
+function FieldRow({ desk, title, unit, helper, error, after, children }: { desk: boolean; title: string; unit?: string; helper?: string | string[];
+  error?: string; after?: React.ReactNode; children: React.ReactNode }) {
+  const row = (
     // On a phone the field sits under its title and spans the row, as on the original form (Mahdi 2026-12-09);
     // the tablet and desktop keep it beside the title.
     <View style={desk
@@ -113,6 +113,9 @@ function FieldRow({ desk, title, unit, helper, error, children }: { desk: boolea
       {children}
     </View>
   );
+  if (!after) return row;
+  // A question about the value («درست است؟») stays inside the row, under it, so the row keeps its layout.
+  return <View style={{ paddingBottom: 12 }}>{row}<View style={{ paddingHorizontal: 16 }}>{after}</View></View>;
 }
 /** A titled group of rows; on the desktop the groups split into the pond page's two columns. */
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -427,8 +430,42 @@ export function PondEntry({
           : [help, limit];
     const needs = pendingConfirmation && fields.needs[0] === field;
     // The one-pond page: a grouped row with the value field at its end, like the pond page (Mahdi 2026-12-09). A value
-    // that needs «درست است؟» falls back to the full field, where the question has room.
-    const rowMode = list && !needs;
+    // that needs «درست است؟» keeps the same row; the question sits under it inside the row (Mahdi 2026-12-09).
+    const rowMode = list;
+    const askSpec = needs
+              ? {
+                  confirmLabel: fields.needs.length === 1 ? 'درست است، ذخیره' : 'درست است',
+                  question:
+                    !oxygen && (value < 20 || value > 35)
+                      ? 'این دما بیرون از ۲۰ تا ۳۵ است. درست است؟'
+                      : previous != null && Math.abs(previous - value) > 3.0000001
+                        ? 'این عدد با ' +
+                          (days === 1 ? 'دیروز' : 'اندازه قبلی') +
+                          ' ' +
+                          formatNumber(Math.abs(previous - value), { decimals: 1 }) +
+                          ' فرق دارد. درست است؟'
+                        : 'این اکسیژن بیشتر از ۱۵ است. درست است؟',
+                  onFix: () => {
+                    setChecking(false);
+                    ref.current?.focus();
+                  },
+                  onConfirm: () => {
+                    const next = {
+                      ...form,
+                      confirmed: {
+                        ...form.confirmed,
+                        [field]: {
+                          value: reading(form[field]),
+                          previous: previous ?? null,
+                          at: new Date().toISOString(),
+                        },
+                      },
+                    };
+                    update(next);
+                    if (!inspect(next, pond).needs.length) void save(next);
+                  },
+                }
+              : undefined;
     const control = (
       <View style={wide ? roundColumns[field] : rowMode && desk ? { width: fieldWidth } : undefined}>
         <NumberField
@@ -480,49 +517,23 @@ export function PondEntry({
             delete confirmed[field];
             update({ ...form, [field]: text, confirmed });
           }}
-          ask={
-            needs
-              ? {
-                  confirmLabel: fields.needs.length === 1 ? 'درست است، ذخیره' : 'درست است',
-                  question:
-                    !oxygen && (value < 20 || value > 35)
-                      ? 'این دما بیرون از ۲۰ تا ۳۵ است. درست است؟'
-                      : previous != null && Math.abs(previous - value) > 3.0000001
-                        ? 'این عدد با ' +
-                          (days === 1 ? 'دیروز' : 'اندازه قبلی') +
-                          ' ' +
-                          formatNumber(Math.abs(previous - value), { decimals: 1 }) +
-                          ' فرق دارد. درست است؟'
-                        : 'این اکسیژن بیشتر از ۱۵ است. درست است؟',
-                  onFix: () => {
-                    setChecking(false);
-                    ref.current?.focus();
-                  },
-                  onConfirm: () => {
-                    const next = {
-                      ...form,
-                      confirmed: {
-                        ...form.confirmed,
-                        [field]: {
-                          value: reading(form[field]),
-                          previous: previous ?? null,
-                          at: new Date().toISOString(),
-                        },
-                      },
-                    };
-                    update(next);
-                    if (!inspect(next, pond).needs.length) void save(next);
-                  },
-                }
-              : undefined
-          }
+          ask={rowMode ? undefined : askSpec}
         />
       </View>
     );
     if (!rowMode) return control;
     return (
       <FieldRow desk={!!desk} title={oxygen ? 'اکسیژن' : 'دما'} unit={oxygen ? 'میلی‌گرم در لیتر' : 'درجه'}
-        helper={helperSpans} error={shownError}>
+        helper={helperSpans} error={shownError}
+        after={askSpec && (
+          <View style={{ gap: 8 }} accessibilityLiveRegion="polite">
+            <InlineWarning>{askSpec.question}</InlineWarning>
+            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+              <Button size="sm" label={askSpec.confirmLabel} onPress={askSpec.onConfirm} />
+              <Button size="sm" kind="secondary" label="اصلاح" onPress={askSpec.onFix} />
+            </View>
+          </View>
+        )}>
         {control}
       </FieldRow>
     );
