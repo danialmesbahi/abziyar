@@ -55,3 +55,9 @@
 
 ## 2026-12-09 — feed sheet tiles and today's row
 - feed-sheet.tsx: stat tiles in rows of 2 (phone) / 3 (wide); today's row before any feed shows «—» for feed and variance instead of 0 / 0٪.
+
+## 2026-12-09 — no squeezed or cut text
+- packages/ui Stats: new `StatGrid` (tiles at least 136 pt, 156 desk; extra tiles wrap to the next row, same width). Used by advisor plan, consultant earnings/farm, cycle reports, pond survival, subscription.
+- List `ListRow`: a long value wraps in its half of the row instead of «…». desk-table: a column is never narrower than its longest word or button (min-content on web). Consultants and staff tables drop one-line truncation; staff mobile numbers stay on one line.
+- e2e/text-fit.check.cjs: crawls every page, sheet and form of a role and reports mid-word breaks, clipped text and thin stacks.
+- `graphify update .` (code only): 3814 nodes, 13238 edges, 173 communities, 369 source files.

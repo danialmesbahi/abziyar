@@ -11,6 +11,7 @@ import {
   MotionModal,
   SectionHeader,
   Sheet,
+  StatGrid,
   StatTile,
   TextField,
   TopBar,
@@ -238,12 +239,12 @@ export function Subscription({ farmId, farmName, wide, back, initial }: {
         </View>
         {problem}
         {state && current && (
-          <View style={{ flexDirection: 'row', gap: 16 }}>
+          <StatGrid desk gap={16}>
             <StatTile desk label="هر استخر فعال در ماه" value={money(state.price)} sub="تومان" />
             <StatTile desk label={monthName(current.month) + ' تا امروز، ' + dm(today)} value={faDigits(current.active) + ' استخر فعال'}
               sub={faDigits(current.pondDays) + ' استخر-روز'} />
             <StatTile desk label={'برآورد ' + monthName(current.month)} value={money(current.amount)} sub={'تومان | صدور ' + dm(current.issuedOn)} />
-          </View>
+          </StatGrid>
         )}
         {state && (
           <DeskTable

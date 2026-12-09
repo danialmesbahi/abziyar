@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { AzText, formatNumber, StatTile } from '@abziyar/ui';
+import { AzText, formatNumber, StatGrid, StatTile } from '@abziyar/ui';
 import type { DirectoryPond } from './model';
 import { harvestStale } from './cycle-forms';
 
@@ -38,7 +38,7 @@ export function PondSurvival({ pond, day, wide, summary = false }: {
   return (
     <>
       {summary ? (
-        <View style={{ flexDirection: 'row', gap: 8 }}>
+        <StatGrid>
           <StatTile
             label="میانگین وزن"
             value={pond.sample ? formatNumber(pond.sample.weight, { decimals: 1 }) + ' گرم' : 'قابل محاسبه نیست'}
@@ -52,7 +52,7 @@ export function PondSurvival({ pond, day, wide, summary = false }: {
             }
           />
           {biomassTile}
-        </View>
+        </StatGrid>
       ) : biomassTile}
       {lost && <AzText variant="footnote" color="text2">{lost}</AzText>}
     </>

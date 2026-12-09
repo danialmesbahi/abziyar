@@ -1,4 +1,4 @@
-import { AzText, BackButton, Button, Card, faDigits, ListGroup, ListRow, NumberField, Sheet, StatusPill, TextField, TopBar, useAz, StatTile, LabelValue } from '@abziyar/ui';
+import { AzText, BackButton, Button, Card, faDigits, ListGroup, ListRow, NumberField, Sheet, StatusPill, TextField, TopBar, useAz, StatGrid, StatTile, LabelValue } from '@abziyar/ui';
 import { CheckCircleIcon, CheckIcon, ClockIcon, InfoIcon, PlusCircleIcon, WarningIcon } from '@abziyar/ui';
 import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
@@ -200,11 +200,11 @@ function PlanDetail({ row, day, tomorrow, back, owner, change: onChange, forecas
           {(row.ownerKg != null ? 'تغییر ' + (row.changedBy ?? 'صاحب مزرعه') + ': ' + row.ownerReason + ' | پیشنهاد مشاور هوشمند ' + n1(row.kg) + ' | '
             : change(kg, row.todayKg) + (kg !== row.todayKg ? ' از' : '') + ' ') + 'غذای امروز، ' + n1(row.todayKg) + ' کیلو'}
         </AzText>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
+        <StatGrid>
           <StatTile label="هر وعده" value={perMeal(row)} sub={'کیلو، ' + faDigits(row.meals) + ' وعده'} />
           <StatTile label="اکسیژن شب" value={n1(row.oxygenMin)} sub="دست‌کم، میلی‌گرم در لیتر" />
           <StatTile label="هواده" value={faDigits(row.aeratorFrom)} sub={'تا ' + faDigits(row.aeratorTo) + (row.extraHours ? ' | ' + faDigits(row.extraHours) + ' ساعت بیشتر' : '')} />
-        </View>
+        </StatGrid>
       </Card>
       <AzText variant="footnote" color="text2" weight={600}>چرا</AzText>
       <Reasons row={row} />

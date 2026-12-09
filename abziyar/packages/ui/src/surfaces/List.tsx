@@ -100,7 +100,8 @@ export function ListRow({ title, subtitle, value, icon: Icon, lead, titleEnd, en
         </View>
         {subtitle ? <AzText variant="footnote" color={disabled ? 'textDisabled' : 'text2'}>{subtitle}</AzText> : null}
       </View>
-      {value ? <AzText variant="subhead" color={disabled ? 'textDisabled' : 'text2'} numberOfLines={1} style={{ flexShrink: 0, maxWidth: '50%' }}>{value}</AzText> : null}
+      {/* A long value wraps onto a second line inside its half of the row instead of ending in «…» (Mahdi 2026-12-09). */}
+      {value ? <AzText variant="subhead" color={disabled ? 'textDisabled' : 'text2'} style={{ flexShrink: 1, maxWidth: '50%' }}>{value}</AzText> : null}
       {end}
       {checked !== undefined ? <View style={{ width: 22, alignItems: 'center' }}>{checked ? <CheckIcon size={22} color={c.accentText} weight="bold" /> : null}</View> : null}
       {showChevron ? <CaretLeftIcon size={16} color={c.text3} weight="regular" /> : null}

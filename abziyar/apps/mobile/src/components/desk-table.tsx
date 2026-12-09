@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { AzText, clear, PressFeedback, useAz } from '@abziyar/ui';
 /** Desktop table (board `.d-table`): 18 radius surface, a 13/600 grey head row and 50 high rows with hairlines. */
 export function DeskTable({
@@ -12,7 +12,9 @@ export function DeskTable({
   rows: { key: string; cells: ReactNode[]; sub?: string; onPress?: () => void; label?: string; selected?: boolean }[];
 }) {
   const { c } = useAz();
-  const cell = (i: number) => ({ flex: columns[i], flexBasis: 0, minWidth: 0 });
+  // A column never gets narrower than its longest word, number or button (min-content on the web), so a narrow table
+  // wraps its text onto more lines instead of cutting «ثبت پرداخت» or a sum short (Mahdi 2026-12-09: no squeezed text).
+  const cell = (i: number) => ({ flex: columns[i], flexBasis: 0, minWidth: Platform.OS === 'web' ? ('min-content' as unknown as number) : 0 });
   return (
     <View style={{ backgroundColor: c.surface, borderRadius: 18, overflow: 'hidden' }}>
       <View style={{ flexDirection: 'row', gap: 12, paddingVertical: 11, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: c.border }}>

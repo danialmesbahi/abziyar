@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Platform, Share, View } from 'react-native';
-import { AzText, BackButton, Button, Chip, GlassButton, InlineWarning, ListGroup, ListRow, MotionModal, SectionHeader, SegmentedControl, Sheet, StatTile, StatusPill, Switch, TopBar, faDigits, formatNumber, useAz, PageHeader, MenuAnchor } from '@abziyar/ui';
+import { AzText, BackButton, Button, Chip, GlassButton, InlineWarning, ListGroup, ListRow, MotionModal, SectionHeader, SegmentedControl, Sheet, StatGrid, StatTile, StatusPill, Switch, TopBar, faDigits, formatNumber, useAz, PageHeader, MenuAnchor } from '@abziyar/ui';
 import { CaretDownIcon, InfoIcon } from '@abziyar/ui';
 import { useSession } from '@/auth/session';
 import { DeskTable } from '@/components/desk-table';
@@ -98,8 +98,7 @@ export function CycleReport({ farmId, cycleId, back, backLabel }: { farmId: stri
           <AzText variant="subhead" color="text2">
             {pondTitle(r.pond) + ' | ' + span(r) + (r.closedOn ? ' ' + yearFa(r.closedOn) : '') + ' | ' + faDigits(r.days) + ' روز'}
           </AzText>
-          <View style={{ flexDirection: 'row', gap: 12 }}>{t[0]}{t[1]}</View>
-          <View style={{ flexDirection: 'row', gap: 12 }}>{t[2]}{t[3]}</View>
+          <StatGrid max={2} gap={12}>{t}</StatGrid>
           {r.growth.length > 0 && (
             <CycleChart label="میانگین وزن، گرم | از ذخیره‌سازی تا برداشت" points={r.growth} days={r.days} height={130} />
           )}
@@ -169,14 +168,14 @@ export function CycleReports({ farmId, farmName, focus }: { farmId: string; farm
         const harvested = rows.reduce((a, r) => a + (r.survival != null ? (r.survival / 100) * r.stockedCount : 0), 0);
         const feed = rows.reduce((a, r) => a + r.feedKg, 0);
         return (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <StatGrid desk>
             <StatTile desk label="مجموع وزن برداشت" value={kg(harvestKg)} />
             <StatTile desk label="لارو استوک‌شده" value={num(stocked)} />
             <StatTile desk label="لارو برداشت‌شده" value={num(Math.round(harvested))} />
             <StatTile desk label="بازماندگی" value={pct(stocked ? (harvested / stocked) * 100 : null)} />
             <StatTile desk label="غذای مصرفی" value={kg(feed)} />
             <StatTile desk label="FCR کل" value={ratio(harvestKg ? feed / harvestKg : null)} />
-          </View>
+          </StatGrid>
         );
       })()}
       {!!rows.length && (

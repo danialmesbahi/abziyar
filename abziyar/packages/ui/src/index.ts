@@ -39,7 +39,7 @@ export { Stepper } from './inputs/Stepper';
 
 export { Card, type CardProps } from './surfaces/Card';
 export { ListGroup, ListRow, SectionHeader, GroupFooter, SelectCircle, ChoiceList, MultiChoiceList, type ListRowProps } from './surfaces/List';
-export { StatTile, Facts, LabelValue, type Fact, type Tone } from './surfaces/Stats';
+export { StatTile, StatGrid, Facts, LabelValue, type Fact, type Tone } from './surfaces/Stats';
 export { InfoRow } from './surfaces/InfoRow';
 export { InsideSurface, useInsideSurface } from './surfaces/nesting';
 

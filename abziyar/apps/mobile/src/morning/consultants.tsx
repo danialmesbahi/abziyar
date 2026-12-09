@@ -245,7 +245,7 @@ function ConsultantsPage({ farmId, ponds, wide, onDeep }: {
               const tone = faded ? 'text3' : 'text';
               const due = r.payments.find((p) => p.status === 'due');
               const renew = renewalOf(r.id);
-              const t = (s: string, k: string) => <AzText key={k} variant="dBody" color={tone} numberOfLines={1}>{s}</AzText>;
+              const t = (s: string, k: string) => <AzText key={k} variant="dBody" color={tone}>{s}</AzText>;
               const link = (label: string, onPress: () => void) => (
                 <Pressable key={label} accessibilityRole="button" onPress={onPress}>
                   <AzText variant="dBody" weight={700} color="accentText">{label}</AzText>
@@ -253,7 +253,7 @@ function ConsultantsPage({ farmId, ponds, wide, onDeep }: {
               );
               const status: ReactNode = (() => {
                 const strong = (a: string, b?: string) => (
-                  <AzText key="s" variant="dBody" color={tone} numberOfLines={1}>
+                  <AzText key="s" variant="dBody" color={tone}>
                     <AzText variant="dBody" weight={700} color={tone}>{a}</AzText>{b ? ' | ' + b : ''}
                   </AzText>
                 );

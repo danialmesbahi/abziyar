@@ -186,16 +186,17 @@ export function FarmTeam({
             cells: [
               <AzText key="n" variant="dBody" color={dim(m)}>{label(m)}</AzText>,
               <AzText key="r" variant="dBody" color={dim(m)}>{roles(m)}</AzText>,
-              <AzText key="m" variant="dBody" color={dim(m)}>{m.mobile ? formatIranMobile(m.mobile) : '—'}</AzText>,
+              // A mobile number stays on one line (no-break spaces); the table gives its column that width.
+              <AzText key="m" variant="dBody" color={dim(m)}>{m.mobile ? formatIranMobile(m.mobile).replace(/ /g, '\u00a0') : '—'}</AzText>,
               <AzText key="d" variant="dBody" color={dim(m)}>{m.device ? faDigits(m.device) : '—'}</AzText>,
               <AzText key="t" variant="dBody" color={dim(m)}>{m.lastReceivedAt ? when(m.lastReceivedAt, zone, day, true) : '—'}</AzText>,
               m.revokedAt ? (
                 // Two texts side by side lose the spaces at their edges, so the gap carries them around «|».
-                <View key="s" style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', width: '200%', gap: 6 }}>
-                  <AzText variant="dBody" color="text3" numberOfLines={1}>{revokedOn(m.revokedAt, zone)}</AzText>
+                <View key="s" style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 6 }}>
+                  <AzText variant="dBody" color="text3">{revokedOn(m.revokedAt, zone)}</AzText>
                   {waitingFor(m) > 0 && <AzText variant="dBody" color="text3">|</AzText>}
                   {waitingFor(m) > 0 && (
-                    <AzText variant="dBody" weight={700} numberOfLines={1} accessibilityRole="link" onPress={openReview} style={{ color: c.primary }}>
+                    <AzText variant="dBody" weight={700} accessibilityRole="link" onPress={openReview} style={{ color: c.primary }}>
                       {waitingText(m)}
                     </AzText>
                   )}

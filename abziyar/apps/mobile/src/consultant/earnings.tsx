@@ -1,4 +1,4 @@
-import { AlertDialog, AzText, BackButton, Button, Card, faDigits, ListGroup, ListRow, StatTile, StatusPill, TopBar } from '@abziyar/ui';
+import { AlertDialog, AzText, BackButton, Button, Card, faDigits, ListGroup, ListRow, StatGrid, StatTile, StatusPill, TopBar } from '@abziyar/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { DeskTable } from '@/components/desk-table';
@@ -58,10 +58,10 @@ export function EarningsPage({ person, back, backLabel = 'پروفایل' }: { p
     );
   return (
     <Page top={<TopBar title="دریافتی‌ها" start={back && <BackButton label={backLabel} onPress={back} />} />}>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <StatGrid>
         <StatTile label="آماده پرداخت" value={money(readySum)} sub={'تومان' + (lastReady ? ' | ' + monthName(lastReady) : '')} />
         <StatTile label={'دریافت‌شده در ' + thisYear} value={money(paidSum)} sub="تومان" />
-      </View>
+      </StatGrid>
       <ListGroup>
         <ListRow title="حساب بانکی" subtitle={account} value="تغییر" chevron onPress={() => setChange(true)} />
       </ListGroup>

@@ -1,4 +1,4 @@
-import { AzText, BackButton, Button, Card, Chip, faDigits, formatNumber, ListGroup, ListRow, Sheet, StatTile, StatusPill, TextField, TopBar, useAz, LargeTitle } from '@abziyar/ui';
+import { AzText, BackButton, Button, Card, Chip, faDigits, formatNumber, ListGroup, ListRow, Sheet, StatGrid, StatTile, StatusPill, TextField, TopBar, useAz, LargeTitle } from '@abziyar/ui';
 import { EyeIcon, LightbulbIcon, NotePencilIcon, WarningCircleIcon } from '@abziyar/ui';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -68,10 +68,10 @@ export function FarmToday({ r, back, pondsOnly, openPond }: { r: Request; back?:
         <EyeIcon size={22} color={c.accentText} weight="fill" />
         <AzText variant="headline" weight={700}>فقط دیدن، بی ویرایش</AzText>
       </View>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <StatGrid>
         <StatTile label="استخرها" value={pondRange(r.ponds)} />
         <StatTile label="دسترسی تا" value={r.endsAt ? dm(r.endsAt) : 'پایان دوره'} />
-      </View>
+      </StatGrid>
       <AzText variant="subhead" color="text2">{scope(r)}</AzText>
     </Card>
   );
