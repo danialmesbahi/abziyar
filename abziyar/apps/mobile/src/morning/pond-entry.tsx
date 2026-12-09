@@ -12,6 +12,7 @@ import {
   ListGroup,
   ListRow,
   NumberField,
+  parseNumber,
   TextField,
   Sheet,
   StatusPill,
@@ -59,6 +60,12 @@ type Props = {
   select: (field?: Field | 'time') => void;
   onDraft: (f: Form) => void;
   onSave: (row: Row) => Promise<void>;
+  /**
+   * The rest of what the expert records for the farm workbook on arrival (Mahdi, 2026-12-09): today's dead shrimp in kg
+   * and, on biometry days, the sample. Kept in the pond's row with oxygen and temperature, shown in the review and sent
+   * when the round is submitted; both optional.
+   */
+  extras?: boolean;
   onCancel: () => void;
   onCritical: (form: Form, threshold: number, resumeSave: boolean) => Promise<void>;
   choosePond: () => void;
@@ -86,6 +93,7 @@ export function PondEntry({
   select,
   onDraft,
   onSave,
+  extras,
   onCancel,
   onCritical,
   choosePond,
@@ -148,6 +156,7 @@ export function PondEntry({
     input?.current?.focus();
   }, [active, wide]);
   const [failure, setFailure] = useState('');
+
   const threshold = pond.threshold ?? context.threshold;
   const fields = inspect(form, pond);
   const pendingConfirmation =
@@ -216,7 +225,7 @@ export function PondEntry({
     setBusy(true);
     const value = skip
       ? // The short note belongs to «دلیل دیگر» only (board ک۲-۹ shows the bare reason otherwise).
-        { ...next, time: next.time || now(), oxygen: '', temp: '', confirmed: {}, note: next.reason === 'other' ? next.note : '' }
+        { ...next, time: next.time || now(), oxygen: '', temp: '', confirmed: {}, note: next.reason === 'other' ? next.note : '', lossKg: '', bioG: '', bioN: '' }
       : { ...next, time: next.time || now(), reason: undefined, note: '' };
     const critical = !skip && threshold !== null && reading(value.oxygen) < threshold;
     const sameAlert =
@@ -257,9 +266,11 @@ export function PondEntry({
       : 0;
     const slot = pond.previous?.[oxygen ? 'oxygenSlot' : 'tempSlot'];
     const age =
-      days === 1
-        ? 'دیروز' + (slot === 'morning' ? ' صبح' : slot === 'evening' ? ' عصر' : '')
-        : faDigits(days) + ' روز پیش';
+      days === 0
+        ? 'امروز' + (slot === 'morning' ? ' صبح' : slot === 'evening' ? ' عصر' : '')
+        : days === 1
+          ? 'دیروز' + (slot === 'morning' ? ' صبح' : slot === 'evening' ? ' عصر' : '')
+          : faDigits(days) + ' روز پیش';
     const baseline = previous == null ? 'قبلی ندارد' : age + ': ' + formatNumber(previous, { decimals: 1 });
     const savedValue = saved?.form[field];
     const help = savedValue
@@ -502,6 +513,18 @@ export function PondEntry({
             <>
               {number('oxygen')}
               {number('temp')}
+              {!wide && extras && !skip && context.slot !== 'evening' && (
+                <>
+                  <NumberField label="تلفات امروز" unit="کیلوگرم" unitInLabel big={false} value={form.lossKg ?? ''} decimals={1}
+                    helper="وزن میگوی مرده‌ای که امروز دیدید؛ اگر نبود خالی بگذارید" onChangeValue={(t) => update({ ...form, lossKg: t })} />
+                  <NumberField label="بیومتری: میانگین وزن" unit="گرم" unitInLabel big={false} value={form.bioG ?? ''} decimals={2}
+                    helper="فقط روز بیومتری (هفتگی)" onChangeValue={(t) => update({ ...form, bioG: t })} />
+                  {!!form.bioG?.trim() && (
+                    <NumberField label="تعداد نمونه" unitInLabel big={false} value={form.bioN ?? ''} decimals={0}
+                      error={!form.bioN?.trim() ? 'تعداد میگوی نمونه را بنویسید' : undefined} onChangeValue={(t) => update({ ...form, bioN: t })} />
+                  )}
+                </>
+              )}
             </>
           )
         )}

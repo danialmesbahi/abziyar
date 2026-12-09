@@ -72,7 +72,9 @@ describe('client error reports', () => {
     expect(row.stack).toBe(
       ['TypeError: oxygen # for <fa>', '    at save (src/morning/pond-entry.tsx:120:14)', '    at onPress (src/morning/workspace.tsx:87:9)'].join('\n'),
     );
-    const stored = JSON.stringify(row);
+    // The server's own id and receipt time are left out: a clock like 11:46:23.534 contains «3.5» by chance.
+    const { id: _id, received_at: _receivedAt, ...reported } = row;
+    const stored = JSON.stringify(reported);
     for (const secret of ['4.2', '3.5', '09123456789', 'مزرعه', 'مریم', '0196a3b2']) expect(stored).not.toContain(secret);
 
     expect(notices).toEqual([

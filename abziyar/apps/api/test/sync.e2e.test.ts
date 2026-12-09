@@ -431,11 +431,28 @@ it('serves only published meal targets for the current farm day and active cycle
   const plan = {day:farm.day,items:[],publishedFeedTargets:[target, {...target,cycleId:uuidv7()}, {...target,meal:13}, {...target,kg:-1}]};
   try {
     await admin.query('update farms set daily_schedule=$1 where id=$2',[plan,farmF]);
-    expect((await load()).body.feedTargets).toEqual([target]);
+    const served = (await load()).body;
+    expect(served.feedTargets).toEqual([target]);
+    // Oxygen twice a day: the evening round is on the list even when the owner's plan leaves it out.
+    expect(served.schedule).toContainEqual({ title: 'اکسیژن و دمای عصر' });
     await admin.query('update farms set daily_schedule=$1 where id=$2',[{...plan,day:'2000-01-01'},farmF]);
     expect((await load()).body.feedTargets).toEqual([]);
   } finally {
     await admin.query('update farms set daily_schedule=$1 where id=$2',[original,farmF]);
+  }
+});
+
+it('shows a round sent from another phone as done (today on each pond, per slot)', async () => {
+  const get = (q = '') => http().get('/me/farms/' + farmF + '/morning' + q).auth(expertToken, { type: 'bearer' }).expect(200);
+  const farmDay = (await get()).body.day;
+  const op = create('water_readings', { ...day(farmDay), slot: 'morning', oxygenMgL: 5.1, tempC: 28.2 });
+  try {
+    expect((await push(ownerToken, farmF, [op])).body.results[0].status).toBe('applied');
+    const pond = (b: { ponds: { id: string; today: unknown }[] }) => b.ponds.find((p) => p.id === pond1)!.today;
+    expect(pond((await get()).body)).toMatchObject({ oxygen: 5.1, temp: 28.2, skipped: null });
+    expect(pond((await get('?slot=evening')).body)).toBeNull();
+  } finally {
+    await admin.query('delete from water_readings where id = $1', [op.recordId]);
   }
 });
 
@@ -1217,3 +1234,38 @@ describe('smart advisor (د۱ to د۴)', () => {
     await admin.query('update farms set time_zone = $2 where id = $1', [farmF, before]);
   });
 });
+
+describe('farm workbook (اکسل غذادهی)', () => {
+  it('works out the daily sheet from the records, and only the owner or staff set the team’s numbers', async () => {
+    const owner = (await admin.query(`select user_id from memberships where farm_id = $1 and role = 'owner'`, [farmF])).rows[0].user_id;
+    const pond = (await admin.query(`insert into ponds (farm_id, label) values ($1, 'اکسل') returning id`, [farmF])).rows[0].id;
+    const cycle = uuidv7();
+    await admin.query(`
+      insert into pond_cycles (id, farm_id, seq, created_by, occurred_at, pond_id, stocked_on, stocked_count, initial_weight_mg)
+      select $1, $2, 995000, $3, now(), $4, app.farm_day($2) - 2, 800000, 30`, [cycle, farmF, owner, pond]);
+    await admin.query(`
+      insert into feedings (id, farm_id, seq, created_by, occurred_at, pond_id, cycle_id, local_date, meal, feed_kg)
+      select gen_random_uuid(), $1, 995100 + i, $3, now(), $4, $2, app.farm_day($1) - 2 + i, 1, (array[5.5, 6, 7])[i + 1]
+      from generate_series(0, 2) i`, [farmF, cycle, owner, pond]);
+    const url = `/me/farms/${farmF}/cycles/${cycle}/feed-sheet`;
+    const s = (await http().get(url).auth(expertToken, { type: 'bearer' }).expect(200)).body;
+    // The workbook's first rows of «لاینر 1a»: 5.5 kg at 0.03 g is 183,333 shrimp, 20 % → 1.1 kg suggested, 0.06 g tomorrow.
+    expect(s.days).toHaveLength(3);
+    expect(s.days[0]).toMatchObject({ biomassKg: 5.5, feedingPct: 20, suggestedKg: 1.1, variancePct: 500 });
+    expect(s.days[0].nextWeightG).toBeCloseTo(0.06, 9);
+    expect(s.days[1].suggestedKg).toBeCloseTo(2.3, 9);
+    expect(s.days[2].nextWeightG).toBeCloseTo(0.12585193889541715, 9);
+    expect(s.tomorrowKg).toBeGreaterThan(0);
+
+    const day2 = s.days[1].date;
+    await http().put(url).auth(expertToken, { type: 'bearer' }).send({ day: day2, feedingFcr: 1.2 }).expect(403);
+    await http().put(url).auth(ownerToken, { type: 'bearer' }).send({ day: day2, targetGainG: 1 }).expect(400);
+    await http().put(url).auth(ownerToken, { type: 'bearer' }).send({ day: day2, feedingFcr: 1.2 }).expect(200);
+    const t = (await http().get(url).auth(expertToken, { type: 'bearer' }).expect(200)).body;
+    expect(t.days.map((d: { fcr: number }) => d.fcr)).toEqual([1, 1.1, (1 + 1.2 + 1.2) / 3]);
+    expect(t.inputs[0]).toMatchObject({ feedingFcr: 1.2 });
+    await http().get(`/me/farms/${farmG}/cycles/${cycle}/feed-sheet`).auth(otherToken, { type: 'bearer' }).expect(404);
+    await admin.query('update pond_cycles set closed_on = app.farm_day($1) where id = $2', [farmF, cycle]);
+  });
+});
+

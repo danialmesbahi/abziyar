@@ -13,6 +13,7 @@ import { AlertHistoryController } from './me/alert-history.controller';
 import { SubscriptionController } from './me/subscription.controller';
 import { FeedLoansController } from './me/feed-loans.controller';
 import { ConsultantController } from './me/consultant.controller';
+import { FeedSheetController } from './me/feed-sheet.controller';
 import { AdvisorController, ConsultAdvisorController } from './me/advisor.controller';
 import { CycleReportsController } from './me/cycle-reports.controller';
 import { PondSummaryController } from './me/pond-summary.controller';
@@ -32,7 +33,7 @@ export class AppModule {
       module: AppModule,
       global: true,
       imports: [DbModule, AuthModule, SyncModule, SupportModule],
-      controllers: [HealthController, DayCloseController, MeController, InventoryController, OxygenAlertsController, PondSummaryController, StaffController, ThresholdsController, PondsController, NotesController, NotificationsController, ConsultantsController, HistoryController, AlertHistoryController, SubscriptionController, CycleReportsController, FeedLoansController, ConsultantController, AdvisorController, ConsultAdvisorController, AdminController],
+      controllers: [HealthController, DayCloseController, MeController, InventoryController, OxygenAlertsController, PondSummaryController, StaffController, ThresholdsController, PondsController, NotesController, NotificationsController, ConsultantsController, HistoryController, AlertHistoryController, SubscriptionController, CycleReportsController, FeedLoansController, ConsultantController, AdvisorController, ConsultAdvisorController, AdminController, FeedSheetController],
       providers: [{ provide: CONFIG, useValue: config }],
       exports: [CONFIG],
     };

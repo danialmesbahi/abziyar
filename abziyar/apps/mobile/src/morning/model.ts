@@ -9,6 +9,8 @@ export const reasonLabel: Record<SkipReason, string> = {
 };
 export type Pond = {
   lastFeedItemId?: string | null;
+  /** This round's reading already on the server (sent from any phone), or null. */
+  today?: { oxygen: number | null; temp: number | null; skipped: string | null; occurredAt: string } | null;
   id: string;
   label: string;
   cycleId: string;
@@ -101,6 +103,10 @@ export type Form = {
   note: string;
   oxygenAlert?: { value: number; time: string; action: 'started' | 'later'; actionAt?: string };
   confirmed: Partial<Record<Field, Confirmation>>;
+  /** Morning only, sent when the round is submitted: today's dead shrimp (kg) and a biometry (mean g, sample count). */
+  lossKg?: string;
+  bioG?: string;
+  bioN?: string;
 };
 export type Row = {
   form: Form;

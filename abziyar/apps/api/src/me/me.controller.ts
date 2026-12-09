@@ -36,6 +36,7 @@ import { Auth, AuthGuard } from '../auth/auth.guard';
 import type { AccessClaims } from '../auth/tokens';
 import { DB } from '../db/db.module';
 import { PLAN_READY, planTargets } from './advisor.data';
+import { sheetTargets } from './feed-sheet.data';
 
 /** Who am I, and on which farms with which role. Read through RLS as the user. */
 type Model = {
@@ -357,11 +358,18 @@ export class MeController {
               )
               .sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
           : [];
+      // Oxygen and temperature are read twice a day (Mahdi, 2026-12-09): the evening round is always on the expert's
+      // list, at the owner's time when the schedule has it, otherwise last.
+      if (!schedule.some((s) => s.title === 'اکسیژن و دمای عصر')) schedule.push({ title: 'اکسیژن و دمای عصر' });
       const cycles = new Set(active.map((p) => p.cycleId));
       const published = dailySchedule?.day === farm.day && Array.isArray(dailySchedule.publishedFeedTargets)
         ? dailySchedule.publishedFeedTargets
-        // ک۳-۱: otherwise the smart advisor's plan for today (د۱), split evenly over its meals.
-        : await planTargets(tx, farmId, farm.day);
+        // ک۳-۱: otherwise the smart advisor's plan for today (د۱), split evenly over its meals, and for the ponds it has
+        // no plan for, the farm workbook's suggested feed (غذای پیشنهادی, feed-sheet.ts).
+        : await (async () => {
+            const plan = await planTargets(tx, farmId, farm.day);
+            return [...plan, ...(await sheetTargets(tx, farmId, farm.day, new Set(plan.map((t) => t.cycleId))))];
+          })();
       const feedTargets = published.filter((target) =>
             target && cycles.has(target.cycleId) && Number.isInteger(target.meal) && target.meal >= 1 &&
             target.meal <= 12 && Number.isFinite(target.kg) && target.kg > 0 && target.kg <= 5000);
@@ -411,9 +419,12 @@ export class MeController {
         ponds: active.map((p) => {
           const o = oxygen.get(p.cycleId),
             t = temps.get(p.cycleId);
+          const done = morning.find((r) => r.id === p.cycleId && r.slot === (slot === 'evening' ? 'evening' : 'morning') && (r.skipped != null || (r.oxygen != null && r.temp != null)));
           return {
             ...p,
             lastFeedItemId: lastItems.get(p.cycleId) ?? null,
+            // This slot's reading already on the server, so a phone that did not send the round still sees it done.
+            today: done ? { oxygen: done.oxygen, temp: done.temp, skipped: done.skipped, occurredAt: new Date(done.occurredAt).toISOString() } : null,
             previous:
               o || t
                 ? {

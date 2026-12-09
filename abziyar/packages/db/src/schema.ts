@@ -954,6 +954,32 @@ export const advisorPlans = pgTable('advisor_plans', {
   check('advisor_plans_reason_ck', sql`(${t.ownerKg} is null) = (${t.ownerReason} is null) and (${t.ownerReason} is null or length(trim(${t.ownerReason})) between 1 and 250)`),
 ]);
 
+/**
+ * The farm workbook's team-set numbers for one cycle and day (feed-sheet.ts): feeding FCR (H), typed FCR (G), typed
+ * feeding percent (I), typed weight forecast (K) and a growth target (O grams in P days). Written by the owner or
+ * Abziyar staff through app.set_feed_sheet_input.
+ */
+export const feedSheetInputs = pgTable('feed_sheet_inputs', {
+  farmId: uuid('farm_id').notNull().references(() => farms.id),
+  cycleId: uuid('cycle_id').notNull(),
+  localDate: date('local_date', { mode: 'string' }).notNull(),
+  feedingFcr: numeric('feeding_fcr', { mode: 'number' }),
+  fcr: numeric('fcr', { mode: 'number' }),
+  feedingPct: numeric('feeding_pct', { mode: 'number' }),
+  nextWeightG: numeric('next_weight_g', { mode: 'number' }),
+  targetGainG: numeric('target_gain_g', { mode: 'number' }),
+  targetDays: integer('target_days'),
+  setBy: uuid('set_by').notNull().references(() => users.id),
+  setAt: timestamp('set_at', { withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+}, (t) => [
+  primaryKey({ name: 'feed_sheet_inputs_pk', columns: [t.farmId, t.cycleId, t.localDate] }),
+  check('feed_sheet_inputs_ck', sql`(${t.feedingFcr} is null or ${t.feedingFcr} between 0.3 and 5)
+		and (${t.fcr} is null or ${t.fcr} between 0.3 and 5) and (${t.feedingPct} is null or ${t.feedingPct} between 0 and 100)
+		and (${t.nextWeightG} is null or ${t.nextWeightG} between 0 and 200)
+		and ((${t.targetGainG} is null) = (${t.targetDays} is null)) and (${t.targetDays} is null or ${t.targetDays} between 1 and 120)
+		and (${t.targetGainG} is null or ${t.targetGainG} > 0)`),
+]);
+
 /** د۴-۲: each day's weight forecast for ten days ahead, kept to be measured against the biometry of that day. */
 export const advisorForecasts = pgTable('advisor_forecasts', {
   farmId: uuid('farm_id').notNull().references(() => farms.id),

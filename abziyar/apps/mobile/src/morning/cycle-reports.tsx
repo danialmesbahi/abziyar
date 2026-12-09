@@ -186,6 +186,23 @@ export function CycleReports({ farmId, farmName, focus }: { farmId: string; farm
       </View>
       {error && <><InlineWarning>{error}</InlineWarning><Button kind="plain" label="دوباره" onPress={() => void load()} /></>}
       {state && !rows.length && <AzText color="text2">{closed ? 'در این سال دوره‌ای بسته نشده است.' : 'دوره بازی نیست.'}</AzText>}
+      {!!rows.length && (() => {
+        // «برداشت» O2:O5 and M66:M68 of the farm workbook: totals of the cycles shown.
+        const harvestKg = rows.reduce((a, r) => a + r.harvestKg, 0);
+        const stocked = rows.reduce((a, r) => a + r.stockedCount, 0);
+        const harvested = rows.reduce((a, r) => a + (r.survival != null ? (r.survival / 100) * r.stockedCount : 0), 0);
+        const feed = rows.reduce((a, r) => a + r.feedKg, 0);
+        return (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            <StatTile desk label="مجموع وزن برداشت" value={kg(harvestKg)} />
+            <StatTile desk label="لارو استوک‌شده" value={num(stocked)} />
+            <StatTile desk label="لارو برداشت‌شده" value={num(Math.round(harvested))} />
+            <StatTile desk label="بازماندگی" value={pct(stocked ? (harvested / stocked) * 100 : null)} />
+            <StatTile desk label="غذای مصرفی" value={kg(feed)} />
+            <StatTile desk label="FCR کل" value={ratio(harvestKg ? feed / harvestKg : null)} />
+          </View>
+        );
+      })()}
       {!!rows.length && (
         <DeskTable
           columns={[0.9, 2, 0.6, 1.1, 1, 1, 1, 1.4]}
