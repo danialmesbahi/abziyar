@@ -172,12 +172,12 @@ export function ThemeToggle() {
         backgroundColor: pressed ? c.fill2 : clear(c.fill2),
       })}
     >
-      {/* by day the moon shows (tap for night); at night the sun */}
+      {/* the icon shows the theme you are in (Mahdi, 2026-12-09): the sun by day, the moon at night */}
       <Animated.View style={layer(t.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), '-90deg')}>
-        <MoonIcon size={20} color={c.text2} />
+        <SunIcon size={20} color={c.text2} />
       </Animated.View>
       <Animated.View style={layer(t, '90deg')}>
-        <SunIcon size={20} color={c.text2} />
+        <MoonIcon size={20} color={c.text2} />
       </Animated.View>
     </PressFeedback>
   );
