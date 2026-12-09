@@ -31,7 +31,7 @@ export function DevicesPage({ back }: { back?: () => void }) {
   const sub = faDigits(r.data?.rows.length ?? 0) + ' گوشی';
   const sign = (d: Device) => (d.old ? <StatusPill key="p" tone="warn" label="نسخه قدیمی" icon={null} /> : '');
   return (
-    <Page tabs={!back}>
+    <Page>
       {wide ? <DeskHead title="سلامت گوشی‌ها" sub={sub} /> : <PhoneBar title="سلامت گوشی‌ها" back={back} label="بیشتر" />}
       <Filters items={FILTERS} value={filter} onChange={setFilter} />
       {r.data && <Note>{'وضعیت هر گوشی همان است که خود گوشی در آخرین ارسالش گزارش داده | به‌روز شده ' + clock(r.data.at)}</Note>}
@@ -127,7 +127,7 @@ export function AccessPage({ back }: { back?: () => void }) {
   const r = useRead<LogRow[]>('/admin/access-log');
   const rows = r.data ?? [];
   return (
-    <Page tabs={!back}>
+    <Page>
       {wide ? <DeskHead title="سابقه دسترسی پشتیبانی" sub="غیرقابل حذف" /> : <PhoneBar title="سابقه دسترسی" back={back} label="بیشتر" />}
       {!!r.error && <AzText color="crit">{r.error}</AzText>}
       {wide ? (

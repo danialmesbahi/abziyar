@@ -39,7 +39,7 @@ export function UsersPage({ back }: { back?: () => void }) {
   const people = new Set(all.map((u) => u.userId)).size;
   const grey = (u: UserRow, v: string) => (ended(u) ? <AzText key="g" variant="dBody" color="text3">{v}</AzText> : v);
   return (
-    <Page tabs={!back}>
+    <Page>
       {wide ? <DeskHead title="کاربران و نقش‌ها" sub={faDigits(people) + ' کاربر'} /> : <PhoneBar title="کاربران و نقش‌ها" back={back} label="بیشتر" />}
       <Filters search={search} setSearch={setSearch} placeholder="نام یا موبایل" deskPlaceholder="جست‌وجوی نام یا موبایل" items={FILTERS} value={filter} onChange={setFilter} />
       {!!r.error && <AzText color="crit">{r.error}</AzText>}

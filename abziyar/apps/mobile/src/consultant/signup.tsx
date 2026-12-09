@@ -272,7 +272,7 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
       if (nextDoc) files.setPreview({ kind: nextDoc.kind, picked: f });
     };
     return (
-      <Page tabs={false}
+      <Page
         footer={
           <View style={{ width: '100%', maxWidth: 1040, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 6, borderTopWidth: 1, borderColor: c.border }}>
             <View style={{ flex: 1, gap: 2 }}>
@@ -360,7 +360,7 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
     </View>
   );
   return (
-    <Page tabs={false} footer={footer}>
+    <Page footer={footer}>
       <TopBar title="پروفایل مشاور"
         start={step ? <BackButton label={STEP_TITLES[step - 1]!} onPress={() => setStep(step - 1)} /> : <GlassButton label="انصراف" showLabel onPress={cancel} />} />
       <View style={{ gap: 8 }}>
@@ -560,7 +560,7 @@ function ReviewDesk({ compact, data, fix, toFix, accepted, files, busy, pendingU
     );
   });
   return (
-    <Page tabs={compact}>
+    <Page>
       <View style={{ width: '100%', maxWidth: 1040, alignSelf: 'center', gap: compact ? 16 : 20, paddingBottom: 24 }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 16 }}>
           <View style={{ flex: 1, gap: 6 }}>

@@ -216,7 +216,7 @@ export function RequestPhone({ data, r, send, back }: { data: ConsultantData; r:
   const answer = useAnswer(data, send, back);
   const a = after(data, r);
   return (
-    <Page tabs={false}
+    <Page
       footer={
         <View style={{ gap: 8 }}>
           {!!answer.error && <AzText variant="footnote" color="crit" align="center">{answer.error}</AzText>}

@@ -70,7 +70,7 @@ export function CustomersPage() {
 /** ت۱-۴ note 2: a customer on the phone opens its summary, a call to the owner and its farms. */
 function CustomerPhone({ c, back }: { c: Customer; back: () => void }) {
   return (
-    <Page tabs={false}>
+    <Page>
       <PhoneBar title={c.name} back={back} label="مشتری‌ها" />
       <ListGroup>
         <ListRow title="مالک" value={(c.owner ?? c.name)} />
@@ -245,7 +245,7 @@ function NewCustomer({ close, done }: { close: () => void; done: () => void }) {
       </Page>
     );
   return (
-    <Page tabs={false}
+    <Page
       footer={step === 3 ? (
         <View style={{ gap: 8 }}>
           {!!error && <AzText variant="footnote" color="crit" align="center">{error}</AzText>}

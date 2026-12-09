@@ -37,7 +37,7 @@ export function BillingPage({ back }: { back?: () => void }) {
     </>
   );
   return (
-    <Page tabs={!back}>
+    <Page>
       {head}
       {!!r.error && <AzText color="crit">{r.error}</AzText>}
       {r.data && !m && <AzText color="text2">هنوز ماه کاملی برای صورتحساب نیست.</AzText>}
@@ -110,7 +110,7 @@ export function PayoutsPage({ back }: { back?: () => void }) {
   const state = (p: PayoutRow) => (p.state === 'paid' ? 'پرداخت شد' + (p.payoutAt ? ' | ' + dm(p.payoutAt) : '') : p.state === 'ready' ? 'آماده پرداخت' : 'منتظر پرداخت مزرعه');
   const sum = m ? [monthYear(m.month), 'دریافت‌شده ' + money(m.received), 'سهم آبزیار ' + money(m.share), 'هنوز دریافت نشده ' + money(m.due) + ' تومان'].join(' | ') : '';
   return (
-    <Page tabs={!back}>
+    <Page>
       {wide ? <DeskHead title="پرداخت به مشاوران" sub={sum} /> : <PhoneBar title="پرداخت به مشاوران" back={back} label="مشاوران" />}
       {!wide && m && <AzText variant="subhead" color="text2">{sum}</AzText>}
       {m && <MonthPick months={r.data!.months.map((x) => x.month)} value={m.month} onChange={setMonth} label={monthYear}

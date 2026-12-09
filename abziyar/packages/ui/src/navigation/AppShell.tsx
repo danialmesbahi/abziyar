@@ -3,7 +3,7 @@ import { useWindowDimensions, View } from 'react-native';
 import { GlassScene } from '../primitives/GlassScene';
 import { useAz } from '../theme/ThemeProvider';
 import { DESKTOP_MIN, RAIL_MIN } from './breakpoints';
-import { Screen } from './Screen';
+import { PhoneBarShown, Screen } from './Screen';
 import { TAB_BAR_SPACE } from './TabBar';
 
 /**
@@ -35,7 +35,9 @@ export function AppShell({ sidebar, bar, scene = true, children }: { sidebar?: R
       }}
     >
       {wide ? sidebar : rail ? bar : null}
-      {scene ? <GlassScene overlay={!wide && !rail && bar}>{children}</GlassScene> : children}
+      <PhoneBarShown.Provider value={!wide && !rail && !!bar}>
+        {scene ? <GlassScene overlay={!wide && !rail && bar}>{children}</GlassScene> : children}
+      </PhoneBarShown.Provider>
     </View>
   );
 }
@@ -48,6 +50,7 @@ export function ShellPage({ bar, children, ...screen }: { bar?: ReactNode } & Co
   const { wide, rail } = useShell();
   const phoneBar = !wide && !rail && !!bar;
   return (
+    <PhoneBarShown.Provider value={phoneBar}>
     <GlassScene overlay={phoneBar && bar}>
       <Screen
         maxWidth={wide ? undefined : 560}
@@ -58,5 +61,6 @@ export function ShellPage({ bar, children, ...screen }: { bar?: ReactNode } & Co
         {children}
       </Screen>
     </GlassScene>
+    </PhoneBarShown.Provider>
   );
 }

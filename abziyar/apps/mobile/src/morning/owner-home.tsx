@@ -427,8 +427,8 @@ export function OwnerHome({
     }).format(new Date(context.day)) +
       ' | ' +
       (records ? 'ساعت ' + clock(now, context.timeZone) + (wide ? ' | تا این لحظه دریافت شده' : '') : farm.name);
-  // م۶-۱ is a task page with its own bottom action, like the expert's forms: no tab bar.
-  const tabBar = !wide && (medium || (!['review', 'profile', 'notifications', 'notifySettings', 'subscription', 'plan'].includes(destination) && !report && !(destination === 'consultants' && consultDeep) && !(destination === 'advisor' && advisorDeep) && !detail)) && (
+  // Mahdi, 2026-12-09: the tab bar never disappears on the phone, not even on a pushed page.
+  const tabBar = !wide && (
     <TabBar
       items={tabs}
       rail={medium}

@@ -7,10 +7,10 @@ import { View } from 'react-native';
 export const Frame = createContext<{ wide: boolean; rail: boolean; bar: ReactNode }>({ wide: false, rail: false, bar: null });
 export const useFrame = () => useContext(Frame);
 
-/** One page of the consultant: the tab bar under it on the phone unless `tabs` is false (a pushed page). */
-export function Page({ children, footer, tabs = true }: { children: ReactNode; footer?: ReactNode; tabs?: boolean }) {
+/** One page of the consultant or the admin, the tab bar always under it on the phone (Mahdi, 2026-12-09). */
+export function Page({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const { bar } = useFrame();
-  return <ShellPage bar={tabs ? bar : undefined} footer={footer}>{children}</ShellPage>;
+  return <ShellPage bar={bar} footer={footer}>{children}</ShellPage>;
 }
 
 /** The desktop page head: title, the grey line under it, and actions at the far end. */

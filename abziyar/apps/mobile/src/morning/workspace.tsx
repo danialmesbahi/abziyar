@@ -185,7 +185,8 @@ export function MorningWorkspace({
   }, [loadedSlot]);
   const { width, wide, rail: medium } = useShell();
   // ک۱۱-۱: the threshold page is a sub-page of «بیشتر» without the tab bar, like the board.
-  const showTabs = !wide && (medium || (page === 'today' && view.meal == null && !view.closing && destination !== 'settings' && !['profile', 'notifications', 'notifySettings', 'plan'].includes(destination)));
+  // Mahdi, 2026-12-09: the tab bar never disappears on the phone, not even on a pushed page or a form.
+  const showTabs = !wide;
   const bottomSpace = showTabs && !medium ? TAB_BAR_SPACE + 16 : 16;
   const home = () => {
     setDestination('today');
