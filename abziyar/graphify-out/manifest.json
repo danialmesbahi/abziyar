@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/e2e/morning-round.check.cjs": {
-    "mtime": 1796844661.4145205,
-    "seen": 1796844703.155948,
-    "ast_hash": "8c0336d70cd105308f92ea286d433496",
+    "mtime": 1796846866.3389027,
+    "seen": 1796846883.490152,
+    "ast_hash": "6ac8f5809852ce1c87d30f7cc8fd960e",
     "semantic_hash": ""
   },
   "apps/mobile/e2e/motion.check.cjs": {
@@ -468,9 +468,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/e2e/workspace-navigation.check.cjs": {
-    "mtime": 1796844661.4146574,
-    "seen": 1796844703.155952,
-    "ast_hash": "b016882d1ebda8508f6a2fd3370d617d",
+    "mtime": 1796846866.340817,
+    "seen": 1796846883.4902074,
+    "ast_hash": "88394f47017dd590f6db1af52b3c1c56",
     "semantic_hash": ""
   },
   "apps/mobile/expo-env.d.ts": {
@@ -966,9 +966,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/morning/pond-entry.tsx": {
-    "mtime": 1796844704.296581,
-    "seen": 1796844851.2679677,
-    "ast_hash": "e2c0cc5f505a2b38b93ab5510ce2e650",
+    "mtime": 1796846260.5573597,
+    "seen": 1796846883.49172,
+    "ast_hash": "83959b335dc6a4b3a69a9b6cda77404f",
     "semantic_hash": ""
   },
   "apps/mobile/src/morning/pond-survival.tsx": {

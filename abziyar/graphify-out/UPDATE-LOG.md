@@ -61,3 +61,6 @@
 
 ## 2026-12-09 — team inputs of the feed sheet have ranges
 - domain `TEAM_INPUT_LIMITS` (FCR 0.3–5, feeding % 0.1–50, forecast weight 0.01–80 g, growth 0.01–50 g, days 1–120): API zod uses it; «عددهای تیم» sheet shows Persian range errors and blocks saving. Workbook formulas unchanged.
+
+## 2026-12-09 — pond page columns aligned
+- pond-entry `Section`: own title row, chip-tall (36), with the صبح/عصر switch at its end; desktop columns start titles and cards at the same height. e2e empty-farm text follows EmptyState («استخری با دورهٔ فعال نیست»).

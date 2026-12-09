@@ -1,6 +1,5 @@
 import {
   Chip,
-  SectionHeader,
   SheetNote,
   AlertDialog,
   AzText,
@@ -120,11 +119,17 @@ function FieldRow({ desk, title, unit, helper, error, after, children }: { desk:
   return <View style={{ paddingBottom: 12 }}>{row}<View style={{ paddingHorizontal: 16 }}>{after}</View></View>;
 }
 /** A titled group of rows; on the desktop the groups split into the pond page's two columns. */
-function Section({ title, top, children }: { title: string; top?: React.ReactNode; children: React.ReactNode }) {
+/**
+ * Every section title of the pond page sits in a row as tall as a chip, with the morning/evening switch at its end
+ * where there is one, so the two desktop columns start their titles and cards at the same height (Mahdi 2026-12-09).
+ */
+function Section({ title, end, children }: { title: string; end?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <View style={{ gap: 16 }}>
-      <SectionHeader title={title} />
-      {top}
+    <View style={{ gap: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 36, paddingStart: 16, gap: 8 }}>
+        <AzText variant="footnote" weight={600} color="text3" accessibilityRole="header">{title}</AzText>
+        {end}
+      </View>
       <ListGroup>{children}</ListGroup>
     </View>
   );
@@ -678,7 +683,7 @@ export function PondEntry({
               <View style={cols ? { flex: 1, flexBasis: 0, minWidth: 0, gap: 24 } : { gap: 24 }}>
                 {locked ? (
                   <View style={{ gap: 8 }}>
-                    <Section title={slotTitle} top={slotSwitch && <View testID={'loaded-' + (context.slot === 'evening' ? 'evening' : 'morning')}>{slotSwitch}</View>}>
+                    <Section title={slotTitle} end={slotSwitch && <View testID={'loaded-' + (context.slot === 'evening' ? 'evening' : 'morning')}>{slotSwitch}</View>}>
                       {saved?.form.reason ? <ListRow title="اکسیژن و دما" value="اندازه‌گیری نشد" /> : null}
                       {!saved?.form.reason ? <ListRow title="اکسیژن" value={saved ? one(reading(saved.form.oxygen)) + ' میلی‌گرم در لیتر' : '—'} done /> : null}
                       {!saved?.form.reason ? <ListRow title="دما" value={saved ? one(reading(saved.form.temp)) + ' درجه' : '—'} done /> : null}
@@ -692,7 +697,7 @@ export function PondEntry({
                   </View>
                 ) : (
                   <>
-                    <Section title={slotTitle} top={slotSwitch && <View testID={'loaded-' + (context.slot === 'evening' ? 'evening' : 'morning')}>{slotSwitch}</View>}>
+                    <Section title={slotTitle} end={slotSwitch && <View testID={'loaded-' + (context.slot === 'evening' ? 'evening' : 'morning')}>{slotSwitch}</View>}>
                       {number('oxygen')}
                       {number('temp')}
                       {!!openSkip && <ListRow title="اندازه‌گیری نشد" subtitle="دستگاه خراب بود یا استخر در دسترس نبود" chevron onPress={openSkip} />}

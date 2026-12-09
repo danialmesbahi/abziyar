@@ -29,7 +29,7 @@ async function run(browserType, base, out) {
     await page.getByText('مزرعه دوم', { exact: true }).click();
     await page
       .getByText('استخری با دوره فعال وجود ندارد.', { exact: false })
-      .or(page.getByText(/استخری با دوره.*فعال وجود ندارد/))
+      .or(page.getByText(/استخری با دوره.*فعال (وجود ندارد|نیست)/))
       .first()
       .waitFor();
     await page.getByRole('tab', { name: 'بیشتر' }).click();
