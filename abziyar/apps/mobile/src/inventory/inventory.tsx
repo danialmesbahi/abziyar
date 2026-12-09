@@ -680,7 +680,11 @@ function StockForm({
     <TextField
       label={mode === 'counted' ? (wide ? 'شمارش واقعی، کیلوگرم' : 'شمارش واقعی') : bags ? 'تعداد کیسه' : 'مقدار خوراک'}
       labelNote={wide ? undefined : mode === 'counted' || !bags ? 'کیلوگرم' : bagNote}
-      helper={mode === 'counted' ? undefined : wide ? [bags ? bagNote : undefined, sum].filter(Boolean).join(' | ') || undefined : sum}
+      // The helper line is always there while receiving, so switching کیسه/کیلوگرم or typing never moves what is below
+      // (Mahdi, 2026-12-09: «هی یه چیزی بالا پایین میشه»).
+      helper={mode === 'counted' ? undefined : wide
+        ? [bags ? bagNote ?? 'وزن هر کیسه را بنویسید' : undefined, sum ?? (bags ? undefined : 'وزن کل خوراک رسیده')].filter(Boolean).join(' | ')
+        : sum ?? 'جمع: ۰ کیلوگرم'}
       desk={wide}
       // ب۱-۲ and ب۲-۱ open with the keyboard up on the amount.
       autoFocus
