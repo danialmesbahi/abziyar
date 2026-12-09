@@ -445,12 +445,6 @@ export function MorningWorkspace({
       if (g != null && g > 0 && n != null && n >= 1)
         await dayReport.enqueue({ ...createOp('biometries', { ...base, sampleCount: n, avgWeightG: g }), occurredAt: row.occurredAt });
     }
-    const m: Record<number, number> = {};
-    for (const meal of pondMeals(context, p, sentMeals)) {
-      const t = f.meals?.[meal.n]?.trim();
-      if (!meal.done && t && parseNumber(t) > 0) m[meal.n] = parseNumber(t);
-    }
-    await sendMeals(p, m);
   }
   async function save(pond: Pond, row: Row) {
     if(closed)throw new Error('day_closed');
@@ -703,14 +697,14 @@ export function MorningWorkspace({
       {...(offlineQueue && destination !== 'sync' ? { action: 'ارسال', onAction: () => setDestination('sync') } : {})}
     />
   );
-  const entryButton = (desk: boolean) => pond && (
+  const entryButton = (desk: boolean) => pond && !(liveCommit && round.rows[pond.id]?.op && round.rows[pond.id]?.receipt?.status !== 'rejected') && (
     <Button
                     size={desk ? 'desk' : 'lg'}
                     label={
                       state.errorKind === 'storage'
                         ? 'دوباره'
                         : liveCommit
-                          ? round.rows[pond.id]?.op && round.rows[pond.id]?.receipt?.status !== 'rejected' ? 'ثبت وعده‌ها' : 'ثبت ' + pondTitle(pond.label)
+                          ? 'ثبت ' + pondTitle(pond.label)
                         : round.submitted
                           ? (round.rows[pond.id] ? 'ثبت دوباره استخر ' : 'ثبت استخر ') + faDigits(pond.label)
                         : editing || round.rows[pond.id]
@@ -1345,7 +1339,6 @@ export function MorningWorkspace({
                         }}
                         onMeals={async (m) => {
                           await sendMeals(p, m);
-                          home();
                         }}
                         onCancel={() => {
                           setEditing(null);

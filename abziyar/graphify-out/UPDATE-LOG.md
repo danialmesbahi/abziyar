@@ -64,3 +64,6 @@
 
 ## 2026-12-09 — pond page columns aligned
 - pond-entry `Section`: own title row, chip-tall (36), with the صبح/عصر switch at its end; desktop columns start titles and cards at the same height. e2e empty-farm text follows EmptyState («استخری با دورهٔ فعال نیست»).
+
+## 2026-12-09 — meals separate from oxygen and temperature
+- pond-entry: meal drafts are day-level (`meal-draft:day:pond`, shared across صبح/عصر, not in the slot scratch); own «ثبت وعده‌ها» button with its own confirm. workspace `sendExtras` no longer sends meals; the pond button is hidden once the reading is locked. e2e inventory-meal sends meals on their own; morning-round uses the reason sheet's «ثبت».

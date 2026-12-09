@@ -42,6 +42,7 @@ import {
   type Row,
   type SkipReason,
 } from './model';
+import { read, write } from './storage';
 
 type Props = {
   timeOpen: boolean;
@@ -138,6 +139,13 @@ function Section({ title, end, children }: { title: string; end?: React.ReactNod
 const clockLabel = (time: string) => faDigits(time.replace(/^0(?=\d:)/, ''));
 
 let lastRoom = 0;
+/**
+ * Meals typed and not sent yet belong to the pond's day, not to its morning or evening reading: both slots' pages read
+ * and write the same draft (Mahdi 2026-12-09: the meals showed other numbers after the صبح/عصر switch). Kept in memory
+ * for an instant redraw and on the device for a reload.
+ */
+const mealDrafts = new Map<string, Record<number, string>>();
+const mealKey = (day: string, pond: string) => 'meal-draft:' + day + ':' + pond;
 
 export function PondEntry({
   timeOpen,
@@ -174,7 +182,32 @@ export function PondEntry({
 }: Props) {
   const { c } = useAz();
   const ink = c.text;
-  const [form, setForm] = useState<Form>(() => initial ?? saved?.form ?? emptyForm());
+  const dayMeals = mealKey(context.day, pond.id);
+  const [form, setForm] = useState<Form>(() => {
+    const base = initial ?? saved?.form ?? emptyForm();
+    const shared = mealDrafts.get(dayMeals);
+    // A draft typed before meals were shared (in one slot's form) becomes the day's draft.
+    if (!shared && base.meals && Object.values(base.meals).some((t) => t?.trim())) mealDrafts.set(dayMeals, base.meals);
+    return shared ? { ...base, meals: { ...base.meals, ...shared } } : base;
+  });
+  useEffect(() => {
+    if (mealDrafts.has(dayMeals)) return;
+    let alive = true;
+    void read<Record<number, string>>(dayMeals).then((stored) => {
+      if (!alive || !stored || mealDrafts.has(dayMeals)) return;
+      mealDrafts.set(dayMeals, stored);
+      setForm((f) => ({ ...f, meals: { ...f.meals, ...stored } }));
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [dayMeals]);
+  // Meals are a day-level draft of their own: typing one never marks the oxygen reading as unfinished (Mahdi 2026-12-09).
+  const setMeal = (n: number, text: string) => {
+    const next = { ...form.meals, [n]: text };
+    mealDrafts.set(dayMeals, next);
+    void write(dayMeals, next).catch(() => {});
+    setForm((f) => ({ ...f, meals: next }));
+    setFailure('');
+  };
   const [actionsOpen, setActionsOpen] = useState(false);
   const [confirm, setConfirm] = useState<null | { row?: Row; meals?: Record<number, number> }>(null);
   const [never, setNever] = useState(false);
@@ -202,6 +235,11 @@ export function PondEntry({
     setBusy(true);
     try {
       await onMeals(m);
+      const rest = { ...(mealDrafts.get(dayMeals) ?? {}) };
+      for (const n of Object.keys(m)) delete rest[Number(n)];
+      mealDrafts.set(dayMeals, rest);
+      void write(dayMeals, rest).catch(() => {});
+      setForm((f) => ({ ...f, meals: rest }));
     } catch {
       setFailure('وعده‌ها ثبت نشد. دوباره تلاش کنید.');
     } finally {
@@ -298,16 +336,7 @@ export function PondEntry({
   }
   async function save(next: Form = form) {
     if (lock.current || askBeforeSkip) return;
-    if (locked && !wide) {
-      const m = typedMeals();
-      if (!Object.keys(m).length) {
-        setFailure('چیز تازه‌ای برای ثبت نیست.');
-        return;
-      }
-      if (confirmCommit) setConfirm({ meals: m });
-      else await sendMeals(m);
-      return;
-    }
+    if (locked) return;
     setChecking(true);
     const at = measuredAt(context.day, next.time || now(), context.timeZone);
     const validation = inspect(next, pond);
@@ -390,7 +419,7 @@ export function PondEntry({
       if (f.lossKg?.trim()) lines.push('تلفات ' + one(reading(f.lossKg)) + ' کیلو');
       if (f.bioG?.trim()) lines.push('بیومتری ' + one(reading(f.bioG)) + ' گرم، ' + faDigits(f.bioN ?? '') + ' نمونه');
     }
-    for (const [n, kg] of Object.entries(m ?? typedMeals())) lines.push('وعده ' + faDigits(n) + ': ' + one(kg) + ' کیلو');
+    for (const [n, kg] of Object.entries(m ?? {})) lines.push('وعده ' + faDigits(n) + ': ' + one(kg) + ' کیلو');
     return lines;
   };
   useImperativeHandle(saveRef, () => () => {
@@ -731,11 +760,20 @@ export function PondEntry({
                         <FieldRow key={m.n} desk={!!desk} title={'وعده ' + faDigits(m.n)} unit={time}
                           helper={m.suggested != null ? 'پیشنهاد ' + one(m.suggested) + ' کیلو' : 'بدون پیشنهاد'}>
                           {small(<NumberField compact desk={desk || undefined} big={false} label={'وعده ' + faDigits(m.n)} value={form.meals?.[m.n] ?? ''}
-                            decimals={1} onChangeValue={(t) => update({ ...form, meals: { ...form.meals, [m.n]: t } })} />)}
+                            decimals={1} onChangeValue={(t) => setMeal(m.n, t)} />)}
                         </FieldRow>
                       );
                     })}
                   </Section>
+                  {!!onMeals && meals.some((m) => !m.done) && (
+                    <Button size={desk ? 'desk' : 'lg'} kind="secondary" label="ثبت وعده‌ها" loading={busy}
+                      disabled={!Object.keys(typedMeals()).length}
+                      onPress={() => {
+                        const m = typedMeals();
+                        if (confirmCommit) setConfirm({ meals: m });
+                        else void sendMeals(m);
+                      }} />
+                  )}
                 </View>
               )}
             </View>

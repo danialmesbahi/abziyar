@@ -74,7 +74,7 @@ async function run(browserType, base, out) {
     await page.getByRole('button', { name: /^اندازه‌گیری نشد/ }).click();
     await page.getByText('دلیل دیگر', { exact: true }).click();
     await page.getByLabel('یادداشت کوتاه', { exact: true }).fill('دستگاه جایگزین موجود نبود');
-    await btn('ثبت دلیل').click();
+    await btn('ثبت').click(); // the reason sheet's Done (9c48388)
     await page.getByRole('checkbox', { name: 'دیگر این پیام را نشان نده' }).click();
     await btn('بله، ثبت شود').click();
     await page.getByRole('button', { name: /^استخر ۳ صبح ثبت شد: اندازه‌گیری نشد/ }).waitFor();
