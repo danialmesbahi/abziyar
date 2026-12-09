@@ -7,8 +7,11 @@ import { AzText } from '../primitives/AzText';
 
 export type MenuOption<K extends string> = { key: K; label: string; disabled?: boolean };
 
-const ITEM = 46;
-const MENU_MAX = ITEM * 7;
+const ITEM = 44;
+const PAD = 8;
+const RADIUS = 26;
+const MENU_W = 250;
+const MENU_MAX = ITEM * 8 + PAD * 2;
 
 /**
  * A list row that picks one value from a pop-up menu, as in Apple's own settings lists (Mahdi, 2026-12-09): the row
@@ -37,16 +40,18 @@ export function MenuRow<K extends string>({ title, titleEnd, value, options, onC
     row.current?.measureInWindow((x, y, w, h) => {
       setAt({ x, y, w, h });
       grow.setValue(reduced ? 1 : 0);
-      if (!reduced) Animated.spring(grow, { toValue: 1, useNativeDriver: Platform.OS !== 'web', damping: 22, stiffness: 320, mass: 0.8 }).start();
+      if (!reduced) Animated.spring(grow, { toValue: 1, useNativeDriver: Platform.OS !== 'web', damping: 20, stiffness: 380, mass: 0.7 }).start();
     });
   };
   const close = () => setAt(null);
 
-  // The menu hangs from the row's value end (the left in RTL) and flips above the row when it would run off the screen.
-  const menuW = at ? Math.min(280, at.w - 16) : 0;
-  const menuH = Math.min(options.length * ITEM, MENU_MAX);
-  const below = at ? at.y + at.h + 6 + menuH < screenH - 16 : true;
-  const top = at ? (below ? at.y + at.h + 6 : Math.max(16, at.y - menuH - 6)) : 0;
+  // UIKit's menu (iOS 26): 250 wide, 44 rows of 17 text, 8 inner padding, no separators, a rounded press highlight,
+  // the checkmark in its own leading column. It grows out of the row's value end (the left in RTL), over the row, and
+  // flips upward when there is no room below.
+  const menuW = at ? Math.min(MENU_W, screenW - 16) : 0;
+  const menuH = Math.min(options.length * ITEM + PAD * 2, MENU_MAX);
+  const below = at ? at.y + 4 + menuH < screenH - 16 : true;
+  const top = at ? (below ? at.y + 4 : Math.max(16, at.y + at.h - 4 - menuH)) : 0;
   const left = at ? Math.max(8, Math.min(at.x + 8, screenW - menuW - 8)) : 0;
 
   return (
@@ -79,47 +84,45 @@ export function MenuRow<K extends string>({ title, titleEnd, value, options, onC
               top,
               left,
               width: menuW,
-              maxHeight: MENU_MAX,
-              borderRadius: 14,
-              overflow: 'hidden',
-              backgroundColor: c.surface,
-              boxShadow: shadow['3'] + ', 0 0 0 0.5px ' + c.controlLine,
-              opacity: grow.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }),
-              transform: [{ scale: grow.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) }],
+              opacity: grow.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 1, 1] }),
+              transform: [{ scale: grow.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }],
               transformOrigin: below ? 'top left' : 'bottom left',
-              ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(24px) saturate(180%)' } as object) : null),
             }}
           >
-            <ScrollView bounces={false} style={{ maxHeight: MENU_MAX }}>
-              {options.map((o, i) => {
-                const on = o.key === value;
-                return (
-                  <Pressable
-                    key={o.key}
-                    accessibilityRole="menuitem"
-                    accessibilityState={{ selected: on, disabled: o.disabled }}
-                    disabled={o.disabled}
-                    onPress={() => {
-                      onChange(o.key);
-                      close();
-                    }}
-                    style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({
-                      height: ITEM,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 10,
-                      paddingHorizontal: 14,
-                      backgroundColor: pressed || hovered ? c.fill2 : undefined,
-                      borderTopWidth: i ? 0.5 : 0,
-                      borderTopColor: c.border,
-                    })}
-                  >
-                    <View style={{ width: 18, alignItems: 'center' }}>{on ? <CheckIcon size={16} color={c.text} weight="bold" /> : null}</View>
-                    <AzText variant="body" numberOfLines={1} color={o.disabled ? 'textDisabled' : 'text'} style={{ flex: 1 }}>{o.label}</AzText>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
+            {/* The floating-menu surface (`raised`), solid so nothing below shows through, with UIKit's soft lift and hairline rim. */}
+            <View style={{ borderRadius: RADIUS, overflow: 'hidden', backgroundColor: c.raised, boxShadow: shadow['3'] + ', 0 0 0 0.5px ' + c.controlLine }}>
+              <ScrollView bounces={false} style={{ maxHeight: MENU_MAX }} contentContainerStyle={{ padding: PAD }}>
+                {options.map((o) => {
+                  const on = o.key === value;
+                  return (
+                    <Pressable
+                      key={o.key}
+                      accessibilityRole="menuitem"
+                      accessibilityState={{ selected: on, disabled: o.disabled }}
+                      disabled={o.disabled}
+                      onPress={() => {
+                        onChange(o.key);
+                        close();
+                      }}
+                      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({
+                        minHeight: ITEM,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        paddingStart: 10,
+                        paddingEnd: 16,
+                        borderRadius: RADIUS - PAD,
+                        backgroundColor: pressed || hovered ? c.fill2 : undefined,
+                      })}
+                    >
+                      <View style={{ width: 28, alignItems: 'flex-start', paddingStart: 2 }}>
+                        {on ? <CheckIcon size={17} color={c.text} weight="bold" /> : null}
+                      </View>
+                      <AzText variant="body" numberOfLines={2} color={o.disabled ? 'textDisabled' : 'text'} style={{ flex: 1 }}>{o.label}</AzText>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </View>
           </Animated.View>
         </Pressable>
       </Modal>

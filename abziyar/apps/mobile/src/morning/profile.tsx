@@ -385,7 +385,7 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, 
             label={d.current ? here : kind === 'وب' ? 'مرورگر' : 'اپ آبزیار'}
             value={dn}
             note={d.current ? 'همین الان در حال استفاده' : 'آخرین استفاده: ' + seen(d.lastSeenAt ?? d.createdAt)}
-            action={d.current ? <StatusPill tone="ok" label="همین دستگاه" /> : <Button kind="secondary" size={btn} label="بیرون کردن" onPress={() => setTarget(d)} />} />
+            action={d.current ? <StatusPill tone="brand" label="همین دستگاه" /> : <Button kind="secondary" size={btn} label="بیرون کردن" onPress={() => setTarget(d)} />} />
         );
       })}
       {!wide && others.length > 1 && (
