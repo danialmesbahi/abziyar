@@ -452,6 +452,9 @@ async function fixture(req, res, url, inventory) {
     }
     const count = inventory.cycles.get(n).stockedCount ?? 100000, total = 45;
     const day0 = Date.now() - (total - 1) * 86400000, byDay = new Map(inputs.map((i) => [i.d, i]));
+    const sheets = require('../../../packages/domain/src/fixtures/noyan-feed-sheet.json');
+    const fed = Object.values(sheets).filter((v) => v.length >= 45 && v[0][0].biometryG != null && v[10][0].feedKg != null);
+    const sample = fed[(n - 1) % fed.length];
     let feedingFcr = 1.2, fcr = 1.4, pct = null;
     const rows = [], dates = [];
     for (let i = 0; i < total; i++) {
@@ -460,8 +463,12 @@ async function fixture(req, res, url, inventory) {
       if (set?.fcr != null) fcr = set.fcr;
       if (set?.feedingPct != null) pct = set.feedingPct;
       dates.push(d);
-      rows.push({ feedKg: i === total - 1 ? 0 : Math.round(8 + i * 1.6 + n), feedingFcr, fcr, feedingPct: pct, removedKgToDate: 0,
-        biometryG: i === 0 ? 2 : i % 10 === 0 ? Math.round((2 + i * 0.32) * 10) / 10 : null,
+      // Fed amounts and biometry of a real pond (the Noyan workbook, first 45 days, scaled per pond),
+      // so «انحراف» stays near 100% as a farm's does.
+      const real = sample[i][0];
+      rows.push({ feedKg: i === total - 1 ? 0 : Math.round((real.feedKg ?? 0) * (0.75 + 0.06 * n) * 2) / 2, feedingFcr: set?.feedingFcr ?? real.feedingFcr ?? feedingFcr,
+        fcr: set?.fcr ?? real.fcr ?? null, feedingPct: pct ?? real.feedingPct ?? null, removedKgToDate: real.removedKgToDate ?? 0,
+        biometryG: real.biometryG ?? null,
         nextWeightG: set?.nextWeightG ?? null, targetGainG: set?.targetGainG ?? null, targetDays: set?.targetDays ?? null });
     }
     const days = feedSheet(rows).map((r, i) => ({ ...r, date: dates[i] }));
