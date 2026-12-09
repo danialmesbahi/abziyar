@@ -55,7 +55,7 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
   if (me && farm?.role === 'farm_expert')
     return (
       <MorningWorkspace
-        key={me.user.id + farm.id + navigation.view.slot}
+        key={me.user.id + farm.id}
         navigation={navigation}
         user={me.user.id}
         person={me.user.fullName?.trim() || formatIranMobile(me.user.mobile)}

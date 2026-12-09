@@ -166,6 +166,12 @@ export function MorningWorkspace({
   const [saveBlocked, setSaveBlocked] = useState(false);
   const saveEntry = useRef<(() => void) | null>(null);
   const submitLock = useRef(false);
+  // Switching morning/evening is an in-place change: only what belonged to the other slot's round is dropped.
+  const loadedSlot = state.loaded?.context.slot;
+  useEffect(() => {
+    setDiscard(null); setSavedRow(null); setRecordOpen(false); setSaveBlocked(false);
+    submitLock.current = false; responseLock.current = false;
+  }, [loadedSlot]);
   const { width } = useWindowDimensions();
   const wide = width >= DESKTOP_MIN;
   const medium = !wide && width >= 600;
@@ -968,6 +974,7 @@ export function MorningWorkspace({
               <>
                 {!wide && status}
                 {!!mealFailure && <InlineWarning kind="crit">{mealFailure}</InlineWarning>}
+                {context.planReady && <AdvisorEntry wide={wide} ready plan={() => openDestination('plan')} />}
                 {!view.day && (
                   <PondList context={context} round={round} slotLabel={slotLabel} sent={sentMeals} open={(p) => patch({ closing: false, destination: 'today', page: 'entry', editing: p.id, taskPond: p.id,
                     slot: farmClock(context.timeZone).time >= (context.schedule?.find((x) => x.title === 'اکسیژن و دمای عصر')?.time ?? '15:00') ? 'evening' : 'morning' })} />
@@ -991,7 +998,6 @@ export function MorningWorkspace({
                     </Banner>
                   );
                 })}
-                {context.planReady && <AdvisorEntry wide={wide} ready plan={() => openDestination('plan')} />}
                 {round.submitted && doneMeals.length === 0 && !liveCommit && <Banner kind="ok" title={'دور صبح ثبت شد' + (round.submittedAt ? '، ' + new Intl.DateTimeFormat('fa-IR',{hour:'numeric',minute:'2-digit',hourCycle:'h23',timeZone:context.timeZone}).format(new Date(round.submittedAt)) : '')}
                   actions={<Button kind="plain" label="مشاهده دور" size="sm" onPress={()=>setPage('review')}/>}>{count + ' | قفل شد'}</Banner>}
                 {/* Mahdi 2026-12-09: with every pond entered on its own page, the next-task card and «بقیه کارهای امروز» go. */}
@@ -1277,7 +1283,7 @@ export function MorningWorkspace({
                       <PondEntry
                         saveRef={!entryWide ? saveEntry : undefined}
                         onSaveBlocked={!entryWide ? setSaveBlocked : undefined}
-                        key={p.id + ':' + formReset}
+                        key={p.id + ':' + state.loaded?.context.slot + ':' + formReset}
                         pond={p}
                         context={context}
                         wide={entryWide}

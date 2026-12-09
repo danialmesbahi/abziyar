@@ -8,3 +8,5 @@
 - 2026-12-09: AST update: pond page rebuilt in the pond-page style (section labels, grouped rows with inline fields, desktop header actions).
 - 2026-12-09: AST update: pond page header and full width on tablet too.
 - 2026-12-09: AST update: pond page columns follow measured width; helper parts wrap whole.
+
+- 2026-12-09: slot switch no longer remounts the expert workspace (home.tsx key without slot; workspace resets slot state on loaded slot; PondEntry keeps last measured width). «برنامه غذای فردا آماده است» moved above the pond list. AST update: 3690 nodes, 12356 edges, 178 communities

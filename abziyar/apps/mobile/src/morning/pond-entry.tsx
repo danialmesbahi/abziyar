@@ -120,6 +120,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 /** Board time chips write the hour without a leading zero: «۶:۱۰». */
 const clockLabel = (time: string) => faDigits(time.replace(/^0(?=\d:)/, ''));
 
+let lastRoom = 0;
+
 export function PondEntry({
   timeOpen,
   setTimeOpen,
@@ -161,7 +163,8 @@ export function PondEntry({
   const list = !!extras && !wide;
   const slotTitle = context.slot === 'evening' ? 'اکسیژن و دمای عصر' : 'اکسیژن و دمای صبح';
   // Columns follow the room the form really has (rail, sidebar and an open inspector included), not the window.
-  const [room, setRoom] = useState(0);
+  // Starts from the last measured room, so a remount (another pond or slot) never draws one frame in a single column.
+  const [room, setRoom] = useState(lastRoom);
   const cols = !!desk && room >= 760;
   const fieldWidth = desk && room >= 480 ? 140 : 112;
   const small = (el: React.ReactNode) => <View style={{ width: fieldWidth }}>{el}</View>;
@@ -648,7 +651,7 @@ export function PondEntry({
           </AzText>
         ) : (
           (!skip || !wide) && (list ? (
-            <View onLayout={(e) => setRoom(Math.round(e.nativeEvent.layout.width))}
+            <View onLayout={(e) => { lastRoom = Math.round(e.nativeEvent.layout.width); setRoom(lastRoom); }}
               style={cols ? { flexDirection: 'row', gap: 24, alignItems: 'flex-start' } : { gap: 24 }}>
               <View style={cols ? { flex: 1, flexBasis: 0, minWidth: 0, gap: 24 } : { gap: 24 }}>
                 {locked ? (
