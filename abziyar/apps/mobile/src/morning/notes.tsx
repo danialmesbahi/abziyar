@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Image, Platform, Pressable, useWindowDimensions, View } from 'react-native';
+import { Image, Platform, Pressable, View } from 'react-native';
 import {
   AzText,
   Button,
@@ -10,7 +10,7 @@ import {
   SectionHeader,
   Sheet,
   TextField,
-  useAz, DESKTOP_MIN
+  useAz, useShell
 } from '@abziyar/ui';
 import { CameraIcon } from 'phosphor-react-native';
 import type { OpResult, SyncOp } from '@abziyar/sync';
@@ -151,7 +151,7 @@ export function PondNote({ pond, user, farm, day, timeZone, onSave, onClose }: {
   pond: NotePond; user: string; farm: string; day: string; timeZone: string;
   onSave: (op: SyncOp) => Promise<void>; onClose: () => void;
 }) {
-  const wide = useWindowDimensions().width >= DESKTOP_MIN;
+  const wide = useShell().wide;
   const { c, shadow } = useAz();
   const net = useNet();
   const [text, setText] = useState('');

@@ -2,19 +2,17 @@ import { SignOutButton } from '@/components/sign-out-button';
 import {
   AzText,
   Card,
-  GlassScene,
+  AppShell,
   ListGroup,
   ListRow,
-  Screen,
+  ShellPage,
   TabBar,
-  TAB_BAR_SPACE,
   type TabItem,
-  useAz,
-  faDigits, DESKTOP_MIN
+  faDigits, useShell
 } from '@abziyar/ui';
 import { PackageIcon, ListBulletsIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import { useSession, type Me } from '@/auth/session';
 import { ThemeCard } from '@/components/theme-choice';
 import { appVersion, Avatar, Support } from '@/morning/account';
@@ -29,8 +27,8 @@ import { LoansPage, OpenLoans, useLoans, type StockItem } from './feed-loans';
 import { Inventory, type InventoryData } from './inventory';
 
 const tabs: TabItem<'stock' | 'account'>[] = [
-  { key: 'stock', label: 'انبار', icon: PackageIcon },
-  { key: 'account', label: 'بیشتر', icon: ListBulletsIcon },
+  { key: 'stock', label: 'انبار', icon: PackageIcon, sf: 'shippingbox', sfSelected: 'shippingbox.fill' },
+  { key: 'account', label: 'بیشتر', icon: ListBulletsIcon, sf: 'list.bullet' },
 ];
 
 /**
@@ -50,10 +48,7 @@ export function Storekeeper({
   chooseFarm?: () => void;
   signOut: () => void;
 }) {
-  const { width } = useWindowDimensions();
-  const { c } = useAz();
-  const wide = width >= DESKTOP_MIN,
-    rail = width >= 600 && !wide;
+  const { wide, rail } = useShell();
   const destination = navigation.view.destination;
   type Page = 'stock' | 'account' | 'loans' | 'guide' | 'profile' | 'support' | 'about' | 'notifications' | 'notifySettings';
   const pages: Page[] = ['account', 'loans', 'guide', 'profile', 'support', 'about', 'notifications', 'notifySettings'];
@@ -91,26 +86,9 @@ export function Storekeeper({
     </>
   );
   return (
-    <View
-      style={{
-        flex: 1,
-        flexDirection: 'row',
-        backgroundColor: c.bg,
-        // The same page gradient as the owner's and the expert's, so the sidebar's glass looks the same.
-        backgroundImage: wide || rail ? `linear-gradient(180deg, ${c.bgTint} 0px, ${c.bg} ${wide ? 260 : 300}px)` : undefined,
-      }}
-    >
-      {wide ? (
-        <DesktopNav keeper farm={farm.name} person={me.user.fullName ?? me.user.mobile} active={page} open={(d) => open(d as never)} farms={chooseFarm} />
-      ) : (
-        rail && bar
-      )}
-      <GlassScene overlay={!wide && !rail && bar}>
-        <Screen
-          maxWidth={wide ? undefined : 560}
-          bottomSpace={!wide && !rail ? TAB_BAR_SPACE + 16 : 16}
-          contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: wide ? 26 : 8 }}
-        >
+    <AppShell scene={false} bar={bar}
+      sidebar={<DesktopNav keeper farm={farm.name} person={me.user.fullName ?? me.user.mobile} active={page} open={(d) => open(d as never)} farms={chooseFarm} />}>
+        <ShellPage bar={bar}>
           {page === 'account' ? (
             account
           ) : page === 'profile' ? (
@@ -143,9 +121,8 @@ export function Storekeeper({
           ) : (
             <Inventory farm={farm} user={me.user.id} wide={wide} keeper openLoans={() => open('loans')} />
           )}
-        </Screen>
-      </GlassScene>
-    </View>
+        </ShellPage>
+    </AppShell>
   );
 }
 

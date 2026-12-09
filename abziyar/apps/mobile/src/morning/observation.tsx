@@ -1,5 +1,5 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { TextInput, useWindowDimensions, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 import {
   AlertDialog,
   AzText,
@@ -12,7 +12,7 @@ import {
   NumberField,
   parseNumber,
   Sheet,
-  useAz, DESKTOP_MIN
+  useAz, useShell
 } from '@abziyar/ui';
 import { ClockIcon } from 'phosphor-react-native';
 import type { DayPond, DayReport, SyncOp } from '@abziyar/sync';
@@ -30,7 +30,7 @@ type Props = {
 
 export function PondObservation({ kind, pond, report, onSave, onClose }: Props) {
   const loss = kind === 'mortality';
-  const wide = useWindowDimensions().width >= DESKTOP_MIN;
+  const wide = useShell().wide;
   const { c, shadow } = useAz();
   const [value, setValue] = useState('');
   const [time, setTime] = useState<string | null>(null);

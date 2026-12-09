@@ -5,3 +5,6 @@
  * desktop starts where its pages have room.
  */
 export const DESKTOP_MIN = 1024;
+
+/** From this width (below DESKTOP_MIN) the tab bar becomes the tablet rail beside the 560-wide pages. */
+export const RAIL_MIN = 600;

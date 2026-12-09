@@ -1,7 +1,7 @@
-import { AlertDialog, AzText, TabBar, type TabItem, DESKTOP_MIN } from '@abziyar/ui';
+import { AlertDialog, AppShell, AzText, TabBar, type TabItem, useShell } from '@abziyar/ui';
 import { PlantIcon, TrayIcon, UserCircleIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+
 import type { Me } from '@/auth/session';
 import { DesktopNav, type Destination } from '@/morning/desktop-nav';
 import { useConsultant, type Request } from './data';
@@ -14,9 +14,9 @@ import { Frame, Page } from './ui';
 
 type Tab = 'farms' | 'requests' | 'profile';
 const tabs: TabItem<Tab>[] = [
-  { key: 'farms', label: 'مزرعه‌ها', icon: PlantIcon },
-  { key: 'requests', label: 'درخواست‌ها', icon: TrayIcon },
-  { key: 'profile', label: 'پروفایل', icon: UserCircleIcon },
+  { key: 'farms', label: 'مزرعه‌ها', icon: PlantIcon, sf: 'leaf', sfSelected: 'leaf.fill' },
+  { key: 'requests', label: 'درخواست‌ها', icon: TrayIcon, sf: 'tray', sfSelected: 'tray.fill' },
+  { key: 'profile', label: 'پروفایل', icon: UserCircleIcon, sf: 'person.crop.circle', sfSelected: 'person.crop.circle.fill' },
 ];
 
 /**
@@ -25,8 +25,7 @@ const tabs: TabItem<Tab>[] = [
  * the menu holds the requests, the profile and the earnings, then the chosen farm's day, ponds and the notes.
  */
 export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
-  const { width } = useWindowDimensions();
-  const wide = width >= DESKTOP_MIN, rail = width >= 600 && !wide;
+  const { wide, rail } = useShell();
   const c = useConsultant();
   const [tab, setTab] = useState<Tab>('farms');
   const [page, setPage] = useState<Destination>('requests');
@@ -83,14 +82,10 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
   const nav = wide && verified;
   return (
     <Frame.Provider value={{ wide, rail, bar: c.data?.state === 'new' ? null : bar }}>
-      <View style={{ flex: 1, flexDirection: 'row' }}>
-        {nav ? (
-          <DesktopNav consultant farm={farm?.farm ?? ''} person={person} active={page} open={(d) => { if (d === 'account') setAccountKey((k) => k + 1); setPage(d); }} />
-        ) : (
-          rail && c.data?.state !== 'new' && !wide && bar
-        )}
+      <AppShell scene={false} bar={c.data?.state === 'new' ? null : bar}
+        sidebar={nav && <DesktopNav consultant farm={farm?.farm ?? ''} person={person} active={page} open={(d) => { if (d === 'account') setAccountKey((k) => k + 1); setPage(d); }} />}>
         {content}
-      </View>
+      </AppShell>
       <AlertDialog visible={leaving} title={c.data?.state === 'new' ? 'بیرون رفتن از ثبت‌نام؟' : 'خروج از حساب؟'}
         message={c.data?.state === 'new' ? 'نوشته‌ها و مدرک‌های فرستاده‌شده نگه داشته می‌شوند و بعد از ورود دوباره ادامه می‌دهید.'
           : 'بررسی پروفایل ادامه دارد. نتیجه با پیامک می‌رسد و با همین شماره دوباره وارد می‌شوید.'}
