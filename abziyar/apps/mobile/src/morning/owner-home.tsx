@@ -1,6 +1,8 @@
 import { SignOutButton } from '@/components/sign-out-button';
+import { registerPonds } from '@/navigation/url';
+import { NotFoundPage, usePageMissing } from '@/screens/not-found';
 import { ThemeCard } from '@/components/theme-choice';
-import { AzText, Banner, BackButton, GlassButton, TopBar, Button, Card, AppShell, LargeTitle, ListGroup, ListRow, Screen, StatusPill, SyncBar, TAB_BAR_SPACE, TabBar, faDigits, formatNumber, type TabItem, Lift, useShell, EmptyState, ClipboardTextIcon } from '@abziyar/ui';
+import { InlineWarning, AzText, Banner, BackButton, GlassButton, TopBar, Button, Card, AppShell, LargeTitle, ListGroup, ListRow, Screen, StatusPill, SyncBar, TAB_BAR_SPACE, TabBar, faDigits, formatNumber, type TabItem, Lift, useShell, EmptyState, ClipboardTextIcon } from '@abziyar/ui';
 import { formatIranMobile } from '@abziyar/domain';
 import { ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from '@abziyar/ui';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -217,6 +219,8 @@ export function OwnerHome({
   onFarms?: () => void;
   signOut: () => void;
 }) {
+  // «صفحه پیدا نشد» in the middle of this page, when the address names no page of this role (home.tsx).
+  const missing = usePageMissing();
   const session = useSession();
   const { authed } = session;
   const mobile = session.status === 'signedIn' && session.me ? formatIranMobile(session.me.user.mobile) : '';
@@ -348,6 +352,10 @@ export function OwnerHome({
     navigation.patch({ destination: 'ponds', directoryPond: pond });
   };
   const directory = context?.directory;
+  // The pond pages' addresses use these names (`/ponds/4a`).
+  useEffect(() => {
+    if (context) registerPonds(context.directory ?? context.ponds);
+  }, [context]);
   const closedDay = useOwnerDay(farm.id, context?.day);
   // م۲-۳: once the day is closed, each pond's unfinished tasks; a pond with gaps comes first.
   const gaps = (p: DirectoryPond) => (closedDay ? closedDay.rows.filter((r) => r.missing.includes(p.id)).map((r) => r.task) : undefined);
@@ -425,6 +433,7 @@ export function OwnerHome({
   const cardWidth = (width - 260 - 64 - (columns - 1) * 16) / columns;
   return (
     <AppShell bar={tabBar} sidebar={<DesktopNav owner farm={farm.name} person={person} active={destination} farms={onFarms} open={open} />}>
+      {missing ? <NotFoundPage onHome={missing} /> : <>
         <Screen
           maxWidth={wide ? undefined : 560}
           gradientHeight={wide ? 260 : 300}
@@ -454,6 +463,8 @@ export function OwnerHome({
                 start={<BackButton label={pondBack.label} onPress={pondBack.onPress} />}
                 end={<GlassButton label="بازه" showLabel onPress={() => setRangeAsk((n) => n + 1)} />}
               />
+            ) : destination === 'consultants' && !consultDeep ? (
+              <TopBar title="مشاوران" start={<BackButton label="بیشتر" onPress={() => open('account')} />} />
             ) : accountPage && destination !== 'profile' ? (
               <TopBar
                 title={title}
@@ -569,12 +580,7 @@ export function OwnerHome({
                 </View>
               )}
               {error && (
-                <Card>
-                  <AzText color="text2" accessibilityLiveRegion="polite">
-                    {error}
-                  </AzText>
-                  <Button label="دوباره" kind="secondary" onPress={() => setRevision((n) => n + 1)} />
-                </Card>
+                <InlineWarning retry={() => setRevision((n) => n + 1)}>{error}</InlineWarning>
               )}
               {!context && !error && (
                 <PageSkeleton wide={wide} label="در حال دریافت اطلاعات مزرعه…" />
@@ -781,6 +787,7 @@ export function OwnerHome({
             </>
           )}
         </Screen>
+          </>}
     </AppShell>
   );
 }

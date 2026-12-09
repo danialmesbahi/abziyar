@@ -1,4 +1,4 @@
-import { AzText, Button, faDigits, ListGroup, ListRow, Sheet, TextField, EmptyState, CreditCardIcon, HandCoinsIcon } from '@abziyar/ui';
+import { InlineWarning, AzText, Button, faDigits, ListGroup, ListRow, Sheet, TextField, EmptyState, CreditCardIcon, HandCoinsIcon } from '@abziyar/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { PhoneBar } from '@/advisor/plan';
@@ -39,7 +39,7 @@ export function BillingPage({ back }: { back?: () => void }) {
   return (
     <Page>
       {head}
-      {!!r.error && <AzText color="crit">{r.error}</AzText>}
+      {!!r.error && <InlineWarning retry={r.load}>{r.error}</InlineWarning>}
       {r.data && !m && <EmptyState icon={CreditCardIcon} title="هنوز ماه کاملی برای صورتحساب نیست">صورتحساب هر ماه بعد از تمام شدنش اینجا می‌آید.</EmptyState>}
       {m && (wide ? (
         <DeskTable columns={[2.2, 1, 1, 1.3, 1.9, 0.8]} head={['مشتری', 'استخر-روز', 'استخر فعال', 'صورتحساب', 'پرداخت', '']}
@@ -115,7 +115,7 @@ export function PayoutsPage({ back }: { back?: () => void }) {
       {!wide && m && <AzText variant="subhead" color="text2">{sum}</AzText>}
       {m && <MonthPick months={r.data!.months.map((x) => x.month)} value={m.month} onChange={setMonth} label={monthYear}
         note="ماه‌هایی که تمام شده‌اند و صاحب مزرعه پرداخته است" />}
-      {!!r.error && <AzText color="crit">{r.error}</AzText>}
+      {!!r.error && <InlineWarning retry={r.load}>{r.error}</InlineWarning>}
       {r.data && !m && <EmptyState icon={HandCoinsIcon} title="هنوز ماه تمام‌شده‌ای با همکاری مشاور نیست" />}
       {m && (wide ? (
         <DeskTable columns={[1.6, 1, 1.3, 1.1, 1.3, 1.6, 0.8]} head={['مشاور', 'همکاری‌ها', 'دریافت از مزرعه‌ها', 'سهم آبزیار', 'پرداختی به مشاور', 'وضعیت', '']}

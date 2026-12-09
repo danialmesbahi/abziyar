@@ -1,4 +1,4 @@
-import { AzText, BackButton, Button, Card, Chip, faDigits, formatNumber, ListGroup, ListRow, Sheet, StatGrid, StatTile, StatusPill, TextField, TopBar, useAz, LargeTitle } from '@abziyar/ui';
+import { InlineWarning, AzText, BackButton, Button, Card, Chip, faDigits, formatNumber, ListGroup, ListRow, Sheet, StatGrid, StatTile, StatusPill, TextField, TopBar, useAz, LargeTitle } from '@abziyar/ui';
 import { EyeIcon, LightbulbIcon, NotePencilIcon, WarningCircleIcon } from '@abziyar/ui';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -87,7 +87,7 @@ export function FarmToday({ r, back, pondsOnly, openPond }: { r: Request; back?:
     <>
       {!pondsOnly && scopeCard}
       {last}
-      {today.error ? <AzText color="text2">{today.error}</AzText> : null}
+      {today.error ? <InlineWarning retry={today.load}>{today.error}</InlineWarning> : null}
       <View style={wide ? { gap: 16, flexDirection: 'row', flexWrap: 'wrap' } : { gap: 16 }}>{cards}</View>
       {advises && outlook && (
         <ListGroup>
@@ -180,7 +180,7 @@ export function NoteForm({ r, today, pond, close }: { r: Request; today: Today; 
         <AzText variant="footnote" color="text2">بعد از این تاریخ «مدتش گذشت» می‌خورد ولی در سابقه می‌ماند.</AzText>
       </View>
       <AzText variant="footnote" color="text2">کارشناس مزرعه و صاحب مزرعه این یادداشت را در صفحه استخر می‌بینند. یادداشت چیزی را خودکار عوض نمی‌کند و جای هشدار اکسیژن را نمی‌گیرد.</AzText>
-      {!!error && <AzText variant="footnote" color="crit">{error}</AzText>}
+      {!!error && <InlineWarning kind="crit">{error}</InlineWarning>}
     </>
   );
   const title = 'یادداشت توصیه برای استخر ' + label;
@@ -239,7 +239,7 @@ export function NotesPage({ person, back }: { person: string; back?: () => void 
               ],
             }))} />
         ) : (
-          <AzText color="text2">{notes.error || 'یادداشتی نیست.'}</AzText>
+          notes.error ? <InlineWarning retry={notes.load}>{notes.error}</InlineWarning> : <AzText color="text2">یادداشتی نیست.</AzText>
         )}
       </Page>
     );

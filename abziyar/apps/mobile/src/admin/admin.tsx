@@ -3,6 +3,9 @@ import {
   ArticleIcon, BuildingsIcon, ClockCounterClockwiseIcon, DeviceMobileIcon, ListBulletsIcon, UserListIcon, UsersIcon,
 } from '@abziyar/ui';
 import { useState } from 'react';
+import { usePlace } from '@/navigation/use-place';
+import { adminPages } from '@/navigation/url';
+import { NotFoundPage } from '@/screens/not-found';
 import { View } from 'react-native';
 import type { Me } from '@/auth/session';
 import { formatIranMobile } from '@abziyar/domain';
@@ -26,6 +29,7 @@ const tabs: TabItem<Tab>[] = [
   { key: 'more', label: 'بیشتر', icon: ListBulletsIcon },
 ];
 type More = 'billing' | 'users' | 'devices' | 'access' | 'payouts' | 'account' | 'about';
+const MORE_PAGES: More[] = ['billing', 'users', 'devices', 'access', 'payouts', 'account', 'about'];
 const MORE: { key: More; label: string; icon: typeof BuildingsIcon }[] = [
   { key: 'billing', label: 'استخر فعال و صورتحساب', icon: ArticleIcon },
   { key: 'users', label: 'کاربران و نقش‌ها', icon: UserListIcon },
@@ -39,14 +43,19 @@ const MORE: { key: More; label: string; icon: typeof BuildingsIcon }[] = [
  */
 export function Admin({ me, signOut }: { me: Me; signOut: () => void }) {
   const { wide, rail } = useShell();
-  const [page, setPage] = useState<Destination>('customers');
-  const [tab, setTab] = useState<Tab>('customers');
-  const [more, setMore] = useState<More | null>(null);
-  const bar = <TabBar items={tabs} value={tab} onChange={(t) => (setTab(t), setMore(null))} rail={rail} />;
+  // One address per page (`/billing`, `/users`…); the desktop menu and the phone's tabs read the same one.
+  const [place, go] = usePlace();
+  const open = (p: string) => go({ page: p === 'customers' ? '' : p, sub: null, farm: null });
+  const page = (place.page || 'customers') as Destination;
+  const tab: Tab = page === 'customers' || page === 'advisers' ? page : 'more';
+  const more = (MORE_PAGES as string[]).includes(page) ? (page as More) : null;
+  const bar = <TabBar items={tabs} value={tab} onChange={open} rail={rail} />;
   // The name at the foot of the sidebar opens «حساب کاربری», as in every other role; choosing it again returns to its menu.
   const [accountKey, setAccountKey] = useState(0);
   const team = [{ name: 'تیم آبزیار', sub: 'پنل مدیریت' }];
-  const back = () => setMore(null);
+  const back = () => open('more');
+  // An address that names no page of the panel: «صفحه پیدا نشد» in the middle of the panel's own page.
+  const lost = !!place.raw || !!place.sub || (!!place.page && !adminPages.has(place.page));
 
   let content;
   if (wide) {
@@ -78,14 +87,14 @@ export function Admin({ me, signOut }: { me: Me; signOut: () => void }) {
       <Page top={<LargeTitle title="بیشتر" />}>
         <ListGroup>
           <ListRow title={me.user.fullName ?? ''} subtitle={'تیم آبزیار | ⁦' + formatIranMobile(me.user.mobile) + '⁩'} lead={<Avatar name={me.user.fullName} />} chevron
-            onPress={() => setMore('account')} />
+            onPress={() => open('account')} />
         </ListGroup>
         <ListGroup>
-          {MORE.map((m) => <ListRow key={m.key} title={m.label} chevron onPress={() => setMore(m.key)} />)}
+          {MORE.map((m) => <ListRow key={m.key} title={m.label} chevron onPress={() => open(m.key)} />)}
         </ListGroup>
         <ThemeCard />
         <ListGroup>
-          <ListRow title="درباره" value={'نسخه ' + appVersion} chevron onPress={() => setMore('about')} />
+          <ListRow title="درباره" value={'نسخه ' + appVersion} chevron onPress={() => open('about')} />
         </ListGroup>
         {/* Like every role's «بیشتر»: plain rows, «خروج از حساب» at the foot of the page. */}
         <View style={{ flexGrow: 1 }} />
@@ -93,11 +102,12 @@ export function Admin({ me, signOut }: { me: Me; signOut: () => void }) {
       </Page>
     );
 
+  if (lost) content = <NotFoundPage onHome={() => open('customers')} bar={bar} />;
   return (
     <Frame.Provider value={{ wide, rail, bar }}>
       <AppShell scene={false} bar={bar}
         sidebar={<DesktopNav admin farm="پنل مدیریت آبزیار" person={me.user.fullName ?? 'تیم آبزیار'} active={page}
-          open={(d) => { if (d === 'notifications') return; if (d === 'account') setAccountKey((k) => k + 1); setPage(d); }} />}>
+          open={(d) => { if (d === 'notifications') return; if (d === 'account') setAccountKey((k) => k + 1); open(d); }} />}>
         {content}
       </AppShell>
     </Frame.Provider>

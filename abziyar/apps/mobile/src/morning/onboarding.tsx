@@ -131,6 +131,7 @@ function Prepare({ user, farm, farmName, done }: { user: string; farm: string; f
       <AzText variant="subhead" color="text2" align="center">بعد از این، اپ بدون اینترنت هم کار می‌کند.</AzText>
       <View style={{ flexGrow: 1 }} />
       {offline && (
+        // ui-rules-allow: the first download is a two-line notice (what happened, and that it resumes), a Banner by design.
         <Banner kind="warn" title={offline === 'net' ? 'اینترنت قطع شد' : 'دریافت کامل نشد'}
           actions={<Button kind="secondary" size="sm" label="دوباره" onPress={() => {
             setOffline(null);

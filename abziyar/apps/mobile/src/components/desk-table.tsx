@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 import { AzText, clear, PressFeedback, useAz } from '@abziyar/ui';
 /** Desktop table (board `.d-table`): 18 radius surface, a 13/600 grey head row and 50 high rows with hairlines. */
@@ -12,12 +12,17 @@ export function DeskTable({
   rows: { key: string; cells: ReactNode[]; sub?: string; onPress?: () => void; label?: string; selected?: boolean }[];
 }) {
   const { c } = useAz();
-  // A column never gets narrower than its longest word, number or button (min-content on the web), so a narrow table
-  // wraps its text onto more lines instead of cutting «ثبت پرداخت» or a sum short (Mahdi 2026-12-09: no squeezed text).
-  const cell = (i: number) => ({ flex: columns[i], flexBasis: 0, minWidth: Platform.OS === 'web' ? ('min-content' as unknown as number) : 0 });
+  // A narrow table (a phone) uses the smaller number size and tighter gaps, and a cell never draws into the next one
+  // (Mahdi 2026-12-09: «۰٪۱۲۶,۸۷۷٫۷» ran across two columns). A column is never narrower than its longest word,
+  // number or button (min-content on the web): text wraps at its spaces onto more lines instead of ending in «…» or
+  // being cut (Mahdi 2026-12-09: no squeezed or cut text). The clip stays only as a last guard.
+  const [width, setWidth] = useState(0);
+  const narrow = width > 0 && width < 560;
+  const gap = narrow ? 8 : 12, pad = narrow ? 12 : 16;
+  const cell = (i: number) => ({ flex: columns[i], flexBasis: 0, minWidth: Platform.OS === 'web' ? ('min-content' as unknown as number) : 0, overflow: 'hidden' as const });
   return (
-    <View style={{ backgroundColor: c.surface, borderRadius: 18, overflow: 'hidden' }}>
-      <View style={{ flexDirection: 'row', gap: 12, paddingVertical: 11, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: c.border }}>
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ backgroundColor: c.surface, borderRadius: 18, overflow: 'hidden' }}>
+      <View style={{ flexDirection: 'row', gap, paddingVertical: 11, paddingHorizontal: pad, borderBottomWidth: 1, borderColor: c.border }}>
         {head.map((h, i) => (
           <AzText key={h} variant="footnote" weight={600} color="text3" style={cell(i)}>
             {h}
@@ -25,13 +30,13 @@ export function DeskTable({
         ))}
       </View>
       {rows.map((r, n) => {
-        const box = { paddingVertical: 8, paddingHorizontal: 16, minHeight: 50, justifyContent: 'center' as const, borderTopWidth: n ? 1 : 0, borderColor: c.border };
+        const box = { paddingVertical: 8, paddingHorizontal: pad, minHeight: 50, justifyContent: 'center' as const, borderTopWidth: n ? 1 : 0, borderColor: c.border };
         const content = (
           <>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap }}>
             {r.cells.map((v, i) => (
               <View key={i} style={[cell(i), { alignItems: 'flex-start' }]}>
-                {typeof v === 'string' ? <AzText variant="dBody">{v}</AzText> : v}
+                {typeof v === 'string' ? <AzText variant={narrow ? 'subhead' : 'dBody'} style={{ maxWidth: '100%' }}>{v}</AzText> : v}
               </View>
             ))}
           </View>

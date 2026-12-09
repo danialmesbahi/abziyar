@@ -82,7 +82,7 @@ export function Thresholds({ farm, farmName, wide, timeZone, back, onSaved }: {
       <>
         {!wide && <PhoneTop back={back} />}
         {wide && <DeskTop farmName={farmName} count={null} />}
-        {t.error ? <InlineWarning>{t.error}</InlineWarning> : <AzText variant="subhead" color="text2">در حال خواندن…</AzText>}
+        {t.error ? <InlineWarning retry={t.load}>{t.error}</InlineWarning> : <AzText variant="subhead" color="text2">در حال خواندن…</AzText>}
       </>
     );
   const props = { owner, data: t.data, save: t.save, reload: () => { t.load(); onSaved(); }, timeZone };

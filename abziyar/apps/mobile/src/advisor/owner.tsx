@@ -1,4 +1,4 @@
-import { AlertDialog, AzText, Button, Card, ChoiceList, faDigits, ListGroup, ListRow, SegmentedControl, StatTile, StatusPill, useAz, PageHeader, MenuField } from '@abziyar/ui';
+import { InlineWarning, AlertDialog, AzText, Button, Card, ChoiceList, faDigits, ListGroup, ListRow, SegmentedControl, StatTile, StatusPill, useAz, PageHeader, MenuField } from '@abziyar/ui';
 import { CaretDownIcon, ClockIcon, WarningIcon } from '@abziyar/ui';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -91,7 +91,7 @@ function OverviewPage({ base, farmName, h, setH, wide, go, ro, back }: {
             <Button size="deskSm" kind="secondary" label="پیش‌بینی غذای فردا" onPress={() => go({ kind: 'plan' })} />
         </>} />
         <Horizons h={h} setH={setH} wide />
-        {!d ? <AzText color="text2">{o.error}</AzText> : (
+        {!d ? (o.error ? <InlineWarning retry={o.load}>{o.error}</InlineWarning> : null) : (
           <>
             <View style={{ flexDirection: 'row', gap: 16 }}>
               <StatTile desk label="محصول برآوردی مزرعه" value={tons(d.productKg)}
@@ -130,7 +130,7 @@ function OverviewPage({ base, farmName, h, setH, wide, go, ro, back }: {
         </View>
       )}
       <Horizons h={h} setH={setH} wide={false} />
-      {!d ? <AzText color="text2">{o.error}</AzText> : (
+      {!d ? (o.error ? <InlineWarning retry={o.load}>{o.error}</InlineWarning> : null) : (
         <>
           {!!action.length && <AzText variant="footnote" color="text2" weight={600}>نیاز به اقدام</AzText>}
           {action.map((r) => (
@@ -311,7 +311,7 @@ function SolutionsPage({ base, id, back, compare }: { base: string; id: string; 
           )}
         </Card>
       ))}
-      {!!error && <AzText variant="footnote" color="crit">{error}</AzText>}
+      {!!error && <InlineWarning kind="crit">{error}</InlineWarning>}
       <Button kind="plain" label="مقایسه چند راهکار با هم" onPress={compare} />
     </>
   );

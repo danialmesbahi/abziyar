@@ -74,7 +74,7 @@ async function run(engine, base) {
     // «انتخاب مزرعه» opens over the page; picking the other farm is a history step Back undoes.
     await button('مزرعه نمونه').click();
     await text('مزرعه دوم').click();
-    await text('استخری با دوره فعال وجود ندارد.').waitFor();
+    await page.getByText('استخری با دورهٔ فعال نیست', { exact: true }).waitFor();
     await page.goBack();
     await text('ثبت اکسیژن و دمای صبح').waitFor();
     assert.deepEqual(errors, []);

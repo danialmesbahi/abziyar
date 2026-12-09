@@ -1,4 +1,4 @@
-import { AlertDialog, AzText, BackButton, Button, Card, faDigits, ListGroup, ListRow, StatGrid, StatTile, StatusPill, TopBar } from '@abziyar/ui';
+import { InlineWarning, AlertDialog, AzText, BackButton, Button, Card, faDigits, ListGroup, ListRow, StatGrid, StatTile, StatusPill, TopBar } from '@abziyar/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { DeskTable } from '@/components/desk-table';
@@ -50,7 +50,7 @@ export function EarningsPage({ person, back, backLabel = 'پروفایل' }: { p
                 <AzText key="s" variant="dBody" weight={i.state === 'ready' ? 700 : 400}>{status(i)}</AzText>],
             }))} />
         ) : (
-          <AzText color="text2">{e.error || 'هنوز ماهی پرداخت نشده است.'}</AzText>
+          e.error ? <InlineWarning retry={e.load}>{e.error}</InlineWarning> : <AzText color="text2">هنوز ماهی پرداخت نشده است.</AzText>
         )}
         <AzText variant="footnote" color="text2">همه مبلغ‌ها به تومان.</AzText>
         {dialog}

@@ -201,7 +201,7 @@ function MobileChange({ wide, current, onDone, onClose }: { wide: boolean; curre
       </AzText>
       <OtpInput length={5} value={code} error={!!error} disabled={busy} checking={busy && code.length === 5}
         onChange={(v) => { setCode(v); setError(''); if (v.length === 5) void verify(v); }} />
-      {!!error && <AzText variant="footnote" weight={600} color="crit" align="center">{error}</AzText>}
+      {!!error && <InlineWarning kind="crit">{error}</InlineWarning>}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         {wait > 0 ? (
           <AzText variant="footnote" color="text2">{'ارسال دوباره تا ' + toPersianDigits(Math.floor(wait / 60) + ':' + String(wait % 60).padStart(2, '0'))}</AzText>
@@ -381,8 +381,7 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, 
       <AzText variant="footnote" color="text2" style={{ paddingBottom: 4 }}>اگر دستگاهی را نمی‌شناسید، «بیرون کردن» را بزنید تا دیگر به حساب شما دسترسی نداشته باشد.</AzText>
       {!!error && (
         <View style={{ gap: 8, paddingVertical: 8 }}>
-          <InlineWarning>{error}</InlineWarning>
-          <Button label="دوباره" kind="plain" onPress={() => reload((n) => n + 1)} />
+          <InlineWarning retry={() => reload((n) => n + 1)}>{error}</InlineWarning>
         </View>
       )}
       {devices?.map((d, i) => {

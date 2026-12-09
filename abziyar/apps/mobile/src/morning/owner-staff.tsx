@@ -1,6 +1,6 @@
 import { formatIranMobile, normalizeIranMobile, toPersianDigits, typeIranMobile } from '@abziyar/domain';
 import { PageSkeleton } from '@/components/page-skeleton';
-import { AlertDialog, AzText, Banner, Button, Card, InlineWarning, ListGroup, ListRow, MotionModal, MultiChoiceList, SectionHeader, Sheet, StatusPill, TextField, faDigits, useAz, PageHeader, EmptyState, UsersIcon } from '@abziyar/ui';
+import { AlertDialog, AzText, Banner, Button, InlineWarning, ListGroup, ListRow, MotionModal, MultiChoiceList, SectionHeader, Sheet, StatusPill, TextField, faDigits, useAz, PageHeader, EmptyState, UsersIcon } from '@abziyar/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 import { type Me, useSession } from '@/auth/session';
@@ -110,10 +110,7 @@ export function FarmTeam({
   );
   if (error && !rows)
     return (
-      <Card>
-        <AzText color="text2">فهرست کارکنان دریافت نشد.</AzText>
-        <Button kind="secondary" label="دوباره" onPress={refresh} />
-      </Card>
+      <InlineWarning retry={refresh}>فهرست کارکنان دریافت نشد.</InlineWarning>
     );
   if (!rows) return <PageSkeleton label="در حال دریافت کارکنان…" />;
   const current = rows.filter((r) => !r.revokedAt);

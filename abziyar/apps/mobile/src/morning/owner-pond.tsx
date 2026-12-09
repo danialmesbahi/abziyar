@@ -1,4 +1,4 @@
-import { AzText, Button, Card, faDigits, formatNumber, ListGroup, ListRow, SectionHeader, SegmentedControl, Sheet, StatTile, StatusPill, Stepper, EmptyState, ClipboardTextIcon, WavesIcon } from '@abziyar/ui';
+import { InlineWarning, AzText, Button, Card, faDigits, formatNumber, ListGroup, ListRow, SectionHeader, SegmentedControl, Sheet, StatTile, StatusPill, Stepper, EmptyState, ClipboardTextIcon, WavesIcon } from '@abziyar/ui';
 import { PageSkeleton } from '@/components/page-skeleton';
 import { type CycleFacts, fcr as feedConversion, standingBiomassKg, survivalFraction } from '@abziyar/domain';
 import { useEffect, useRef, useState } from 'react';
@@ -149,10 +149,7 @@ export function OwnerPond({
     return (
       <>
         {failed ? (
-          <Card>
-            <AzText color="text2">اطلاعات این استخر دریافت نشد.</AzText>
-            <Button kind="secondary" label="دوباره" onPress={() => setRetry((n) => n + 1)} />
-          </Card>
+          <InlineWarning retry={() => setRetry((n) => n + 1)}>اطلاعات این استخر دریافت نشد.</InlineWarning>
         ) : (
           <PageSkeleton wide={wide} label="در حال دریافت اطلاعات استخر…" />
         )}

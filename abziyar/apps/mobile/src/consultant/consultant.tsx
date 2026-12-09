@@ -1,4 +1,4 @@
-import { AlertDialog, AppShell, AzText, TabBar, type TabItem, useShell, LargeTitle } from '@abziyar/ui';
+import { InlineWarning, AlertDialog, AppShell, AzText, TabBar, type TabItem, useShell, LargeTitle } from '@abziyar/ui';
 import { PlantIcon, TrayIcon, UserCircleIcon, ListBulletsIcon } from '@abziyar/ui';
 import { useEffect, useState } from 'react';
 
@@ -11,6 +11,9 @@ import { AccountPage, consultantRole, MorePhone, ProfilePage } from './profile';
 import { FarmsPhone, RequestPhone, RequestsDesk, RequestsPhone } from './requests';
 import { Review, Signup } from './signup';
 import { Frame, Page } from './ui';
+import { usePlace } from '@/navigation/use-place';
+import { consultantPages } from '@/navigation/url';
+import { NotFoundPage } from '@/screens/not-found';
 
 type Tab = 'farms' | 'requests' | 'profile' | 'more';
 const tabs = (verified: boolean): TabItem<Tab>[] => [
@@ -29,32 +32,44 @@ const tabs = (verified: boolean): TabItem<Tab>[] => [
 export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
   const { wide, rail } = useShell();
   const c = useConsultant();
-  const [tab, setTab] = useState<Tab>('farms');
-  const [page, setPage] = useState<Destination>('requests');
+  // One address per page: `/requests/2`, `/today/1`, `/ponds/1`, `/earnings`, `/profile`, `/more`… A request is named by
+  // its place in the consultant's list, not by its database id.
+  const [place, go] = usePlace();
+  const to = (page: string, sub: string | null = null) => go({ page, sub, farm: null });
+  const find = (n: string | null) => (n && /^[1-9][0-9]{0,3}$/.test(n) && c.data?.requests?.[+n - 1]) || null;
+  const nameOf = (r: Request) => String((c.data?.requests?.findIndex((x) => x.id === r.id) ?? -1) + 1);
+  const placed = place.page === 'today' || place.page === 'ponds' ? find(place.sub) : null;
   // Choosing «حساب کاربری» (sidebar) or «پروفایل» (tab) again returns to its first page, like the other roles.
   const [accountKey, setAccountKey] = useState(0);
-  const [farm, setFarm] = useState<Request | null>(null);
-  const [opened, setOpened] = useState<Request | null>(null);
-  const [earnings, setEarnings] = useState(false);
+  // The desktop menu keeps the farm last chosen under «امروز» and «استخرها» while another page is open.
+  const [picked, setPicked] = useState<Request | null>(null);
+  const farm = placed ?? (wide ? picked : null);
+  const opened = place.page === 'requests' ? find(place.sub) : null;
+  const earnings = place.page === 'earnings';
   const [leaving, setLeaving] = useState(false);
   const person = c.data?.profile?.fullName ?? me.user.fullName ?? '';
   const send = async (path: string, body: object = {}) => c.send(path, body);
   const verified = c.data?.state === 'verified';
   // ش۴-۴, ش۴-۵: before the verification the profile tab is the one with something in it.
   const state = c.data?.state;
-  useEffect(() => {
-    if (state === 'review' || state === 'fix') setTab('profile');
-    if (state === 'verified') setTab('farms');
-  }, [state]);
+  const tab: Tab = place.page === 'requests' ? 'requests'
+    : (place.page === 'more' || place.page === 'account') && verified ? 'more'
+    : ['profile', 'capacity', 'earnings', 'account', 'more'].includes(place.page) || (!place.page && (state === 'review' || state === 'fix')) ? 'profile'
+    : 'farms';
+  const page = (!place.page || place.page === 'farms' ? 'requests' : place.page === 'profile' ? 'capacity' : place.page === 'more' ? 'account' : place.page) as Destination;
   // ش۱-۲: the desktop menu opens with the first running farm under «امروز» and «استخرها».
   const firstActive = c.data?.requests?.find((r) => r.status === 'active');
   useEffect(() => {
-    if (wide && firstActive) setFarm((f) => f ?? firstActive);
-  }, [wide, firstActive]);
-  const bar = <TabBar items={tabs(verified)} value={tab} onChange={(t) => ((t === 'profile' || t === 'more') && setAccountKey((k) => k + 1), setTab(t), setFarm(null), setOpened(null), setEarnings(false))} rail={rail} />;
+    if (placed) setPicked(placed);
+    else if (wide && firstActive) setPicked((f) => f ?? firstActive);
+  }, [wide, firstActive, placed]);
+  const bar = <TabBar items={tabs(verified)} value={tab} onChange={(t) => ((t === 'profile' || t === 'more') && setAccountKey((k) => k + 1), to(t))} rail={rail} />;
+  // An address outside the consultant's pages, or a request this account does not have: «صفحه پیدا نشد».
+  const subPage = place.page === 'requests' || place.page === 'today' || place.page === 'ponds';
+  const lost = !!place.raw || (!!place.page && !consultantPages.has(place.page)) || (!!place.sub && !subPage) || (!!place.sub && !!c.data?.requests && !find(place.sub));
 
   let content;
-  if (!c.data) content = <Page><AzText color="text2">{c.error || ''}</AzText></Page>;
+  if (!c.data) content = <Page>{c.error ? <InlineWarning retry={() => void c.load()}>{c.error}</InlineWarning> : null}</Page>;
   else if (c.data.state === 'new')
     content = <Signup data={c.data} user={me.user.id} reload={c.load} cancel={() => setLeaving(true)} />;
   else if (!verified) content = tab === 'profile' || wide ? <Review data={c.data} reload={c.load} exit={() => setLeaving(true)} /> : (
@@ -63,29 +78,30 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
     </Page>
   );
   else if (wide) {
-    const openFarm = (r: Request) => (setFarm(r), setPage('today'));
+    const openFarm = (r: Request) => to('today', nameOf(r));
     content =
-      page === 'capacity' ? <ProfilePage data={c.data} send={send} openEarnings={() => setPage('earnings')} signOut={signOut} />
+      page === 'capacity' ? <ProfilePage data={c.data} send={send} openEarnings={() => to('earnings')} signOut={signOut} />
       : page === 'earnings' ? <EarningsPage person={person} />
       : page === 'notes' ? <NotesPage person={person} />
       : page === 'account' ? <AccountPage key={accountKey} role="مشاور" otherRoles={[consultantRole(c.data)]} signOut={signOut} />
       : (page === 'today' || page === 'ponds') && farm ? <FarmToday key={farm.id + page} r={farm} pondsOnly={page === 'ponds'} />
       : <RequestsDesk data={c.data} send={send} person={person} openFarm={openFarm} />;
-  } else if (opened) content = <RequestPhone data={c.data} r={opened} send={send} back={() => setOpened(null)} />;
-  else if (farm) content = <FarmToday r={farm} back={() => setFarm(null)} />;
-  else if (tab === 'requests') content = <RequestsPhone data={c.data} open={setOpened} />;
-  else if (earnings) content = <EarningsPage person={person} back={() => setEarnings(false)} />;
+  } else if (opened) content = <RequestPhone data={c.data} r={opened} send={send} back={() => to('requests')} />;
+  else if (farm) content = <FarmToday r={farm} back={() => to('farms')} />;
+  else if (tab === 'requests') content = <RequestsPhone data={c.data} open={(r) => to('requests', nameOf(r))} />;
+  else if (earnings) content = <EarningsPage person={person} back={() => to('profile')} />;
   else if (tab === 'profile')
-    content = <ProfilePage key={accountKey} data={c.data} send={send} openEarnings={() => setEarnings(true)} signOut={signOut} />;
+    content = <ProfilePage key={accountKey} data={c.data} send={send} openEarnings={() => to('earnings')} signOut={signOut} />;
   else if (tab === 'more') content = <MorePhone key={accountKey} data={c.data} signOut={signOut} />;
-  else content = <FarmsPhone data={c.data} openFarm={setFarm} />;
+  else content = <FarmsPhone data={c.data} openFarm={(r) => to('today', nameOf(r))} />;
 
+  if (lost && c.data && c.data.state !== 'new') content = <NotFoundPage onHome={() => to('')} bar={bar} />;
   // Before the verification the desktop has no menu: nothing is there to see yet (ش۴-۶ note 1).
   const nav = wide && verified;
   return (
     <Frame.Provider value={{ wide, rail, bar: c.data?.state === 'new' ? null : bar }}>
       <AppShell scene={false} bar={c.data?.state === 'new' ? null : bar}
-        sidebar={nav && <DesktopNav consultant farm={farm?.farm ?? ''} person={person} active={page} open={(d) => { if (d === 'account') setAccountKey((k) => k + 1); setPage(d); }} />}>
+        sidebar={nav && <DesktopNav consultant farm={farm?.farm ?? ''} person={person} active={page} open={(d) => { if (d === 'account') setAccountKey((k) => k + 1); to(d, d === 'today' || d === 'ponds' ? farm ? nameOf(farm) : null : null); }} />}>
         {content}
       </AppShell>
       <AlertDialog visible={leaving} title={c.data?.state === 'new' ? 'بیرون رفتن از ثبت‌نام؟' : 'خروج از حساب؟'}

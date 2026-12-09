@@ -1,4 +1,4 @@
-import { AzText, Button, Chip, faDigits, ListGroup, ListRow, Sheet, StatusPill, TextField, EmptyState, EyeIcon } from '@abziyar/ui';
+import { InlineWarning, AzText, Button, Chip, faDigits, ListGroup, ListRow, Sheet, StatusPill, TextField, EmptyState, EyeIcon } from '@abziyar/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { PhoneBar } from '@/advisor/plan';
@@ -35,7 +35,7 @@ export function DevicesPage({ back }: { back?: () => void }) {
       {wide ? <DeskHead title="سلامت گوشی‌ها" sub={sub} /> : <PhoneBar title="سلامت گوشی‌ها" back={back} label="بیشتر" />}
       <Filters items={FILTERS} value={filter} onChange={setFilter} />
       {r.data && <Note>{'وضعیت هر گوشی همان است که خود گوشی در آخرین ارسالش گزارش داده | به‌روز شده ' + clock(r.data.at)}</Note>}
-      {!!r.error && <AzText color="crit">{r.error}</AzText>}
+      {!!r.error && <InlineWarning retry={r.load}>{r.error}</InlineWarning>}
       {wide ? (
         <DeskTable columns={[1.3, 1.3, 1.6, 1.2, 0.9, 1.1]} head={['کاربر', 'مزرعه', 'گوشی و نسخه', 'آخرین ارسال', 'در صف، آخرین گزارش', 'نشانه']}
           rows={rows.map((d) => ({
@@ -129,7 +129,7 @@ export function AccessPage({ back }: { back?: () => void }) {
   return (
     <Page>
       {wide ? <DeskHead title="سابقه دسترسی پشتیبانی" sub="غیرقابل حذف" /> : <PhoneBar title="سابقه دسترسی" back={back} label="بیشتر" />}
-      {!!r.error && <AzText color="crit">{r.error}</AzText>}
+      {!!r.error && <InlineWarning retry={r.load}>{r.error}</InlineWarning>}
       {wide ? (
         <DeskTable columns={[1, 1, 1, 1.4, 1.6]} head={['زمان', 'کارمند', 'مزرعه', 'چه دید', 'دلیل']}
           rows={rows.map((l) => ({ key: l.id, cells: [when(l.at), l.staff ?? '—', l.farm ?? '—', l.what, l.reason ?? ''] }))} />

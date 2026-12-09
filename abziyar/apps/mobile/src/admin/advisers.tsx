@@ -1,4 +1,4 @@
-import { AzText, Button, Card, faDigits, ListGroup, ListRow, Sheet, TAB_BAR_SPACE, TextField, EmptyState, TrayIcon, LargeTitle } from '@abziyar/ui';
+import { InlineWarning, AzText, Button, Card, faDigits, ListGroup, ListRow, Sheet, TAB_BAR_SPACE, TextField, EmptyState, TrayIcon, LargeTitle } from '@abziyar/ui';
 import { useState } from 'react';
 import { Image, Linking, Platform, View } from 'react-native';
 import { PhoneBar } from '@/advisor/plan';
@@ -41,7 +41,7 @@ export function AdvisersPage() {
     <Page top={wide ? undefined : <LargeTitle title="مشاوران" subtitle="تأیید هویت، مدرک و هزینه" />}>
       {wide && <DeskHead title="مشاوران" sub="تأیید هویت، مدرک و هزینه" />}
       <Filters items={tabs} value={tab} onChange={(t) => (setTab(t), setChosen(null))} />
-      {!!r.error && <AzText color="crit">{r.error}</AzText>}
+      {!!r.error && <InlineWarning retry={r.load}>{r.error}</InlineWarning>}
       {wide ? (
         <>
           <DeskTable columns={[1.5, 1, 1.7, 1.6, 1, 0.6]} head={['مشاور', 'درخواست', 'هزینه هر استخر در ماه', 'مدارک', 'فرستاده‌شده', '']}
@@ -147,7 +147,7 @@ function Detail({ k, data, back, done }: { k: ConsultantRow; data: Consultants; 
   return (
     <Page footer={pending ? (
       <View style={{ gap: 8, paddingBottom: TAB_BAR_SPACE - 8 }}>
-        {!!error && !fixing && <AzText variant="footnote" color="crit" align="center">{error}</AzText>}
+        {!!error && !fixing && <InlineWarning kind="crit">{error}</InlineWarning>}
         <Button full size="lg" label="تأیید مشاور و هزینه" loading={busy && !fixing} onPress={() => void decide(true)} />
         <Button full size="lg" kind="plain" label="نیاز به اصلاح" onPress={() => setFixing(true)} />
       </View>

@@ -1,4 +1,4 @@
-import { AzText, BackButton, Button, Card, faDigits, ListGroup, ListRow, NumberField, Sheet, StatusPill, TextField, TopBar, useAz, StatGrid, StatTile, LabelValue } from '@abziyar/ui';
+import { InlineWarning, AzText, BackButton, Button, Card, faDigits, ListGroup, ListRow, NumberField, Sheet, StatusPill, TextField, TopBar, useAz, StatGrid, StatTile, LabelValue } from '@abziyar/ui';
 import { CheckCircleIcon, CheckIcon, ClockIcon, InfoIcon, PlusCircleIcon, WarningIcon } from '@abziyar/ui';
 import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
@@ -52,7 +52,7 @@ export function PlanPage({ farmId, base, owner, wide, back, openForecast }: {
   const form = changing && p && (
     <ChangeForm farmId={farmId} day={p.day} row={changing} wide={wide} close={() => setChanging(null)} done={() => (setChanging(null), plan.load())} />
   );
-  if (!p) return <>{!wide && <PhoneBar title={title} back={back} label="امروز" />}<AzText color="text2">{plan.error}</AzText></>;
+  if (!p) return <>{!wide && <PhoneBar title={title} back={back} label="امروز" />}{plan.error ? <InlineWarning retry={plan.load}>{plan.error}</InlineWarning> : null}</>;
   if (!wide && waiting) return <WaitingPage w={waiting} back={() => setWaiting(null)} />;
   // د۴-۱: when the only pond is too new, its page is the plan itself.
   if (!wide && p.tomorrow && !p.rows.length && p.waiting.length === 1) return <WaitingPage w={p.waiting[0]!} back={back} label="امروز" />;
@@ -246,7 +246,7 @@ function ChangeForm({ farmId, day, row, wide, close, done }: { farmId: string; d
         helper={'پیشنهاد مشاور هوشمند: ' + n1(row.kg) + '    امروز: ' + n1(row.todayKg)} />
       <TextField label="دلیل" value={reason} onChangeText={setReason} maxLength={250} placeholder="مثلاً برداشت جزئی پنجشنبه" />
       <AzText variant="footnote" color="text2">کارشناس مقدار شما را با نام شما می‌بیند. پیشنهاد مشاور هوشمند هم کنارش می‌ماند.</AzText>
-      {!!error && <AzText variant="footnote" color="crit">{error}</AzText>}
+      {!!error && <InlineWarning kind="crit">{error}</InlineWarning>}
     </>
   );
   const label = 'ثبت ' + (kg != null ? n1(kg) + ' کیلو ' : '') + 'برای فردا';

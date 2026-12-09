@@ -1,4 +1,4 @@
-import { AlertDialog, AzText, Banner, Button, Card, faDigits, formatNumber, EmptyState, TrayIcon } from '@abziyar/ui';
+import { InlineWarning, AlertDialog, AzText, Banner, Button, Card, faDigits, formatNumber, EmptyState, TrayIcon } from '@abziyar/ui';
 import { PageSkeleton } from '@/components/page-skeleton';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -128,10 +128,7 @@ export function ReviewQueue({ farmId, zone, wide }: { farmId: string; zone: stri
 
   if (error && !rows)
     return (
-      <Card>
-        <AzText color="text2">صف «در انتظار بررسی» دریافت نشد.</AzText>
-        <Button kind="secondary" label="دوباره" onPress={() => setRevision((n) => n + 1)} />
-      </Card>
+      <InlineWarning retry={() => setRevision((n) => n + 1)}>صف «در انتظار بررسی» دریافت نشد.</InlineWarning>
     );
   if (!rows) return <PageSkeleton label="در حال دریافت…" />;
   const why = 'این ثبت‌ها بعد از لغو دسترسی ' + people(rows) + ' رسیده‌اند و تا تأیید شما در عددها حساب نمی‌شوند.';

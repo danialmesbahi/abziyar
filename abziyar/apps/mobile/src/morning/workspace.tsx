@@ -1,8 +1,10 @@
 import { SignOutButton } from '@/components/sign-out-button';
+import { registerPonds } from '@/navigation/url';
+import { NotFoundPage, usePageMissing } from '@/screens/not-found';
 import { AdvisorEntry } from '@/advisor/entry';
 import { useWarmRead } from '@/consultant/data';
 import { PlanPage } from '@/advisor/plan';
-import { CheckIcon, ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from '@abziyar/ui';
+import { CheckIcon, EmptyState, ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from '@abziyar/ui';
 import {
   AzText,
   BackButton,
@@ -127,10 +129,17 @@ export function MorningWorkspace({
   onBack?: () => void;
   signOut: () => void;
 }) {
+  // «صفحه پیدا نشد» in the middle of this page, when the address names no page of this role (home.tsx).
+  const missing = usePageMissing();
   const { c } = useAz();
   const { view, patch, settle, registerGuard } = navigation;
   const state = useRound(user, farm.id, view.day, view.slot);
   const dayReport = useDayReport(user,farm.id,state.loaded?.context.day);
+  // The pond pages' addresses use these names (`/ponds/4a`).
+  const loadedContext = state.loaded?.context;
+  useEffect(() => {
+    if (loadedContext) registerPonds(loadedContext.directory ?? loadedContext.ponds);
+  }, [loadedContext]);
   const closed = !!dayReport.report?.closure;
   // Today is open for per-pond entry unless its report says it was closed. Not waiting for the report keeps the
   // page from drawing the older layout first and swapping it a moment later (Mahdi 2026-12-09).
@@ -272,8 +281,7 @@ export function MorningWorkspace({
         {state.error ? (
           <>
             <AzText variant="largeTitle">امروز</AzText>
-            <AzText>{state.error}</AzText>
-            <Button label="تلاش دوباره" onPress={state.reload} />
+            <InlineWarning retry={state.reload}>{state.error}</InlineWarning>
             <>
         {onBack && <Button kind="plain" label="انتخاب مزرعه" onPress={onBack} />}
         <SignOutButton onConfirm={signOut} />
@@ -445,12 +453,6 @@ export function MorningWorkspace({
       if (g != null && g > 0 && n != null && n >= 1)
         await dayReport.enqueue({ ...createOp('biometries', { ...base, sampleCount: n, avgWeightG: g }), occurredAt: row.occurredAt });
     }
-    const m: Record<number, number> = {};
-    for (const meal of pondMeals(context, p, sentMeals)) {
-      const t = f.meals?.[meal.n]?.trim();
-      if (!meal.done && t && parseNumber(t) > 0) m[meal.n] = parseNumber(t);
-    }
-    await sendMeals(p, m);
   }
   async function save(pond: Pond, row: Row) {
     if(closed)throw new Error('day_closed');
@@ -703,14 +705,14 @@ export function MorningWorkspace({
       {...(offlineQueue && destination !== 'sync' ? { action: 'ارسال', onAction: () => setDestination('sync') } : {})}
     />
   );
-  const entryButton = (desk: boolean) => pond && (
+  const entryButton = (desk: boolean) => pond && !(liveCommit && round.rows[pond.id]?.op && round.rows[pond.id]?.receipt?.status !== 'rejected') && (
     <Button
                     size={desk ? 'desk' : 'lg'}
                     label={
                       state.errorKind === 'storage'
                         ? 'دوباره'
                         : liveCommit
-                          ? round.rows[pond.id]?.op && round.rows[pond.id]?.receipt?.status !== 'rejected' ? 'ثبت وعده‌ها' : 'ثبت ' + pondTitle(pond.label)
+                          ? 'ثبت ' + pondTitle(pond.label)
                         : round.submitted
                           ? (round.rows[pond.id] ? 'ثبت دوباره استخر ' : 'ثبت استخر ') + faDigits(pond.label)
                         : editing || round.rows[pond.id]
@@ -779,12 +781,14 @@ export function MorningWorkspace({
       }}
     />
   );
+  const subPage = !wide && !recordOpen && !['today', 'account', 'profile', 'notifications', 'notifySettings', 'plan', 'ponds', 'stock', 'settings', 'sync'].includes(destination);
   // ک۱-۶ note 1: on the phone «بیشتر، راهنما» opens the intro again.
   if (destination === 'guide' && !wide) return <Intro close={() => openDestination('account')} />;
   return (
     // The page arrives with a short fade once the farm plan is in, instead of popping over the empty frame.
     <Reveal offset={0} time={duration.base} style={{ flex: 1 }}>
     <AppShell bar={tabs} sidebar={<DesktopNav farm={farm.name} person={person} active={destination} open={openDestination} farms={onBack} />}>
+      {missing ? <NotFoundPage onHome={missing} /> : <>
         <RouteTransition enterInitially={false} peers={wide ? DESK_PEERS : PHONE_PEERS} screen={
           destination !== 'today' ? destination : view.closing ? 'day-close' : view.meal != null
             ? 'meal-' + view.meal : reviewDialog ? 'entry' : page
@@ -795,23 +799,23 @@ export function MorningWorkspace({
               close={home} onSubmitted={meals.refresh}/>
         ) : destination !== 'today' ? (
           <Screen
+            // Mahdi, 2026-12-09: a sub-page of «بیشتر» on the phone has the same top bar as every inner page (the round
+            // back button and the centred title on one row), not a back button above a large title.
+            top={subPage ? <TopBar title={destinationTitle[destination]} start={<BackButton label="بیشتر" onPress={() => openDestination('account')} />} /> : undefined}
             gradientHeight={wide ? 260 : 300}
             bottomSpace={bottomSpace}
             maxWidth={wide ? undefined : 560}
             contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: wide ? 26 : 2 }}
           >
-            {!wide && !recordOpen && !['account', 'profile', 'notifications', 'notifySettings', 'plan'].includes(destination) && destination !== 'ponds' && destination !== 'stock' && destination !== 'settings' && destination !== 'sync' && (
-              <BackButton label="بیشتر" onPress={() => openDestination('account')} />
-            )}
             {destination === 'stock' ? <Inventory farm={farm} user={user} wide={wide}/> : destination === 'ponds' ? (
               <PondDirectory notes={{authed,user,farm:farm.id,refresh:noteSaves}} biometry={{user,farm:farm.id,canRecord:!closed && !!dayReport.report,enqueue:dayReport.enqueue}} observe={closed || !dayReport.report ? undefined : (kind,pond)=>patch({observation:{kind,pond}})} recheck={closed || view.day ? undefined : setRecheckPond} context={context} round={round} wide={wide} selected={view.directoryPond}
                 open={(directoryPond) => patch({ directoryPond })} reload={state.reload} />
             ) : (destination === 'records' && recordOpen) || destination === 'settings' || ['profile', 'notifications', 'notifySettings', 'plan'].includes(destination) || (destination === 'sync' && !wide) ? null : (
             // Phone: final UI .p-large (title, 2 to the grey line, 10 + 8 to the content); desktop keeps the 16 gap.
             <View style={{ gap: wide ? 16 : 2, marginBottom: wide ? 0 : 2 }}>
-            <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header" style={wide ? undefined : { letterSpacing: -0.2 }}>
+            {!subPage && <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header" style={wide ? undefined : { letterSpacing: -0.2 }}>
               {!wide && destination === 'account' ? 'بیشتر' : destinationTitle[destination]}
-            </AzText>
+            </AzText>}
             {['records','sync','settings','guide','alerts'].includes(destination) && <AzText variant="subhead" color="text2">{date + ' | ' + farm.name}</AzText>}
             </View>
             )}
@@ -865,8 +869,10 @@ export function MorningWorkspace({
             {destination === 'support' && <Support/>}
             {destination === 'plan' && <PlanPage farmId={farm.id} owner={farm.role === 'owner'} wide={wide} back={() => openDestination('today')} />}
             {destination === 'about' && <ListGroup><ListRow title="آبزیار" value={'نسخه '+appVersion}/></ListGroup>}
-            {destination === 'pondOrder' && <ListGroup>{(context.directory??ponds).map((p,i)=><ListRow key={p.id}
-              title={'استخر '+faDigits(p.label)} value={faDigits(i+1)} />)}</ListGroup>}
+            {/* Mahdi, 2026-12-09: a farm with no pond says so instead of an empty page. */}
+            {destination === 'pondOrder' && ((context.directory??ponds).length ? <ListGroup>{(context.directory??ponds).map((p,i)=><ListRow key={p.id}
+              title={'استخر '+faDigits(p.label)} value={faDigits(i+1)} />)}</ListGroup>
+              : <EmptyState icon={WavesIcon} title="هنوز استخری نیست">صاحب مزرعه استخرها را در «مزرعه و استخرها» می‌افزاید. ترتیبشان اینجا دیده می‌شود.</EmptyState>)}
             {destination === 'alerts' && (
               <Card title="هشدارهای دور صبح">
                 {ponds.some((p) => round.rows[p.id]?.critical) ? (
@@ -1344,7 +1350,6 @@ export function MorningWorkspace({
                         }}
                         onMeals={async (m) => {
                           await sendMeals(p, m);
-                          home();
                         }}
                         onCancel={() => {
                           setEditing(null);
@@ -1486,6 +1491,7 @@ export function MorningWorkspace({
       {view.observation?.kind === 'note' && observation && dayReport.report && !closed && <PondNote key={'note'+observation.id} pond={observation} user={user} farm={farm.id} day={dayReport.report.day} timeZone={dayReport.report.timeZone} onSave={dayReport.enqueue} onClose={()=>{patch({observation:null});setNoteSaves(n=>n+1);}}/>}
       {view.observation && view.observation.kind !== 'note' && observation && dayReport.report && !closed && <PondObservation key={view.observation.kind+observation.id} kind={view.observation.kind} pond={observation} report={dayReport.report} onSave={dayReport.enqueue} onClose={()=>patch({observation:null})}/>}
       {desktopAlert}
+          </>}
     </AppShell>
     </Reveal>
   );

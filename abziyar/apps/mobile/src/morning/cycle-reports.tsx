@@ -92,7 +92,7 @@ export function CycleReport({ farmId, cycleId, back, backLabel }: { farmId: stri
         <TopBar title="گزارش دوره" start={<BackButton label={backLabel} onPress={back} />}
           end={r ? <GlassButton label="خروجی" showLabel onPress={() => setExporting(true)} /> : undefined} />
       </View>
-      {error && <><InlineWarning>{error}</InlineWarning><Button kind="plain" label="دوباره" onPress={() => void load()} /></>}
+      {error && <InlineWarning retry={() => void load()}>{error}</InlineWarning>}
       {r && t && (
         <>
           <AzText variant="subhead" color="text2">
@@ -159,7 +159,7 @@ export function CycleReports({ farmId, farmName, focus }: { farmId: string; farm
           {(open) => <Chip label={pond === 'all' ? 'همه استخرها' : pondTitle(ponds.find(([id]) => id === pond)?.[1] ?? '')} icon={CaretDownIcon} onPress={open} />}
         </MenuAnchor>
       </View>
-      {error && <><InlineWarning>{error}</InlineWarning><Button kind="plain" label="دوباره" onPress={() => void load()} /></>}
+      {error && <InlineWarning retry={() => void load()}>{error}</InlineWarning>}
       {state && !rows.length && <AzText color="text2">{closed ? 'در این سال دوره‌ای بسته نشده است.' : 'دوره بازی نیست.'}</AzText>}
       {!!rows.length && (() => {
         // «برداشت» O2:O5 and M66:M68 of the farm workbook: totals of the cycles shown.
