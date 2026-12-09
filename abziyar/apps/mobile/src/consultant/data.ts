@@ -42,7 +42,7 @@ export type Earnings = {
 };
 
 export const TOPICS = ['کیفیت آب', 'تغذیه و رشد', 'بیماری', 'تکثیر', 'مدیریت مزرعه'];
-export const SECTION_NAMES: Record<string, string> = { water: 'اکسیژن و دما', feed: 'غذا', mortality: 'تلفات', biometry: 'زیست‌سنجی', store: 'انبار' };
+export const SECTION_NAMES: Record<string, string> = { water: 'اکسیژن و دما', feed: 'غذا', mortality: 'تلفات', biometry: 'بیومتری', store: 'انبار' };
 /** ش۱-۴: the short words of the scope line «آب، غذا، تلفات و رشد». */
 export const SECTION_SHORT: Record<string, string> = { water: 'آب', feed: 'غذا', mortality: 'تلفات', biometry: 'رشد', store: 'انبار' };
 

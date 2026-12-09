@@ -44,7 +44,7 @@ const names: Record<string, string> = {
   mortalities: 'تلفات',
   water_exchanges: 'تعویض آب',
   pond_notes: 'یادداشت',
-  biometries: 'زیست‌سنجی',
+  biometries: 'بیومتری',
   survival_estimates: 'برآورد بازماندگی',
   stock: 'انبار',
 };

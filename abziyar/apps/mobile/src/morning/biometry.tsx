@@ -69,7 +69,7 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue, 
     }
     const run = () =>
       void load().catch(() => {
-        if (active) setError('خواندن زیست‌سنجی این دستگاه ممکن نشد.');
+        if (active) setError('خواندن بیومتری این دستگاه ممکن نشد.');
       });
     run();
     const timer = setInterval(run, 10000);
@@ -94,7 +94,7 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue, 
   const growth = valid && prev && elapsed > 0 ? ((avg - prev.weight) * 7) / elapsed : null;
   const unusual = valid && prev && (avg < prev.weight || (growth != null && growth > 5));
   const previousLabel = prev
-    ? 'آخرین زیست‌سنجی: ' + formatNumber(prev.weight) + ' گرم، ' + formatNumber(elapsed) + ' روز پیش'
+    ? 'آخرین بیومتری: ' + formatNumber(prev.weight) + ' گرم، ' + formatNumber(elapsed) + ' روز پیش'
     : undefined;
   const rejected = local?.result && local.result.status !== 'applied';
   const stored = local && !rejected && local.op.kind === 'create' ? local.op.data : null;
@@ -127,13 +127,13 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue, 
       setForm(false);
       setError('');
     } catch {
-      setError('ذخیره زیست‌سنجی ممکن نشد. دوباره تلاش کنید.');
+      setError('ذخیره بیومتری ممکن نشد. دوباره تلاش کنید.');
     } finally {
       guard.current = false;
       setBusy(false);
     }
   }
-  const title = 'زیست‌سنجی استخر ' + faDigits(pond.label);
+  const title = 'بیومتری استخر ' + faDigits(pond.label);
   const dismiss = () => {
     if (!guard.current) setForm(false);
   };
@@ -148,7 +148,7 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue, 
           ? 'درست است'
           : valid
             ? 'ثبت ' + formatNumber(n) + ' نمونه | ' + formatNumber(avg, { decimals: 1 }) + ' گرم'
-            : 'ثبت زیست‌سنجی'
+            : 'ثبت بیومتری'
       }
       onPress={() => void save()}
     />
@@ -220,7 +220,7 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue, 
           </AzText>
         )}
       </Card>
-      {warning && <InlineWarning>وزن با زیست‌سنجی قبلی فرق دارد. درست است؟</InlineWarning>}
+      {warning && <InlineWarning>وزن با بیومتری قبلی فرق دارد. درست است؟</InlineWarning>}
       {!!error && <InlineWarning>{error}</InlineWarning>}
       {wide && (
         <>
@@ -240,10 +240,10 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue, 
       <ListGroup>
         <ListRow
           title="میانگین وزن"
-          value={latest == null ? 'زیست‌سنجی ثبت نشده' : formatNumber(latest, { decimals: 1 }) + ' گرم'}
+          value={latest == null ? 'بیومتری ثبت نشده' : formatNumber(latest, { decimals: 1 }) + ' گرم'}
           subtitle={
             latestDay
-              ? 'زیست‌سنجی ' +
+              ? 'بیومتری ' +
                 (latestDay === day
                   ? 'امروز'
                   : formatNumber((Date.parse(day) - Date.parse(latestDay)) / 86400000) + ' روز پیش')
@@ -254,13 +254,13 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue, 
       </>}
       {controlled && renderSummary?.(latest != null && latestDay ? { day: latestDay, weight: latest } : null)}
       {!!rejected && (
-        <InlineWarning>سرور این زیست‌سنجی را نپذیرفت. ثبت‌های امروز را بررسی کنید.</InlineWarning>
+        <InlineWarning>سرور این بیومتری را نپذیرفت. ثبت‌های امروز را بررسی کنید.</InlineWarning>
       )}
       {!!error && !form && <InlineWarning>{error}</InlineWarning>}
       {!controlled && canRecord && !dayTaken && (
         <Button
           size={wide ? 'desk' : 'md'}
-          label="زیست‌سنجی"
+          label="بیومتری"
           onPress={() => {
             setForm(true);
             setWarning(false);

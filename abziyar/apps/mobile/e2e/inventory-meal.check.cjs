@@ -83,7 +83,7 @@ async function run(engine, dist) {
     await tab('امروز').click();
     await tab('استخرها').click();
     await page.getByText('استخر ۳', {exact:true}).click();
-    await btn('زیست‌سنجی').click();
+    await btn('بیومتری').click();
     await page.getByRole('textbox',{name:/تعداد نمونه/}).fill('50');
     await page.getByRole('textbox',{name:/وزن کل نمونه/}).fill('620');
     const sampleRequest=page.waitForRequest(req=>req.url().endsWith('/sync/push') && req.postDataJSON()?.ops?.some(op=>op.entity==='biometries'));

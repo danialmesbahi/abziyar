@@ -37,7 +37,7 @@ export const FIELDS: Record<Field, string> = {
 export type Kind = 'feeding' | 'biometry' | 'water' | 'harvest' | 'stock';
 export const KINDS: { key: Kind; label: string; fields: Field[] }[] = [
   { key: 'feeding', label: 'غذادهی روزانه', fields: ['feedKg'] },
-  { key: 'biometry', label: 'زیست‌سنجی', fields: ['avgG'] },
+  { key: 'biometry', label: 'بیومتری', fields: ['avgG'] },
   { key: 'water', label: 'اکسیژن و دما', fields: ['oxygenAmPm', 'oxygenPmAm', 'oxygenAm', 'oxygenPm', 'temp'] },
   { key: 'harvest', label: 'برداشت', fields: ['harvestKg'] },
   { key: 'stock', label: 'انبار خوراک', fields: ['item', 'stockKg', 'stockIn', 'stockOut'] },

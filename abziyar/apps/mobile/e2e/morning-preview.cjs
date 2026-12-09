@@ -569,7 +569,7 @@ async function fixture(req, res, url, inventory) {
             { title: 'وعده ۳', time: '15:00' },
             { title: 'اکسیژن و دمای عصر', time: '17:00' },
             { title: 'وعده ۴', time: '19:00' },
-            { title: 'تلفات و تعویض آب' },
+            { title: 'تلفات' },
           ]
         : [],
       recentMeals: sample ? inventory.meals : [],

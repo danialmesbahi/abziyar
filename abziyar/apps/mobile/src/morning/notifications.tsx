@@ -102,7 +102,7 @@ const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).jo
 const taskName = (t: string) => (t === 'morning' ? 'صبح' : t === 'evening' ? 'عصر' : t === 'mortality' ? 'تلفات'
   : t.startsWith('meal-') ? 'وعده ' + faDigits(t.slice(5)) : t);
 const entityName: Record<string, string> = {
-  water_readings: 'اکسیژن و دما', feedings: 'غذا', mortalities: 'تلفات', water_exchanges: 'تعویض آب', biometries: 'زیست‌سنجی',
+  water_readings: 'اکسیژن و دما', feedings: 'غذا', mortalities: 'تلفات', water_exchanges: 'تعویض آب', biometries: 'بیومتری',
 };
 const pondName = (label?: string) => (label && /^\d/.test(label) ? 'استخر ' + faDigits(label) : faDigits(label ?? ''));
 

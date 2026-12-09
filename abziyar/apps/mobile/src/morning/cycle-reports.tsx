@@ -41,7 +41,7 @@ type Report = {
 type State = { farm: string; today: string; cycles: Report[]; averages: Record<string, { survival: number | null; fcr: number | null }> };
 type Row = { day: string; at: string; kind: string; value: string; by: string | null; edited: boolean };
 
-const KIND: Record<string, string> = { water: 'اکسیژن و دما', feed: 'غذا', mortality: 'تلفات', biometry: 'زیست‌سنجی', exchange: 'تعویض آب', harvest: 'برداشت', note: 'یادداشت' };
+const KIND: Record<string, string> = { water: 'اکسیژن و دما', feed: 'غذا', mortality: 'تلفات', biometry: 'بیومتری', exchange: 'تعویض آب', harvest: 'برداشت', note: 'یادداشت' };
 const num = (n: number, decimals?: number) => faDigits(formatNumber(n, decimals === undefined ? {} : { decimals }));
 const kg = (n: number) => num(Math.round(n)) + ' کیلو';
 const pct = (n: number | null) => (n == null ? '—' : num(Math.round(n)) + '٪');

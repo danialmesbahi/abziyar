@@ -45,20 +45,20 @@ export const correctable = (kind: string): kind is Correctable => kind in FIELDS
 const DEPENDENT: Partial<Record<Correctable, string>> = {
   mortalities: 'عددهای وابسته، مثل بازماندگی، دوباره حساب می‌شوند.',
   feedings: 'عددهای وابسته، مثل ضریب تبدیل و انبار، دوباره حساب می‌شوند.',
-  biometries: 'عددهای وابسته، مثل زی‌توده، دوباره حساب می‌شوند.',
-  survival_estimates: 'عددهای وابسته، مثل زی‌توده، دوباره حساب می‌شوند.',
+  biometries: 'عددهای وابسته، مثل بیومس، دوباره حساب می‌شوند.',
+  survival_estimates: 'عددهای وابسته، مثل بیومس، دوباره حساب می‌شوند.',
 };
 const DESK_DEPENDENT: Partial<Record<Correctable, string>> = {
-  mortalities: 'بازماندگی و زی‌توده دوباره حساب می‌شوند.',
+  mortalities: 'بازماندگی و بیومس دوباره حساب می‌شوند.',
   feedings: 'ضریب تبدیل و انبار دوباره حساب می‌شوند.',
-  biometries: 'زی‌توده و ضریب تبدیل دوباره حساب می‌شوند.',
-  survival_estimates: 'زی‌توده و ضریب تبدیل دوباره حساب می‌شوند.',
+  biometries: 'بیومس و ضریب تبدیل دوباره حساب می‌شوند.',
+  survival_estimates: 'بیومس و ضریب تبدیل دوباره حساب می‌شوند.',
 };
 
 /** «تلفات», «وعده ۲», «اکسیژن و دما». */
 export function kindName(kind: string, values: Record<string, unknown>) {
   if (kind === 'feedings') return 'وعده ' + faDigits(Number(values.meal));
-  return { mortalities: 'تلفات', water_readings: 'اکسیژن و دما', water_exchanges: 'تعویض آب', biometries: 'زیست‌سنجی', survival_estimates: 'بازماندگی' }[kind] ?? kind;
+  return { mortalities: 'تلفات', water_readings: 'اکسیژن و دما', water_exchanges: 'تعویض آب', biometries: 'بیومتری', survival_estimates: 'بازماندگی' }[kind] ?? kind;
 }
 const num = (f: Field, v: unknown) => (typeof v === 'number' ? formatNumber(v, { decimals: f.decimals }) : '—');
 /** «۵۰ میگو», «۵٫۰ کیلوگرم», «۲٫۸ و ۲۸٫۴»; `bare` leaves the unit out («۵۰»). */

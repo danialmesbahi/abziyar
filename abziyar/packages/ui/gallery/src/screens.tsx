@@ -44,7 +44,7 @@ export function Today() {
             <ListRow title="وعده ۳" value="۱۵:۰۰" chevron onPress={() => {}} />
             <ListRow title="اکسیژن و دمای عصر" value="۱۷:۰۰" chevron onPress={() => {}} />
             <ListRow title="وعده ۴" value="۱۹:۰۰" chevron onPress={() => {}} />
-            <ListRow title="تلفات و تعویض آب" value="هر وقت" chevron onPress={() => {}} />
+            <ListRow title="تلفات" value="هر وقت" chevron onPress={() => {}} />
           </ListGroup>
         </View>
         <Button label="پایان ثبت امروز" kind="secondary" size="lg" full />
@@ -80,7 +80,7 @@ export function Pond() {
             { label: 'تلفات', icon: HeartIcon },
             { label: 'تعویض آب', icon: DropIcon },
             { label: 'یادداشت و عکس', icon: CameraIcon },
-            { label: 'زیست‌سنجی', icon: ScalesIcon },
+            { label: 'بیومتری', icon: ScalesIcon },
             { label: 'بازماندگی', icon: PercentIcon },
             { label: 'برداشت', icon: BasketIcon },
           ]} />
@@ -88,8 +88,8 @@ export function Pond() {
         <View>
           <SectionHeader title="وضعیت دوره" />
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <View style={{ flex: 1 }}><StatTile label="میانگین وزن" value="۱۲٫۴" unit="گرم" sub="زیست‌سنجی ۳ روز پیش" /></View>
-            <View style={{ flex: 1 }}><StatTile label="زی‌توده" value="۱٬۸۶۰" unit="کیلوگرم" tag="تخمینی" /></View>
+            <View style={{ flex: 1 }}><StatTile label="میانگین وزن" value="۱۲٫۴" unit="گرم" sub="بیومتری ۳ روز پیش" /></View>
+            <View style={{ flex: 1 }}><StatTile label="بیومس" value="۱٬۸۶۰" unit="کیلوگرم" tag="تخمینی" /></View>
           </View>
         </View>
       </Screen>

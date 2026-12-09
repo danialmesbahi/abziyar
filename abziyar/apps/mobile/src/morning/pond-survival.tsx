@@ -298,7 +298,7 @@ export function PondSurvival({
   const reason = !estimate
     ? 'برآورد بازماندگی ثبت نشده'
     : !pond.sample
-      ? 'زیست‌سنجی ثبت نشده'
+      ? 'بیومتری ثبت نشده'
       : 'اطلاعات برداشت و انتقال دوره کامل نیست';
   return (
     <>
@@ -312,21 +312,21 @@ export function PondSurvival({
               pond.sample && harvestStale(pond)
                 ? 'پیش از برداشت'
                 : pond.sample
-                ? 'زیست‌سنجی ' +
+                ? 'بیومتری ' +
                   (pond.sample.day === day
                     ? 'امروز'
                     : formatNumber((Date.parse(day) - Date.parse(pond.sample.day)) / 86400000) + ' روز پیش')
-                : 'زیست‌سنجی ثبت نشده'
+                : 'بیومتری ثبت نشده'
             }
           />
           {harvestStale(pond) ? (
-            <StatTile label="زی‌توده" value="نیاز به زیست‌سنجی تازه" unavailable />
+            <StatTile label="بیومس" value="نیاز به بیومتری تازه" unavailable />
           ) : (
-            <StatTile label="زی‌توده" value="قابل محاسبه نیست" sub={reason} unavailable />
+            <StatTile label="بیومس" value="قابل محاسبه نیست" sub={reason} unavailable />
           )}
         </View>
       ) : (
-        <StatTile label="زی‌توده" value="قابل محاسبه نیست" sub={reason} unavailable desk={wide} />
+        <StatTile label="بیومس" value="قابل محاسبه نیست" sub={reason} unavailable desk={wide} />
       )}
       {estimate && (
         <AzText variant="footnote" color="text2">

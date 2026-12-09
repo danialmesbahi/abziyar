@@ -391,7 +391,7 @@ export function Harvest({ pond, day, wide, access, onClose, onQueued }: {
     .filter(Boolean).join(' | ');
   const note = kind === 'final'
     ? 'دوره ' + label + ' بسته می‌شود و استخر از دورهای امروز بیرون می‌رود.'
-    : 'دوره باز می‌ماند. بعد از برداشت جزئی، زی‌توده تا زیست‌سنجی بعدی نشان داده نمی‌شود.';
+    : 'دوره باز می‌ماند. بعد از برداشت جزئی، بیومس تا بیومتری بعدی نشان داده نمی‌شود.';
   async function save() {
     if (!ok || busy) return;
     setBusy(true);
@@ -492,9 +492,9 @@ export const harvestStale = (pond: DirectoryPond) =>
 
 export function StaleBanner({ onBiometry }: { onBiometry?: () => void }) {
   return (
-    <Banner kind="info" title="برای عددهای دقیق، زیست‌سنجی تازه کنید"
-      actions={onBiometry ? <Button kind="secondary" size="sm" label="زیست‌سنجی" onPress={onBiometry} /> : undefined}>
-      بعد از برداشت جزئی، زی‌توده و ضریب تبدیل تا زیست‌سنجی بعدی نشان داده نمی‌شوند.
+    <Banner kind="info" title="برای عددهای دقیق، بیومتری تازه کنید"
+      actions={onBiometry ? <Button kind="secondary" size="sm" label="بیومتری" onPress={onBiometry} /> : undefined}>
+      بعد از برداشت جزئی، بیومس و ضریب تبدیل تا بیومتری بعدی نشان داده نمی‌شوند.
     </Banner>
   );
 }

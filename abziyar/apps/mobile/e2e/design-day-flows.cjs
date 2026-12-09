@@ -49,7 +49,7 @@ async function captureDayAndMeasurements(page, wide, shot, verify) {
     if (await exchange.isVisible()) await button('انصراف').click();
   }
 
-  await button('زیست‌سنجی').click();
+  await button('بیومتری').click();
   const count = input('تعداد نمونه');
   const weight = input('وزن کل نمونه‌ها');
   await count.fill('12');
@@ -73,11 +73,11 @@ async function captureDayAndMeasurements(page, wide, shot, verify) {
     await verify('ک۵-۱', 1, async () => {
       await jump('استخرها').click();
       await text('استخر ۲').click();
-      await button('زیست‌سنجی').click();
+      await button('بیومتری').click();
       await weight.fill('144');
       for (const invalid of ['0', '2.5']) {
         await count.fill(invalid);
-        assert.equal(await waitEnabled(button('ثبت زیست‌سنجی')), false);
+        assert.equal(await waitEnabled(button('ثبت بیومتری')), false);
       }
       await count.fill('12');
       await text('نمونه کم است.').waitFor();

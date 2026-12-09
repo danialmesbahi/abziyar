@@ -353,7 +353,7 @@ async function additionalFlows(browser, engine, base, preference) {
           await opening('exchange-sheet',onset('مقدار تعویض'),text('تعویض آب'));
           await button('انصراف').click();
           await page.getByTestId('az-modal-presentation').waitFor({state:'hidden'});
-          await opening('biometry-page','route-key:biometry',button('زیست‌سنجی'));
+          await opening('biometry-page','route-key:biometry',button('بیومتری'));
         }else{
           await opening('survival-page','route-key:pond-survival',button('ثبت برآورد بازماندگی').or(button('بازماندگی')));
         }

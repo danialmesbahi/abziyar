@@ -28,7 +28,7 @@ function seed(kind) {
   ];
   s.notes = [
     { id: ids(911), requestId: ids(902), farmId: ids(1), farm: 'مزرعه نمونه', pondId: ids(13), pond: '3', body: 'تا اکسیژن بالای ۴٫۰ نرفته غذا ندهید. از ۷ تا ۹ آبان وعده صبح را ۲۰٪ کم کنید و اکسیژن ساعت ۴ صبح هم اندازه گرفته شود.', validUntil: iso(now + 2 * D).slice(0, 10), createdAt: iso(now - 3 * 3600e3), seenAt: iso(now - 3600e3), seenBy: 'علی رضایی' },
-    { id: ids(912), requestId: ids(902), farmId: ids(1), farm: 'مزرعه نمونه', pondId: ids(16), pond: '6', body: 'زیست‌سنجی هفته بعد با ۵۰ میگو انجام شود.', validUntil: null, createdAt: iso(now - 5 * D), seenAt: iso(now - 5 * D + 3600e3), seenBy: 'علی رضایی' },
+    { id: ids(912), requestId: ids(902), farmId: ids(1), farm: 'مزرعه نمونه', pondId: ids(16), pond: '6', body: 'بیومتری هفته بعد با ۵۰ میگو انجام شود.', validUntil: null, createdAt: iso(now - 5 * D), seenAt: iso(now - 5 * D + 3600e3), seenBy: 'علی رضایی' },
     { id: ids(913), requestId: ids(903), farmId: ids(951), farm: 'مزرعه ساحل', pondId: ids(972), pond: '2', body: 'تعویض آب را تا ۲۰٪ بالا ببرید. معتبر تا ۴ آبان.', validUntil: iso(now - 2 * D).slice(0, 10), createdAt: iso(now - 6 * D), seenAt: null, seenBy: null },
   ];
   const P = (id, req, farm, amount, from, payout, tracking) => ({ id: ids(id), requestId: ids(req), farm, amount, share: amount * 0.15, net: amount * 0.85,

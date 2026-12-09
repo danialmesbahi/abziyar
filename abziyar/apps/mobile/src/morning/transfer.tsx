@@ -153,7 +153,7 @@ export function Transfer({ pond, context, wide, access, onClose, onQueued }: {
       segments={[{ key: 'all', label: 'همه نرسری' }, { key: 'part', label: 'بخشی از آن' }]} />
   );
   const date = <DateField label="تاریخ" value={moveDay} onChange={setMoveDay} earliest={earliest} latest={day} wide={wide} />;
-  const sampleNote = [todaySample ? 'زیست‌سنجی امروز' : 'زیست‌سنجی امروز ثبت نشده',
+  const sampleNote = [todaySample ? 'بیومتری امروز' : 'بیومتری امروز ثبت نشده',
     pond.sample && !todaySample && faDigits(cycleDay(pond.sample.day, day)) + ' روز پیش ' + decimal(pond.sample.weight)].filter(Boolean).join(' | ');
   const avgField = (
     <NumberField label="میانگین وزن" labelNote={wide ? undefined : 'گرم'} helper={wide ? 'گرم | ' + sampleNote : sampleNote} value={avg} decimals={1}

@@ -25,7 +25,7 @@ const perMeal = (r: PlanRow) => {
   return lo === hi ? n1(lo) : n1(lo) + ' تا ' + n1(hi);
 };
 const air = (r: PlanRow) => faDigits(r.aeratorFrom) + ' تا ' + faDigits(r.aeratorTo);
-const basis = (r: PlanRow) => 'ثبت‌های ' + faDigits(r.basisDays) + ' روز' + (r.basisBio ? '، زیست‌سنجی ' + dm(r.basisBio) : '');
+const basis = (r: PlanRow) => 'ثبت‌های ' + faDigits(r.basisDays) + ' روز' + (r.basisBio ? '، بیومتری ' + dm(r.basisBio) : '');
 const ReasonIcon = { oxygen: WarningIcon, temp: InfoIcon, growth: CheckCircleIcon, mortality: WarningIcon } as const;
 
 /** One pond's line on the phone list (د۱-۱). */
@@ -305,7 +305,7 @@ export function WaitingPage({ w, back, label = 'برنامه فردا', wide, cl
       <ListGroup>
         <ListRow title="دوره باز" value={w.stockedOn ? 'شروع ' + dm(w.stockedOn) : undefined} lead={mark(true)} />
         <ListRow title={'۷ روز اکسیژن و غذای کامل'} value={faDigits(w.days) + ' از ' + faDigits(w.need)} lead={mark(w.days >= w.need)} />
-        <ListRow title="یک زیست‌سنجی" value={w.bio ? 'ثبت شد' : 'هنوز نه'} lead={mark(w.bio)} />
+        <ListRow title="یک بیومتری" value={w.bio ? 'ثبت شد' : 'هنوز نه'} lead={mark(w.bio)} />
       </ListGroup>
       <AzText variant="footnote" color="text2">تا آن وقت، مقدار پیش‌فرض هر وعده همان مقدار دیروز است و کارشناس خودش عدد را تأیید می‌کند.</AzText>
     </>

@@ -84,7 +84,7 @@ type Page =
 
 const SECTIONS: { key: Section; label: string }[] = [
   { key: 'water', label: 'اکسیژن و دما' }, { key: 'feed', label: 'غذا' }, { key: 'mortality', label: 'تلفات' },
-  { key: 'biometry', label: 'زیست‌سنجی' }, { key: 'store', label: 'انبار' },
+  { key: 'biometry', label: 'بیومتری' }, { key: 'store', label: 'انبار' },
 ];
 const DEFAULT_SECTIONS: Section[] = ['water', 'feed', 'mortality', 'biometry'];
 const ORDINAL = ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم', 'یازدهم', 'دوازدهم'];

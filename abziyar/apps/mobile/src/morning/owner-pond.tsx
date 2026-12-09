@@ -188,7 +188,7 @@ export function OwnerPond({
       case 'pond_notes':
         return { name: 'یادداشت', value: String(d.body), phone: 'یادداشت: ' + String(d.body) };
       case 'biometries':
-        return { name: 'زیست‌سنجی', value: n(d.avgWeightG) + ' گرم', phone: 'زیست‌سنجی: ' + n(d.avgWeightG) + ' گرم' };
+        return { name: 'بیومتری', value: n(d.avgWeightG) + ' گرم', phone: 'بیومتری: ' + n(d.avgWeightG) + ' گرم' };
       case 'harvests': {
         const name = d.kind === 'final' ? 'برداشت نهایی' : 'برداشت جزئی';
         return { name, value: n(d.weightKg) + ' کیلو', phone: name + ': ' + n(d.weightKg) + ' کیلو' };
@@ -199,7 +199,7 @@ export function OwnerPond({
   };
 
   const { biomass, fcr, stale } = estimates(data);
-  const estTag = stale ? 'زیست‌سنجی تازه لازم' : 'تخمینی';
+  const estTag = stale ? 'بیومتری تازه لازم' : 'تخمینی';
   const threshold = data.pond.threshold;
   const spanLabel =
     'preset' in span
@@ -211,13 +211,13 @@ export function OwnerPond({
     <Sheet
       visible
       height={520}
-      title={basis === 'biomass' ? 'زی‌توده، تخمینی' : 'ضریب تبدیل، تخمینی'}
+      title={basis === 'biomass' ? 'بیومس، تخمینی' : 'ضریب تبدیل، تخمینی'}
       cancelLabel="بستن"
       onClose={() => setBasis(null)}
       footnote={
         basis === 'biomass'
-          ? 'زی‌توده = (تعداد × بازماندگی − تعداد برداشت‌شده) × میانگین وزن.' + (stale ? ' بعد از برداشت، زیست‌سنجی تازه عدد را دقیق می‌کند.' : '')
-          : 'ضریب تبدیل = غذای کل دوره ÷ وزنی که اضافه شده (زی‌توده + برداشت − وزن ذخیره‌سازی). هر چه کمتر، غذا بهتر به وزن تبدیل شده است.'
+          ? 'بیومس = (تعداد × بازماندگی − تعداد برداشت‌شده) × میانگین وزن.' + (stale ? ' بعد از برداشت، بیومتری تازه عدد را دقیق می‌کند.' : '')
+          : 'ضریب تبدیل = غذای کل دوره ÷ وزنی که اضافه شده (بیومس + برداشت − وزن ذخیره‌سازی). هر چه کمتر، غذا بهتر به وزن تبدیل شده است.'
       }
     >
       <View style={{ gap: 16 }}>
@@ -236,7 +236,7 @@ export function OwnerPond({
             />
             <ListRow
               title="میانگین وزن"
-              subtitle={data.biometry ? 'زیست‌سنجی ' + ago(data.biometry.day, today) : 'ثبت نشده'}
+              subtitle={data.biometry ? 'بیومتری ' + ago(data.biometry.day, today) : 'ثبت نشده'}
               value={data.biometry ? one(data.biometry.avgWeightG) + ' گرم' : '—'}
             />
             <ListRow title="برداشت تا امروز" value={formatNumber(data.harvestKg) + ' کیلو'} />
@@ -245,7 +245,7 @@ export function OwnerPond({
           <ListGroup>
             <ListRow title="غذای کل دوره" value={formatNumber(Math.round(data.feedTotalKg)) + ' کیلو'} />
             <ListRow
-              title="زی‌توده"
+              title="بیومس"
               subtitle="تخمینی"
               value={biomass == null ? '—' : formatNumber(Math.round(biomass)) + ' کیلوگرم'}
             />
@@ -333,8 +333,8 @@ export function OwnerPond({
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: 12 }}>
-          {cell(<StatTile desk label="میانگین وزن" value={data.biometry ? one(data.biometry.avgWeightG) + ' گرم' : '—'} sub={data.biometry ? 'زیست‌سنجی ' + ago(data.biometry.day, today) : 'زیست‌سنجی ثبت نشده'} />)}
-          {tile('biomass', <StatTile desk label="زی‌توده" value={biomassValue('کیلوگرم')} tag={estTag} sub={data.survival ? 'بازماندگی ' + faDigits(data.survival.pct) + '٪ | ' + ago(data.survival.day, today) : 'بازماندگی ثبت نشده'} />)}
+          {cell(<StatTile desk label="میانگین وزن" value={data.biometry ? one(data.biometry.avgWeightG) + ' گرم' : '—'} sub={data.biometry ? 'بیومتری ' + ago(data.biometry.day, today) : 'بیومتری ثبت نشده'} />)}
+          {tile('biomass', <StatTile desk label="بیومس" value={biomassValue('کیلوگرم')} tag={estTag} sub={data.survival ? 'بازماندگی ' + faDigits(data.survival.pct) + '٪ | ' + ago(data.survival.day, today) : 'بازماندگی ثبت نشده'} />)}
           {tile('fcr', <StatTile desk label="ضریب تبدیل غذایی" value={fcrValue} tag={estTag} sub={'غذای کل ' + formatNumber(Math.round(data.feedTotalKg)) + ' کیلو'} />)}
           {cell(<StatTile desk label="روز دوره" value={faDigits(cycleDays)} sub={'ذخیره‌سازی ' + monthDay(data.cycle.stockedOn)} />)}
         </View>
@@ -398,7 +398,7 @@ export function OwnerPond({
         <AzText variant="footnote" color="text2" style={{ paddingHorizontal: 4 }}>{spanLabel}</AzText>
       )}
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        {tile('biomass', <StatTile label="زی‌توده" value={biomassValue('کیلو')} tag={estTag} />)}
+        {tile('biomass', <StatTile label="بیومس" value={biomassValue('کیلو')} tag={estTag} />)}
         {tile('fcr', <StatTile label="ضریب تبدیل" value={fcrValue} tag={estTag} />)}
       </View>
       <OxygenChart days={data.days} today={today} threshold={threshold} height={90} label={oxygenLabel(false)} />

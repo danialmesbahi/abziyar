@@ -237,7 +237,7 @@ function PondPage({ base, id, h, setH, wide, back, solutions }: {
           rows={[
             { key: 'w', cells: ['میانگین وزن', ...cols.map((x, i) => n1(x.w) + (i === 0 ? ' گرم' : '') + range(x, i))] },
             { key: 's', cells: ['بازماندگی', ...cols.map((x) => pct(x.s))] },
-            { key: 'b', cells: ['زی‌توده', ...cols.map((x, i) => kgs(x.b) + (i === 0 ? ' کیلو' : ''))] },
+            { key: 'b', cells: ['بیومس', ...cols.map((x, i) => kgs(x.b) + (i === 0 ? ' کیلو' : ''))] },
             { key: 'f', cells: ['ضریب تبدیل غذا', ...cols.map((x) => (x.fcr == null ? '—' : n2(x.fcr)))] },
           ]} />
       </>
@@ -254,14 +254,14 @@ function PondPage({ base, id, h, setH, wide, back, solutions }: {
         <StatTile label="بازماندگی" value={pct(end.s)} sub={'امروز ' + pct(now.s)} />
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <StatTile label="زی‌توده" value={kgs(end.b) + ' کیلو'} sub={'امروز ' + kgs(now.b)} />
+        <StatTile label="بیومس" value={kgs(end.b) + ' کیلو'} sub={'امروز ' + kgs(now.b)} />
         <StatTile label="ضریب تبدیل غذا" value={end.fcr == null ? '—' : n2(end.fcr)} sub={now.fcr == null ? '' : 'امروز ' + n2(now.fcr)} />
       </View>
       {f.nextBio != null && (
         <>
           <AzText variant="footnote" color="text2" weight={600}>کار بعدی</AzText>
           <ListGroup>
-            <ListRow title={'روز ' + faDigits(f.nextBio) + ': زیست‌سنجی لازم است'} subtitle="تا پیش‌بینی دقیق بماند" lead={<ClockIcon size={20} color={c.accentText} />} />
+            <ListRow title={'روز ' + faDigits(f.nextBio) + ': بیومتری لازم است'} subtitle="تا پیش‌بینی دقیق بماند" lead={<ClockIcon size={20} color={c.accentText} />} />
           </ListGroup>
         </>
       )}
@@ -329,10 +329,8 @@ function SolutionsPage({ base, id, back, compare }: { base: string; id: string; 
 
 const FEED = [-20, -15, -10, -5, 0, 5, 10];
 const AIR = [0, 1, 2, 3, 4];
-const WATER = [0, 10, 20, 30];
 const feedText = (v: number, d: number) => (v ? faDigits(Math.abs(v)) + '٪ ' + (v < 0 ? 'کمتر' : 'بیشتر') + ' تا ' + faDigits(d) + ' روز' : 'مثل برنامه');
 const airText = (v: number) => (v ? faDigits(v) + ' ساعت بیشتر' : 'مثل برنامه');
-const waterText = (v: number) => (v ? faDigits(v) + '٪ در روز' : 'بدون تعویض اضافه');
 
 /** A field that opens its choices: the boards' «۱۰٪ کمتر تا ۳ روز» boxes. */
 function Pick<K extends string>({ label, value, options, onChange, wide }: { label: string; value: K; options: { key: K; label: string }[]; onChange: (k: K) => void; wide: boolean }) {
@@ -359,7 +357,7 @@ function Pick<K extends string>({ label, value, options, onChange, wide }: { lab
 function ScenarioPage({ base, id, wide, back }: { base: string; id: string; wide: boolean; back: () => void }) {
   const { authed } = useSession();
   const f = useRead<PondForecast>(base + '/ponds/' + id + '?h=harvest').data;
-  const [l, setL] = useState<Levers>({ feedPct: -10, feedDays: 3, aerationHours: 2, waterPct: 20, harvestDay: 0 });
+  const [l, setL] = useState<Levers>({ feedPct: -10, feedDays: 3, aerationHours: 2, waterPct: 0, harvestDay: 0 });
   const [s, setS] = useState<Scenario | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [note, setNote] = useState('');
@@ -392,15 +390,13 @@ function ScenarioPage({ base, id, wide, back }: { base: string; id: string; wide
         options={FEED.map((v) => ({ key: String(v), label: feedText(v, l.feedDays) }))} />
       <Pick wide={wide} label="هوادهی شبانه" value={String(l.aerationHours)} onChange={(k) => setL({ ...l, aerationHours: Number(k) })}
         options={AIR.map((v) => ({ key: String(v), label: airText(v) }))} />
-      <Pick wide={wide} label="تعویض آب" value={String(l.waterPct)} onChange={(k) => setL({ ...l, waterPct: Number(k) })}
-        options={WATER.map((v) => ({ key: String(v), label: waterText(v) }))} />
       <Pick wide={wide} label="برداشت" value={String(harvest)} onChange={(k) => setL({ ...l, harvestDay: Number(k) })}
         options={[-10, -5, 0, 5, 10].map((d) => f.harvestDay + d).filter((d) => d > f.day).map((d) => ({ key: String(d), label: 'روز ' + faDigits(d) }))} />
     </Card>
   );
   const result = s && (
     <>
-      <ScenarioChart label="زی‌توده، کیلو | خط‌چین: روند فعلی | خط پررنگ: این سناریو" height={wide ? 150 : 120} today={s.today} to={harvest}
+      <ScenarioChart label="بیومس، کیلو | خط‌چین: روند فعلی | خط پررنگ: این سناریو" height={wide ? 150 : 120} today={s.today} to={harvest}
         now={s.now.biomass.map((x) => ({ day: x.day, v: x.kg }))} withIt={s.with.biomass.map((x) => ({ day: x.day, v: x.kg }))} />
       <DeskTable columns={[1.2, 1, 1]} head={['', 'روند فعلی', 'با این سناریو']}
         rows={[
@@ -485,7 +481,7 @@ function AccuracyPage({ base, wide, back, openPond }: { base: string; wide: bool
           <StatTile desk label="سناریوهای اجراشده" value={faDigits(a.scenarios.applied)}
             sub={a.scenarios.running ? (a.scenarios.running === 1 ? 'یکی' : faDigits(a.scenarios.running) + ' تا') + ' هنوز در جریان' : 'همه تمام شده'} />
         </View>
-        <DeskTable columns={[0.7, 1.3, 1.1, 0.5, 1.5]} head={['استخر', 'پیش‌بینی ۱۰ روز پیش از زیست‌سنجی', 'واقعی | آخرین زیست‌سنجی', 'خطا', 'پیروی از برنامه غذا']}
+        <DeskTable columns={[0.7, 1.3, 1.1, 0.5, 1.5]} head={['استخر', 'پیش‌بینی ۱۰ روز پیش از بیومتری', 'واقعی | آخرین بیومتری', 'خطا', 'پیروی از برنامه غذا']}
           rows={[
             ...a.rows.map((r) => ({
               key: r.pondId, onPress: () => openPond(r.pondId),
@@ -503,11 +499,11 @@ function AccuracyPage({ base, wide, back, openPond }: { base: string; wide: bool
         <StatTile {...errorTile} />
         <StatTile {...followTile} />
       </View>
-      <AzText variant="footnote" color="text2" weight={600}>هر استخر، بیشترین خطا اول | واقعی: آخرین زیست‌سنجی</AzText>
+      <AzText variant="footnote" color="text2" weight={600}>هر استخر، بیشترین خطا اول | واقعی: آخرین بیومتری</AzText>
       <ListGroup>
         {rows.map((r) => (
           <ListRow key={r.pondId} title={pond(r.label)} onPress={() => openPond(r.pondId)}
-            subtitle={(r.forecast == null ? 'هنوز زیست‌سنجی برای سنجش نیست' : 'پیش‌بینی ' + n1(r.forecast) + ' | واقعی ' + n1(r.actual!) + ' گرم') + ' | پیروی ' + follow(r.follow)}
+            subtitle={(r.forecast == null ? 'هنوز بیومتری برای سنجش نیست' : 'پیش‌بینی ' + n1(r.forecast) + ' | واقعی ' + n1(r.actual!) + ' گرم') + ' | پیروی ' + follow(r.follow)}
             value={err(r.error)} strong={(r.error ?? 0) >= 0.08} />
         ))}
       </ListGroup>

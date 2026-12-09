@@ -19,7 +19,7 @@ import {
   InlineWarning,
   StatTile,
 } from '@abziyar/ui';
-import { ArrowsLeftRightIcon, BasketIcon, CameraIcon, CheckIcon, DropHalfIcon, HeartBreakIcon, PercentIcon, ScalesIcon } from 'phosphor-react-native';
+import { ArrowsLeftRightIcon, BasketIcon, CameraIcon, CheckIcon, HeartBreakIcon, ScalesIcon } from 'phosphor-react-native';
 import { PondSurvival } from './pond-survival';
 import { PondBiometry } from './biometry';
 import type { SyncOp } from '@abziyar/sync';
@@ -114,7 +114,9 @@ export function PondDirectory({
     const critical = current != null && threshold != null && current < threshold;
     const age = p.stockedOn ? 'روز ' + faDigits(cycleDay(p.stockedOn, context.day)) : '';
     const sampleAge = p.sample ? daysBetween(p.sample.day, context.day) : null;
-    const biometryDue = !!p.cycleId && sampleAge != null && sampleAge > BIOMETRY_DUE_DAYS;
+    // Biometry is weekly: due a week after the last one, or a week into a cycle that has none yet.
+    const cycleAge = p.stockedOn ? cycleDay(p.stockedOn, context.day) : null;
+    const biometryDue = !!p.cycleId && (sampleAge != null ? sampleAge >= BIOMETRY_DUE_DAYS : cycleAge != null && cycleAge > BIOMETRY_DUE_DAYS);
     // پ-۳ pond 3: a meal held today reads «وعده ۱ نگه داشته شد» instead of a count.
     const held = context.recentMeals?.find(m => m.cycleId === p.cycleId && m.day === context.day && m.skipReason);
     const oxygen = recheck
@@ -127,7 +129,7 @@ export function PondDirectory({
     const mealCount =
       p.meals == null ? '' : meals ? faDigits(p.meals) + ' از ' + faDigits(meals) : faDigits(p.meals);
     const meal = held ? 'وعده ' + faDigits(held.meal) + ' ' + held.skipReason : mealCount && 'وعده ' + mealCount;
-    const line = biometryDue ? [age, 'زیست‌سنجی ' + faDigits(sampleAge!) + ' روز پیش'] : [age, oxygen, meal];
+    const line = biometryDue ? [age, sampleAge != null ? 'بیومتری ' + faDigits(sampleAge) + ' روز پیش' : 'بیومتری ثبت نشده'] : [age, oxygen, meal];
     return { morning, critical, age, oxygen, mealCount, held, biometryDue, alert, recheck, line: line.filter(Boolean).join(' | ') };
   }
   const selectedPond = directory.find((p) => selected === p.id);
@@ -188,10 +190,10 @@ export function PondDirectory({
         <View style={{ gap: 12 }}>
           <View style={{ flexDirection: 'row', gap: 12 }}>
             <StatTile desk={wide} label="تعداد" value={formatNumber(moved.count)} sub="شمارش جابه‌جایی" />
-            <StatTile desk={wide} label="میانگین وزن" value={moved.avgWeightG != null ? decimal(moved.avgWeightG) : '—'} unit="گرم" sub={'زیست‌سنجی ' + dateLabel(moved.day)} />
+            <StatTile desk={wide} label="میانگین وزن" value={moved.avgWeightG != null ? decimal(moved.avgWeightG) : '—'} unit="گرم" sub={'بیومتری ' + dateLabel(moved.day)} />
           </View>
           <View style={{ flexDirection: 'row', gap: 12 }}>
-            <StatTile desk={wide} label="زی‌توده" value={moved.weightKg != null ? formatNumber(moved.weightKg, { decimals: 1 }).replace(/٫۰$/, '') : '—'} unit="کیلوگرم" sub="وزن جابه‌جایی" />
+            <StatTile desk={wide} label="بیومس" value={moved.weightKg != null ? formatNumber(moved.weightKg, { decimals: 1 }).replace(/٫۰$/, '') : '—'} unit="کیلوگرم" sub="وزن جابه‌جایی" />
             <StatTile desk={wide} label={(moved.fromType === 'nursery' ? 'غذای نرسری' : 'غذای ' + pondTitle(moved.from)) + '، سهم این استخر'} value={share != null ? formatNumber(Math.round(share)) : '—'} unit="کیلو" tag="تخمینی"
               sub={moved.share != null ? decimal(moved.share * 100) + '٪ از ' + formatNumber(moved.feedTotalKg) + ' کیلو' : undefined} />
           </View>
@@ -255,10 +257,8 @@ export function PondDirectory({
     if (!compact && p.cycleId && history !== p.id) {
       const actions = [
         { label: 'تلفات', icon: HeartBreakIcon, onPress: observe && (() => observe('mortality', p.id)), disabled: !observe },
-        { label: 'تعویض آب', icon: DropHalfIcon, onPress: observe && (() => observe('exchange', p.id)), disabled: !observe },
         { label: 'یادداشت و عکس', icon: CameraIcon, onPress: observe && (() => observe('note', p.id)), disabled: !observe },
-        { label: 'زیست‌سنجی', icon: ScalesIcon, onPress: () => setForm({ kind: 'biometry', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord },
-        { label: 'بازماندگی', icon: PercentIcon, onPress: () => setForm({ kind: 'survival', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord },
+        { label: 'بیومتری', icon: ScalesIcon, onPress: () => setForm({ kind: 'biometry', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord },
         { label: 'برداشت', icon: BasketIcon, onPress: () => setForm({ kind: 'harvest', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord },
         // ک۱۲: a nursery's shrimp move on to other ponds.
         ...(nursery ? [{ label: 'جابه‌جایی', icon: ArrowsLeftRightIcon, onPress: () => setForm({ kind: 'transfer', n: (form?.n ?? 0) + 1 }), disabled: !biometry?.canRecord }] : []),
@@ -413,16 +413,15 @@ export function PondDirectory({
               <ListRow title="وعده‌ها" value={mealCount || 'داده‌ای در دسترس نیست'} />
               <ListRow title="تلفات" onPress={observe ? () => observe('mortality',p.id) : undefined} value={p.mortalities == null ? 'ثبت نشده' : faDigits(p.mortalities)} />
             </ListGroup>
-            {observe && <ListGroup><ListRow title="تعویض آب" onPress={()=>observe('exchange',p.id)}/></ListGroup>}
             {biometry ? <PondBiometry key={p.cycleId} pond={p} day={context.day} wide={wide} {...biometry}/> : <>
             <SectionHeader title="وضعیت دوره" />
             <ListGroup>
               <ListRow
                 title="میانگین وزن"
-                value={p.sample ? decimal(p.sample.weight) + ' گرم' : 'زیست‌سنجی ثبت نشده'}
+                value={p.sample ? decimal(p.sample.weight) + ' گرم' : 'بیومتری ثبت نشده'}
                 subtitle={
                   p.sample
-                    ? 'زیست‌سنجی ' + faDigits(daysBetween(p.sample.day, context.day)) + ' روز پیش'
+                    ? 'بیومتری ' + faDigits(daysBetween(p.sample.day, context.day)) + ' روز پیش'
                     : undefined
                 }
               />
@@ -469,7 +468,7 @@ export function PondDirectory({
                   ) : critical ? (
                     <StatusPill tone="crit" label="بحرانی" />
                   ) : biometryDue ? (
-                    <StatusPill tone="warn" label="زیست‌سنجی لازم" icon={null} />
+                    <StatusPill tone="warn" label="بیومتری لازم" icon={null} />
                   ) : undefined
                 }
                 onPress={() => open(p.id)}

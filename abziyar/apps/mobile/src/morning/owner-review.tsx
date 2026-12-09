@@ -46,7 +46,7 @@ function kind(h: Held) {
   if (h.entity === 'water_readings') return d.slot === 'evening' ? 'اکسیژن و دمای عصر' : 'اکسیژن و دمای صبح';
   if (h.entity === 'water_exchanges') return 'تعویض آب';
   if (h.entity === 'pond_notes') return 'یادداشت';
-  if (h.entity === 'biometries') return 'زیست‌سنجی';
+  if (h.entity === 'biometries') return 'بیومتری';
   return 'بازماندگی';
 }
 /** The value as the owner reads it elsewhere; `unit` adds «میگو» to a loss on desktop (م۶-۲). */

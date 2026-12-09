@@ -277,7 +277,7 @@ export function MorningWorkspace({
   const yesterdayKg = nextMeal ? mealsOn(yesterday, nextMeal).reduce((sum, m) => sum + m.kg, 0) : 0;
   const openTask = (title: string) => {
     if(closed)return;
-    if(title === 'تلفات و تعویض آب'){patch({destination:'ponds',directoryPond:null});return;}
+    if(title === 'تلفات'){patch({destination:'ponds',directoryPond:null});return;}
     const n = mealNumber(title);
     if (n) patch({ meal:n, destination:'today', page:'today' });
     else if (title === 'اکسیژن و دمای عصر') patch({ slot:'evening', page:'entry', editing:null, chooser:false, timePond:null, skipPond:null });
@@ -1046,7 +1046,7 @@ export function MorningWorkspace({
                           />
                         ))}
                         {scheduled.filter(s => s !== nextTask).map(s => {
-                          const opensTask = !view.day && (mealNumber(s.title) || s.title === 'اکسیژن و دمای عصر' || s.title=== 'تلفات و تعویض آب');
+                          const opensTask = !view.day && (mealNumber(s.title) || s.title === 'اکسیژن و دمای عصر' || s.title=== 'تلفات');
                           return (
                             <ListRow
                               key={s.title}

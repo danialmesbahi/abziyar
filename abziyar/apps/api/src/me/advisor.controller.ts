@@ -46,11 +46,12 @@ function pondOf(f: FarmPonds, p: FarmPonds['ponds'][number], h?: string) {
   const row = overview(f.ponds, horizon(h)).rows.find((r) => r.pondId === p.pondId);
   const status = row?.status ?? 'plan';
   const lastBio = p.bio.at(-1)!;
-  const nextBio = Math.max(cycleDay(p, lastBio.d) + 14, fc.state.day);
+  // Biometry is weekly (Mahdi, 2026-12-09).
+  const nextBio = Math.max(cycleDay(p, lastBio.d) + 7, fc.state.day);
   const r = (v: number) => Math.round(v * 100) / 100;
   return {
     label: p.label, day: fc.state.day, updatedAt: f.updatedAt, threshold: p.threshold, harvestDay: fc.harvestDay, status,
-    daysAhead: row?.daysAhead ?? 0, riskNights: fc.riskNights, nextBio: nextBio - fc.state.day <= 14 ? nextBio : null,
+    daysAhead: row?.daysAhead ?? 0, riskNights: fc.riskNights, nextBio: nextBio - fc.state.day <= 7 ? nextBio : null,
     past: fc.past.filter((x) => x.day >= fc.state.day - 20),
     points: fc.points.map((x) => ({
       day: x.day, w: r(x.weightG), wLo: r(x.weightLo), wHi: r(x.weightHi), s: r(x.survival), b: Math.round(x.biomassKg),

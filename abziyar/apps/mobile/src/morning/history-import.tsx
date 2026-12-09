@@ -671,7 +671,7 @@ function SummaryView({ s, base, wide, put, cycles, fix, again }: {
     ['دوره‌ها', s.counts.cycles, 'در ' + fa(s.counts.ponds) + ' استخر'],
     ['روز غذادهی', s.counts.feeding],
     ['اکسیژن و دما', s.counts.water],
-    ['زیست‌سنجی', s.counts.biometry],
+    ['بیومتری', s.counts.biometry],
     ['برداشت', s.counts.harvest],
     ['گردش انبار', s.counts.stock],
   ];
