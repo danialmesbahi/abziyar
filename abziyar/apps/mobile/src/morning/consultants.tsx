@@ -270,7 +270,7 @@ function ConsultantsPage({ farmId, ponds, wide, onDeep }: {
               const work: ReactNode = (() => {
                 switch (r.status) {
                   case 'active': return (
-                    <View key="w" style={{ flexDirection: 'row', gap: 6 }}>
+                    <View key="w" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6 }}>
                       {renew ? link('دیدن تمدید', () => push({ v: 'request', id: renew.id })) : link('تمدید', () => setRenewing(r))}
                       <AzText variant="dBody" color="text3">|</AzText>
                       {link('پایان همکاری', () => setEnding(r))}

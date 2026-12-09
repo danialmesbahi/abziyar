@@ -73,3 +73,4 @@
 - List `ListRow`: a long value wraps in its half of the row instead of «…». desk-table: a column is never narrower than its longest word, number or button (min-content on web) and string cells and heads wrap instead of one line with «…»; the narrow sizes and the clip guard from the feed-sheet work stay. Consultants and staff tables drop one-line truncation; staff mobile numbers stay on one line.
 - e2e/text-fit.check.cjs: crawls every page, sheet and form of a role and reports mid-word breaks, clipped text and thin stacks.
 - `graphify update .` (code only, after merging dan-26): 3856 nodes, 13590 edges, 159 communities, 376 source files.
+- consultants table «کار» links wrap (`flexWrap`) so «پایان همکاری» is not cut at 1024; `graphify update .`: 3895 nodes, 13488 edges, 162 communities, 376 source files.
