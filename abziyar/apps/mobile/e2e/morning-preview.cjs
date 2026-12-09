@@ -874,7 +874,13 @@ function preview(dist, port) {
   });
   return server.listen(port, '127.0.0.1');
 }
-module.exports = { preview };
+// «امروز» lists the round the clock is in, so each check pins the page's clock to an hour of the fixture's day:
+// before 17:00 (the fixture's evening reading) the morning round, from 17:00 the evening one.
+async function pinClock(page, hm) {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(new Date());
+  await page.clock.install({ time: Date.parse(today + 'T' + hm + ':00+03:30') });
+}
+module.exports = { preview, pinClock };
 if (require.main === module) {
   const server = preview(process.argv[2] || 'dist', Number(process.argv[3] || 8475));
   server.on('listening', () =>

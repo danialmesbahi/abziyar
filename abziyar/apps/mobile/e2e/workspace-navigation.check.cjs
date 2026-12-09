@@ -2,12 +2,13 @@
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const { chromium, webkit } = require('playwright');
-const { preview } = require('./morning-preview.cjs');
+const { preview, pinClock } = require('./morning-preview.cjs');
 
 async function run(engine, base) {
   const browser = await engine.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 393, height: 798 } });
+    await pinClock(page, '18:00');
     page.setDefaultTimeout(6000);
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
@@ -51,11 +52,12 @@ async function run(engine, base) {
     await button('ثبت استخر ۱').click();
     await button('هواده روشن شد').waitFor();
     await button('هواده روشن شد').click();
-    await page.getByRole('button', { name: /^استخر ۱ صبح ثبت شد/ }).waitFor();
+    await page.getByRole('button', { name: /^استخر ۱ عصر ثبت نشده/ }).waitFor();
+    // «امروز» lists the evening round after 17:00 even when the pond was sent in the morning one.
     // Back after sending never reopens the sent pond for typing.
     await page.goBack();
     await page.goForward();
-    await page.getByRole('button', { name: /^استخر ۱ صبح ثبت شد/ }).waitFor();
+    await page.getByRole('button', { name: /^استخر ۱ عصر ثبت نشده/ }).waitFor();
     assert.equal(await oxygen.count(), 0);
     await page.setViewportSize({ width: 1440, height: 860 });
     await button('وضعیت ارسال').click();

@@ -2,13 +2,14 @@
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const { chromium, webkit } = require('playwright');
-const { preview } = require('./morning-preview.cjs');
+const { preview, pinClock } = require('./morning-preview.cjs');
 async function run(engine, dist) {
   const server = preview(dist, 0);
   await once(server, 'listening');
   const browser = await engine.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 393, height: 798 } });
+    await pinClock(page, '16:00');
     const btn = (name) => page.getByRole('button', { name, exact: true });
     const tab = (name) => page.getByRole('tab', { name, exact: true });
     // A previous meal of this cycle exists, with no advisor target for pond 1.

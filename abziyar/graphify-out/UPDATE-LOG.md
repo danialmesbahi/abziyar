@@ -30,3 +30,7 @@
 - 2026-12-09: «درست است؟» on oxygen/temperature stays inside the pond page's row (FieldRow `after`, shared InlineWarning + Button) instead of falling back to the full field; inventory-meal e2e check follows the per-pond meals. AST update.
 
 - 2026-12-09: owner's «پیدا کردن مشاور» and «سابقه از اکسل» open drawn: owner home warms both lists (useWarmRead) and HistoryImport starts from peek. Crawler (owner + expert desktop, 300 ms latency, back buttons included) finds no page drawn twice. AST update.
+
+## 2026-12-09 — «امروز» lists the round the clock is in
+- workspace: `slotNow(context)` in model.ts; home list settles view.slot to the clock slot in place (`settle` in use-workspace-navigation, no new back step); first view guesses evening after 15:00; list waits (skeleton) while the other slot loads.
+- e2e: `pinClock(page, hm)` in morning-preview.cjs; morning-round/inventory-meal pin 16:00, workspace-navigation pins 18:00.

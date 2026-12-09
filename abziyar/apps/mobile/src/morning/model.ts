@@ -194,6 +194,11 @@ export function farmClock(timeZone: string, date = new Date()) {
     time: get('hour') + ':' + get('minute'),
   };
 }
+/** The reading round the clock is in now: evening from the evening reading's scheduled time (15:00 by default). */
+export function slotNow(context: Pick<Context, 'timeZone' | 'schedule'>): 'morning' | 'evening' {
+  const from = context.schedule?.find((x) => x.title === 'اکسیژن و دمای عصر')?.time ?? '15:00';
+  return farmClock(context.timeZone).time >= from ? 'evening' : 'morning';
+}
 export const emptyForm = (): Form => ({ oxygen: '', temp: '', time: '', note: '', confirmed: {} });
 
 export function measuredAt(day: string, time: string, zone: string, now = new Date()): string | null {

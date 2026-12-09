@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { preview } = require('./morning-preview.cjs');
+const { preview, pinClock } = require('./morning-preview.cjs');
 const { chromium, webkit } = require('playwright');
 
 async function run(browserType, base, out) {
@@ -14,6 +14,7 @@ async function run(browserType, base, out) {
     colorScheme: engine === 'webkit' ? 'dark' : 'light',
   });
   const page = await context.newPage();
+  await pinClock(page, '16:00');
   page.setDefaultTimeout(10000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));

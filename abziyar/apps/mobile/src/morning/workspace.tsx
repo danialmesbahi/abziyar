@@ -48,6 +48,7 @@ import {
   reading,
   reasonLabel,
   receiptLabel,
+  slotNow,
   type Form,
   type Pond,
   type Row,
@@ -127,7 +128,7 @@ export function MorningWorkspace({
   signOut: () => void;
 }) {
   const { c } = useAz();
-  const { view, patch, registerGuard } = navigation;
+  const { view, patch, settle, registerGuard } = navigation;
   const state = useRound(user, farm.id, view.day, view.slot);
   const dayReport = useDayReport(user,farm.id,state.loaded?.context.day);
   const closed = !!dayReport.report?.closure;
@@ -179,6 +180,12 @@ export function MorningWorkspace({
   const submitLock = useRef(false);
   // Switching morning/evening is an in-place change: only what belonged to the other slot's round is dropped.
   const loadedSlot = state.loaded?.context.slot;
+  // «امروز» always lists the round the clock is in now; a pond's morning/evening chip changes only that pond's page.
+  const liveContext = state.loaded?.context;
+  const clockSlot = liveContext && !view.day ? slotNow(liveContext) : null;
+  useLayoutEffect(() => {
+    if (view.page === 'today' && clockSlot && view.slot !== clockSlot && !Object.keys(state.unsaved).length) settle({ slot: clockSlot });
+  }, [view.page, view.slot, clockSlot, settle, state.unsaved]);
   useEffect(() => {
     setDiscard(null); setSavedRow(null); setRecordOpen(false); setSaveBlocked(false);
     submitLock.current = false; responseLock.current = false;
@@ -194,7 +201,8 @@ export function MorningWorkspace({
     setPage('today');
     setEditing(null);
     setShowPonds(false);
-    patch({ closing:false, observation:null, taskPond:null, partial: false, timePond: null, directoryPond: null, meal: null });
+    patch({ closing:false, observation:null, taskPond:null, partial: false, timePond: null, directoryPond: null, meal: null,
+      ...(clockSlot && { slot: clockSlot }) });
   };
   const title = page === 'today' ? 'امروز' : page === 'review' ? 'بازبینی دور ' + slotLabel : roundTitle;
   const { loaded, change } = state;
@@ -964,9 +972,10 @@ export function MorningWorkspace({
                 {!wide && status}
                 {!!mealFailure && <InlineWarning kind="crit">{mealFailure}</InlineWarning>}
                 {context.planReady && <AdvisorEntry wide={wide} ready plan={() => openDestination('plan')} />}
-                {!view.day && (
+                {!view.day && slotPending && <PageSkeleton wide={wide} label="در حال دریافت اطلاعات استخرها…" />}
+                {!view.day && !slotPending && (
                   <PondList context={context} round={round} slotLabel={slotLabel} sent={sentMeals} open={(p) => patch({ closing: false, destination: 'today', page: 'entry', editing: p.id, taskPond: p.id,
-                    slot: farmClock(context.timeZone).time >= (context.schedule?.find((x) => x.title === 'اکسیژن و دمای عصر')?.time ?? '15:00') ? 'evening' : 'morning' })} />
+                    slot: slotNow(context) })} />
                 )}
                 {alerts.map((n) => {
                   const last = n.rechecks?.at(-1);

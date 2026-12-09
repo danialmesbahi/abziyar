@@ -26,9 +26,15 @@ const equal = (a: View, b: View) => (Object.keys(a) as (keyof View)[]).every((ke
 
 // The browser stores only a cursor. Farm membership, forms, readings and past views never come from a URL.
 export function useWorkspaceNavigation() {
-  const [view, setView] = useState(initialView);
+  // The first screen opens on the round the clock is in, so after 15:00 «امروز» never draws the morning round first
+  // (Mahdi 2026-12-09). The farm's own schedule corrects this guess through `settle` once its plan is in.
+  const [first] = useState<View>(() => {
+    const now = new Date();
+    return { ...initialView, slot: now.getHours() >= 15 ? 'evening' : 'morning' };
+  });
+  const [view, setView] = useState(first);
   const [session] = useState(() => Math.random().toString(36).slice(2) + Date.now().toString(36));
-  const stackRef = useRef({ views: [initialView], index: 0, session });
+  const stackRef = useRef({ views: [first], index: 0, session });
   const canLeave = useRef<(target: View) => boolean>(() => true);
   const registerGuard = useCallback((guard: (target: View) => boolean) => {
     canLeave.current = guard;
@@ -45,6 +51,14 @@ export function useWorkspaceNavigation() {
       }),
     [],
   );
+
+  /** Corrects the screen in place: no new back step is added. */
+  const settle = useCallback((changes: Partial<View>) => {
+    const stack = stackRef.current;
+    const next = { ...stack.views[stack.index]!, ...changes };
+    stack.views[stack.index] = next;
+    setView((old) => (equal(old, next) ? old : next));
+  }, []);
 
   useLayoutEffect(() => {
     const stack = stackRef.current;
@@ -99,6 +113,6 @@ export function useWorkspaceNavigation() {
       return () => handle.remove();
     }
   }, []);
-  return { view, patch, registerGuard };
+  return { view, patch, settle, registerGuard };
 }
 export type WorkspaceNavigation = ReturnType<typeof useWorkspaceNavigation>;
