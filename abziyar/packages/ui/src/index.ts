@@ -32,7 +32,7 @@ export { Stepper } from './inputs/Stepper';
 
 export { Card, type CardProps } from './surfaces/Card';
 export { ListGroup, ListRow, SectionHeader, GroupFooter, SelectCircle, ChoiceList, MultiChoiceList, type ListRowProps } from './surfaces/List';
-export { StatTile, Facts, type Fact, type Tone } from './surfaces/Stats';
+export { StatTile, Facts, LabelValue, type Fact, type Tone } from './surfaces/Stats';
 export { InsideSurface, useInsideSurface } from './surfaces/nesting';
 
 export { StatusPill, type PillTone } from './status/StatusPill';

@@ -61,3 +61,13 @@ export function Facts({ items, columns = 2 }: { items: Fact[]; columns?: 2 | 3 }
     </View>
   );
 }
+
+/** One «label … value» line inside a card (a plan's totals, a fee and what is paid): label grey at the start, value at the end. */
+export function LabelValue({ label, value, desk }: { label: string; value: string; desk?: boolean }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+      <AzText variant={desk ? 'dBody' : 'subhead'} color="text2" style={{ flexShrink: 1 }}>{label}</AzText>
+      <AzText variant={desk ? 'dBody' : 'subhead'} weight={600}>{value}</AzText>
+    </View>
+  );
+}

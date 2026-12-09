@@ -13,28 +13,7 @@ import {
   XCircleIcon,
 } from 'phosphor-react-native';
 import { normalizeIranMobile } from '@abziyar/domain';
-import {
-  AlertDialog,
-  AzText,
-  BackButton,
-  Button,
-  Card,
-  Chip,
-  faDigits,
-  formatNumber,
-  InlineWarning,
-  ListGroup,
-  ListRow,
-  MotionModal,
-  SearchField,
-  SectionHeader,
-  SegmentedControl,
-  Sheet,
-  TextField,
-  TopBar,
-  useAz,
-  Lift,
-} from '@abziyar/ui';
+import { AlertDialog, AzText, BackButton, Button, Card, Chip, faDigits, formatNumber, InlineWarning, ListGroup, ListRow, MotionModal, SearchField, SectionHeader, SegmentedControl, Sheet, TextField, TopBar, useAz, Lift, StatTile, StatusPill } from '@abziyar/ui';
 import { DeskTable } from '@/components/desk-table';
 import { useSession } from '@/auth/session';
 import { ApiError, errorMessage as baseMessage } from '@/utils/api';
@@ -466,7 +445,7 @@ function ConsultantsPage({ farmId, ponds, wide, onDeep }: {
               <AzText variant="title3" weight={700}>{r.consultant.fullName}</AzText>
               <AzText variant="subhead" color="text2">{r.consultant.specialty + ' | ' + r.consultant.city}</AzText>
             </View>
-            <Tag label={live ? 'فعال' : r.status === 'ended' ? 'پایان زودتر' : 'پایان یافت'} ok={live} />
+            <StatusPill label={live ? 'فعال' : r.status === 'ended' ? 'پایان زودتر' : 'پایان یافت'} tone={live ? 'ok' : 'neutral'} icon={null} />
           </View>
           {r.startsAt && (
             <View style={{ gap: 8 }}>
@@ -478,8 +457,8 @@ function ConsultantsPage({ farmId, ponds, wide, onDeep }: {
             </View>
           )}
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Tile label="استخرها" value={list(labels(r.ponds))} />
-            <Tile label="هر ماه" value={money(r.fee * r.pondIds.length)} sub="تومان" />
+            <StatTile label="استخرها" value={list(labels(r.ponds))} />
+            <StatTile label="هر ماه" value={money(r.fee * r.pondIds.length)} sub="تومان" />
           </View>
           <AzText variant="subhead" color="text2">بخش‌هایی که می‌بینند</AzText>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -562,14 +541,6 @@ export function Person({ large = false }: { large?: boolean }) {
   );
 }
 
-export function Tag({ label, ok }: { label: string; ok?: boolean }) {
-  const { c } = useAz();
-  return (
-    <View style={{ borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, backgroundColor: ok ? c.okBg : c.fill1 }}>
-      <AzText variant="footnote" weight={700} color={ok ? 'ok' : 'text2'}>{label}</AzText>
-    </View>
-  );
-}
 
 export function Verified() {
   const { c } = useAz();
@@ -581,16 +552,6 @@ export function Verified() {
   );
 }
 
-function Tile({ label, value, sub, warn }: { label: string; value: string; sub?: string; warn?: boolean }) {
-  const { c } = useAz();
-  return (
-    <View style={{ flex: 1, minWidth: 0, backgroundColor: c.fill1, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14, gap: 2 }}>
-      <AzText variant="footnote" color="text2">{label}</AzText>
-      <AzText variant="headline" weight={700} color={warn ? 'warn' : 'text'} numberOfLines={1} adjustsFontSizeToFit>{value}</AzText>
-      {sub ? <AzText variant="footnote" color="text2">{sub}</AzText> : null}
-    </View>
-  );
-}
 
 export function Bar({ value }: { value: number }) {
   const { c } = useAz();
@@ -647,8 +608,8 @@ function ConsultantCard({ k, onPress, wide }: { k: Consultant; onPress: () => vo
           <CaretLeftIcon size={22} color={c.text2} />
         </View>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Tile label="هزینه هر استخر" value={money(k.fee)} sub="تومان در ماه" />
-          <Tile label="ظرفیت خالی" value={full ? 'پر' : faDigits(k.free) + ' استخر'} warn={full}
+          <StatTile label="هزینه هر استخر" value={money(k.fee)} sub="تومان در ماه" />
+          <StatTile label="ظرفیت خالی" value={full ? 'پر' : faDigits(k.free) + ' استخر'} tone={full ? 'warn' : 'default'}
             sub={full ? faDigits(k.used) + ' از ' + faDigits(k.capacity) + ' استخر' : 'از ' + faDigits(k.capacity)} />
         </View>
         {full && (
@@ -1006,8 +967,8 @@ function RequestPage({ r, farmId, top, problems, busy, pay, cancel, again, sugge
                   </View>
                 </View>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <Tile label="هزینه ماهانه" value={money(k.fee * r.pondIds.length)} sub={'تومان برای ' + faDigits(r.pondIds.length) + ' استخر'} />
-                  <Tile label="ظرفیت خالی" value={faDigits(k.free)} sub="استخر" />
+                  <StatTile label="هزینه ماهانه" value={money(k.fee * r.pondIds.length)} sub={'تومان برای ' + faDigits(r.pondIds.length) + ' استخر'} />
+                  <StatTile label="ظرفیت خالی" value={faDigits(k.free)} sub="استخر" />
                 </View>
                 <Button size="lg" kind="secondary" label="ادامه با این مشاور" onPress={() => suggest(k)} />
               </Card>

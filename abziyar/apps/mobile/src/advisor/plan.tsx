@@ -1,6 +1,4 @@
-import {
-  AzText, BackButton, Button, Card, faDigits, ListGroup, ListRow, NumberField, Sheet, StatusPill, TextField, TopBar, useAz,
-} from '@abziyar/ui';
+import { AzText, BackButton, Button, Card, faDigits, ListGroup, ListRow, NumberField, Sheet, StatusPill, TextField, TopBar, useAz, StatTile, LabelValue } from '@abziyar/ui';
 import { CheckCircleIcon, CheckIcon, ClockIcon, InfoIcon, PlusCircleIcon, WarningIcon } from 'phosphor-react-native';
 import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
@@ -137,8 +135,8 @@ export function PlanPage({ farmId, base, owner, wide, back, openForecast }: {
         <>
           <Card gap={6}>
             <AzText variant="footnote" color="text2">{dayName(p.day) + ' | مشاور هوشمند'}</AzText>
-            <Line label={p.tomorrow ? 'غذای کل فردا' : 'غذای کل امروز'} value={n1(total) + ' کیلو | امروز ' + n1(today)} />
-            <Line label="استخر با تغییر" value={faDigits(changed) + ' از ' + faDigits(count) + ' استخر با پیشنهاد'} />
+            <LabelValue label={p.tomorrow ? 'غذای کل فردا' : 'غذای کل امروز'} value={n1(total) + ' کیلو | امروز ' + n1(today)} />
+            <LabelValue label="استخر با تغییر" value={faDigits(changed) + ' از ' + faDigits(count) + ' استخر با پیشنهاد'} />
           </Card>
           <AzText variant="footnote" color="text2">غذا: کیلو در روز | اکسیژن: میلی‌گرم در لیتر</AzText>
           <ListGroup>
@@ -156,14 +154,6 @@ export function PlanPage({ farmId, base, owner, wide, back, openForecast }: {
   );
 }
 
-function Line({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-      <AzText variant="subhead" color="text2">{label}</AzText>
-      <AzText variant="subhead" weight={600}>{value}</AzText>
-    </View>
-  );
-}
 
 function Reasons({ row }: { row: PlanRow }) {
   const { c } = useAz();
@@ -190,16 +180,6 @@ function Actions({ row }: { row: PlanRow }) {
   );
 }
 
-function Tile({ label, value, sub }: { label: string; value: string; sub: string }) {
-  const { c } = useAz();
-  return (
-    <View style={{ flex: 1, backgroundColor: c.fill1, borderRadius: 14, padding: 10, gap: 2 }}>
-      <AzText variant="caption" color="text2">{label}</AzText>
-      <AzText variant="headline" weight={700}>{value}</AzText>
-      <AzText variant="caption2" color="text2">{sub}</AzText>
-    </View>
-  );
-}
 
 /** د۱-۲: tomorrow's numbers for one pond against today's, why, and how sure the advisor is. */
 function PlanDetail({ row, day, tomorrow, back, owner, change: onChange, forecast }: {
@@ -220,9 +200,9 @@ function PlanDetail({ row, day, tomorrow, back, owner, change: onChange, forecas
             : change(kg, row.todayKg) + (kg !== row.todayKg ? ' از' : '') + ' ') + 'برنامه امروز، ' + n1(row.todayKg) + ' کیلو'}
         </AzText>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Tile label="هر وعده" value={perMeal(row)} sub={'کیلو، ' + faDigits(row.meals) + ' وعده'} />
-          <Tile label="اکسیژن شب" value={n1(row.oxygenMin)} sub="دست‌کم، میلی‌گرم در لیتر" />
-          <Tile label="هواده" value={faDigits(row.aeratorFrom)} sub={'تا ' + faDigits(row.aeratorTo) + (row.extraHours ? ' | ' + faDigits(row.extraHours) + ' ساعت بیشتر' : '')} />
+          <StatTile label="هر وعده" value={perMeal(row)} sub={'کیلو، ' + faDigits(row.meals) + ' وعده'} />
+          <StatTile label="اکسیژن شب" value={n1(row.oxygenMin)} sub="دست‌کم، میلی‌گرم در لیتر" />
+          <StatTile label="هواده" value={faDigits(row.aeratorFrom)} sub={'تا ' + faDigits(row.aeratorTo) + (row.extraHours ? ' | ' + faDigits(row.extraHours) + ' ساعت بیشتر' : '')} />
         </View>
       </Card>
       <AzText variant="footnote" color="text2" weight={600}>چرا</AzText>

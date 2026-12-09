@@ -1,6 +1,4 @@
-import {
-  AzText, BackButton, Button, Card, faDigits, latinDigits, ListGroup, ListRow, NumberField, Sheet, Switch, useAz,
-} from '@abziyar/ui';
+import { AzText, BackButton, Button, Card, faDigits, latinDigits, ListGroup, ListRow, NumberField, Sheet, Switch, useAz, LabelValue } from '@abziyar/ui';
 import { ThemeCard } from '@/components/theme-choice';
 import { ClockIcon, HandCoinsIcon } from 'phosphor-react-native';
 import { useState } from 'react';
@@ -189,8 +187,8 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
             </Card>
             <Card style={{ flexGrow: 2, flexShrink: 1, flexBasis: 300, padding: 24 }} gap={14}>
               <AzText variant="dTitle3">هزینه، هر استخر در ماه</AzText>
-              <Line k="هزینه تأییدشده" v={money(p.fee ?? 0) + ' تومان'} />
-              <Line k={'دریافتی شما، بعد از سهم ' + percent(data.share)} v={money(net(p.fee ?? 0, data.share)) + ' تومان'} />
+              <LabelValue desk label="هزینه تأییدشده" value={money(p.fee ?? 0) + ' تومان'} />
+              <LabelValue desk label={'دریافتی شما، بعد از سهم ' + percent(data.share)} value={money(net(p.fee ?? 0, data.share)) + ' تومان'} />
               {pending || <View style={{ alignItems: 'flex-start' }}><Button size="deskSm" kind="secondary" label="پیشنهاد هزینه تازه" onPress={() => setSheet('fee')} /></View>}
               <View style={{ height: 1, backgroundColor: c.border, marginTop: 'auto', marginBottom: 2 }} />
               <ListRow title="دریافتی‌ها" subtitle="پرداخت‌ها و صورت‌حساب‌ها" chevron onPress={openEarnings} lead={<HandCoinsIcon size={22} color={c.accentText} />} />
@@ -263,14 +261,6 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
   );
 }
 
-function Line({ k, v }: { k: string; v: string }) {
-  return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-      <AzText variant="dBody" color="text2">{k}</AzText>
-      <AzText variant="dBody">{v}</AzText>
-    </View>
-  );
-}
 
 /** ش۱-۷: a maximum typed in place; saved when the field is left, never under the current work. */
 function DeskMax({ label, value, floor, save }: { label: string; value: number; floor: number; save: (n: number) => Promise<void> }) {

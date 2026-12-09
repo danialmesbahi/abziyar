@@ -1,30 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import {
-  AzText,
-  BackButton,
-  Button,
-  Card,
-  ChoiceList,
-  SelectBox,
-  lift,
-  InlineWarning,
-  ListGroup,
-  ListRow,
-  MotionModal,
-  SectionHeader,
-  SegmentedControl,
-  Sheet,
-  StatTile,
-  StatusPill,
-  TextField,
-  TopBar,
-  faDigits,
-  formatNumber,
-  latinDigits,
-  parseNumber,
-  useAz,
-} from '@abziyar/ui';
+import { AzText, BackButton, Button, Card, ChoiceList, SelectBox, lift, InlineWarning, ListGroup, ListRow, MotionModal, SectionHeader, SegmentedControl, Sheet, StatTile, StatusPill, TextField, TopBar, faDigits, formatNumber, latinDigits, parseNumber, useAz } from '@abziyar/ui';
 import { TruckIcon } from 'phosphor-react-native';
 import { useSession } from '@/auth/session';
 import { DeskTable } from '@/components/desk-table';
@@ -68,14 +44,6 @@ export const shortName = (name: string) => (name.split('، ').pop() ?? name).rep
 const left = (n: number) => (n >= 0 ? faDigits(n) + ' روز دیگر' : faDigits(-n) + ' روز دیر');
 
 /** The outline tag of a farm: «در آبزیار» or «بیرون از آبزیار». */
-function Tag({ label }: { label: string }) {
-  const { c } = useAz();
-  return (
-    <View style={{ borderRadius: 999, paddingHorizontal: 9, height: 24, justifyContent: 'center', alignSelf: 'center', backgroundColor: c.surface, boxShadow: `inset 0 0 0 1px ${c.controlLine}` }}>
-      <AzText variant="caption" weight={600} style={{ lineHeight: 18 }}>{label}</AzText>
-    </View>
-  );
-}
 const where = (l: Loan) => (l.peer.inAbziyar ? 'در آبزیار' : 'بیرون از آبزیار');
 
 const cache = new Map<string, LoansData>();
@@ -268,7 +236,7 @@ export function LoanForm({ farmId, items, loans, wide, close, send }: {
       {!!error && <InlineWarning>{error}</InlineWarning>}
       {kindControl}
       <ListGroup>
-        <ListRow title="به مزرعه" titleEnd={!outside ? <Tag label="در آبزیار" /> : undefined} value={destName} onPress={() => toggle('dest')} />
+        <ListRow title="به مزرعه" titleEnd={!outside ? <StatusPill tone="neutral" label="در آبزیار" /> : undefined} value={destName} onPress={() => toggle('dest')} />
         {outside && <ListRow title="جهت" value={sideOptions.find((s) => s.key === side)!.label} onPress={() => toggle('side')} />}
         <ListRow title="خوراک" value={item?.name ?? '—'} onPress={() => toggle('item')} />
         {kind === 'loan' && <ListRow title="برگشت تا" value={dateLabel(due)} onPress={() => toggle('due')} />}
@@ -317,7 +285,7 @@ export function IncomingCard({ loan, day, send }: { loan: Loan; day: string; sen
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <TruckIcon size={26} weight="fill" color={c.accentText} />
           <AzText variant="headline" weight={700} style={{ flex: 1 }}>خوراک در راه</AzText>
-          <Tag label={loan.kind === 'loan' ? 'قرض' : 'انتقال'} />
+          <StatusPill tone="neutral" label={loan.kind === 'loan' ? 'قرض' : 'انتقال'} />
         </View>
         <View style={{ gap: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
@@ -447,7 +415,7 @@ export function OpenLoans({ data, back, send }: { data: LoansData; back: () => v
         <View style={{ gap: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <AzText variant="headline" weight={700} style={{ flex: 1 }} numberOfLines={2}>{l.peer.name}</AzText>
-            <Tag label={where(l)} />
+            <StatusPill tone="neutral" label={where(l)} />
           </View>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <StatTile label="مانده" value={kilos(l.remaining ?? 0)} sub={(l.returned > 0 ? 'از ' + kilos(owed) + ' کیلو' : 'کیلو') + '، ' + shortName(l.item)} />
