@@ -1,4 +1,6 @@
 import { SignOutButton } from '@/components/sign-out-button';
+import { registerPonds } from '@/navigation/url';
+import { NotFoundPage, usePageMissing } from '@/screens/not-found';
 import { AdvisorEntry } from '@/advisor/entry';
 import { useWarmRead } from '@/consultant/data';
 import { PlanPage } from '@/advisor/plan';
@@ -127,10 +129,17 @@ export function MorningWorkspace({
   onBack?: () => void;
   signOut: () => void;
 }) {
+  // «صفحه پیدا نشد» in the middle of this page, when the address names no page of this role (home.tsx).
+  const missing = usePageMissing();
   const { c } = useAz();
   const { view, patch, settle, registerGuard } = navigation;
   const state = useRound(user, farm.id, view.day, view.slot);
   const dayReport = useDayReport(user,farm.id,state.loaded?.context.day);
+  // The pond pages' addresses use these names (`/ponds/4a`).
+  const loadedContext = state.loaded?.context;
+  useEffect(() => {
+    if (loadedContext) registerPonds(loadedContext.directory ?? loadedContext.ponds);
+  }, [loadedContext]);
   const closed = !!dayReport.report?.closure;
   // Today is open for per-pond entry unless its report says it was closed. Not waiting for the report keeps the
   // page from drawing the older layout first and swapping it a moment later (Mahdi 2026-12-09).
@@ -779,6 +788,7 @@ export function MorningWorkspace({
     // The page arrives with a short fade once the farm plan is in, instead of popping over the empty frame.
     <Reveal offset={0} time={duration.base} style={{ flex: 1 }}>
     <AppShell bar={tabs} sidebar={<DesktopNav farm={farm.name} person={person} active={destination} open={openDestination} farms={onBack} />}>
+      {missing ? <NotFoundPage onHome={missing} /> : <>
         <RouteTransition enterInitially={false} peers={wide ? DESK_PEERS : PHONE_PEERS} screen={
           destination !== 'today' ? destination : view.closing ? 'day-close' : view.meal != null
             ? 'meal-' + view.meal : reviewDialog ? 'entry' : page
@@ -1481,6 +1491,7 @@ export function MorningWorkspace({
       {view.observation?.kind === 'note' && observation && dayReport.report && !closed && <PondNote key={'note'+observation.id} pond={observation} user={user} farm={farm.id} day={dayReport.report.day} timeZone={dayReport.report.timeZone} onSave={dayReport.enqueue} onClose={()=>{patch({observation:null});setNoteSaves(n=>n+1);}}/>}
       {view.observation && view.observation.kind !== 'note' && observation && dayReport.report && !closed && <PondObservation key={view.observation.kind+observation.id} kind={view.observation.kind} pond={observation} report={dayReport.report} onSave={dayReport.enqueue} onClose={()=>patch({observation:null})}/>}
       {desktopAlert}
+          </>}
     </AppShell>
     </Reveal>
   );

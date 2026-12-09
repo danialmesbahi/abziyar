@@ -1,4 +1,5 @@
 import { SignOutButton } from '@/components/sign-out-button';
+import { NotFoundPage, usePageMissing } from '@/screens/not-found';
 import { InlineWarning, AzText, Card, AppShell, ListGroup, ListRow, ShellPage, TabBar, type TabItem, faDigits, useShell, TopBar } from '@abziyar/ui';
 import { PackageIcon, ListBulletsIcon } from '@abziyar/ui';
 import { useEffect, useState } from 'react';
@@ -38,6 +39,8 @@ export function Storekeeper({
   chooseFarm?: () => void;
   signOut: () => void;
 }) {
+  // «صفحه پیدا نشد» in the middle of this page, when the address names no page of this role (home.tsx).
+  const missing = usePageMissing();
   const { wide, rail } = useShell();
   const destination = navigation.view.destination;
   type Page = 'stock' | 'account' | 'loans' | 'guide' | 'profile' | 'support' | 'about' | 'notifications' | 'notifySettings';
@@ -77,6 +80,7 @@ export function Storekeeper({
   return (
     <AppShell scene={false} bar={bar}
       sidebar={<DesktopNav keeper farm={farm.name} person={me.user.fullName ?? me.user.mobile} active={page} open={(d) => open(d as never)} farms={chooseFarm} />}>
+      {missing ? <NotFoundPage onHome={missing} bar={bar} /> : <>
         <ShellPage bar={bar} top={!wide && phoneTitle ? <TopBar title={phoneTitle} start={<BackButton label="بیشتر" onPress={() => open('account')} />} /> : undefined}>
           {page === 'account' ? (
             account
@@ -111,6 +115,7 @@ export function Storekeeper({
             <Inventory farm={farm} user={me.user.id} wide={wide} keeper openLoans={() => open('loans')} />
           )}
         </ShellPage>
+          </>}
     </AppShell>
   );
 }

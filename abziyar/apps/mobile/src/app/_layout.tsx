@@ -10,6 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SessionProvider, useSession } from '@/auth/session';
 import { installErrorReporting, setErrorRoute } from '@/utils/error-report';
 import { RouteTransition } from '@/utils/route-transition';
+import '@/navigation/url'; // keeps the address the app was opened with, for after «ورود»
 import { SyncProvider } from '@/sync/sync-provider';
 
 SplashScreen.preventAutoHideAsync();
@@ -94,6 +95,8 @@ function Routes() {
         <Stack.Screen name="sign-in" />
         <Stack.Screen name="verify" />
       </Stack.Protected>
+      {/* Each page's own address; it sends a signed-out visitor to «ورود» itself and shows «صفحه پیدا نشد». */}
+      <Stack.Screen name="[...path]" />
     </Stack>
   );
 }

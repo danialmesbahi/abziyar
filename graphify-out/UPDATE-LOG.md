@@ -157,3 +157,23 @@
 ### 2026-12-09 — farm workbook panels
 
 - Added the owner's «جدول غذادهی (اکسل)» panel on the pond page (feed-sheet.tsx), the farm harvest totals in the cycle reports and the who-enters-what map in the extraction note. AST update: 8,158 nodes, 21,118 edges, 366 communities, 880 represented source files and 76 hyperedges. The note's semantic extraction still waits for `/graphify . --update`.
+
+### 2026-12-09 — page addresses and the 404 page
+
+- Every page of the five roles got its own web address (src/navigation/url.ts, use-place.ts, app/[...path].tsx), the farm roles' navigation hook writes it, and the new «این صفحه پیدا نشد» page (screens/not-found.tsx) plus the e2e/page-urls.check.cjs test entered. Code-only change, AST update (`graphify update .`): 8,397 nodes, 22,106 edges, 372 communities, 906 represented source files and 76 hyperedges.
+
+### 2026-12-09 — page addresses merged with the unified panels
+
+- Merged the latest dan-26 (shared panel layouts, the consultant's «بیشتر» tab) into the page-address work; admin.tsx and consultant.tsx keep the new layouts with the address logic, and `/more` became a consultant page. AST update (`graphify update .`): 8,477 nodes, 21,818 edges, 376 communities, 906 represented source files and 76 hyperedges.
+
+### 2026-12-09 — 404 inside the app, Codex art, clean page addresses
+
+- «صفحه‌ای که دنبالش بودید پیدا نشد!» now draws inside each role's own page (shell, menu and tab bar stay) with the Codex shrimp-by-the-empty-pond picture (assets/images/not-found.png; the three candidates are in output/not-found-art/), no logo. Addresses lost `?farm=` and database ids: ponds by name (`/ponds/2`), consultant requests by their place in the list. AST update (`graphify update .`): 8,504 nodes, 21,800 edges, 380 communities, 906 represented source files and 76 hyperedges.
+
+### 2026-12-09 — page addresses merged with tonight's dan-26
+
+- Merged dan-26 (22f9f58, with 4e206bb: shared error banner and headers) into the page-address branch; it merged without hand edits and the address and 404 code stayed in place. AST update (`graphify update .`): 8,546 nodes, 21,349 edges, 377 communities, 906 represented source files and 76 hyperedges.
+
+### 2026-12-10 — page addresses merged with the shared InlineWarning work
+
+- Merged dan-26 at 33d6597 (shared InlineWarning in five roles) into the page-address branch; storekeeper.tsx needed its import line joined (InlineWarning plus the 404 page). AST update (`graphify update .`): 8,387 nodes, 22,329 edges, 372 communities, 907 represented source files and 76 hyperedges.
