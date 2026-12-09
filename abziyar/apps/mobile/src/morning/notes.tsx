@@ -124,8 +124,8 @@ function PhotoView({ photo, n, wide, onRetake, onRemove, onClose }: {
     <>
       <Image source={{ uri: uri(photo) }} resizeMode="contain" style={{ width: '100%', height: wide ? 360 : 300, borderRadius: 16, backgroundColor: c.fill1 }} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <View style={wide ? undefined : { flex: 1 }}><Button label="عکس دوباره" kind="secondary" full size={wide ? 'desk' : 'lg'} onPress={onRetake} /></View>
-        <View style={wide ? undefined : { flex: 1 }}><Button label="حذف عکس" kind="destructive" full size={wide ? 'desk' : 'lg'} onPress={onRemove} /></View>
+        <View style={wide ? undefined : { flex: 1 }}><Button label="عکس دوباره" kind="secondary" full={!wide} size={wide ? 'desk' : 'lg'} onPress={onRetake} /></View>
+        <View style={wide ? undefined : { flex: 1 }}><Button label="حذف عکس" kind="destructive" full={!wide} size={wide ? 'desk' : 'lg'} onPress={onRemove} /></View>
       </View>
     </>
   );

@@ -185,7 +185,7 @@ export function SyncStatusPage({
               <AzText variant="footnote" color="text2">{summary}</AzText>
             </View>
             <View style={wide ? undefined : { marginTop: 6 }}>
-              <Button label="ارسال الان" full size={wide ? 'desk' : 'md'} onPress={() => {
+              <Button label="ارسال الان" full={!wide} size={wide ? 'desk' : 'md'} onPress={() => {
                 if (offline) setNoInternet(true);
                 sendNow();
               }} />

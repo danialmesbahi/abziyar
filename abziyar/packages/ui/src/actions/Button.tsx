@@ -112,7 +112,8 @@ export function Button({
             alignItems: 'center',
             justifyContent: 'center',
             gap: 8,
-            alignSelf: !desktop && (full || sz === 'lg') ? 'stretch' : 'flex-start',
+            // `full` is a form's own submit (sign-in, a sheet's save): it keeps the form's width on desktop too.
+            alignSelf: full || (!desktop && sz === 'lg') ? 'stretch' : 'flex-start',
             opacity: pressed && kind === 'plain' ? 0.6 : 1,
             filter: pressed && kind === 'danger' ? 'brightness(0.9)' : undefined,
           },
