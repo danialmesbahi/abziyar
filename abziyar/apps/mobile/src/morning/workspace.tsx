@@ -161,7 +161,7 @@ export function MorningWorkspace({
   // on screen, so the morning form never shows for a moment before the evening one (Mahdi 2026-12-09).
   const slotPending = !!state.loaded && state.loaded.context.slot !== view.slot;
   const lastPage = useRef(wanted);
-  const page = slotPending ? lastPage.current : wanted;
+  const page = slotPending && wanted === 'entry' ? lastPage.current : wanted;
   lastPage.current = page;
   const setPage = (page: Page) => patch({ page });
   const setDestination = (destination: Destination) => patch({ destination });
@@ -191,7 +191,7 @@ export function MorningWorkspace({
     setPage('today');
     setEditing(null);
     setShowPonds(false);
-    patch({ closing:false, observation:null, taskPond:null, partial: false, timePond: null, directoryPond: null, meal: null, slot: 'morning' });
+    patch({ closing:false, observation:null, taskPond:null, partial: false, timePond: null, directoryPond: null, meal: null });
   };
   const title = page === 'today' ? 'امروز' : page === 'review' ? 'بازبینی دور ' + slotLabel : roundTitle;
   const { loaded, change } = state;
