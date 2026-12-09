@@ -1,4 +1,4 @@
-import { AzText, Button, faDigits, ListGroup, ListRow, Sheet, TextField, useAz } from '@abziyar/ui';
+import { InlineWarning, AzText, Button, faDigits, ListGroup, ListRow, Sheet, TextField, useAz } from '@abziyar/ui';
 import { DotsThreeIcon } from '@abziyar/ui';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -42,7 +42,7 @@ export function UsersPage({ back }: { back?: () => void }) {
     <Page>
       {wide ? <DeskHead title="کاربران و نقش‌ها" sub={faDigits(people) + ' کاربر'} /> : <PhoneBar title="کاربران و نقش‌ها" back={back} label="بیشتر" />}
       <Filters search={search} setSearch={setSearch} placeholder="نام یا موبایل" deskPlaceholder="جست‌وجوی نام یا موبایل" items={FILTERS} value={filter} onChange={setFilter} />
-      {!!r.error && <AzText color="crit">{r.error}</AzText>}
+      {!!r.error && <InlineWarning retry={r.load}>{r.error}</InlineWarning>}
       {wide ? (
         <DeskTable columns={[1.3, 1.3, 1.2, 1.2, 1.1, 1.8, 0.4]} head={['نام', 'موبایل', 'نقش', 'مزرعه', 'آخرین ورود', 'وضعیت', '']}
           rows={rows.map((u) => ({
@@ -90,7 +90,7 @@ function UserMenu({ u, close, done }: { u: UserRow; close: () => void; done: () 
   ) : (
     <View style={{ gap: 8 }}>
       <AzText variant={wide ? 'dBody' : 'body'} color="text2">«ورود همه‌جا را ببند» برای گوشی گمشده است: همه ورودها بسته می‌شود و کاربر دوباره با کد وارد می‌شود.</AzText>
-      {!!error && <AzText color="crit">{error}</AzText>}
+      {!!error && <InlineWarning kind="crit">{error}</InlineWarning>}
     </View>
   );
   const actions = blocking

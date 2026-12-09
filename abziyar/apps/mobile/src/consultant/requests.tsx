@@ -1,4 +1,4 @@
-import { AlertDialog, AzText, BackButton, Button, Card, faDigits, ListGroup, ListRow, Sheet, TextField, TopBar, useAz, EmptyState, BuildingsIcon, TrayIcon, LargeTitle } from '@abziyar/ui';
+import { InlineWarning, AlertDialog, AzText, BackButton, Button, Card, faDigits, ListGroup, ListRow, Sheet, TextField, TopBar, useAz, EmptyState, BuildingsIcon, TrayIcon, LargeTitle } from '@abziyar/ui';
 import { CheckIcon } from '@abziyar/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -87,7 +87,7 @@ function Decline({ r, close, send, done }: { r: Request; close: () => void; send
       <AzText variant="footnote" color="text2">
         {(r.owner ?? 'صاحب مزرعه') + ' دلیل را می‌بیند و همان لحظه سه مشاور هم‌تخصص با ظرفیت خالی به او پیشنهاد می‌شود. ظرفیت شما تغییری نمی‌کند.'}
       </AzText>
-      {!!error && <AzText variant="footnote" color="crit">{error}</AzText>}
+      {!!error && <InlineWarning kind="crit">{error}</InlineWarning>}
       <View style={{ flexGrow: 1 }} />
       <Button full size="lg" label="نپذیرفتن و خبر دادن" loading={busy} disabled={busy} onPress={() => void save()} />
     </Sheet>
@@ -138,7 +138,7 @@ export function RequestsDesk({ data, send, person, openFarm }: { data: Consultan
             <InfoLine desk>
               {'هر ماه ' + money(monthly(r)) + ' تومان | دریافتی شما ' + money(net(monthly(r), data.share)) + ' تومان، بعد از سهم ' + percent(data.share) + ' آبزیار'}
             </InfoLine>
-            {!!answer.error && <AzText variant="footnote" color="crit">{answer.error}</AzText>}
+            {!!answer.error && <InlineWarning kind="crit">{answer.error}</InlineWarning>}
           </Card>
         );
       })}
@@ -215,7 +215,7 @@ export function RequestPhone({ data, r, send, back }: { data: ConsultantData; r:
     <Page
       footer={
         <View style={{ gap: 8 }}>
-          {!!answer.error && <AzText variant="footnote" color="crit" align="center">{answer.error}</AzText>}
+          {!!answer.error && <InlineWarning kind="crit">{answer.error}</InlineWarning>}
           <Button full size="lg" label="پذیرفتن" onPress={() => void answer.accept(r)} />
           <Button full size="lg" kind="plain" label="نمی‌پذیرم" onPress={() => answer.decline(r)} />
         </View>

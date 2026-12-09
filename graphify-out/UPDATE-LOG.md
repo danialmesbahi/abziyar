@@ -173,3 +173,7 @@
 ### 2026-12-09 — page addresses merged with tonight's dan-26
 
 - Merged dan-26 (22f9f58, with 4e206bb: shared error banner and headers) into the page-address branch; it merged without hand edits and the address and 404 code stayed in place. AST update (`graphify update .`): 8,546 nodes, 21,349 edges, 377 communities, 906 represented source files and 76 hyperedges.
+
+### 2026-12-10 — page addresses merged with the shared InlineWarning work
+
+- Merged dan-26 at 33d6597 (shared InlineWarning in five roles) into the page-address branch; storekeeper.tsx needed its import line joined (InlineWarning plus the 404 page). AST update (`graphify update .`): 8,387 nodes, 22,329 edges, 372 communities, 907 represented source files and 76 hyperedges.

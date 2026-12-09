@@ -201,7 +201,7 @@ function MobileChange({ wide, current, onDone, onClose }: { wide: boolean; curre
       </AzText>
       <OtpInput length={5} value={code} error={!!error} disabled={busy} checking={busy && code.length === 5}
         onChange={(v) => { setCode(v); setError(''); if (v.length === 5) void verify(v); }} />
-      {!!error && <AzText variant="footnote" weight={600} color="crit" align="center">{error}</AzText>}
+      {!!error && <InlineWarning kind="crit">{error}</InlineWarning>}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         {wait > 0 ? (
           <AzText variant="footnote" color="text2">{'ارسال دوباره تا ' + toPersianDigits(Math.floor(wait / 60) + ':' + String(wait % 60).padStart(2, '0'))}</AzText>

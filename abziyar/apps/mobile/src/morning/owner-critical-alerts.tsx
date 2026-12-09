@@ -1,5 +1,5 @@
 import { QueryClient, useQuery } from '@tanstack/react-query';
-import { AzText, Banner, Button, TextField, faDigits, formatNumber, EmptyState, BellIcon } from '@abziyar/ui';
+import { InlineWarning, AzText, Banner, Button, TextField, faDigits, formatNumber, EmptyState, BellIcon } from '@abziyar/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useSession } from '@/auth/session';
@@ -165,7 +165,7 @@ function ProtocolForm({ farmId, initialSteps }: { farmId: string; initialSteps: 
         onChangeText={setText}
         error={!valid ? 'حداکثر ۸ گام و ۲۴۰ حرف در هر گام مجاز است.' : undefined}
       />
-      {!!error && <AzText color="crit">{error}</AzText>}
+      {!!error && <InlineWarning kind="crit">{error}</InlineWarning>}
       <Button
         label="ذخیره دستورالعمل"
         loading={busy}

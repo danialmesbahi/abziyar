@@ -4,7 +4,7 @@ import { NotFoundPage, usePageMissing } from '@/screens/not-found';
 import { AdvisorEntry } from '@/advisor/entry';
 import { useWarmRead } from '@/consultant/data';
 import { PlanPage } from '@/advisor/plan';
-import { CheckIcon, ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from '@abziyar/ui';
+import { CheckIcon, EmptyState, ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from '@abziyar/ui';
 import {
   AzText,
   BackButton,
@@ -869,8 +869,10 @@ export function MorningWorkspace({
             {destination === 'support' && <Support/>}
             {destination === 'plan' && <PlanPage farmId={farm.id} owner={farm.role === 'owner'} wide={wide} back={() => openDestination('today')} />}
             {destination === 'about' && <ListGroup><ListRow title="آبزیار" value={'نسخه '+appVersion}/></ListGroup>}
-            {destination === 'pondOrder' && <ListGroup>{(context.directory??ponds).map((p,i)=><ListRow key={p.id}
-              title={'استخر '+faDigits(p.label)} value={faDigits(i+1)} />)}</ListGroup>}
+            {/* Mahdi, 2026-12-09: a farm with no pond says so instead of an empty page. */}
+            {destination === 'pondOrder' && ((context.directory??ponds).length ? <ListGroup>{(context.directory??ponds).map((p,i)=><ListRow key={p.id}
+              title={'استخر '+faDigits(p.label)} value={faDigits(i+1)} />)}</ListGroup>
+              : <EmptyState icon={WavesIcon} title="هنوز استخری نیست">صاحب مزرعه استخرها را در «مزرعه و استخرها» می‌افزاید. ترتیبشان اینجا دیده می‌شود.</EmptyState>)}
             {destination === 'alerts' && (
               <Card title="هشدارهای دور صبح">
                 {ponds.some((p) => round.rows[p.id]?.critical) ? (

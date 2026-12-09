@@ -110,7 +110,7 @@ function FieldRow({ desk, title, unit, helper, error, after, children }: { desk:
             ))}
           </View>
         )}
-        {!!error && <AzText variant="footnote" weight={600} color="crit">{error}</AzText>}
+        {!!error && <InlineWarning kind="crit">{error}</InlineWarning>}
       </View>
       {children}
     </View>

@@ -1,4 +1,4 @@
-import { AzText, BackButton, Button, Card, faDigits, latinDigits, LargeTitle, ListGroup, ListRow, NumberField, Sheet, Switch, TopBar, useAz, LabelValue } from '@abziyar/ui';
+import { InlineWarning, AzText, BackButton, Button, Card, faDigits, latinDigits, LargeTitle, ListGroup, ListRow, NumberField, Sheet, Switch, TopBar, useAz, LabelValue } from '@abziyar/ui';
 import { ThemeCard } from '@/components/theme-choice';
 import { ClockIcon, HandCoinsIcon } from '@abziyar/ui';
 import { useState } from 'react';
@@ -65,7 +65,7 @@ function FeeSheet({ data, send, close }: { data: ConsultantData; send: Send; clo
       <AzText variant="footnote" color="text2">
         {'تا تیم آبزیار تأیید نکند، صاحبان مزرعه همان ' + money(p.fee ?? 0) + ' را می‌بینند. همکاری‌های فعلی و درخواست‌هایی که منتظر پاسخ شما هستند با هزینه قبلی می‌مانند.'}
       </AzText>
-      {!!error && <AzText variant="footnote" color="crit">{error}</AzText>}
+      {!!error && <InlineWarning kind="crit">{error}</InlineWarning>}
       <View style={{ flexGrow: 1 }} />
       <Button full size="lg" label="فرستادن برای تأیید آبزیار" loading={busy} disabled={!fee || fee === p.fee || busy} onPress={() => void save()} />
     </Sheet>
@@ -143,7 +143,7 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
       {(sheet === 'maxPonds' || sheet === 'maxFarms') && <MaxSheet which={sheet} data={data} save={settings.save} close={() => setSheet(null)} />}
     </>
   );
-  const error = settings.error ? <AzText variant="footnote" color="crit">{settings.error}</AzText> : null;
+  const error = settings.error ? <InlineWarning kind="crit">{settings.error}</InlineWarning> : null;
 
   // Desktop, in the signup's language (ش۴-۶): one centred column, who you are on top, then capacity and fee side by side.
   if (wide)
