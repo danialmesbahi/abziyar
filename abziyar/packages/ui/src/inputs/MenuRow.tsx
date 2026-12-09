@@ -1,4 +1,4 @@
-import { useRef, useState, type ComponentRef } from 'react';
+import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Animated, Modal, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { CaretUpDownIcon, CheckIcon } from 'phosphor-react-native';
 import { useAz } from '../theme/ThemeProvider';
@@ -16,8 +16,10 @@ const MENU_MAX = ITEM * 7;
  * a tap on an item chooses it and closes the menu, a tap outside closes it. Nothing opens inside the page below.
  * iOS draws the system menu instead (MenuRow.ios.tsx).
  */
-export function MenuRow<K extends string>({ title, value, options, onChange, placeholder = 'انتخاب کنید' }: {
+export function MenuRow<K extends string>({ title, titleEnd, value, options, onChange, placeholder = 'انتخاب کنید' }: {
   title: string;
+  /** Element after the title, e.g. a StatusPill. */
+  titleEnd?: ReactNode;
   value: K | null;
   options: MenuOption<K>[];
   onChange: (key: K) => void;
@@ -59,7 +61,10 @@ export function MenuRow<K extends string>({ title, value, options, onChange, pla
         style={({ pressed }) => ({ backgroundColor: pressed || at ? c.fill2 : undefined })}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46, paddingVertical: 10, paddingHorizontal: 16 }}>
-          <AzText variant="row" style={{ flex: 1 }}>{title}</AzText>
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <AzText variant="row">{title}</AzText>
+            {titleEnd}
+          </View>
           <AzText variant="subhead" color={chosen ? 'accentText' : 'text2'} numberOfLines={1} style={{ flexShrink: 1, maxWidth: '60%' }}>{chosen?.label ?? placeholder}</AzText>
           <CaretUpDownIcon size={15} color={chosen ? c.accentText : c.text3} weight="bold" />
         </View>
