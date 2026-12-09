@@ -6,6 +6,7 @@ import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText } from '../primitives/AzText';
 import { faDigits } from '../format/digits';
+import { hasNativeSegmented, NativeSegmented } from './NativeSegmented';
 
 export interface Segment<K extends string> {
   key: K;
@@ -19,7 +20,24 @@ export interface Segment<K extends string> {
  * iOS segmented control for filters and short choices: grey track without an outline,
  * white thumb with a soft shadow (night: one step lighter). 40 high on phones, 36 on desktop.
  */
-export function SegmentedControl<K extends string>({ segments, value, onChange, desk }: { segments: Segment<K>[]; value: K; onChange: (k: K) => void; desk?: boolean }) {
+export function SegmentedControl<K extends string>(props: { segments: Segment<K>[]; value: K; onChange: (k: K) => void; desk?: boolean }) {
+  const { isNight } = useAz();
+  const { segments, value, onChange } = props;
+  // iPhone: Apple's own control (Mahdi: the real Apple kit wherever there is one). A segment that is switched off
+  // has no native form, so those few stay drawn.
+  if (hasNativeSegmented && !segments.some((s) => s.disabled))
+    return (
+      <NativeSegmented
+        labels={segments.map((s) => (s.count == null ? s.label : s.label + ' ' + faDigits(s.count)))}
+        index={Math.max(0, segments.findIndex((s) => s.key === value))}
+        onIndex={(i) => segments[i] && onChange(segments[i]!.key)}
+        night={isNight}
+      />
+    );
+  return <DrawnSegmented {...props} />;
+}
+
+function DrawnSegmented<K extends string>({ segments, value, onChange, desk }: { segments: Segment<K>[]; value: K; onChange: (k: K) => void; desk?: boolean }) {
   const { c, shadow } = useAz();
   const h = desk ? size.dSegmented : size.segmented;
   const reduced = useReducedMotion();

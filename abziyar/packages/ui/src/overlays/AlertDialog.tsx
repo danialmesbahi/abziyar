@@ -1,6 +1,7 @@
 import { MotionModal } from './MotionModal';
 import { PressFeedback } from '../actions/PressFeedback';
-import { useWindowDimensions, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Alert, Platform, useWindowDimensions, View } from 'react-native';
 import { radius } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText } from '../primitives/AzText';
@@ -28,11 +29,39 @@ export function AlertDialog({
   actions: AlertAction[];
   onDismiss?: () => void;
 }) {
+  // iPhone and iPad: Apple's own alert (UIAlertController), as the system shows it (Mahdi: the real Apple kit
+  // wherever there is one). Web keeps the drawn window below.
+  if (Platform.OS === 'ios') return <SystemAlert visible={visible} onDismiss={onDismiss} {...panel} />;
   return (
     <MotionModal visible={visible} onClose={onDismiss}>
       <AlertPanel {...panel} />
     </MotionModal>
   );
+}
+
+function SystemAlert({ visible, onDismiss, title, message, actions }: { visible: boolean; title: string; message?: string; actions: AlertAction[]; onDismiss?: () => void }) {
+  // The latest actions and dismiss, read when a button is pressed (the alert outlives the render that opened it).
+  const latest = useRef({ actions, onDismiss });
+  latest.current = { actions, onDismiss };
+  useEffect(() => {
+    if (!visible) return;
+    // One plain button that is not the decision is the way out: iOS gives it the «cancel» place and weight.
+    const plain = actions.filter((a) => (a.style ?? 'default') === 'default');
+    Alert.alert(
+      title,
+      message,
+      actions.map((a, i) => ({
+        text: a.label,
+        style: a.style === 'destructive' || a.style === 'destructivePrimary' ? 'destructive' : plain.length === 1 && plain[0] === a ? 'cancel' : 'default',
+        isPreferred: a.style === 'primary',
+        onPress: () => latest.current.actions[i]?.onPress(),
+      })),
+      { cancelable: true, onDismiss: () => latest.current.onDismiss?.() },
+    );
+    // Opened once each time it becomes visible.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
+  return null;
 }
 
 /** The alert box without the modal, for previews. */
