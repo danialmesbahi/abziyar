@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PlusIcon } from 'phosphor-react-native';
 import { PageSkeleton } from '@/components/page-skeleton';
-import { IncomingCard, LoanForm, SelectBox, Window, lift, useLoans } from './feed-loans';
+import { IncomingCard, LoanForm, Window, useLoans } from './feed-loans';
 import { queueWaybill, sendWaybills, WaybillInput, type Waybill } from './waybill';
 import { AppState, Platform, View } from 'react-native';
 import {
@@ -9,6 +9,8 @@ import {
   Button,
   Card,
   ChoiceList,
+  SelectBox,
+  lift,
   faDigits,
   formatNumber,
   Chip,
