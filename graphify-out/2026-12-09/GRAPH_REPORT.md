@@ -1,49 +1,48 @@
 # Graph Report - abziyar  (2026-12-09)
 
 ## Corpus Check
-- 901 files · ~1,355,505 words
+- 901 files · ~1,355,828 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 32 file(s) not represented in the graph (top: .ai 11, (none) 10, .tsv 6)
 
 ## Summary
-- 8198 nodes · 21053 edges · 352 communities (289 shown, 63 thin omitted)
+- 8200 nodes · 21053 edges · 369 communities (292 shown, 77 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 910 edges (avg confidence: 0.87)
 - Token cost: 4,406,292 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4fcc4814`
+- Built from commit: `17188122`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- ui/src/index.ts
-- MorningWorkspace
+- useAz
+- inventory.tsx
 - Logo Presentation Deck Code
-- session.tsx
+- morning/profile.tsx
 - corrections.tsx
 - Logo Master Geometry Scripts
 - Sheet
-- Button
+- MorningWorkspace
 - Logo Etude Scripts · et.py
 - Final UI Wireframe Engine (wf_base)
 - Product and Pilot Decisions
 - sys
 - Y-Series Logo Geometry
 - Logo Vector Writers
-- AccessClaims
+- withUser
 - Canonical design comparison and acceptance tests
 - fmaster.py
 - Offline Sync & Round Entry Flows
 - BackButton
-- useReducedMotion
+- history.controller.ts
 - r4.py
 - Open Product Decisions
 - Faithful Master 2
-- ref_react_native
 - domain/src/index.ts
 - app.module.ts
 - Figma Bridge (local plugin + MCP) · figma-bridge server.mjs
-- a2_mark.py
+- Shrimp Farm Management Software Platform
 - Native App Check Scripts
 - error-report.ts
 - Round 9 Candidate Names
@@ -60,7 +59,7 @@
 - Offline Sync and Recovery
 - Design System Generation Scripts
 - Brand Identity Sheet & Logotypes
-- shapely_geometry
+- a2_mark.py
 - Local web fixtures and interaction tests
 - wireframes/src/wf.py
 - Brand Basics & Colour System · Abziyar Colour System v2 (final) spec
@@ -72,14 +71,14 @@
 - build_hf.py
 - Consultant Marketplace Flows
 - Expo Platform Configuration
-- Modern Colour v2 Accent Options
+- code/kit.py
 - Advisor Accuracy, Reports & Excel Import
 - ui/package.json
 - Round 07 Refs & Product Design Docs · Shrimp reference board, round 07: source
 - Faithful Master 3
 - Faithful Master 4
 - Product Design v2 Specs · مسیر ک۲: دور اکسیژن و دمای صبح
-- useAz
+- pond-charts.tsx
 - Logo Etudes & Galleries · Water & Field palette - main
 - Product Design Sequence & Goals
 - playwright
@@ -90,19 +89,19 @@
 - Motion and Navigation Tests
 - Architecture and Recovery
 - Colour guide — day/night roles, 62% white glass, blur 14 and saturation 190%
-- Layout and Responsive Grids
+- Layout, grid and spacing guide
 - Round 1 Recommendation & Market Scan
 - Kurdish Meaning Check
 - sync-provider.tsx
 - Design Token Colours
 - final.py Logo Finals · final.py
 - wireframes/src/f_k.py
-- .invite
+- SmsSender
 - Project CLAUDE.md & Graphify Rules
 - Design Implementation Audit
 - Surface, Glass & Shadow Tokens
 - faDigits
-- Sheet.tsx
+- Blur.tsx
 - Kurdish Batch 2 Names
 - all-flows/src/f_owner.py
 - Typography & Number Styles
@@ -114,7 +113,7 @@
 - Logo Proposal Stage 0
 - sign-in.check.cjs
 - subscription.controller.ts
-- theme-choice.tsx
+- advisor.controller.ts
 - Abziyar product design README (Persian)
 - feed-sheet.tsx
 - Final UI v19 Build & README
@@ -127,8 +126,8 @@
 - FeedLoansController
 - wireframes/src/build.py
 - Lifecycle Naming & Human Testing
-- advisor.controller.ts
-- inventory.tsx
+- .farm
+- clean.py
 - Tokens Package Scripts
 - typed.test.ts
 - Shrimp Mark Master v2
@@ -137,8 +136,8 @@
 - GPT Review: Sample-day Consistency
 - GPT Review: Entry Safeguards
 - Wireframes: Owner Flows
-- _layout.tsx
-- consultants.tsx
+- SyncOp
+- AzText
 - Claude memory of Graphify project rules (modified 8 Nov 2026)
 - Product Design v2 Specs · Flow k2: morning oxygen and temperature 
 - Wireframes v1 Audit
@@ -156,9 +155,9 @@
 - V2 K2 Oxygen Round UX Review (Codex)
 - PondEntry
 - Final UI v19 Build & README
-- radius
+- protocol.ts
 - Vazirmatn font license and redistribution
-- Identity Mockup Prompt Template
+- entities.ts
 - Sync Package Scripts
 - master/README.md
 - .add
@@ -179,17 +178,17 @@
 - Brand Naming Brief
 - check
 - Application Monorepo
-- persian-lead-r50-7/src/low41.py
+- wordmark.py
 - pond-entry.tsx
 - GPT Review: Critical Oxygen Incident
 - Wireframes: Other & New Flows
 - Bilingual Naming Criteria
 - Round 7 Name Critique
-- AdminController
+- AccessClaims
 - Morning Farm Context
 - .record
 - RTL Component Library
-- ai_build2.py
+- advisor.ts
 - Domain Package Scripts
 - برگهٔ محاسبهٔ دستی: رشد، جمعیت و خوراک (DAN-13)
 - Review Report Builder v3
@@ -198,10 +197,10 @@
 - GPT Review: Smart Advisor & Account
 - Product Design v2 Specs · پایه‌های طراحی نسخهٔ ۲ آبزیار
 - Button, Banner & ActionTile Components
-- entities.ts
+- rollback.test.ts
 - راهنمای پشتیبانی: خطاهای اپ، بازگشت به نسخهٔ قبل و صف آفلاین
 - error-queue.test.ts
-- NumberField.tsx
+- view.test.ts
 - Iran Naming Landscape
 - Modern Colour v2 Accent Options
 - Design Implementation Audit
@@ -227,7 +226,7 @@
 - AI Template (Finals)
 - AI Template (Faithful 1)
 - AI Template (Faithful 2)
-- FeedSheetController
+- .set
 - Y3 Illustrator Build
 - Y7 Eye-Back Illustrator Build
 - Y7 Eye-Front Illustrator Build
@@ -240,7 +239,7 @@
 - master-v2/src/ai_template.jsx
 - build_abziyar_shrimp_ai.jsx
 - Architecture and Recovery
-- _phb
+- Abziyar Design System brand book (project README)
 - GPT Review: Consultant Flows
 - Avata Collision Check
 - API TypeScript Decorators
@@ -258,8 +257,8 @@
 - Browser Session Storage
 - Mobile TypeScript Paths
 - sync.check.cjs
-- Abziyar Brand Basics (پایه‌های برند آبزیار)
-- ThresholdsController
+- word.py
+- .set
 - Project CLAUDE.md & Graphify Rules
 - Project CLAUDE.md & Graphify Rules
 - Calculated values show basis and freshness («تخمینی»)
@@ -268,20 +267,20 @@
 - Mobile Platform Scripts
 - Props
 - UI Gallery TypeScript
-- main.tsx
+- testing.ts
 - Historical Design Readiness Review
 - GitHub Actions check job with per-ref concurrency
 - Final UI Screenshot Scripts
 - Community 71
-- Graphify project instructions
+- .correct
 - DataTable States
 - Playwright Screenshot Scripts · shots.js
 - expo-sqlite
 - .summary
 - Database TypeScript Configuration
-- brand-sheet/src/low41.py
+- .upload
 - Tokens TypeScript Configuration
-- Compact Prompt Variant
+- OxygenAlertsController
 - UI Package Exports
 - Vazirmatn v33.003 (OFL) as Abziyar UI font
 - Web typography and bundled Vazirmatn
@@ -320,7 +319,7 @@
 - Deck Board Fit Script
 - wireframes/src/f_k2.py
 - MetricTile & Estimated Values
-- CycleReportsController
+- brand-sheet/src/geo43.py
 - Component Motion Timing Gallery
 - React Native Web Types
 - Round 26 Generator Script
@@ -329,6 +328,7 @@
 - explore/gen.sh
 - ic
 - Gallery React DOM Types
+- MemoryStore
 - DbModule
 - hshot.js
 - Codex Review Runner
@@ -337,19 +337,35 @@
 - phone
 - schema.ts
 - Sync
+- فرمول‌های اکسل غذادهی مزرعه (نویان) — استخراج کامل
+- syncFarm
 - Props
 - Design System Overview & Tokens
 - Design System Shape & Components (2)
+- AlertHistoryController
+- persian-lead-r50-7/src/soft2.py
+- .report
 - cycle-reports.tsx
 - Props
-- Props
-- KavenegarSmsSender
+- thresholds.tsx
+- record.ts
+- fontFamily.ts
+- GitHub pull request review template
 - all-flows/src/wf.py
+- @tanstack/react-query
+- svgLine
 - B
 - F
 - N
+- expo-device
 - devDependencies
+- expo-file-system
+- expo-font@~58.0.12
+- expo-haptics
+- expo-notifications
 - render_board
+- expo-web-browser@~58.0.8
+- phosphor-react-native@3.0.6
 - fa_markup
 
 ## God Nodes (most connected - your core abstractions)
@@ -367,10 +383,10 @@
 ## Surprising Connections (you probably didn't know these)
 - `آنچه آزمون‌ها نشان می‌دهند` --references--> `opId()`  [INFERRED]
   handoff/support/runbook.fa.md → abziyar/packages/sync/src/view.test.ts
-- `اختلاف‌ها و کمبودها` --references--> `harvestStale()`  [INFERRED]
-  product/calculations/dan-13-sample-calculations.fa.md → abziyar/apps/mobile/src/morning/cycle-forms.tsx
 - `چه چیزی ثبت می‌شود` --references--> `redactErrorText()`  [INFERRED]
   handoff/support/runbook.fa.md → abziyar/packages/domain/src/redact.ts
+- `اختلاف‌ها و کمبودها` --references--> `harvestStale()`  [INFERRED]
+  product/calculations/dan-13-sample-calculations.fa.md → abziyar/apps/mobile/src/morning/cycle-forms.tsx
 - `خبر دادن به مسئول` --references--> `DevSmsSender`  [INFERRED]
   handoff/support/runbook.fa.md → abziyar/apps/api/src/auth/sms.ts
 - `۵. اجرای تمرین (drill)` --references--> `DevSmsSender`  [INFERRED]
@@ -457,39 +473,39 @@
 - **Smart advisor non-magic identity (aqua not purple, compass icon, suggests with reasons, never called AI)** — product_design_system_project_guide_01_color_advisor_no_purple, product_design_system_project_guide_05_icons_advisor_compass_icon, product_design_system_project_guide_07_writing_advisor_suggests, product_design_system_project_guide_07_writing_glossary [INFERRED 0.85]
 - **Sunlight legibility rules across colour, type and surface** — product_design_system_project_readme_principle_built_for_poolside, product_design_system_project_guide_01_color_no_pastel_rule, product_design_system_project_guide_01_color_button_colours_decision, product_design_system_project_guide_02_typography_weight_rule, product_design_system_project_guide_04_shape_important_message_never_glass [INFERRED 0.85]
 
-## Communities (352 total, 63 thin omitted)
+## Communities (369 total, 77 thin omitted)
 
-### Community 0 - "ui/src/index.ts"
-Cohesion: 0.07
-Nodes (50): ColorName, radius, size, ActionTile(), ActionTileItem, ActionTiles(), ButtonKind, ButtonProps (+42 more)
+### Community 0 - "useAz"
+Cohesion: 0.03
+Nodes (169): RootLayout(), Routes(), webLayout(), WebRoute(), Verify(), Aurora(), Blob, Pool() (+161 more)
 
-### Community 1 - "MorningWorkspace"
-Cohesion: 0.02
-Nodes (164): choose(), InventoryData, save(), deliver(), Meal, MealRound(), historyOf(), itemName() (+156 more)
+### Community 1 - "inventory.tsx"
+Cohesion: 0.04
+Nodes (100): cancel(), Ctx, Me, Session, SessionProvider(), State, Tokens, asDate() (+92 more)
 
 ### Community 2 - "Logo Presentation Deck Code"
-Cohesion: 0.05
-Nodes (66): art(), asset(), balanced_art(), bg(), build(), card(), chevron(), construction() (+58 more)
+Cohesion: 0.09
+Nodes (41): art(), asset(), balanced_art(), bg(), build(), card(), chevron(), construction() (+33 more)
 
-### Community 3 - "session.tsx"
-Cohesion: 0.03
-Nodes (116): Admin(), More, MORE, Tab, tabs, AdvisorEntry(), farmRoleNames(), names (+108 more)
+### Community 3 - "morning/profile.tsx"
+Cohesion: 0.07
+Nodes (56): sign(), farmRoleNames(), names, PageSkeleton(), SignOutAction(), SignOutButton(), Storekeeper(), head() (+48 more)
 
 ### Community 4 - "corrections.tsx"
-Cohesion: 0.05
-Nodes (77): clockAt(), Correctable, correctable(), CorrectionForm(), save(), start(), dayMonth(), dayWord() (+69 more)
+Cohesion: 0.03
+Nodes (114): useSession(), useWarmInventory(), appVersion, clockAt(), Correctable, correctable(), CorrectionForm(), save() (+106 more)
 
 ### Community 5 - "Logo Master Geometry Scripts"
 Cohesion: 0.04
-Nodes (38): d_to_poly(), geom_d(), geom_struct(), _inter(), ring_arcs(), fit_run(), seg_d(), seg_struct() (+30 more)
+Nodes (41): d_to_poly(), geom_d(), geom_struct(), _inter(), ring_arcs(), fit_run(), seg_d(), seg_struct() (+33 more)
 
 ### Community 6 - "Sheet"
 Cohesion: 0.05
-Nodes (105): AdvisersPage(), Detail(), DOC, docs(), kind(), proposed(), sent(), Tab (+97 more)
+Nodes (134): Admin(), More, MORE, Tab, tabs, AdvisersPage(), Detail(), DOC (+126 more)
 
-### Community 7 - "Button"
+### Community 7 - "MorningWorkspace"
 Cohesion: 0.05
-Nodes (109): ConsultNote(), Alert, AlertHistory(), again(), figures(), hours(), limit(), name() (+101 more)
+Nodes (86): save(), addRecheck(), CriticalNotice, latestNotice(), nextRecheck(), openAlerts(), openNotice(), RECHECK_MINUTES (+78 more)
 
 ### Community 8 - "Logo Etude Scripts · et.py"
 Cohesion: 0.09
@@ -505,7 +521,7 @@ Nodes (56): Abziyar Decision Log (دفتر تصمیم‌ها, updated 8 Nov), An
 
 ### Community 11 - "sys"
 Cohesion: 0.03
-Nodes (43): bbox(), bilingual(), fit(), lockup(), mark(), word(), draw(), _polys() (+35 more)
+Nodes (40): bbox(), bilingual(), fit(), lockup(), mark(), word(), draw(), _polys() (+32 more)
 
 ### Community 12 - "Y-Series Logo Geometry"
 Cohesion: 0.08
@@ -515,9 +531,9 @@ Nodes (35): draw(), overlay(), _polys(), build(), a2(), fan(), outer_hit(), pa()
 Cohesion: 0.06
 Nodes (41): arc_to_bez(), esc(), gs(), pdf_item(), pdf_path(), pdf_text(), rgb(), svg_doc() (+33 more)
 
-### Community 14 - "AccessClaims"
-Cohesion: 0.03
-Nodes (18): Auth, AccessClaims, ConsultantController, mask(), ConsultantsController, consultantSql(), rank(), HistoryController (+10 more)
+### Community 14 - "withUser"
+Cohesion: 0.09
+Nodes (8): ConsultantsController, consultantSql(), rank(), CycleReportsController, dayNo(), yearOf(), NotificationsController, withUser()
 
 ### Community 15 - "Canonical design comparison and acceptance tests"
 Cohesion: 0.06
@@ -532,12 +548,12 @@ Cohesion: 0.07
 Nodes (36): Review batch b01 expert core (board list), ب۱-۲ ورود خوراک (Feed intake), ک۱ First login (expert), ک۲ Oxygen and temperature round, ک۸ Sync status and conflicts, ن۲ Night mode, پ base: navigation and main app screens, ک۱-۵ دریافت اولیه اطلاعات (Initial data download) (+28 more)
 
 ### Community 18 - "BackButton"
-Cohesion: 0.06
-Nodes (70): head(), top(), header(), and(), ClosedDay(), DayCloseScreen(), names(), OwnerDaySummary() (+62 more)
+Cohesion: 0.05
+Nodes (74): top(), header(), and(), ClosedDay(), DayCloseScreen(), names(), OwnerDaySummary(), label() (+66 more)
 
-### Community 19 - "useReducedMotion"
-Cohesion: 0.08
-Nodes (36): Verify(), Aurora(), Blob, Pool(), useDrift(), AuthFrame(), RememberBrowser(), Ripple() (+28 more)
+### Community 19 - "history.controller.ts"
+Cohesion: 0.12
+Nodes (16): Counts, create, day, extra, fix, HistoryController, kg, parse() (+8 more)
 
 ### Community 20 - "r4.py"
 Cohesion: 0.20
@@ -548,44 +564,40 @@ Cohesion: 0.09
 Nodes (37): Abziyar Company (شرکت), All Roles on Android, iOS, Web and Desktop, Decision 18: Code Structure for Four Devices (one Expo codebase + PWA), Decision 9: Consultant Directory After Pilot, Dani (developer and decision owner), Decision 5: Declaring Day Complete, Desktop = Installable Web (PWA) on Windows and Mac, Iranian VPS with Docker Compose + Backup Server in Another Datacenter (+29 more)
 
 ### Community 22 - "Faithful Master 2"
-Cohesion: 0.10
-Nodes (22): struct_bez(), body(), circ_st(), circle(), conv_item(), conv_layer(), d_nodes(), fa() (+14 more)
-
-### Community 23 - "ref_react_native"
-Cohesion: 0.09
-Nodes (25): Authed, FarmNote, Props, RouteTransition(), duration, easing, shadows, Palette (+17 more)
+Cohesion: 0.07
+Nodes (25): fa_d(), Pen, shape(), width(), body(), circ_st(), circle(), conv_item() (+17 more)
 
 ### Community 24 - "domain/src/index.ts"
 Cohesion: 0.05
 Nodes (10): planTargets(), MeController, Model, population(), B, http(), L, pull() (+2 more)
 
 ### Community 25 - "app.module.ts"
-Cohesion: 0.03
-Nodes (115): MobileChange, MobileConfirm, Refresh, RequestCode, VerifyCode, AuthedRequest, AuthGuard, AuthModule (+107 more)
+Cohesion: 0.05
+Nodes (74): MobileChange, MobileConfirm, Refresh, RequestCode, VerifyCode, AuthedRequest, AuthGuard, AuthModule (+66 more)
 
 ### Community 26 - "Figma Bridge (local plugin + MCP) · figma-bridge server.mjs"
-Cohesion: 0.12
-Nodes (28): Abziyar Modern Color (v2) page, v2 status colors (ok / warn / crit / no-data), Abziyar Color System v1 page, Boyd, Dissolved Oxygen Dynamics (Global Seafood Alliance), Color psychology and meaning, Color ramps 50-950, Copy CSS tokens click handler, Dawn (Sahar) #F28F5E warm accent (+20 more)
+Cohesion: 0.17
+Nodes (21): Boyd, Dissolved Oxygen Dynamics (Global Seafood Alliance), Color psychology and meaning, Color ramps 50-950, Copy CSS tokens click handler, Dawn (Sahar) #F28F5E warm accent, v1 design tokens CSS (shab/ab/sahar/mah ramps, roles, night mode), Dos and don'ts, Elliot (2015), Frontiers in Psychology (+13 more)
 
-### Community 27 - "a2_mark.py"
-Cohesion: 0.14
-Nodes (41): Shrimp Farm Management Software Platform, Three-Color Brand Palette (Dark / Accent / Ivory), Editorial Prompt Variant, Ronda, Ritmo, Sillon, Balise, Essor (+33 more)
+### Community 27 - "Shrimp Farm Management Software Platform"
+Cohesion: 0.05
+Nodes (82): Compact Prompt Variant, Expert Field-Sampling Kit Still Life, Identity Mockup Prompt Template, Persian Farm Dashboard on Smartphone, Photographic Art Direction (3/4, 50mm, Limestone, Pond), Shrimp Farm Management Software Platform, Stima, Three-Color Brand Palette (Dark / Accent / Ivory) (+74 more)
 
 ### Community 28 - "Native App Check Scripts"
 Cohesion: 0.08
 Nodes (21): {chromium}, fs, manifest, path, {chromium}, path, {chromium}, fs (+13 more)
 
 ### Community 29 - "error-report.ts"
-Cohesion: 0.10
-Nodes (20): expo-constants@~58.0.16, expo-crypto@~58.0.8, noteResponse(), api(), BUILD, ErrorUtilsLike, flushErrorReports(), GlobalHandler (+12 more)
+Cohesion: 0.13
+Nodes (15): expo-constants@~58.0.16, expo-crypto@~58.0.8, BUILD, ErrorUtilsLike, flushErrorReports(), GlobalHandler, installErrorReporting(), PLATFORMS (+7 more)
 
 ### Community 30 - "Round 9 Candidate Names"
 Cohesion: 0.10
 Nodes (34): callTool(), clampTimeout(), CORS, DIR, dispatch(), enqueueLocal(), handle(), hostOk() (+26 more)
 
 ### Community 31 - "mobile/package.json"
-Cohesion: 0.04
-Nodes (77): dependencies, @abziyar/domain@workspace:*, @abziyar/sync@workspace:*, @abziyar/tokens@workspace:*, @abziyar/ui@workspace:*, expo-blur@~58.0.6, expo-device@~58.0.5, expo-file-system@~58.0.16 (+69 more)
+Cohesion: 0.05
+Nodes (62): dependencies, @abziyar/domain@workspace:*, @abziyar/sync@workspace:*, @abziyar/tokens@workspace:*, @abziyar/ui@workspace:*, expo-blur@~58.0.6, expo-glass-effect@~58.0.5, @expo-google-fonts/vazirmatn@^0.4.1 (+54 more)
 
 ### Community 32 - "Brandbook Page Builder"
 Cohesion: 0.12
@@ -596,20 +608,20 @@ Cohesion: 0.13
 Nodes (28): دور دوم نام‌گذاری — جمع‌بندی پس از پیشنهاد Claude Code (Round 2 Synthesis), برکه (Berkeh), FAO report on white shrimp farming (paddlewheel aerators), میراب (Mirab Valves) و میراب نقشه, Molt app (planning and health tracking), Nabz Corp / نرم‌افزار مطب نبض, پَره (Parreh), پیشنهاد مستقل Claude Code برای نام‌گذاری (Claude Independent Proposal) (+20 more)
 
 ### Community 34 - "restore-drill.e2e.test.ts"
-Cohesion: 0.03
-Nodes (69): AppModule, DevSmsSender, loadConfig(), schema, app, config, POND_MONTH_PRICE, ClientErrorNotice (+61 more)
+Cohesion: 0.04
+Nodes (75): AppModule, DevSmsSender, SMS, SupportAlert, loadConfig(), schema, app, config (+67 more)
 
 ### Community 35 - "consultant/profile.tsx"
 Cohesion: 0.05
-Nodes (107): Consultant(), Tab, tabs, clock, ConsultantData, daysLeft(), dm, dmClock() (+99 more)
+Nodes (86): ThemeCard(), Consultant(), Tab, tabs, ConsultantData, daysLeft(), dmClock(), Earnings (+78 more)
 
 ### Community 36 - "Data Model & Feed Inventory"
 Cohesion: 0.12
 Nodes (30): Alert Rule and Alert, Attachments and Change History, Base Count = Stocked + Inbound Transfers, Population, Biomass and FCR Formulas, Biometry & Calculation Module, Biometry (sample count, total sample weight g), Company Aquaculture Expert Approval of Definitions, Current Biomass = Population × Latest Biometry Mean Weight (+22 more)
 
 ### Community 37 - "Final UI Skin (skin.py, qactions)"
-Cohesion: 0.12
-Nodes (23): alert(), avatar(), btn(), chart(), desktop(), efact(), efacts(), _gbtn() (+15 more)
+Cohesion: 0.11
+Nodes (28): alert(), avatar(), btn(), chart(), desktop(), efact(), efacts(), _gbtn() (+20 more)
 
 ### Community 38 - "Brand Naming Research"
 Cohesion: 0.08
@@ -624,16 +636,16 @@ Cohesion: 0.09
 Nodes (22): Mobile App (Android & iOS, Full Offline) for All Roles, Common Record Fields: farm ID, occurrence time, server-arrival time, version, recorder, Field Test Scenarios, Collect Base Data for Future Intelligence, Offline Sync Module (highest risk, built first), Alternative: PowerSync or ElectricSQL (self-hosted), Scenario: Phone Tests on Android and iPhone; Web Entry With Network Drop Keeps Draft, Scenario: App Closed Mid-save, Phone Restart (+14 more)
 
 ### Community 42 - "Design System Generation Scripts"
-Cohesion: 0.06
-Nodes (12): board(), lock(), mark(), pattern(), phone(), cap(), rid(), find() (+4 more)
+Cohesion: 0.07
+Nodes (12): board(), lock(), mark(), pattern(), phone(), fitbox(), page(), find() (+4 more)
 
 ### Community 43 - "Brand Identity Sheet & Logotypes"
 Cohesion: 0.11
 Nodes (28): Abziyar Brand Identity Guidelines v1 (هویت بصری آبزیار), App icon: mark only with Apple standard corners; variants primary (navy + aqua eye), aqua, light; sizes 64/32/16, Applications: business card, app splash screen, farm pond sign ('استخر ۰۷ · پایش فعال'), letterhead, Aqua eye motif (#09B7DC), the only live colour of the mark, Aqua scale 50-950 (#E9FBFE ... 400 #09B7DC, 500 #08A0C4, 600 #0589AA, 700 #027493, 900 #0A3A52, 950 #0A2435), Abziyar Aqua / آکوا #09B7DC, Aqua Text / آکوای متن #027493, Deep Water / آبی عمیق #0A3A52 (+20 more)
 
-### Community 44 - "shapely_geometry"
-Cohesion: 0.07
-Nodes (26): fillet_ring(), per(), get(), rf(), f(), soften(), fillet_ring(), per() (+18 more)
+### Community 44 - "a2_mark.py"
+Cohesion: 0.15
+Nodes (12): build(), centre_through(), centred(), disc(), draw(), fill(), largest(), lens() (+4 more)
 
 ### Community 45 - "Local web fixtures and interaction tests"
 Cohesion: 0.08
@@ -644,12 +656,12 @@ Cohesion: 0.09
 Nodes (26): alert(), card(), chart(), cta(), dfield(), dmodal(), dpanel(), drow() (+18 more)
 
 ### Community 47 - "Brand Basics & Colour System · Abziyar Colour System v2 (final) spec"
-Cohesion: 0.20
-Nodes (20): Abziyar colour system reference page (HTML), Day/night UI specimens (today status, night check, pond list, critical banner), Abziyar Colour System v2 (final) spec, Colour-blindness distance check (aqua vs green 12, so aqua is never a status dot), Colour ramps (aqua, slate, success, warning, critical), Deep aqua accent #09B7DC (text/link #027493), Per-metric chart colours (oxygen, temperature, feed, weight, pH, mortality), Night mode (data-mode="night", auto 8pm-6am, manual override) (+12 more)
+Cohesion: 0.12
+Nodes (26): Abziyar Brand Basics (پایه‌های برند آبزیار), Abziyar / آبزیار brand name and spelling rules, Domains, social handles and Iran trademark status, Legacy colour systems (Water & Farm #124C50, catalogue sketch #33 #344F51), Logo and Persian logotype (not yet designed), Brand personality and tone (precise, calm, trustworthy expert at the pond), Abziyar colour system reference page (HTML), Day/night UI specimens (today status, night check, pond list, critical banner) (+18 more)
 
 ### Community 48 - "Faithful Master 5"
-Cohesion: 0.07
-Nodes (25): fa_d(), Pen, shape(), width(), body(), circ_st(), circle(), conv_item() (+17 more)
+Cohesion: 0.11
+Nodes (22): struct_bez(), body(), circ_st(), circle(), conv_item(), conv_layer(), d_nodes(), fa() (+14 more)
 
 ### Community 49 - "Architecture and Recovery"
 Cohesion: 0.09
@@ -664,8 +676,8 @@ Cohesion: 0.07
 Nodes (31): dependencies, drizzle-orm@^0.45.4, pg@^8.23.1, devDependencies, drizzle-kit@^0.31.11, tsx@^4.23.15, @types/node@^22.20.5, @types/pg@^8.23.1 (+23 more)
 
 ### Community 52 - "shapely_ops"
-Cohesion: 0.09
-Nodes (19): A_eye(), A_parts(), A_wave(), glyph(), word(), A_eye(), A_parts(), A_wave() (+11 more)
+Cohesion: 0.04
+Nodes (60): alef_h(), build(), mapy(), ymap(), comps(), fit(), raw(), stroke() (+52 more)
 
 ### Community 53 - "build_hf.py"
 Cohesion: 0.03
@@ -679,9 +691,9 @@ Nodes (24): Review batch b08 consultant (board list), م۱۱ Consultant response
 Cohesion: 0.07
 Nodes (29): backgroundColor, foregroundImage, adaptiveIcon, package, predictiveBackGestureEnabled, reactCompiler, typedRoutes, expo (+21 more)
 
-### Community 56 - "Modern Colour v2 Accent Options"
-Cohesion: 0.10
-Nodes (28): Abziyar (آبزیار) Shrimp Farm Platform, Aquaculture Expert (کارشناس آبزی‌پروری), Periodic Biometry (avg weight, weekly growth, biomass, FCR to date), Company Admin Panel (customers, farms, active ponds, subscriptions), Daily Per-Pond Logging (feed, DO, temp, mortality, water exchange), Employer Company (شرکت کارفرما), Simple Alerts with Expert-Set Thresholds, Farm Owner / Manager (subscription buyer) (+20 more)
+### Community 56 - "code/kit.py"
+Cohesion: 0.09
+Nodes (25): circ(), circ_sub(), CLIP(), d_sub(), fit_tf(), g(), G(), hexrgb() (+17 more)
 
 ### Community 57 - "Advisor Accuracy, Reports & Excel Import"
 Cohesion: 0.13
@@ -696,20 +708,20 @@ Cohesion: 0.12
 Nodes (24): Board design tokens (ink #0B1220, aqua #09B7DC; Fraunces/Manrope/IBM Plex Mono), Codex images section (0 of 8 generated), Codex image generation network error, Codex prompts c01-c08 (photoreal vannamei + R2-language feature studies), R2 lockup (our candidate shrimp mark), Real shrimp photos section (8 Wikimedia Commons photos), Abziyar Shrimp References board (round 07), Shrimp-at-a-glance legibility cues (+16 more)
 
 ### Community 60 - "Faithful Master 3"
-Cohesion: 0.07
-Nodes (36): body(), circ_st(), circle(), conv_item(), conv_layer(), d_nodes(), fa(), glint_of() (+28 more)
+Cohesion: 0.11
+Nodes (22): body(), circ_st(), circle(), conv_item(), conv_layer(), d_nodes(), fa(), glint_of() (+14 more)
 
 ### Community 61 - "Faithful Master 4"
-Cohesion: 0.12
-Nodes (22): body(), circ_st(), circle(), conv_item(), conv_layer(), d_nodes(), fa(), glint_of() (+14 more)
+Cohesion: 0.07
+Nodes (36): body(), circ_st(), circle(), conv_item(), conv_layer(), d_nodes(), fa(), glint_of() (+28 more)
 
 ### Community 62 - "Product Design v2 Specs · مسیر ک۲: دور اکسیژن و دمای صبح"
 Cohesion: 0.07
 Nodes (28): iOS (۳۹۳ در ۸۵۲)؛ فقط قاب‌هایی که فرق دارند, انتخاب ساعت, اکسیژن محلول, بعد از بازبینی دوبارهٔ Codex (دور سوم), بعد از بازبینی دوم (۷ آبان ۱۴۰۵), تبلت, ترتیب اعتبارسنجی, تغییرهای تصمیم Dani (۷ آبان ۱۴۰۵) (+20 more)
 
-### Community 63 - "useAz"
-Cohesion: 0.18
-Nodes (12): axisDates(), ChartCard(), Day, FeedChart(), NICE, OxygenChart(), runs(), Illustration() (+4 more)
+### Community 63 - "pond-charts.tsx"
+Cohesion: 0.27
+Nodes (13): Band, Pt, ScenarioChart(), TrendChart(), axisDates(), ChartCard(), CycleChart(), Day (+5 more)
 
 ### Community 64 - "Logo Etudes & Galleries · Water & Field palette - main"
 Cohesion: 0.12
@@ -724,8 +736,8 @@ Cohesion: 0.09
 Nodes (16): { chromium }, assert, { chromium, webkit }, run(), surfaceStyles(), verifyOpaque(), { chromium }, { chromium } (+8 more)
 
 ### Community 67 - "final-ui/src/build_home.py"
-Cohesion: 0.22
-Nodes (13): advisor(), BANNER(), desktop(), kpis(), mini_forecast(), page(), phone(), pond() (+5 more)
+Cohesion: 0.20
+Nodes (17): advisor(), BANNER(), desktop(), kpis(), mini_forecast(), page(), phone(), pond() (+9 more)
 
 ### Community 68 - "owner-home/src/build_home2.py"
 Cohesion: 0.38
@@ -736,7 +748,7 @@ Cohesion: 0.08
 Nodes (23): نام‌گذاری دور دوم — نگاه مستقل از بازار جهانی (Round 2 Global Naming), میورا (Meyora), میونا (Meyuna), میوَک (Meyvak), مِیوان (Meyvan), نِوام (Nevam), نِیوان (Neyvan), پِلارا (Pelara) (+15 more)
 
 ### Community 70 - "AuthService"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (6): AuthController, AuthService, fail(), newRefreshToken(), sha256(), AUTH
 
 ### Community 71 - "Motion and Navigation Tests"
@@ -748,12 +760,12 @@ Cohesion: 0.10
 Nodes (20): Distribution: Cafe Bazaar, Myket, APK; Web URL; iOS Open, Architecture Diagram (10 modules in one server), Background Worker, Alternative: BullMQ with Redis, dependency-cruiser (automated module dependency rules), Drizzle ORM (server and device SQLite), Feed Inventory Module, App Builds on Dani's Mac (+12 more)
 
 ### Community 73 - "Colour guide — day/night roles, 62% white glass, blur 14 and saturation 190%"
-Cohesion: 0.10
+Cohesion: 0.12
 Nodes (16): accent-deep (brand gradient on sign-in and marketing only), accent-soft (selected list and table row background only), Control edge tokens (border, border-control, control, control-line, control-pressed), chart-band (forecast uncertainty band behind dashed forecast line), danger (#C21F3A red 700 destructive button), focus and focus-halo rings, Metric chart colours (oxygen, temp, feed, growth, pH, mortality), Status colour tokens (ok, warn, crit, info with -bg, -dot, -solid, on-*-solid) (+8 more)
 
-### Community 74 - "Layout and Responsive Grids"
-Cohesion: 0.09
-Nodes (19): material-bar (web and desktop full-width header on scroll), switch-on (#2BD47A palette green 500, iOS green switch), size-action-tile (72px ActionTile 'new entry', three columns), size-field-number (56px poolside number field), size-glass-button (44px round glass top-bar button, 48 touch), Layout widths (size-form-max 560, size-content-max 1120, size-sidebar 256, size-rail 80), size-switch (51x31 iOS switch, thumb 27), size-tabbar (62px iOS 26 glass capsule tab bar) (+11 more)
+### Community 74 - "Layout, grid and spacing guide"
+Cohesion: 0.15
+Nodes (12): Final HTML v19 governs discrepancies across 200 boards in 47 flows; layout, motion and platform guides govern shared behavior, Layout widths (size-form-max 560, size-content-max 1120, size-sidebar 256, size-rail 80), size-tabbar (62px iOS 26 glass capsule tab bar), Spacing scale (space-1 4px to space-16 64px, 4px grid), RTL mirroring (directional icons, progress fills from right, previous on right), Layout, grid and spacing guide, 4px grid; 12/8/1 column layouts, Three size classes (compact <600, medium 600-839, expanded >=840) (+4 more)
 
 ### Community 75 - "Round 1 Recommendation & Market Scan"
 Cohesion: 0.17
@@ -779,25 +791,29 @@ Nodes (22): A_construction(), hdim(), vdim(), A_icon(), A_mark(), B_icon(), B_ma
 Cohesion: 0.24
 Nodes (3): pond_bg(), pond_page(), psheet()
 
+### Community 81 - "SmsSender"
+Cohesion: 0.09
+Nodes (7): KavenegarSmsSender, SmsSender, roleLabel(), StaffController, createClientErrorNotifier(), errorShortName(), خبر دادن به مسئول
+
 ### Community 82 - "Project CLAUDE.md & Graphify Rules"
-Cohesion: 0.25
-Nodes (13): build(), preview(), cell(), comp(), spec(), tabbar(), bars_svg(), fa() (+5 more)
+Cohesion: 0.21
+Nodes (15): build(), preview(), cell(), comp(), spec(), pond(), tabbar(), bars_svg() (+7 more)
 
 ### Community 83 - "Design Implementation Audit"
 Cohesion: 0.08
 Nodes (24): Screens with missing real flow/data remain open; reviewed screens with geometry, behavior or accessibility differences are not accepted, VoiceOver/TalkBack, text enlargement, physical haptics and sound require distinct runtime checks, Critical oxygen blocks entry locally; farm-specific action instructions and independent owner receipt remain unresolved, Independent implementation audit against final UI, 14 Azar 1405, initial baseline 9b44879, Browser Back initially left the app; corrected internal history tested in Chromium and WebKit for farm choice, draft, time sheet and partial submission; critical warning kept focus, Chromium exercise with injected IndexedDB failure and individual rejected receipt tests UI responses; hardware and server validation need separate evidence, Earlier 11-board comparisons lacked sufficient data for critical and unusual readings, rejected rows, geometry and motion, Editing shows correction heading; one storage error preserves values and Retry saves and advances after storage recovers (+16 more)
 
 ### Community 84 - "Surface, Glass & Shadow Tokens"
-Cohesion: 0.14
-Nodes (20): bg-tint (only gradient: top of phone screens fading to bg at 320px), glass (iOS 26 liquid glass for navigation and controls), Glass light rim and edge (glass-rim-1, glass-rim-2, glass-edge), glass-sel (neutral selected pill on glass tab bar and tablet rail), glass-thick (sheets, menus, popovers, floating desktop sidebar), glass-tint (aqua pill for toast action and desktop sidebar active item), Segmented and switch thumb colours (thumb, seg-track, seg-thumb), Surface colour tokens (bg, surface, tile, surface-sunken, raised, fill-1, fill-2, fill-raised) (+12 more)
+Cohesion: 0.15
+Nodes (19): bg-tint (only gradient: top of phone screens fading to bg at 320px), glass (iOS 26 liquid glass for navigation and controls), Glass light rim and edge (glass-rim-1, glass-rim-2, glass-edge), glass-sel (neutral selected pill on glass tab bar and tablet rail), glass-thick (sheets, menus, popovers, floating desktop sidebar), glass-tint (aqua pill for toast action and desktop sidebar active item), Segmented and switch thumb colours (thumb, seg-track, seg-thumb), Surface colour tokens (bg, surface, tile, surface-sunken, raised, fill-1, fill-2, fill-raised) (+11 more)
 
 ### Community 85 - "faDigits"
 Cohesion: 0.06
-Nodes (84): ponds(), Band, Pt, ScenarioChart(), TrendChart(), Accuracy, change(), clockFa() (+76 more)
+Nodes (83): ponds(), Accuracy, change(), clockFa(), CONFIDENCE, dayName(), dm(), fmt() (+75 more)
 
-### Community 86 - "Sheet.tsx"
-Cohesion: 0.10
-Nodes (23): Frame(), SheetAction(), SheetPanel(), SheetProps, hasSheetBarButton, SheetBarButton(), SheetPresenter(), Blur() (+15 more)
+### Community 86 - "Blur.tsx"
+Cohesion: 0.09
+Nodes (15): App(), only, q, TurboModuleRegistry, SCREENS, Blur(), useGlassMode(), BlurProps (+7 more)
 
 ### Community 87 - "Kurdish Batch 2 Names"
 Cohesion: 0.10
@@ -808,8 +824,8 @@ Cohesion: 0.13
 Nodes (9): eng_card(), engagement_bg(), fee_card(), lk(), m11_table(), pay_card(), pchip(), req_form() (+1 more)
 
 ### Community 89 - "Typography & Number Styles"
-Cohesion: 0.12
-Nodes (16): num-entry (24/32 bold poolside entry number), num-hero (34/42 hero number in card), size-field (48px phone text and select field, text 17), Type group: Desktop (d-title-1 28/36 to d-caption 12/18), Type group: Numbers (num-hero, num-entry, num-metric, num-stat, num-row), Type group: Touch (large-title 34/41 to caption-2 11/16), 24-hour time and Solar Hijri dates with month names, Typography and numbers guide (+8 more)
+Cohesion: 0.14
+Nodes (13): num-entry (24/32 bold poolside entry number), num-hero (34/42 hero number in card), size-field (48px phone text and select field, text 17), size-field-number (56px poolside number field), Type group: Desktop (d-title-1 28/36 to d-caption 12/18), Type group: Numbers (num-hero, num-entry, num-metric, num-stat, num-row), Type group: Touch (large-title 34/41 to caption-2 11/16), 24-hour time and Solar Hijri dates with month names (+5 more)
 
 ### Community 90 - "Offline Sync and Recovery"
 Cohesion: 0.12
@@ -828,8 +844,8 @@ Cohesion: 0.13
 Nodes (16): Abziyar Logo Proposal page (لوگوی آبزیار) - HTML artifact, Route A construction diagram (grid with 21:00/06:00/15:00 markers and Fibonacci dimensions, amber safety band), Logo evaluation scorecard: 7 criteria (meaning, distinctiveness/registrability, small-size legibility, one-colour, bilingual, longevity, room for growth), Abziyar Logo Design Proposal, Stage 0 (Persian summary), Alef as pond staff gauge (اشل) with calligraphic pen-cut head, Madda as real 24-hour dissolved-oxygen curve (night decline, 06:00 dawn minimum, 15:00 afternoon peak), Ibn Muqla proportioned-script nuqta measuring system, Logo process: 5 stages with 3 decision gates (brief, exploration, refinement, testing, delivery) (+8 more)
 
 ### Community 94 - "Logo Geometry and Rendering"
-Cohesion: 0.09
-Nodes (27): d_to_poly(), geom_d(), geom_struct(), _inter(), ring_arcs(), fit_run(), seg_d(), seg_struct() (+19 more)
+Cohesion: 0.15
+Nodes (18): struct_bez(), body(), circ_st(), circle(), conv_item(), conv_layer(), icon(), ladder() (+10 more)
 
 ### Community 95 - "Logo Proposal Stage 0"
 Cohesion: 0.12
@@ -840,19 +856,19 @@ Cohesion: 0.18
 Nodes (8): dist, { execSync }, fs, http, out, path, server, types
 
 ### Community 97 - "subscription.controller.ts"
-Cohesion: 0.10
-Nodes (14): ABZIYAR_ACCOUNT, Bill, BillPond, computeBills(), Cycle, iso(), key(), monthOf() (+6 more)
+Cohesion: 0.06
+Nodes (29): Account, customer, decision, Farm, fmt, look, median(), mobile (+21 more)
 
-### Community 98 - "theme-choice.tsx"
-Cohesion: 0.13
-Nodes (17): Logo(), Ctx, Mini(), OPTIONS, Pal, pop, ThemeToggle(), Tile() (+9 more)
+### Community 98 - "advisor.controller.ts"
+Cohesion: 0.14
+Nodes (24): horizon(), LEVER_KEYS, LIMITS, overviewOf(), consultFarm(), ensurePlan(), FarmPonds, InputRow (+16 more)
 
 ### Community 99 - "Abziyar product design README (Persian)"
 Cohesion: 0.19
 Nodes (12): RTL: back and forward share the same left chevron; number sign/bidi contract missing, Admin desktop A01-A04 (customers, farm setup with SMS invite, active ponds and manual billing, sync health and support access log), Android screens E11-E25: first login, mortality/water/photo, biometry, cycle start, harvest, survival, thresholds, conflict, storekeeper, feed receipt, stock adjustment, system states, Cover board (جلد) on Figma page 1, Figma page 1: Cover, Flows (screen map), Wireframes v1 (42 pilot screens), Wireframe kit (27 components), Gate 1: field expert logs a day in under 2 minutes per pond unaided, New kit components: Text input, Stepper, Segmented, Photo tile, Choice row, Conflict version, Empty state, Table row, Sidebar, Owner web O03-O08 and consultant web C01-C02 (+4 more)
 
 ### Community 100 - "feed-sheet.tsx"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (9): Day, dm(), FeedSheetPanel(), save(), FIELDS, Input, Key, n() (+1 more)
 
 ### Community 101 - "Final UI v19 Build & README"
@@ -864,12 +880,12 @@ Cohesion: 0.13
 Nodes (12): assert, { chromium, webkit }, fs, main(), measure(), path, { pathToFileURL }, from (+4 more)
 
 ### Community 103 - "math"
-Cohesion: 0.08
-Nodes (38): circ_x(), cut(), end(), fillet(), pt(), split(), start(), _u() (+30 more)
+Cohesion: 0.07
+Nodes (32): d_to_poly(), geom_d(), geom_struct(), _inter(), ring_arcs(), fit_run(), seg_d(), seg_struct() (+24 more)
 
 ### Community 104 - "owner-home/src/build_home.py"
-Cohesion: 0.22
-Nodes (13): advisor(), BANNER(), desktop(), kpis(), mini_forecast(), page(), phone(), pond() (+5 more)
+Cohesion: 0.20
+Nodes (14): advisor(), BANNER(), desktop(), kpis(), mini_forecast(), page(), phone(), pond() (+6 more)
 
 ### Community 105 - "Layered PDF/SVG Writers (faithful)"
 Cohesion: 0.09
@@ -887,13 +903,13 @@ Nodes (11): Dialog demonstrated variants (phone primary, az-dialog--desk danger)
 Cohesion: 0.10
 Nodes (19): آبزی‌سنج (Abzisanj), ★ بردیار (Bardyar), واژه‌نامهٔ پایه فارسی و انگلیسی پرورش میگو (Bilingual shrimp-farming glossary), نام‌گذاری از زبان واقعی پرورش میگو (Round 8 lifecycle naming longlist), ★ دوریار (Doryar), FAO: مراحل زندگی و زنجیرهٔ تولید میگوی وانامی, ★ حاصلان (Haselan), ★ لارویا (Laroya) (+11 more)
 
-### Community 111 - "advisor.controller.ts"
-Cohesion: 0.06
-Nodes (55): actionTitle(), AdvisorController, ConsultAdvisorController, horizon(), LEVER_KEYS, LIMITS, overviewOf(), pondOf() (+47 more)
+### Community 111 - ".farm"
+Cohesion: 0.16
+Nodes (5): actionTitle(), AdvisorController, ConsultAdvisorController, pondOf(), Tx
 
-### Community 112 - "inventory.tsx"
-Cohesion: 0.07
-Nodes (65): cancel(), addDays(), ArrivalForm(), between(), cache, clock(), dateLabel(), DUE (+57 more)
+### Community 112 - "clean.py"
+Cohesion: 0.16
+Nodes (21): antenna(), gap(), arc_chain(), arc_pts(), biarc(), biggest(), buf(), build() (+13 more)
 
 ### Community 113 - "Tokens Package Scripts"
 Cohesion: 0.11
@@ -901,15 +917,15 @@ Nodes (19): description, devDependencies, @types/node@^22.20.5, vitest@^5.1.0, e
 
 ### Community 114 - "typed.test.ts"
 Cohesion: 0.12
-Nodes (18): here, render(), SOURCE, TARGET, contrast(), luminance(), over(), parseColor() (+10 more)
+Nodes (17): here, render(), SOURCE, TARGET, contrast(), luminance(), over(), parseColor() (+9 more)
 
 ### Community 115 - "Shrimp Mark Master v2"
 Cohesion: 0.14
 Nodes (17): Abziyar shrimp mark: master v2 (2026-10-28), Clear Space X = R(-1); ink #0B1220, aqua #09B7DC for eye only, Geometry rules, Mark Anatomy (body plates, head lens, eye, S-wave antennae, legs, tail leaves), Master Files (.ai 8 layers/7 artboards, layered PDF, layered SVG), Production Artwork (primary, reversed, one-colour, small, app icons, construction sheet), Python Generator (clean.py, arcfit.py, master2.py, ai_build2.py), S1 Wave-antenna Etude (round 9) (+9 more)
 
 ### Community 116 - "Shared Repository and Handoff Sources"
-Cohesion: 0.11
-Nodes (16): GitHub pull request review template, Reviewer disclosure of differences, untested devices and decisions, Linear issue and related design artboard identifiers, Expected behavior, test result, viewport, theme and reduced motion, Relocated, unresolved and standalone attachments, Abziyar project handoff index, Codex and Claude conversation and agent output index, Handoff SHA-256 manifest (+8 more)
+Cohesion: 0.12
+Nodes (13): Graphify project instructions, Relocated, unresolved and standalone attachments, Abziyar project handoff index, Codex and Claude conversation and agent output index, Handoff SHA-256 manifest, Portable web comparison and iOS verification evidence, Final UI reference: 47 flows and 200 artboards, 14 Azar 1405 design acceptance snapshot (+5 more)
 
 ### Community 117 - "Interactive Deck Builder"
 Cohesion: 0.19
@@ -927,13 +943,13 @@ Nodes (18): GPT review b02 expert meals events, GPT review b06 owner 3 store, GP
 Cohesion: 0.17
 Nodes (9): con_card(), engagement_bg(), fee_card(), kvs(), lk(), m11_table(), pchip(), req_form() (+1 more)
 
-### Community 121 - "_layout.tsx"
-Cohesion: 0.13
-Nodes (15): RootLayout(), Routes(), webLayout(), WebRoute(), SessionProvider(), ThemeChoiceProvider(), choose(), setErrorRoute() (+7 more)
+### Community 121 - "SyncOp"
+Cohesion: 0.17
+Nodes (5): OpOutcome, SyncService, OpResult, RejectReason, SyncOp
 
-### Community 122 - "consultants.tsx"
-Cohesion: 0.05
-Nodes (71): addMonths(), answerBy(), clock, Consultant, ConsultantCard(), Consultants, ConsultantsPage(), act() (+63 more)
+### Community 122 - "AzText"
+Cohesion: 0.03
+Nodes (207): ManySheet(), Pick(), ChangeForm(), head(), FeeSheet(), MaxSheet(), PhotoPicker(), PreviewSheet() (+199 more)
 
 ### Community 123 - "Claude memory of Graphify project rules (modified 8 Nov 2026)"
 Cohesion: 0.13
@@ -952,20 +968,20 @@ Cohesion: 0.12
 Nodes (22): Review batch b04 owner 1 (board list), Review batch b07 advisor account (board list), Review batch b10 night (board list), د۲ Smart advisor: forecast, م۱ Owner first login, م۲ Morning look (owner dashboard), م۴ Feed stock (owner), م۵ Farm staff (+14 more)
 
 ### Community 127 - "Final UI v19 Build & README"
-Cohesion: 0.12
-Nodes (20): rec(), all_css(), bundle_css(), fa(), feed_chart(), glass_icon(), glass_text(), keyboard() (+12 more)
+Cohesion: 0.14
+Nodes (13): all_css(), bundle_css(), fa(), feed_chart(), glass_icon(), glass_text(), keyboard(), o2_chart() (+5 more)
 
 ### Community 128 - "Final UI v19 Build & README"
 Cohesion: 0.15
 Nodes (12): critical_phone(), desk_round(), entry_phone(), field(), gin(), numbox(), pond_head(), prog() (+4 more)
 
 ### Community 129 - "make_design_tokens_summary.py"
-Cohesion: 0.14
-Nodes (17): Abziyar design tokens (generated summary), Final UI v19 (final-ui/all-flows/src/hf_css.py), Motion tokens (duration-fast 120, base 220, slow 340; ease-standard, ease-exit), tokens.json (single source of truth, v3.1), Official brand palette v2 (aqua, slate, green, amber, red), Abziyar Design System v3.1, Code repo tokens package (danialmesbahi/abziyar packages/tokens/src/tokens.json, @abziyar/tokens), Design System README (fa), v3.1, 26 Aban 1405 (+9 more)
+Cohesion: 0.15
+Nodes (15): Final UI v19 (final-ui/all-flows/src/hf_css.py), tokens.json (single source of truth, v3.1), Official brand palette v2 (aqua, slate, green, amber, red), Abziyar Design System v3.1, Code repo tokens package (danialmesbahi/abziyar packages/tokens/src/tokens.json, @abziyar/tokens), Design System README (fa), v3.1, 26 Aban 1405, Local design system page bundle (project/): guides, 47 component previews, CSS, fonts and licenses, React Native component library (packages/ui) (+7 more)
 
 ### Community 130 - "history-import.tsx"
-Cohesion: 0.06
-Nodes (74): applyAnswers(), clean(), Counts, Cycle, CyclesView(), count(), span(), errorMessage() (+66 more)
+Cohesion: 0.05
+Nodes (80): applyAnswers(), clean(), Counts, Cycle, CyclesView(), count(), span(), dm() (+72 more)
 
 ### Community 131 - "GPT Review Brief & Core Rules"
 Cohesion: 0.16
@@ -996,24 +1012,24 @@ Cohesion: 0.05
 Nodes (29): Aqua Accent in Logotype, Flat Band Extended-Kashida Directions (r26-05, 11), Locked y7 Shrimp Mark, Logotype Round 26 Raw Review Page, Refined Contrast Directions (r26-07, 12), Simplified Geometric Naskh Directions (r26-01, 02, 03, 04, 09), R26 Style Matrix (12 styles x 2 variants), Constrained Layouts at 200% Text and Landscape (+21 more)
 
 ### Community 139 - "PondEntry"
-Cohesion: 0.49
-Nodes (9): inspect(), reading(), PondEntry(), criticalNeedsResponse(), now(), number(), save(), selectTime() (+1 more)
+Cohesion: 0.24
+Nodes (16): importDraft(), object(), reasons, text(), emptyForm(), Field, inspect(), reading() (+8 more)
 
 ### Community 140 - "Final UI v19 Build & README"
 Cohesion: 0.32
 Nodes (8): advisor_card(), charts(), crit_card(), cycle_numbers(), pond_desk(), pond_phone(), records_phone(), records_table()
 
-### Community 141 - "radius"
-Cohesion: 0.20
-Nodes (10): FRAME, INSETS, hex(), homeIndicatorBand(), mix(), useFooterBottom(), CriticalScreen(), CriticalScreenProps (+2 more)
+### Community 141 - "protocol.ts"
+Cohesion: 0.10
+Nodes (20): Entry, LocalRecord, SyncReport, createData, entity, updateData, CLOCK_GRACE_MS, createOp (+12 more)
 
 ### Community 142 - "Vazirmatn font license and redistribution"
 Cohesion: 0.12
 Nodes (16): Author, Copyright notice and license accompany software bundles in a readable form, Font derivatives remain under OFL and created documents are exempt, As-is distribution, warranty and liability disclaimer, Restriction on using author or holder names to endorse derivatives, Font Software, including sources, build scripts and documentation, Vazirmatn SIL Open Font License 1.1, Modified Version (+8 more)
 
-### Community 143 - "Identity Mockup Prompt Template"
-Cohesion: 0.20
-Nodes (8): Expert Field-Sampling Kit Still Life, Identity Mockup Prompt Template, Persian Farm Dashboard on Smartphone, Photographic Art Direction (3/4, 50mm, Limestone, Pond), Abzidar, Long-Form Prompt Variant, Abziban, Abziyar
+### Community 143 - "entities.ts"
+Cohesion: 0.08
+Nodes (22): biometryFields, day, ENTITIES, feedingFields, harvestFields, harvestKinds, id, legacy (+14 more)
 
 ### Community 144 - "Sync Package Scripts"
 Cohesion: 0.14
@@ -1044,8 +1060,8 @@ Cohesion: 0.15
 Nodes (22): Review batch b06 owner 3 store (board list), Review batch b09 team (board list), Final UI boards text (all flows, v19), admin.abziyar.ir admin panel, ب۲-۱ شمارش و اصلاح موجودی (Count and adjust stock), ب۳-۱ انتقال یا قرض خوراک (Transfer or loan feed), ب۱ Feed intake (ورود خوراک), ب۲ Stock adjustment (+14 more)
 
 ### Community 152 - "feed-sheet.ts"
-Cohesion: 0.11
-Nodes (26): div(), farmHarvest(), FEEDING_TABLE, feedingPercent(), feedSheet(), feedVariancePct(), harvestedCount(), nextSuggestedKg() (+18 more)
+Cohesion: 0.14
+Nodes (25): FeedSheet, Input, loadFeedSheet(), removedOn(), weightOn(), sheetTargets(), feedRate(), div() (+17 more)
 
 ### Community 153 - "GPT Review: Owner Controls & Sizing"
 Cohesion: 0.18
@@ -1087,13 +1103,13 @@ Nodes (27): env, runs-on, services, steps, timeout-minutes, concurrency, cancel-
 Cohesion: 0.13
 Nodes (5): Pure versioned domain calculations and notComputable result, App role without BYPASSRLS and farm-scoped FORCE RLS, packages, pnpm workspace packages, Abziyar TypeScript monorepo
 
-### Community 165 - "persian-lead-r50-7/src/low41.py"
-Cohesion: 0.07
-Nodes (44): arc(), madda(), stroke(), word(), beh_dot(), circ(), reh(), rsq() (+36 more)
+### Community 165 - "wordmark.py"
+Cohesion: 0.28
+Nodes (12): arcpts(), bowl_letter(), center_through(), disc(), glyphs(), i_letter(), r_letter(), slit() (+4 more)
 
 ### Community 166 - "pond-entry.tsx"
 Cohesion: 0.08
-Nodes (10): Pond, reasonLabel, clockLabel(), cellStyles, columns, previousAge(), rejection, RoundReview() (+2 more)
+Nodes (9): reasonLabel, clockLabel(), cellStyles, columns, previousAge(), rejection, RoundReview(), trsub (+1 more)
 
 ### Community 167 - "GPT Review: Critical Oxygen Incident"
 Cohesion: 0.23
@@ -1107,9 +1123,9 @@ Nodes (9): میگوران (Meygoran), اصلاح مسیر به نام‌گذار
 Cohesion: 0.31
 Nodes (14): آبزیکار | Abzikar, Round 7 Claude critique brief, آبزی‌نما (Abzinama), آبزی‌نگار (Abzinegar), آبزیست (Abzist), نقد نام‌ها برای نرم‌افزار مدیریت مزرعه میگو (Claude round 7 critique), آبزیگر | Abzigar, آبزیک | Abzik (+6 more)
 
-### Community 171 - "AdminController"
-Cohesion: 0.20
-Nodes (3): AdminController, older(), parts()
+### Community 171 - "AccessClaims"
+Cohesion: 0.07
+Nodes (7): Auth, AccessClaims, AdminController, ConsultantController, mask(), ReviewController, SyncController
 
 ### Community 172 - "Morning Farm Context"
 Cohesion: 0.19
@@ -1123,9 +1139,9 @@ Nodes (3): access(), InventoryController, stock()
 Cohesion: 0.15
 Nodes (3): RTL Persian product copy with plain final ه and Persian digits, Persian RTL Abziyar UI gallery HTML entry, @abziyar/ui React Native design-system components
 
-### Community 175 - "ai_build2.py"
-Cohesion: 0.33
-Nodes (6): conv_item(), conv_layer(), mark_items(), poly_nodes(), rect_item(), struct_bez()
+### Community 175 - "advisor.ts"
+Cohesion: 0.14
+Nodes (20): ADVISOR, avg(), clamp(), cycleDay(), daysBetween(), Forecast, ForecastPoint, OverviewRow (+12 more)
 
 ### Community 176 - "Domain Package Scripts"
 Cohesion: 0.17
@@ -1159,9 +1175,9 @@ Nodes (12): تعریف واژه‌ها, قاعده‌های ثابت برد, و�
 Cohesion: 0.19
 Nodes (10): ActionTile preview (az-actions--3), ActionTile component (README), Banner preview, Inline warning line (az-iwarn), Banner component (README), CriticalAlert preview, List preview, List component (README) (+2 more)
 
-### Community 184 - "entities.ts"
-Cohesion: 0.02
-Nodes (89): SyncController, OpOutcome, SyncService, clonePhone(), checked(), deleteOp(), InvalidRecord, newId() (+81 more)
+### Community 184 - "rollback.test.ts"
+Cohesion: 0.14
+Nodes (17): Authed, FakeServer, op(), uuid(), Transport, Change, MAX_OPS_PER_PUSH, PullResponse (+9 more)
 
 ### Community 185 - "راهنمای پشتیبانی: خطاهای اپ، بازگشت به نسخهٔ قبل و صف آفلاین"
 Cohesion: 0.10
@@ -1171,9 +1187,9 @@ Nodes (19): FarmSyncStatus, API, آنچه آزمون‌ها نشان می‌ده
 Cohesion: 0.16
 Nodes (7): ERROR_QUEUE_LIMIT, ErrorQueueStore, ErrorReportQueue, ErrorSendResult, ids(), MemoryStore, Report
 
-### Community 187 - "NumberField.tsx"
-Cohesion: 0.25
-Nodes (11): useFullCap(), FieldBox(), FieldFrame(), FieldFrameProps, Input, INPUT_RESET, useFieldFocus(), NumberFieldProps (+3 more)
+### Community 187 - "view.test.ts"
+Cohesion: 0.16
+Nodes (11): Refused, OutboxStatus, Entity, QueuedOp, ServerRecord, create(), del(), opId() (+3 more)
 
 ### Community 188 - "Iran Naming Landscape"
 Cohesion: 0.20
@@ -1184,8 +1200,8 @@ Cohesion: 0.18
 Nodes (10): Abziyar Product Brief v0 (بریف محصول آبزیار), Open Questions for Company Management, Pilot Success Criteria, Pending Proposals (پیشنهادهای در انتظار تأیید), Roadmap (18 Oct), Product brief, architecture and decision log, Farmer and Expert Interview Guide (راهنمای گفت‌وگو), Interviewee Mix (8-12: owners, experts, pond workers across provinces) (+2 more)
 
 ### Community 190 - "Design Implementation Audit"
-Cohesion: 0.17
-Nodes (11): Final HTML v19 governs discrepancies across 200 boards in 47 flows; layout, motion and platform guides govern shared behavior, Haptic Feedback Patterns, Motion Tokens, CriticalAlert, Locked Records and Owner Correction, Not Measured Reason Flow, Estimated Numbers, Offline-First Operation (+3 more)
+Cohesion: 0.18
+Nodes (10): Haptic Feedback Patterns, Motion Tokens, CriticalAlert, Locked Records and Owner Correction, Not Measured Reason Flow, Estimated Numbers, Offline-First Operation, Record Delivery States (+2 more)
 
 ### Community 191 - "Forecast & Empty State Components · EmptyState"
 Cohesion: 0.18
@@ -1216,8 +1232,8 @@ Cohesion: 0.25
 Nodes (8): steps, run, uses, with, cache, cache-dependency-path, node-version, package_json_file
 
 ### Community 198 - "Navy-black base #0B1220"
-Cohesion: 0.29
-Nodes (9): Accent options comparison table, Farm owner dashboard mock (Today status), Accent option A: Deep Aqua #09B7DC (recommended), Accent option B: Icy near-monochrome #7CCBF4, Accent option C: Midnight and Dawn #F76046, O (accent option definitions), Day and night phone mocks, set() accent switcher (+1 more)
+Cohesion: 0.15
+Nodes (16): Abziyar Modern Color (v2) page, Accent options comparison table, Farm owner dashboard mock (Today status), Accent option A: Deep Aqua #09B7DC (recommended), Accent option B: Icy near-monochrome #7CCBF4, Accent option C: Midnight and Dawn #F76046, O (accent option definitions), Day and night phone mocks (+8 more)
 
 ### Community 199 - "Wireframes v1 audit (134 findings: 9 blocker, 101 major, 24 minor; Claude + Codex merged)"
 Cohesion: 0.25
@@ -1300,8 +1316,8 @@ Cohesion: 0.42
 Nodes (8): build(), drawPath(), drawText(), finish(), setPath(), style(), X(), Y()
 
 ### Community 220 - "Abziyar Design System brand book (project README)"
-Cohesion: 0.10
-Nodes (19): TrendChart Oxygen 7-Day Demo (below-threshold point), Right-to-Left Time Axis, TrendChart, Writing guide, Entry lifecycle (draft > saved on phone > in send queue > received > locked), Glossary (use / do not use: entry not record, send not sync, smart advisor not AI), BarChart, Chart Rules (+11 more)
+Cohesion: 0.08
+Nodes (20): TrendChart Oxygen 7-Day Demo (below-threshold point), Right-to-Left Time Axis, TrendChart, material-bar (web and desktop full-width header on scroll), switch-on (#2BD47A palette green 500, iOS green switch), size-action-tile (72px ActionTile 'new entry', three columns), size-glass-button (44px round glass top-bar button, 48 touch), size-switch (51x31 iOS switch, thumb 27) (+12 more)
 
 ### Community 221 - "Illustrator Template Script"
 Cohesion: 0.38
@@ -1323,9 +1339,9 @@ Nodes (8): build(), drawPath(), drawText(), finish(), setPath(), style(), X(), Y
 Cohesion: 0.29
 Nodes (9): Abziyar Team (platform admin), Company Panel in Pilot (customer/farm setup, access, active pond count, support), Consultant Engagement (scoped, time-bound access), Consultant Expert (کارشناس مشاور), Consultant Expert Module, Farm Expert (کارشناس مزرعه) — primary daily logger, Decision 16: Manual Billing From Company Panel in Pilot, Subscription & Company Panel Module (+1 more)
 
-### Community 226 - "_phb"
-Cohesion: 0.53
-Nodes (5): _phb(), qact(), qactions(), _qc(), _qrow()
+### Community 226 - "Abziyar Design System brand book (project README)"
+Cohesion: 0.15
+Nodes (13): Pool status states (normal, review, critical, no data) with icons, Icon guide, Icon meaning map (one meaning, one icon), Phosphor icon set (MIT; regular, fill, bold weights), Writing guide, Entry lifecycle (draft > saved on phone > in send queue > received > locked), Glossary (use / do not use: entry not record, send not sync, smart advisor not AI), Assets: logo (5 files), icons (24 files), fonts (+5 more)
 
 ### Community 227 - "GPT Review: Consultant Flows"
 Cohesion: 0.24
@@ -1391,10 +1407,6 @@ Nodes (7): compilerOptions, paths, strict, extends, include, @/assets/*, expo/ts
 Cohesion: 0.18
 Nodes (9): dist, { execSync }, fs, http, path, record(), server, tokens (+1 more)
 
-### Community 244 - "Abziyar Brand Basics (پایه‌های برند آبزیار)"
-Cohesion: 0.15
-Nodes (8): Abziyar Brand Basics (پایه‌های برند آبزیار), Abziyar / آبزیار brand name and spelling rules, Domains, social handles and Iran trademark status, Legacy colour systems (Water & Farm #124C50, catalogue sketch #33 #344F51), Logo and Persian logotype (not yet designed), Brand personality and tone (precise, calm, trustworthy expert at the pond), Vazirmatn UI font (OFL licence), Primary lockup: Persian wordmark with oxygen madda on Alef, Latin 'Abziyar', descriptor 'shrimp farm management'
-
 ### Community 246 - "Project CLAUDE.md & Graphify Rules"
 Cohesion: 0.32
 Nodes (4): graphify-out Knowledge Graph (graph.json, wiki, GRAPH_REPORT.md), graphify-out/UPDATE-LOG.md refresh log, Project CLAUDE.md, Agent instructions and project graph
@@ -1423,9 +1435,9 @@ Nodes (7): scripts, android, ios, lint, start, typecheck, web
 Cohesion: 0.33
 Nodes (5): compilerOptions, lib, types, extends, include
 
-### Community 255 - "main.tsx"
-Cohesion: 0.14
-Nodes (10): App(), only, q, Fixture(), TurboModuleRegistry, SCREENS, Skeleton(), Toast() (+2 more)
+### Community 255 - "testing.ts"
+Cohesion: 0.16
+Nodes (10): setup(), vitest, ProvidedContext, bootstrap(), migrationsFolder, runMigrations(), createTestDatabase(), setup() (+2 more)
 
 ### Community 258 - "Final UI Screenshot Scripts"
 Cohesion: 0.29
@@ -1444,24 +1456,16 @@ Cohesion: 0.29
 Nodes (6): bundle, { chromium }, fs, path, themes, tokens
 
 ### Community 263 - "expo-sqlite"
-Cohesion: 0.50
-Nodes (3): expo-sqlite@~58.0.17, readLegacy(), expo-sqlite
+Cohesion: 0.38
+Nodes (4): expo-sqlite@~58.0.17, readSqliteDraft(), readLegacy(), expo-sqlite
 
 ### Community 265 - "Database TypeScript Configuration"
 Cohesion: 0.40
 Nodes (4): compilerOptions, types, extends, include
 
-### Community 266 - "brand-sheet/src/low41.py"
-Cohesion: 0.35
-Nodes (10): alef_h(), build(), mapy(), ymap(), comps(), fit(), raw(), stroke() (+2 more)
-
 ### Community 267 - "Tokens TypeScript Configuration"
 Cohesion: 0.40
 Nodes (4): compilerOptions, types, extends, include
-
-### Community 268 - "Compact Prompt Variant"
-Cohesion: 0.40
-Nodes (5): Compact Prompt Variant, Stima, Regia, Regivo, Migoban
 
 ### Community 269 - "UI Package Exports"
 Cohesion: 0.33
@@ -1575,9 +1579,9 @@ Nodes (3): fitAll(), fitBoard(), fitThumbs()
 Cohesion: 0.67
 Nodes (3): Estimated Biomass Calculation Explanation, Popover Preview, Popover
 
-### Community 308 - "CycleReportsController"
-Cohesion: 0.25
-Nodes (3): CycleReportsController, dayNo(), yearOf()
+### Community 308 - "brand-sheet/src/geo43.py"
+Cohesion: 0.30
+Nodes (9): arc(), madda(), stroke(), word(), beh_dot(), circ(), reh(), rsq() (+1 more)
 
 ### Community 309 - "Component Motion Timing Gallery"
 Cohesion: 0.67
@@ -1597,11 +1601,35 @@ Nodes (6): home(), keyboard(), phone(), status(), tabbar(), tablet()
 
 ### Community 325 - "schema.ts"
 Cohesion: 0.05
-Nodes (61): reasonFor(), SyncTable, createDb(), createFarmWithOwner(), nextSyncSeq(), pgConstraint(), pgErrorMessage(), upsertUserByMobile() (+53 more)
+Nodes (59): correction, FIELDS, Kind, kinds, report, SyncTable, TABLES, accounts (+51 more)
+
+### Community 327 - "فرمول‌های اکسل غذادهی مزرعه (نویان) — استخراج کامل"
+Cohesion: 0.20
+Nodes (9): فرمول‌ها (روز t), فرمول‌های اکسل غذادهی مزرعه (نویان) — استخراج کامل, ورودی‌ها (خانه‌های عددی که دستی پر می‌شوند), ۱. برگهٔ «غذادهی روزانه», ۲. جدول غذادهی (ستون‌های QT:QU), ۳. برگهٔ «برداشت», ۴. برگه‌های «انبار غذا» و «گزارش انبار», ۵. اشکال‌های خود اکسل (در برنامه درست شده‌اند) (+1 more)
+
+### Community 343 - "persian-lead-r50-7/src/soft2.py"
+Cohesion: 0.32
+Nodes (6): fillet_ring(), per(), get(), rf(), f(), soften()
 
 ### Community 345 - "cycle-reports.tsx"
-Cohesion: 0.15
-Nodes (27): CycleChart(), Authed, compare(), CycleReport(), CycleReports(), dm(), esc(), ExportSheet() (+19 more)
+Cohesion: 0.21
+Nodes (25): Authed, compare(), CycleReport(), CycleReports(), dm(), esc(), ExportSheet(), make() (+17 more)
+
+### Community 347 - "thresholds.tsx"
+Cohesion: 0.13
+Nodes (26): Data, DeskThresholds(), commit(), current(), input(), key(), lastOf(), text() (+18 more)
+
+### Community 349 - "record.ts"
+Cohesion: 0.57
+Nodes (6): checked(), deleteOp(), InvalidRecord, newId(), updateOp(), parseOpData()
+
+### Community 351 - "fontFamily.ts"
+Cohesion: 0.47
+Nodes (4): FONT_FAMILY, fontFamily(), FontWeight, typeface()
+
+### Community 352 - "GitHub pull request review template"
+Cohesion: 0.40
+Nodes (4): GitHub pull request review template, Reviewer disclosure of differences, untested devices and decisions, Linear issue and related design artboard identifiers, Expected behavior, test result, viewport, theme and reduced motion
 
 ### Community 353 - "all-flows/src/wf.py"
 Cohesion: 0.09
@@ -1624,31 +1652,31 @@ Nodes (3): render_board(), render_flow(), render_notes()
   product/design/system/project/components/RecordStatus/preview.html · relation: conceptually_related_to
 - `brand/colors/abziyar-color-vars.json` → `Board design tokens (ink #0B1220, aqua #09B7DC; Fraunces/Manrope/IBM Plex Mono)`  [AMBIGUOUS]
   brand/logo/reference/round-07/board.html · relation: conceptually_related_to
-- `num-hero (34/42 hero number in card)` → `Bento tile — az-tile on az-bento, one 34px hero per card`  [AMBIGUOUS]
-  product/design/system/project/guide/04-shape.md · relation: references
 - `App icon: mark only with Apple standard corners; variants primary (navy + aqua eye), aqua, light; sizes 64/32/16` → `radius-pill (all buttons, segmented, switch, status label, search, tab bar are capsules)`  [AMBIGUOUS]
   brand/identity/brand-sheet/index.html · relation: conceptually_related_to
 - `Colour guide — day/night roles, 62% white glass, blur 14 and saturation 190%` → `size-glass-blur (14px blur with saturate 190%; sheet 30, toast 24)`  [AMBIGUOUS]
   product/design/system/project/guide/01-color.md · relation: conceptually_related_to
 - `size-glass-blur (14px blur with saturate 190%; sheet 30, toast 24)` → `Glass controls — blur 14 and saturate 190%, sheet 30 and toast 24 at 180%; unsupported blur falls back to raised`  [AMBIGUOUS]
   product/design/system/project/guide/04-shape.md · relation: references
+- `Bento tile — az-tile on az-bento, one 34px hero per card` → `num-hero (34/42 hero number in card)`  [AMBIGUOUS]
+  product/design/system/project/guide/04-shape.md · relation: references
 
 ## Knowledge Gaps
 - **399 isolated node(s):** `expo/tsconfig.base`, `RFC-9562`, `Historical repository state check blocked by permission (2026-11-21)`, `Historical private repository status report (2026-11-21)`, `CI on main pushes and pull requests` (+394 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2500 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **63 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2501 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **77 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Abziyar final UI README (طراحی نهایی آبزیار)` connect `Final UI v19 Build & README` to `Final UI v19 Build & README`, `ref_path`, `sys`, `Final UI v19 Build & README`, `Final UI Screenshot Scripts`, `build_hf.py`, `Final UI v19 Build & README`?**
-  _High betweenness centrality (0.318) - this node is a cross-community bridge._
+- **Why does `Abziyar final UI README (طراحی نهایی آبزیار)` connect `Final UI v19 Build & README` to `Final UI v19 Build & README`, `ref_path`, `Design System Generation Scripts`, `Final UI v19 Build & README`, `Final UI Screenshot Scripts`, `build_hf.py`, `Final UI v19 Build & README`?**
+  _High betweenness centrality (0.328) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `faDigits()` (e.g. with `DayCloseScreen()` and `OwnerHome()`) actually correct?**
   _`faDigits()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `expo/tsconfig.base`, `RFC-9562`, `Historical repository state check blocked by permission (2026-11-21)` to the rest of the system?**
   _399 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `ui/src/index.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.07087719298245614 - nodes in this community are weakly interconnected._
+- **Should `useAz` be split into smaller, more focused modules?**
+  _Cohesion score 0.0277733860342556 - nodes in this community are weakly interconnected._
 - **Why does `playwright` connect `playwright` to `sign-in.check.cjs`, `hshot.js`, `ref_path`, `Final UI Screenshot Scripts`, `measure.js`, `Design Token Generation`, `Motion and Navigation Tests`, `Playwright Screenshot Scripts · shots.js`, `Local web fixtures and interaction tests`, `Canonical design comparison and acceptance tests`, `Final UI Screenshot Scripts`, `sync.check.cjs`, `Monorepo Scripts`, `render.js`?**
   _High betweenness centrality (0.301) - this node is a cross-community bridge._
 

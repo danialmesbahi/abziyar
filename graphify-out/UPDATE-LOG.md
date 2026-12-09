@@ -157,3 +157,7 @@
 ### 2026-12-09 — farm workbook panels
 
 - Added the owner's «جدول غذادهی (اکسل)» panel on the pond page (feed-sheet.tsx), the farm harvest totals in the cycle reports and the who-enters-what map in the extraction note. AST update: 8,158 nodes, 21,118 edges, 366 communities, 880 represented source files and 76 hyperedges. The note's semantic extraction still waits for `/graphify . --update`.
+
+### 2026-12-09 — page addresses and the 404 page
+
+- Every page of the five roles got its own web address (src/navigation/url.ts, use-place.ts, app/[...path].tsx), the farm roles' navigation hook writes it, and the new «این صفحه پیدا نشد» page (screens/not-found.tsx) plus the e2e/page-urls.check.cjs test entered. Code-only change, AST update (`graphify update .`): 8,397 nodes, 22,106 edges, 372 communities, 906 represented source files and 76 hyperedges.
