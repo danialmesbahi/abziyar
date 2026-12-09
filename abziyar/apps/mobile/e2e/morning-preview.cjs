@@ -573,6 +573,7 @@ async function fixture(req, res, url, inventory) {
           ]
         : [],
       recentMeals: sample ? inventory.meals : [],
+      feedTargets: sample ? pondNumbers(inventory).filter((n) => open(n)).flatMap((n) => [1, 2, 3, 4].map((meal) => ({ cycleId: open(n).id, meal, kg: Math.round(([9.5, 12, 12, 10.5][meal - 1] + n * 0.4) * 10) / 10 }))) : [],
       planReady: sample,
       activityCount:sample ? inventory.receipts.size + Array.from(inventory.entries.values()).filter(e=>e.kind==='received').length : 0,
       // What the expert has sent today, so the owner's view shows it.

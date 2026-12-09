@@ -33,7 +33,7 @@ import {
   parseNumber,
 } from '@abziyar/ui';
 import { duration } from '@abziyar/tokens/typed';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Keyboard, Platform, useWindowDimensions, View } from 'react-native';
 import type { Me } from '@/auth/session';
 import {
@@ -204,6 +204,7 @@ export function MorningWorkspace({
   const [recheckPond, setRecheckPond] = useState<string | null>(null);
   const [noteSaves, setNoteSaves] = useState(0);
   const { authed } = useSession();
+  const stock = useCallback(() => authed<{ items: { id: string; balance: number }[] }>('/me/farms/' + farm.id + '/inventory'), [authed, farm.id]);
   // A phone has no browser «offline» event: a request that never reached the server also counts as offline here.
   const online = state.connected && !net.offlineSince;
   useEffect(() => setOfflineAt((v) => (online ? null : v ?? net.offlineSince ?? new Date().toISOString())), [online, net.offlineSince]);
@@ -903,7 +904,7 @@ export function MorningWorkspace({
               <>
                 {!wide && status}
                 {!view.day && (
-                  <TodayBoard context={context} round={round} slotLabel={slotLabel} closed={closed}
+                  <TodayBoard context={context} round={round} slotLabel={slotLabel} closed={closed} wide={wide} stock={stock}
                     enqueue={dayReport.report ? dayReport.enqueue : null}
                     openPond={(id) => openMissing(view.slot === 'evening' ? 'evening' : 'morning', id)} />
                 )}
