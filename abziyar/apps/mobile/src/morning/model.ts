@@ -107,6 +107,8 @@ export type Form = {
   lossKg?: string;
   bioG?: string;
   bioN?: string;
+  /** Kilos typed for each meal number, sent with the pond (Mahdi 2026-12-09: everything on the pond's page). */
+  meals?: Record<string, string>;
 };
 export type Row = {
   form: Form;

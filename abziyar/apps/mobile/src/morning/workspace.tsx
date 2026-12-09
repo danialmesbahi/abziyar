@@ -78,7 +78,8 @@ import { PhoneCard, SyncStatusPage, SystemBanners } from './sync-status';
 import { Intro, Onboarding, useOnboarding } from './onboarding';
 import { useNet } from '@/sync/net';
 import { newId, useRound } from './use-round';
-import { TodayBoard } from './today-board';
+import { PondList, pondMeals } from './today-board';
+import { read as readStore, write as writeStore } from './storage';
 import type { WorkspaceNavigation } from './use-workspace-navigation';
 
 type ExpertTab = 'today' | 'ponds' | 'stock' | 'account';
@@ -148,7 +149,8 @@ export function MorningWorkspace({
   const page =
     view.page === 'entry' &&
     roundState?.submitted &&
-    !(editing && (roundState.rows[editing]?.receipt?.status === 'rejected' || (!roundState.rows[editing] && roundState.day === state.today)))
+    !(editing && (roundState.rows[editing]?.receipt?.status === 'rejected' ||
+      (roundState.day === state.today && (!roundState.rows[editing] || (!!dayReport.report && !closed && !view.day)))))
       ? 'review'
       : closed && view.page === 'entry' ? 'today' : view.page;
   const setPage = (page: Page) => patch({ page });
@@ -204,7 +206,19 @@ export function MorningWorkspace({
   const [recheckPond, setRecheckPond] = useState<string | null>(null);
   const [noteSaves, setNoteSaves] = useState(0);
   const { authed } = useSession();
+  const [sentMeals, setSentMeals] = useState<Record<string, number>>({});
+  const [mealFailure, setMealFailure] = useState<string | null>(null);
+  const [askCommit, setAskCommit] = useState(true);
+  const [storeItem, setStoreItem] = useState<string | null>(null);
+  useEffect(() => {
+    void readStore<boolean>('commit-confirm-off:' + user).then((off) => setAskCommit(!off)).catch(() => {});
+  }, [user]);
   const stock = useCallback(() => authed<{ items: { id: string; balance: number }[] }>('/me/farms/' + farm.id + '/inventory'), [authed, farm.id]);
+  useEffect(() => {
+    let live = true;
+    stock().then((s) => live && setStoreItem([...s.items].sort((a, b) => b.balance - a.balance)[0]?.id ?? null)).catch(() => {});
+    return () => { live = false; };
+  }, [stock]);
   // A phone has no browser «offline» event: a request that never reached the server also counts as offline here.
   const online = state.connected && !net.offlineSince;
   useEffect(() => setOfflineAt((v) => (online ? null : v ?? net.offlineSince ?? new Date().toISOString())), [online, net.offlineSince]);
@@ -378,26 +392,69 @@ export function MorningWorkspace({
     setShowPonds(false);
     setPage('entry');
   }
+  // Mahdi 2026-12-09: each pond is sent on its own, once, from its page; after that only the farm owner corrects it.
+  const liveCommit = !!dayReport.report && !closed && !view.day;
+  async function sendMeals(p: Pond, m: Record<number, number>, at?: string) {
+    const item = [...(context.recentMeals ?? [])].reverse().find((x) => x.cycleId === p.cycleId && x.itemId)?.itemId ?? p.lastFeedItemId ?? storeItem;
+    if (!Object.keys(m).length) return;
+    if (!item) {
+      setMealFailure('وعده‌های ' + pondTitle(p.label) + ' ثبت نشد: خوراکی در انبار نیست. اول خوراک را در انبار ثبت کنید.');
+      return;
+    }
+    setMealFailure(null);
+    for (const [n, kg] of Object.entries(m)) {
+      const op = createOp('feedings', { pondId: p.id, cycleId: p.cycleId, localDate: context.day, meal: Number(n), feedKg: kg, feedItemId: item });
+      await dayReport.enqueue(at ? { ...op, occurredAt: at } : op);
+      setSentMeals((x) => ({ ...x, [p.id + ':' + n]: kg }));
+    }
+  }
+  async function sendExtras(p: Pond, row: Row) {
+    const f = row.form;
+    const base = { pondId: p.id, cycleId: p.cycleId, localDate: context.day };
+    if (view.slot !== 'evening' && !f.reason) {
+      const loss = f.lossKg?.trim() ? parseNumber(f.lossKg) : null;
+      const g = f.bioG?.trim() ? parseNumber(f.bioG) : null;
+      const n = f.bioN?.trim() ? Math.round(parseNumber(f.bioN)) : null;
+      if (loss != null && loss > 0) await dayReport.enqueue({ ...createOp('mortalities', { ...base, weightKg: loss }), occurredAt: row.occurredAt });
+      if (g != null && g > 0 && n != null && n >= 1)
+        await dayReport.enqueue({ ...createOp('biometries', { ...base, sampleCount: n, avgWeightG: g }), occurredAt: row.occurredAt });
+    }
+    const m: Record<number, number> = {};
+    for (const meal of pondMeals(context, p, sentMeals)) {
+      const t = f.meals?.[meal.n]?.trim();
+      if (!meal.done && t && parseNumber(t) > 0) m[meal.n] = parseNumber(t);
+    }
+    await sendMeals(p, m);
+  }
   async function save(pond: Pond, row: Row) {
     if(closed)throw new Error('day_closed');
+    const commit = liveCommit;
     await change((base) => {
       const scratch = { ...base.scratch };
       delete scratch[pond.id];
       const previous = base.rows[pond.id];
       if (previous?.op && previous.receipt?.status !== 'rejected') throw new Error('locked');
       const saved: Row = { ...row };
-      if (base.submitted) {
+      if (base.submitted || commit) {
         if (!previous && base.day !== state.today) throw new Error('round_closed');
         saved.op = operation({ ...saved, op: previous?.op }, pond, base, new Date().toISOString(), newId);
       }
       const rows = { ...base.rows, [pond.id]: saved };
       const corrected = !row.critical ? updateNotice(base, pond.id, { closedAt: new Date().toISOString() }) : base;
       return { ...corrected, rows, scratch, current: nextPond(ponds, rows, pond.id),
+        ...(commit && !base.submitted && { submitted: true, submittedAt: new Date().toISOString() }),
         ...(previous?.receipt?.status === 'rejected' && { rejectedHistory: [...(base.rejectedHistory ?? []), { pondId: pond.id, row: previous }] }) };
     });
     setSavedRow(previous => ({ pond: pond.id, revision: (previous?.revision ?? 0) + 1 }));
     signalFeedback('pondSaved');
     setSkipPond(null);
+    if (commit) {
+      focusPond(null);
+      setEditing(null);
+      home();
+      await sendExtras(pond, row);
+      return;
+    }
     if (editing || (!round.rows[pond.id] && completed + 1 >= ponds.length)) setPage('review');
     focusPond(null);
     setEditing(null);
@@ -625,18 +682,19 @@ export function MorningWorkspace({
       title={
         page === 'review'
           ? 'بازبینی دور ' + slotLabel
-          : editing && pond
+          : editing && pond && !liveCommit
             ? 'اصلاح استخر ' + faDigits(pond.label)
             : undefined
       }
       start={
-        editing ? <GlassButton label="انصراف" showLabel onPress={() => {
+        editing && !liveCommit ? <GlassButton label="انصراف" showLabel onPress={() => {
           setEditing(null);
           setPage('review');
         }} /> : <BackButton label="امروز" onPress={home} />
       }
       end={
-        entryPhone && pond && (!editing || round.rows[pond.id]?.receipt?.status === 'rejected') ? (
+        entryPhone && pond && (liveCommit ? !(round.rows[pond.id]?.op && round.rows[pond.id]?.receipt?.status !== 'rejected')
+          : !editing || round.rows[pond.id]?.receipt?.status === 'rejected') ? (
           <GlassButton
             label="اندازه‌گیری نشد"
             showLabel
@@ -811,6 +869,8 @@ export function MorningWorkspace({
                   label={
                     state.errorKind === 'storage'
                       ? 'دوباره'
+                      : liveCommit
+                        ? round.rows[pond.id]?.op && round.rows[pond.id]?.receipt?.status !== 'rejected' ? 'ثبت وعده‌ها' : 'ثبت ' + pondTitle(pond.label)
                       : round.submitted
                         ? (round.rows[pond.id] ? 'ثبت دوباره استخر ' : 'ثبت استخر ') + faDigits(pond.label)
                       : editing || round.rows[pond.id]
@@ -903,10 +963,9 @@ export function MorningWorkspace({
             {page === 'today' && !closed && (
               <>
                 {!wide && status}
+                {!!mealFailure && <InlineWarning kind="crit">{mealFailure}</InlineWarning>}
                 {!view.day && (
-                  <TodayBoard context={context} round={round} slotLabel={slotLabel} closed={closed} wide={wide} stock={stock}
-                    enqueue={dayReport.report ? dayReport.enqueue : null}
-                    openPond={(id) => openMissing(view.slot === 'evening' ? 'evening' : 'morning', id)} />
+                  <PondList context={context} round={round} slotLabel={slotLabel} sent={sentMeals} open={(p) => patch({ closing: false, destination: 'today', page: 'entry', editing: p.id, taskPond: p.id })} />
                 )}
                 {alerts.map((n) => {
                   const last = n.rechecks?.at(-1);
@@ -1243,7 +1302,18 @@ export function MorningWorkspace({
                             if (next) oxygenInputs.current.get(next)?.focus();
                           }
                         }}
-                        extras={!!dayReport.report && !closed}
+                        extras={liveCommit}
+                        meals={liveCommit ? pondMeals(context, p, sentMeals) : undefined}
+                        locked={liveCommit && !!row?.op && row.receipt?.status !== 'rejected'}
+                        confirmCommit={askCommit}
+                        onNeverAsk={() => {
+                          setAskCommit(false);
+                          void writeStore('commit-confirm-off:' + user, true).catch(() => {});
+                        }}
+                        onMeals={async (m) => {
+                          await sendMeals(p, m);
+                          home();
+                        }}
                         onCancel={() => {
                           setEditing(null);
                           resetForm((n) => n + 1);

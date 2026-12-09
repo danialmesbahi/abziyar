@@ -25,7 +25,7 @@ import { Keyboard, Platform, Pressable, TextInput, View } from 'react-native';
 import { roundColumns } from './table-layout';
 import { signalFeedback } from './feedback';
 import { TimeWheel } from './time-wheel';
-import { CaretDownIcon, ClockIcon, DotsThreeIcon } from 'phosphor-react-native';
+import { CaretDownIcon, CheckSquareIcon, ClockIcon, DotsThreeIcon, LockSimpleIcon, SquareIcon } from 'phosphor-react-native';
 import {
   emptyForm,
   farmClock,
@@ -66,6 +66,14 @@ type Props = {
    * when the round is submitted; both optional.
    */
   extras?: boolean;
+  /** Every meal of the day on the pond's page: its time, the workbook's suggested kg, and what was already given. */
+  meals?: { n: number; time?: string; suggested?: number; given?: number | null; done: boolean }[];
+  /** Sent for this slot: shown read-only, only the farm owner corrects it. Meals not given yet can still be added. */
+  locked?: boolean;
+  /** Ask «مطمئنید؟» before sending, until the expert ticks «دیگر این پیام را نشان نده». */
+  confirmCommit?: boolean;
+  onNeverAsk?: () => void;
+  onMeals?: (meals: Record<number, number>) => Promise<void>;
   onCancel: () => void;
   onCritical: (form: Form, threshold: number, resumeSave: boolean) => Promise<void>;
   choosePond: () => void;
@@ -94,6 +102,11 @@ export function PondEntry({
   onDraft,
   onSave,
   extras,
+  meals,
+  locked,
+  confirmCommit,
+  onNeverAsk,
+  onMeals,
   onCancel,
   onCritical,
   choosePond,
@@ -104,6 +117,30 @@ export function PondEntry({
   const ink = c.text;
   const [form, setForm] = useState<Form>(() => initial ?? saved?.form ?? emptyForm());
   const [actionsOpen, setActionsOpen] = useState(false);
+  const [confirm, setConfirm] = useState<null | { row?: Row; meals?: Record<number, number> }>(null);
+  const [never, setNever] = useState(false);
+  const one = (n: number) => faDigits(formatNumber(n, { decimals: 1 }));
+  const typedMeals = () => {
+    const out: Record<number, number> = {};
+    for (const m of meals ?? []) {
+      const t = form.meals?.[m.n]?.trim();
+      if (!m.done && t && parseNumber(t) > 0) out[m.n] = parseNumber(t);
+    }
+    return out;
+  };
+  async function sendMeals(m: Record<number, number>) {
+    if (!onMeals || lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    try {
+      await onMeals(m);
+    } catch {
+      setFailure('وعده‌ها ثبت نشد. دوباره تلاش کنید.');
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
   const [wheelRevision, resetWheel] = useState(0);
   const [draftTime, setDraftTime] = useState(() => form.time || farmClock(context.timeZone).time);
   const [showReasons, setShowReasons] = useState(false);
@@ -194,6 +231,16 @@ export function PondEntry({
   }
   async function save(next: Form = form) {
     if (lock.current || askBeforeSkip) return;
+    if (locked && !wide) {
+      const m = typedMeals();
+      if (!Object.keys(m).length) {
+        setFailure('چیز تازه‌ای برای ثبت نیست.');
+        return;
+      }
+      if (confirmCommit) setConfirm({ meals: m });
+      else await sendMeals(m);
+      return;
+    }
     setChecking(true);
     const at = measuredAt(context.day, next.time || now(), context.timeZone);
     const validation = inspect(next, pond);
@@ -233,8 +280,7 @@ export function PondEntry({
       critical &&
       saved.occurredAt === at &&
       reading(saved.form.oxygen) === reading(value.oxygen);
-    try {
-      await onSave({
+    const rowValue: Row = {
         form: value,
         occurredAt: at,
         critical,
@@ -246,7 +292,20 @@ export function PondEntry({
             actionAt: value.oxygenAlert.actionAt,
           }),
         ...(sameAlert && { action: saved.action, actionAt: saved.actionAt }),
-      });
+    };
+    if (extras && !wide && confirmCommit) {
+      lock.current = false;
+      setBusy(false);
+      setConfirm({ row: rowValue });
+      return;
+    }
+    await commitRow(rowValue);
+  }
+  async function commitRow(row: Row) {
+    lock.current = true;
+    setBusy(true);
+    try {
+      await onSave(row);
     } catch {
       setFailure('ذخیره نشد. دوباره تلاش کنید.');
     } finally {
@@ -254,6 +313,17 @@ export function PondEntry({
       setBusy(false);
     }
   }
+  const summary = (row?: Row, m?: Record<number, number>) => {
+    const lines: string[] = [];
+    if (row) {
+      const f = row.form;
+      lines.push(f.reason ? 'اکسیژن و دما: اندازه‌گیری نشد' : 'اکسیژن ' + one(reading(f.oxygen)) + ' | دما ' + one(reading(f.temp)));
+      if (f.lossKg?.trim()) lines.push('تلفات ' + one(reading(f.lossKg)) + ' کیلو');
+      if (f.bioG?.trim()) lines.push('بیومتری ' + one(reading(f.bioG)) + ' گرم، ' + faDigits(f.bioN ?? '') + ' نمونه');
+    }
+    for (const [n, kg] of Object.entries(m ?? typedMeals())) lines.push('وعده ' + faDigits(n) + ': ' + one(kg) + ' کیلو');
+    return lines;
+  };
   useImperativeHandle(saveRef, () => () => {
     void save();
   });
@@ -511,6 +581,24 @@ export function PondEntry({
         ) : (
           (!skip || !wide) && (
             <>
+              {locked && !wide ? (
+                <View style={{ gap: 8 }}>
+                  <ListGroup>
+                    {saved?.form.reason ? <ListRow title="اکسیژن و دما" value="اندازه‌گیری نشد" /> : (
+                      <>
+                        <ListRow title="اکسیژن" value={saved ? one(reading(saved.form.oxygen)) + ' میلی‌گرم در لیتر' : '—'} done />
+                        <ListRow title="دما" value={saved ? one(reading(saved.form.temp)) + ' درجه' : '—'} done />
+                      </>
+                    )}
+                    {!!saved?.form.lossKg?.trim() && <ListRow title="تلفات امروز" value={one(reading(saved.form.lossKg)) + ' کیلو'} done />}
+                    {!!saved?.form.bioG?.trim() && <ListRow title="بیومتری" value={one(reading(saved.form.bioG)) + ' گرم'} done />}
+                  </ListGroup>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <LockSimpleIcon size={16} color={c.text3} />
+                    <AzText variant="footnote" color="text3">ثبت شد. فقط صاحب مزرعه می‌تواند این عددها را اصلاح کند.</AzText>
+                  </View>
+                </View>
+              ) : <>
               {number('oxygen')}
               {number('temp')}
               {!wide && extras && !skip && context.slot !== 'evening' && (
@@ -524,6 +612,26 @@ export function PondEntry({
                       error={!form.bioN?.trim() ? 'تعداد میگوی نمونه را بنویسید' : undefined} onChangeValue={(t) => update({ ...form, bioN: t })} />
                   )}
                 </>
+              )}
+              </>}
+              {!wide && extras && !skip && !!meals?.length && (
+                <View style={{ gap: 12 }}>
+                  <AzText variant="headline">وعده‌های غذا</AzText>
+                  {meals.some((m) => m.done) && (
+                    <ListGroup>
+                      {meals.filter((m) => m.done).map((m) => (
+                        <ListRow key={m.n} title={'وعده ' + faDigits(m.n)} done={m.given != null}
+                          value={m.given == null ? 'داده نشد' : one(m.given) + ' کیلو'} />
+                      ))}
+                    </ListGroup>
+                  )}
+                  {meals.filter((m) => !m.done).map((m) => (
+                    <NumberField key={m.n} label={'وعده ' + faDigits(m.n) + (m.time ? ' | ساعت ' + faDigits(m.time.replace(/^0/, '')) : '')}
+                      unit="کیلوگرم" unitInLabel big={false} decimals={1} value={form.meals?.[m.n] ?? ''}
+                      helper={m.suggested != null ? 'پیشنهاد ' + one(m.suggested) + ' کیلو. اگر هنوز نداده‌اید خالی بگذارید.' : 'اگر هنوز نداده‌اید خالی بگذارید.'}
+                      onChangeValue={(t) => update({ ...form, meals: { ...form.meals, [m.n]: t } })} />
+                  ))}
+                </View>
               )}
             </>
           )
@@ -561,6 +669,27 @@ export function PondEntry({
           </Pressable>
         )}
       </View>
+      {!wide && (
+        <Sheet visible={!!confirm} title="مطمئنید؟" subtitle={pondTitle(pond.label)} cancelLabel="برگشت"
+          onClose={() => setConfirm(null)}>
+          <View style={{ gap: 6 }}>
+            {summary(confirm?.row, confirm?.meals).map((l) => <AzText key={l}>{l}</AzText>)}
+          </View>
+          <SheetNote>این اطلاعات ثبت شود؟ بعد از ثبت، دیگر قابل ویرایش نیست. فقط صاحب مزرعه می‌تواند آن را اصلاح کند.</SheetNote>
+          <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: never }} onPress={() => setNever(!never)}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
+            {never ? <CheckSquareIcon size={24} weight="fill" color={c.accent} /> : <SquareIcon size={24} color={c.text3} />}
+            <AzText>دیگر این پیام را نشان نده</AzText>
+          </Pressable>
+          <Button full size="lg" label="بله، ثبت شود" loading={busy} onPress={() => {
+            const pending = confirm;
+            setConfirm(null);
+            if (never) onNeverAsk?.();
+            if (pending?.row) void commitRow(pending.row);
+            else if (pending?.meals) void sendMeals(pending.meals);
+          }} />
+        </Sheet>
+      )}
       <AlertDialog
         visible={!!(askBeforeSkip && (!wide || active))}
         title="عددهای این استخر کنار گذاشته می‌شوند"
