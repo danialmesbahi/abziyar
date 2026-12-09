@@ -12,6 +12,7 @@ import {
   ListGroup,
   ListRow,
   NumberField,
+  parseNumber,
   TextField,
   Sheet,
   StatusPill,
@@ -59,6 +60,11 @@ type Props = {
   select: (field?: Field | 'time') => void;
   onDraft: (f: Form) => void;
   onSave: (row: Row) => Promise<void>;
+  /**
+   * The rest of what the expert records for the farm workbook on arrival (Mahdi, 2026-12-09): today's dead shrimp in kg
+   * and, on biometry days, the sample. Saved with the pond's oxygen and temperature; both are optional.
+   */
+  onExtras?: (x: { lossKg: number | null; bio: { avgG: number; count: number } | null; occurredAt: string }) => Promise<void>;
   onCancel: () => void;
   onCritical: (form: Form, threshold: number, resumeSave: boolean) => Promise<void>;
   choosePond: () => void;
@@ -86,6 +92,7 @@ export function PondEntry({
   select,
   onDraft,
   onSave,
+  onExtras,
   onCancel,
   onCritical,
   choosePond,
@@ -148,6 +155,9 @@ export function PondEntry({
     input?.current?.focus();
   }, [active, wide]);
   const [failure, setFailure] = useState('');
+  const [lossKg, setLossKg] = useState('');
+  const [bioG, setBioG] = useState('');
+  const [bioN, setBioN] = useState('');
   const threshold = pond.threshold ?? context.threshold;
   const fields = inspect(form, pond);
   const pendingConfirmation =
@@ -238,6 +248,19 @@ export function PondEntry({
           }),
         ...(sameAlert && { action: saved.action, actionAt: saved.actionAt }),
       });
+      if (onExtras && !skip) {
+        const loss = lossKg.trim() ? parseNumber(lossKg) : null;
+        const g = bioG.trim() ? parseNumber(bioG) : null;
+        const n = bioN.trim() ? parseNumber(bioN) : null;
+        await onExtras({
+          lossKg: loss != null && loss > 0 ? loss : null,
+          bio: g != null && g > 0 && n != null && n >= 1 ? { avgG: g, count: Math.round(n) } : null,
+          occurredAt: at,
+        });
+        setLossKg('');
+        setBioG('');
+        setBioN('');
+      }
     } catch {
       setFailure('ذخیره نشد. دوباره تلاش کنید.');
     } finally {
@@ -502,6 +525,18 @@ export function PondEntry({
             <>
               {number('oxygen')}
               {number('temp')}
+              {!wide && onExtras && !skip && (
+                <>
+                  <NumberField label="تلفات امروز" unit="کیلوگرم" unitInLabel big={false} value={lossKg} decimals={1}
+                    helper="وزن میگوی مرده‌ای که امروز دیدید؛ اگر نبود خالی بگذارید" onChangeValue={(t) => setLossKg(t)} />
+                  <NumberField label="بیومتری: میانگین وزن" unit="گرم" unitInLabel big={false} value={bioG} decimals={2}
+                    helper="فقط روز بیومتری (هفتگی)" onChangeValue={(t) => setBioG(t)} />
+                  {!!bioG.trim() && (
+                    <NumberField label="تعداد نمونه" unitInLabel big={false} value={bioN} decimals={0}
+                      error={!bioN.trim() ? 'تعداد میگوی نمونه را بنویسید' : undefined} onChangeValue={(t) => setBioN(t)} />
+                  )}
+                </>
+              )}
             </>
           )
         )}

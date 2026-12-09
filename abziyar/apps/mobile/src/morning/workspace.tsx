@@ -48,6 +48,7 @@ import {
   type Pond,
   type Row,
 } from './model';
+import { createOp } from '@/sync/record';
 import { roundColumns } from './table-layout';
 import { RouteTransition } from '@/utils/route-transition';
 import { signalFeedback } from './feedback';
@@ -1219,6 +1220,11 @@ export function MorningWorkspace({
                             if (next) oxygenInputs.current.get(next)?.focus();
                           }
                         }}
+                        onExtras={dayReport.report && !closed ? async ({ lossKg, bio, occurredAt }) => {
+                          const base = { pondId: p.id, cycleId: p.cycleId, localDate: context.day };
+                          if (lossKg != null) await dayReport.enqueue({ ...createOp('mortalities', { ...base, weightKg: lossKg }), occurredAt });
+                          if (bio) await dayReport.enqueue({ ...createOp('biometries', { ...base, sampleCount: bio.count, avgWeightG: bio.avgG }), occurredAt });
+                        } : undefined}
                         onCancel={() => {
                           setEditing(null);
                           resetForm((n) => n + 1);

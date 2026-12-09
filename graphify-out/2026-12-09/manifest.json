@@ -4872,9 +4872,9 @@
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/morning/owner-home.tsx": {
-    "mtime": 1796806985.1439707,
-    "seen": 1796807556.7332299,
-    "ast_hash": "280a617b1f5b07a9f38a6f411a64b6eb",
+    "mtime": 1796815642.9185586,
+    "seen": 1796815667.8752556,
+    "ast_hash": "c1014d41c86d7f3ea328701265f5a280",
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/morning/pond-directory.tsx": {
@@ -5670,9 +5670,9 @@
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/morning/cycle-reports.tsx": {
-    "mtime": 1796806985.1319706,
-    "seen": 1796807556.7331996,
-    "ast_hash": "048f26c3f1ec82daf81b0a6d4c0cc73d",
+    "mtime": 1796815612.6006265,
+    "seen": 1796815667.87492,
+    "ast_hash": "5bb90fdfccc2d4e0c24c9b54f5ab88ce",
     "semantic_hash": ""
   },
   "abziyar/apps/mobile/src/morning/desktop-nav.css": {
@@ -6120,9 +6120,15 @@
     "semantic_hash": ""
   },
   "product/calculations/excel-feed-sheet-formulas.fa.md": {
-    "mtime": 1796807492.758108,
-    "seen": 1796807556.7341285,
-    "ast_hash": "2e7e251e77c675f671b0df62e5359561",
+    "mtime": 1796815656.8225367,
+    "seen": 1796815667.8860319,
+    "ast_hash": "1c448401958ba5fe47f5614cc4ca33fd",
+    "semantic_hash": ""
+  },
+  "abziyar/apps/mobile/src/morning/feed-sheet.tsx": {
+    "mtime": 1796815642.9182107,
+    "seen": 1796815667.8750145,
+    "ast_hash": "fe8d87e7bcb27ce5eea0f0d249adc5f4",
     "semantic_hash": ""
   },
   "abziyar/pnpm-lock.yaml": {
