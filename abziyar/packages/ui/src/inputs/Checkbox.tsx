@@ -13,7 +13,7 @@ type CheckboxProps = {
 
 /**
  * The app's own tick (Mahdi, 2026-12-09: no browser or system checkbox anywhere). A round mark in the
- * capsule language of the buttons: an outlined ring when off, the switch colour with a white tick when on,
+ * capsule language of the buttons: an outlined ring when off, the brand colour of the main buttons with a tick when on (Mahdi: not the switch green),
  * with the same small pop as other confirmations. The whole row is the target, at least 44 high.
  */
 export function Checkbox({ value, onValueChange, label, disabled }: CheckboxProps) {
@@ -36,12 +36,12 @@ export function Checkbox({ value, onValueChange, label, disabled }: CheckboxProp
             borderRadius: 12,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: value ? c.switchOn : 'transparent',
+            backgroundColor: value ? c.primary : 'transparent',
             borderWidth: value ? 0 : 1.5,
             borderColor: c.borderControl,
           }}
         >
-          {value && <CheckIcon size={15} weight="bold" color="#FFFFFF" />}
+          {value && <CheckIcon size={15} weight="bold" color={c.onPrimary} />}
         </View>
       </Animated.View>
       <AzText style={{ flexShrink: 1 }}>{label}</AzText>
