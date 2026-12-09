@@ -74,10 +74,10 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
   } else if (opened) content = <RequestPhone data={c.data} r={opened} send={send} back={() => setOpened(null)} />;
   else if (farm) content = <FarmToday r={farm} back={() => setFarm(null)} />;
   else if (tab === 'requests') content = <RequestsPhone data={c.data} open={setOpened} />;
-  else if (earnings) content = <EarningsPage person={person} back={() => setEarnings(false)} backLabel={tab === 'more' ? 'بیشتر' : 'پروفایل'} />;
+  else if (earnings) content = <EarningsPage person={person} back={() => setEarnings(false)} />;
   else if (tab === 'profile')
     content = <ProfilePage key={accountKey} data={c.data} send={send} openEarnings={() => setEarnings(true)} signOut={signOut} />;
-  else if (tab === 'more') content = <MorePhone key={accountKey} data={c.data} signOut={signOut} openEarnings={() => setEarnings(true)} />;
+  else if (tab === 'more') content = <MorePhone key={accountKey} data={c.data} signOut={signOut} />;
   else content = <FarmsPhone data={c.data} openFarm={setFarm} />;
 
   // Before the verification the desktop has no menu: nothing is there to see yet (ش۴-۶ note 1).

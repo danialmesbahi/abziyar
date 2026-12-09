@@ -234,15 +234,13 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
 
 
 /**
- * «بیشتر» on the consultant's phone (Mahdi, 2026-12-09: «همه پنل‌ها یکسان»): who you are, the earnings, theme, help,
+ * «بیشتر» on the consultant's phone (Mahdi, 2026-12-09: «همه پنل‌ها یکسان»): who you are, theme, help,
  * sign out at the foot, and its pages under a top bar with «بیشتر» to go back, the same as the other roles'.
  */
-export function MorePhone({ data, signOut, openEarnings }: { data: ConsultantData; signOut: () => void; openEarnings: () => void }) {
+export function MorePhone({ data, signOut }: { data: ConsultantData; signOut: () => void }) {
   const [sub, setSub] = useState<'main' | 'account' | 'support' | 'about'>('main');
   const me = useSession();
   const user = me.status === 'signedIn' ? me.me?.user : undefined;
-  const earnings = useRead<Earnings>('/me/consultant/earnings');
-  const ready = earnings.data?.items.filter((i) => i.state === 'ready').reduce((s, i) => s + i.net, 0) ?? 0;
   const main = () => setSub('main');
   if (sub === 'account')
     return (
@@ -263,9 +261,7 @@ export function MorePhone({ data, signOut, openEarnings }: { data: ConsultantDat
           <ListRow title={user?.fullName ?? data.profile?.fullName ?? ''} subtitle={'مشاور | ⁦' + formatIranMobile(user?.mobile ?? '') + '⁩'}
             lead={<Avatar name={user?.fullName} />} onPress={() => setSub('account')} />
         </ListGroup>
-        <ListGroup>
-          <ListRow title="دریافتی‌ها" subtitle={ready ? 'آماده پرداخت ' + money(ready) + ' تومان' : undefined} onPress={openEarnings} />
-        </ListGroup>
+        {/* «دریافتی‌ها» lives only under «پروفایل», with the fee (Mahdi: «نیازه دوجا باشه؟»). */}
         <ThemeCard />
         <ListGroup>
           <ListRow title="تماس با پشتیبانی" onPress={() => setSub('support')} />
