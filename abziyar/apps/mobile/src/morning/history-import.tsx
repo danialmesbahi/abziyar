@@ -136,7 +136,9 @@ export function HistoryImport({ farmId, farmName, ponds, wide, back }: {
   const title = page.v === 'home' ? 'سابقه از اکسل' : page.v === 'cycles' ? 'دوره‌ها' : page.v === 'fix' ? 'اصلاح سطرها' : 'ورود از اکسل';
   return (
     <>
-      <TopBar title={title} start={<BackButton onPress={pop} />} />
+      <View style={{ marginHorizontal: -16, marginTop: -2, marginBottom: -4 }}>
+        <TopBar title={title} start={<BackButton onPress={pop} />} />
+      </View>
       {content}
     </>
   );

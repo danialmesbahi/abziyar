@@ -34,15 +34,15 @@ export function GroupFooter({ children }: { children: string }) {
  * Inside a card or sheet it drops its own surface.
  */
 export function ListGroup({ children }: { children: ReactNode }) {
-  const { c, shadow } = useAz();
+  const { c, shadow, isNight } = useAz();
   const inside = useInsideSurface();
   const rows = Children.toArray(children).filter(isValidElement);
   return (
     <View
       style={{
-        // Mahdi, 2026-12-09: in a sheet the group is one step lighter than the sheet, so its rows, dividers and the
-        // hover fill have a visible edge (on the sheet's own colour they ran off into nothing).
-        backgroundColor: inside === 'card' ? 'transparent' : inside === 'sheet' ? c.tile : c.surface,
+        // Mahdi, 2026-12-09: in a sheet the group stands out from the sheet the iOS way (white on the grouped grey by
+        // day, one step lighter at night), so its rows, dividers and hover fill have a visible edge.
+        backgroundColor: inside === 'card' ? 'transparent' : inside === 'sheet' && isNight ? c.tile : c.surface,
         borderRadius: inside === 'card' ? 0 : radius.card,
         overflow: 'hidden',
         boxShadow: inside === 'none' ? shadow['1'] : undefined,
@@ -90,8 +90,6 @@ export interface ListRowProps {
 export function ListRow({ title, subtitle, value, icon: Icon, lead, titleEnd, end, onPress, chevron, checked, done, selected, strong, destructive, disabled, accessibilityHint }: ListRowProps) {
   const { c } = useAz();
   const showChevron = chevron ?? (!!onPress && checked === undefined && !end);
-  // A chosen option of a single-choice list is plainly marked: the pale brand fill, a bolder title and the tick.
-  if (checked) selected = true;
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46, paddingVertical: 10, paddingHorizontal: 16, backgroundColor: !onPress && selected ? c.accentSoft : undefined }}>
       {/* Rows of a task list always keep the mark's place, so ticking one never moves its text (Mahdi, 2026-12-09). */}
@@ -99,7 +97,7 @@ export function ListRow({ title, subtitle, value, icon: Icon, lead, titleEnd, en
       {lead ?? (Icon ? <View style={{ minWidth: 30, alignItems: 'center' }}><Icon size={22} color={disabled ? c.textDisabled : c.accentText} /></View> : null)}
       <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <AzText variant="row" weight={strong || checked ? 600 : 400} color={disabled ? 'textDisabled' : destructive ? 'crit' : 'text'}>{title}</AzText>
+          <AzText variant="row" weight={strong ? 600 : 400} color={disabled ? 'textDisabled' : destructive ? 'crit' : 'text'}>{title}</AzText>
           {titleEnd}
         </View>
         {subtitle ? <AzText variant="footnote" color={disabled ? 'textDisabled' : 'text2'}>{subtitle}</AzText> : null}
