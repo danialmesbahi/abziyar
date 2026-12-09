@@ -13,29 +13,39 @@ import { read, write } from '@/morning/storage';
 import { useSession, type Me } from '@/auth/session';
 
 import { farmRoleNames } from '@/auth/farm-roles';
+import { rolePages } from '@/navigation/url';
+import { NotFoundScreen } from './not-found';
 
 /** Farm selection is scoped to the signed-in account. */
 export function HomeScreen() {
   const s = useSession();
   const me = s.status === 'signedIn' ? s.me : null;
+  // ت۱ to ت۵: the Abziyar team, who belongs to no farm. ش۱ to ش۴: a consultant has no farm of their own.
+  if (me && me.staff && !me.farms.length) return <Admin me={me} signOut={s.signOut} />;
+  if (me && !me.farms.length && me.consultant) return <Consultant me={me} signOut={s.signOut} />;
   return <FarmHome key={me?.user.id ?? 'offline'} me={me} signOut={s.signOut} />;
 }
 
 function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
   const navigation = useWorkspaceNavigation();
   const selection = navigation.view.farm;
-  const choose = (farm: string | null) => navigation.patch({ ...initialView, farm });
+  // The first choice keeps the page a link opened (`/ponds` before the farm is known); a later one starts at «امروز».
+  const choose = (farm: string | null) => {
+    const { destination, directoryPond } = navigation.view;
+    navigation.patch({ ...initialView, farm, ...(selection || !farm ? {} : { destination, directoryPond }) });
+  };
   const farm =
     me?.farms.find((f) => f.id === selection) ?? (me?.farms.length === 1 ? me.farms[0] : undefined);
-  // Someone in several farms reopens the farm they last worked in; «انتخاب مزرعه» still lists them all.
-  const lastKey = me && me.farms.length > 1 ? 'farm:last:' + me.user.id : null;
+  // Someone in several farms reopens the farm they last worked in; «انتخاب مزرعه» still lists them all. A page's
+  // address that names its farm opens that farm instead.
+  const [lastKey] = useState(() => (me && me.farms.length > 1 && !selection ? 'farm:last:' + me.user.id : null));
   const [restoring, setRestoring] = useState(lastKey !== null);
   useEffect(() => {
     if (!lastKey) return;
     let alive = true;
     void read<string>(lastKey)
       .then((id) => {
-        if (alive && id && me?.farms.some((f) => f.id === id)) navigation.patch({ ...initialView, farm: id });
+        if (alive && id && me?.farms.some((f) => f.id === id)) navigation.settle({ farm: id });
       })
       .catch(() => {})
       .finally(() => alive && setRestoring(false));
@@ -43,9 +53,10 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
     // Only once per account: a later «انتخاب مزرعه» must show the list.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastKey]);
+  const saveKey = me && me.farms.length > 1 ? 'farm:last:' + me.user.id : null;
   useEffect(() => {
-    if (lastKey && selection) void write(lastKey, selection).catch(() => {});
-  }, [lastKey, selection]);
+    if (saveKey && selection && me?.farms.some((f) => f.id === selection)) void write(saveKey, selection).catch(() => {});
+  }, [saveKey, selection, me]);
   // «انتخاب مزرعه» opens over the page it was pressed on: the page stays put, and only a new choice loads the other farm.
   const [picking, setPicking] = useState(false);
   const pick = me && me.farms.length > 1 ? () => setPicking(true) : undefined;
@@ -66,6 +77,11 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
     </>
   );
   if (restoring) return null;
+  // An address with a farm outside this account, or a page outside the farm's role: «صفحه پیدا نشد».
+  const goHome = () => navigation.patch({ ...initialView, farm: farm?.id ?? null });
+  if (me && selection && !farm) return <NotFoundScreen onHome={() => navigation.patch({ ...initialView })} />;
+  if (me && farm && !rolePages[farm.role].has(navigation.view.destination === 'today' && farm.role === 'storekeeper' ? 'stock' : navigation.view.destination))
+    return withFarms(<NotFoundScreen onHome={goHome} />);
   if (me && farm?.role === 'owner') return withFarms(<OwnerHome user={me.user.id} key={me.user.id + farm.id}
     farm={farm} person={me.user.fullName?.trim() || formatIranMobile(me.user.mobile)}
     navigation={navigation} signOut={signOut} onFarms={pick} />);
@@ -83,10 +99,6 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
         onBack={pick}
       />
     );
-  // ت۱ to ت۵: the Abziyar team, who belongs to no farm.
-  if (me && me.staff && !me.farms.length) return <Admin me={me} signOut={signOut} />;
-  // ش۱ to ش۴: a consultant has no farm of their own.
-  if (me && !me.farms.length && me.consultant) return <Consultant me={me} signOut={signOut} />;
   if (!farm && me && me.farms.length > 1)
     return (
       <Screen top={<TopBar title="انتخاب مزرعه" />} maxWidth={560}>
