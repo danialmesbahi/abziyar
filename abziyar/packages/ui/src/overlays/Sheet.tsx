@@ -9,7 +9,7 @@ import { Glass } from '../primitives/Glass';
 import { AzText } from '../primitives/AzText';
 import { PressFeedback } from '../actions/PressFeedback';
 import { InsideSurface } from '../surfaces/nesting';
-import { hasNativeBarButton, NativeBarButton } from '../actions/NativeBarButton';
+import { hasSheetBarButton, SheetBarButton } from './SheetBarButton';
 
 export interface SheetProps {
   visible: boolean;
@@ -65,7 +65,7 @@ export function SheetPanel({
   const nativeHandle = Platform.OS !== 'web' && size.width < 840 && !fadingSheet;
   // iPhone: Apple's own sheet (UISheetPresentationController) draws the Liquid Glass, the grabber and the
   // corners, so the panel is only the content, with the system glass xmark and confirm buttons of iOS 26.
-  const system = Platform.OS === 'ios' && nativeHandle && hasNativeBarButton;
+  const system = Platform.OS === 'ios' && nativeHandle && hasSheetBarButton;
   const touchOrigin = useRef<{ x: number; y: number } | null>(null);
   const dragHeader = fadingSheet ? {
     onStartShouldSetResponder: () => true,
@@ -113,7 +113,7 @@ export function SheetPanel({
         >
           <View style={{ flex: 1, flexBasis: 0, alignItems: 'flex-start' }}>
             {cancelLabel ? (system ? (
-              <NativeBarButton label={cancelLabel} symbol="xmark" onPress={onClose} night={isNight} accent={c.primary} />
+              <SheetBarButton label={cancelLabel} symbol="xmark" onPress={onClose} night={isNight} accent={c.primary} />
             ) : <SheetAction label={cancelLabel} onPress={onClose} />) : null}
           </View>
           <View {...dragHeader} testID={fadingSheet ? 'az-sheet-dismiss-drag' : undefined}
@@ -134,7 +134,7 @@ export function SheetPanel({
           </View>
           <View style={{ flex: 1, flexBasis: 0, alignItems: 'flex-end' }}>
             {doneLabel ? (system ? (
-              <NativeBarButton label={doneLabel} title={doneLabel} strong disabled={doneDisabled} onPress={onDone} night={isNight} accent={c.primary} />
+              <SheetBarButton label={doneLabel} title={doneLabel} strong disabled={doneDisabled} onPress={onDone} night={isNight} accent={c.primary} />
             ) : <SheetAction label={doneLabel} strong disabled={doneDisabled} onPress={onDone} />) : null}
           </View>
         </View>
