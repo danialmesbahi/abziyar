@@ -45,7 +45,8 @@ export function DeskTable({
         return r.onPress ? (
           <PressFeedback
             key={r.key}
-            scale={0.99}
+            // A table row only tints when pressed; shrinking a full-width row read as a jump (Mahdi 2026-12-09).
+            scale={1}
             onPress={r.onPress}
             accessibilityRole="button"
             accessibilityLabel={r.label}

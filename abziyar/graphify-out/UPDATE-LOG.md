@@ -46,3 +46,6 @@
 
 ## 2026-12-09 — sheets slide down when their form is removed
 - MotionModal (web): a form closed by unmounting (`{open && <Form/>}`) plays its exit on an inert still copy of the window, so «انصراف» takes every sheet down instead of dropping it at once.
+
+## 2026-12-09 — desktop table rows no longer shrink when pressed
+- components/desk-table.tsx: row PressFeedback scale 0.99 → 1 (tint only).
