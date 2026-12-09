@@ -454,6 +454,8 @@ export function OwnerHome({
                 start={<BackButton label={pondBack.label} onPress={pondBack.onPress} />}
                 end={<GlassButton label="بازه" showLabel onPress={() => setRangeAsk((n) => n + 1)} />}
               />
+            ) : destination === 'consultants' && !consultDeep ? (
+              <TopBar title="مشاوران" start={<BackButton label="بیشتر" onPress={() => open('account')} />} />
             ) : accountPage && destination !== 'profile' ? (
               <TopBar
                 title={title}

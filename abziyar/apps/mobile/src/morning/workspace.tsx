@@ -779,6 +779,7 @@ export function MorningWorkspace({
       }}
     />
   );
+  const subPage = !wide && !recordOpen && !['today', 'account', 'profile', 'notifications', 'notifySettings', 'plan', 'ponds', 'stock', 'settings', 'sync'].includes(destination);
   // ک۱-۶ note 1: on the phone «بیشتر، راهنما» opens the intro again.
   if (destination === 'guide' && !wide) return <Intro close={() => openDestination('account')} />;
   return (
@@ -795,23 +796,23 @@ export function MorningWorkspace({
               close={home} onSubmitted={meals.refresh}/>
         ) : destination !== 'today' ? (
           <Screen
+            // Mahdi, 2026-12-09: a sub-page of «بیشتر» on the phone has the same top bar as every inner page (the round
+            // back button and the centred title on one row), not a back button above a large title.
+            top={subPage ? <TopBar title={destinationTitle[destination]} start={<BackButton label="بیشتر" onPress={() => openDestination('account')} />} /> : undefined}
             gradientHeight={wide ? 260 : 300}
             bottomSpace={bottomSpace}
             maxWidth={wide ? undefined : 560}
             contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: wide ? 26 : 2 }}
           >
-            {!wide && !recordOpen && !['account', 'profile', 'notifications', 'notifySettings', 'plan'].includes(destination) && destination !== 'ponds' && destination !== 'stock' && destination !== 'settings' && destination !== 'sync' && (
-              <BackButton label="بیشتر" onPress={() => openDestination('account')} />
-            )}
             {destination === 'stock' ? <Inventory farm={farm} user={user} wide={wide}/> : destination === 'ponds' ? (
               <PondDirectory notes={{authed,user,farm:farm.id,refresh:noteSaves}} biometry={{user,farm:farm.id,canRecord:!closed && !!dayReport.report,enqueue:dayReport.enqueue}} observe={closed || !dayReport.report ? undefined : (kind,pond)=>patch({observation:{kind,pond}})} recheck={closed || view.day ? undefined : setRecheckPond} context={context} round={round} wide={wide} selected={view.directoryPond}
                 open={(directoryPond) => patch({ directoryPond })} reload={state.reload} />
             ) : (destination === 'records' && recordOpen) || destination === 'settings' || ['profile', 'notifications', 'notifySettings', 'plan'].includes(destination) || (destination === 'sync' && !wide) ? null : (
             // Phone: final UI .p-large (title, 2 to the grey line, 10 + 8 to the content); desktop keeps the 16 gap.
             <View style={{ gap: wide ? 16 : 2, marginBottom: wide ? 0 : 2 }}>
-            <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header" style={wide ? undefined : { letterSpacing: -0.2 }}>
+            {!subPage && <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header" style={wide ? undefined : { letterSpacing: -0.2 }}>
               {!wide && destination === 'account' ? 'بیشتر' : destinationTitle[destination]}
-            </AzText>
+            </AzText>}
             {['records','sync','settings','guide','alerts'].includes(destination) && <AzText variant="subhead" color="text2">{date + ' | ' + farm.name}</AzText>}
             </View>
             )}

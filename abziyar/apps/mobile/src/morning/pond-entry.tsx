@@ -211,7 +211,6 @@ export function PondEntry({
   }
   const [wheelRevision, resetWheel] = useState(0);
   const [draftTime, setDraftTime] = useState(() => form.time || farmClock(context.timeZone).time);
-  const [showReasons, setShowReasons] = useState(false);
   const [skipInline, setSkip] = useState(!!form.reason);
   const skip = wide ? skipInline : skipOpen;
   useEffect(() => {
@@ -588,18 +587,13 @@ export function PondEntry({
   const skipFields = (
     <>
       <ListGroup>
-        {(form.reason === 'other' && !wide && !showReasons
-          ? (['other'] as SkipReason[])
-          : (Object.keys(reasonLabel) as SkipReason[])
-        ).map((k) => (
+        {/* Mahdi, 2026-12-09: every reason stays in the list, «دلیل دیگر» too, so a change of mind is one tap away. */}
+        {(Object.keys(reasonLabel) as SkipReason[]).map((k) => (
           <ListRow
             key={k}
             title={reasonLabel[k]}
             checked={form.reason === k}
-            onPress={() => {
-              setShowReasons(k === 'other' && form.reason === 'other' && !showReasons);
-              update({ ...form, reason: k });
-            }}
+            onPress={() => update({ ...form, reason: k })}
           />
         ))}
       </ListGroup>
@@ -817,8 +811,11 @@ export function PondEntry({
         <Sheet
           visible={skipOpen && !askBeforeSkip}
           title="چرا اندازه‌گیری نشد؟"
-          height={form.reason === 'other' ? 440 : undefined}
           cancelLabel="انصراف"
+          // Mahdi, 2026-12-09 (Apple style): the confirm sits in the sheet's bar, like «Done» in iOS.
+          doneLabel={storageFailed ? 'دوباره' : 'ثبت'}
+          doneDisabled={!form.reason || !noteValid}
+          onDone={() => void save()}
           subtitle={pondTitle(pond.label)}
           onClose={cancelSkip}
         >
@@ -828,16 +825,6 @@ export function PondEntry({
               (context.slot === 'evening' ? 'عصر' : 'صبح') +
               ' «اندازه‌گیری نشد» شمرده می‌شود و دلیلش در سابقه می‌ماند.'}
           </SheetNote>
-          {/* Board `.p-cta`: 8 above the action. */}
-          <View style={{ paddingTop: 8 }}>
-            <Button
-              full
-              size="lg"
-              label={storageFailed ? 'دوباره' : 'ثبت دلیل'}
-              disabled={!form.reason || !noteValid}
-              onPress={() => void save()}
-            />
-          </View>
           {failure && !storageFailed ? <InlineWarning kind="crit">{failure}</InlineWarning> : null}
         </Sheet>
       )}

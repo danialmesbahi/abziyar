@@ -636,10 +636,8 @@ function Directory({ wide, farmId, requests, deep, back, mine, open }: {
       {wide ? (
         <PageHeader title="پیدا کردن مشاور" sub="مشاوران تأییدشده در آبزیار" back={deep ? { label: 'مشاورها', onPress: back } : undefined} />
       ) : (
-        <View style={{ gap: 2, paddingBottom: 6 }}>
-          <AzText variant="largeTitle" accessibilityRole="header">مشاوران</AzText>
-          <AzText variant="subhead" color="text2">مشاوران تأییدشده در آبزیار</AzText>
-        </View>
+        // The phone title «مشاوران» is on the page's top bar with the back button (owner-home), like every inner page.
+        <AzText variant="subhead" color="text2">مشاوران تأییدشده در آبزیار</AzText>
       )}
       {!wide && !!requests?.some((r) => r.status !== 'cancelled') && (
         <ListGroup>

@@ -251,13 +251,19 @@ export function MealRound({
   );
   if (!meal)
     return (
-      <>
-        <BackButton label="امروز" onPress={close} />
+      // Mahdi, 2026-12-09: while the meal loads the page already has its own top bar, the same as once it is in.
+      <Screen
+        gradientHeight={wide ? 260 : 300}
+        maxWidth={wide ? undefined : 560}
+        contentStyle={{ paddingHorizontal: wide ? 32 : 16, paddingTop: wide ? 26 : 8 }}
+        top={wide ? undefined : <TopBar title={'وعده ' + faDigits(number)} start={<BackButton label="امروز" onPress={close} />} />}
+      >
+        {wide && <BackButton label="امروز" onPress={close} />}
         {error ? <>
           <AzText>{error}</AzText>
           <Button kind="plain" label="دوباره" onPress={() => reload((n) => n + 1)} />
         </> : <PageSkeleton label="در حال دریافت وعده…" />}
-      </>
+      </Screen>
     );
   const ponds = context.ponds;
   const pond = ponds.find((p) => p.id === meal.current) ?? ponds[0];

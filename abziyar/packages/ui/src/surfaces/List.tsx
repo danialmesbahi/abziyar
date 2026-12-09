@@ -34,13 +34,15 @@ export function GroupFooter({ children }: { children: string }) {
  * Inside a card or sheet it drops its own surface.
  */
 export function ListGroup({ children }: { children: ReactNode }) {
-  const { c, shadow } = useAz();
+  const { c, shadow, isNight } = useAz();
   const inside = useInsideSurface();
   const rows = Children.toArray(children).filter(isValidElement);
   return (
     <View
       style={{
-        backgroundColor: inside === 'card' ? 'transparent' : c.surface,
+        // Mahdi, 2026-12-09: in a sheet the group stands out from the sheet the iOS way (white on the grouped grey by
+        // day, one step lighter at night), so its rows, dividers and hover fill have a visible edge.
+        backgroundColor: inside === 'card' ? 'transparent' : inside === 'sheet' && isNight ? c.tile : c.surface,
         borderRadius: inside === 'card' ? 0 : radius.card,
         overflow: 'hidden',
         boxShadow: inside === 'none' ? shadow['1'] : undefined,
