@@ -80,7 +80,7 @@ export function Admin({ me, signOut }: { me: Me; signOut: () => void }) {
       <Page>
         <AzText variant="largeTitle" accessibilityRole="header">بیشتر</AzText>
         <ListGroup>
-          <ListRow title={me.user.fullName ?? ''} subtitle={'تیم آبزیار | ⁦' + formatIranMobile(me.user.mobile) + '⁩'} lead={<Avatar />} chevron
+          <ListRow title={me.user.fullName ?? ''} subtitle={'تیم آبزیار | ⁦' + formatIranMobile(me.user.mobile) + '⁩'} lead={<Avatar name={me.user.fullName} />} chevron
             onPress={() => setMore('account')} />
         </ListGroup>
         <ListGroup>

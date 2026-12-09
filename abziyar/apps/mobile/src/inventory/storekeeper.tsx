@@ -69,7 +69,7 @@ export function Storekeeper({
       <AzText variant={wide ? 'dTitle1' : 'largeTitle'} accessibilityRole="header">بیشتر</AzText>
       <View style={{ gap: 16 }}>
         <ListGroup>
-          <ListRow title={person} subtitle={'انباردار | ⁦' + formatIranMobile(me.user.mobile) + '⁩'} lead={<Avatar />} onPress={() => open('profile')} />
+          <ListRow title={person} subtitle={'انباردار | ⁦' + formatIranMobile(me.user.mobile) + '⁩'} lead={<Avatar name={person} />} onPress={() => open('profile')} />
         </ListGroup>
         <ListGroup>
           <ListRow title="مزرعه" value={farm.name} onPress={chooseFarm} />

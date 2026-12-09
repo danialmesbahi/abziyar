@@ -248,7 +248,7 @@ export function ProfilePage({ data, send, openEarnings, signOut }: { data: Consu
       </ListGroup>
       <Caption>حساب</Caption>
       <ListGroup>
-        <ListRow title="مشخصات و دستگاه‌ها" subtitle={'⁦' + formatIranMobile(mobile) + '⁩'} lead={<Avatar />} chevron onPress={() => setSub('account')} />
+        <ListRow title="مشخصات و دستگاه‌ها" subtitle={'⁦' + formatIranMobile(mobile) + '⁩'} lead={<Avatar name={p.fullName} />} chevron onPress={() => setSub('account')} />
       </ListGroup>
       <ThemeCard />
       <ListGroup>
@@ -314,7 +314,7 @@ export function AccountPage({ signOut, role, otherRoles, support = true }: {
           <>
             <AzText variant="dTitle1" accessibilityRole="header">حساب کاربری</AzText>
             <ListGroup>
-              <ListRow title={me?.user.fullName ?? ''} subtitle={role + ' | ⁦' + (me ? formatIranMobile(me.user.mobile) : '') + '⁩'} lead={<Avatar />} chevron
+              <ListRow title={me?.user.fullName ?? ''} subtitle={role + ' | ⁦' + (me ? formatIranMobile(me.user.mobile) : '') + '⁩'} lead={<Avatar name={me?.user.fullName} />} chevron
                 onPress={() => setSub('profile')} />
             </ListGroup>
             <ThemeCard />

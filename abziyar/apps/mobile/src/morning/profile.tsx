@@ -339,7 +339,7 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, 
   const hero = (
     <Card variant="hero" gap={0}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-        <Avatar large />
+        <Avatar large name={currentName} />
         <View style={{ flex: 1, minWidth: 160, gap: 4 }}>
           <AzText variant={wide ? 'dTitle2' : 'title2'}>{shownName}</AzText>
           <AzText variant="subhead" color="text2">{[roleNames, '⁦' + formatIranMobile(currentMobile) + '⁩'].filter(Boolean).join(' | ')}</AzText>

@@ -3,7 +3,7 @@ import { ThemeCard } from '@/components/theme-choice';
 import { useEffect, useState } from 'react';
 import { Linking, Platform, useWindowDimensions, View } from 'react-native';
 import Constants from 'expo-constants';
-import { UserIcon } from '@abziyar/ui';
+import { Avatar as AzAvatar } from '@abziyar/ui';
 import { formatIranMobile } from '@abziyar/domain';
 import {
   AlertDialog,
@@ -37,24 +37,9 @@ type Device = {
   createdAt: string;
 };
 
-export function Avatar({ large = false }: { large?: boolean }) {
-  const { c } = useAz();
-  const size = large ? 64 : 40;
-  return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        alignItems: 'center',
-        justifyContent: 'flex-end',
-        overflow: 'hidden',
-        backgroundColor: c.fill2,
-      }}
-    >
-      <UserIcon size={size * 0.8} weight="fill" color={c.text3} style={{ marginBottom: -size * 0.1 }} />
-    </View>
-  );
+/** The person's avatar: the shared «آبزیار» avatar with the first letter of their name (see @abziyar/ui Avatar). */
+export function Avatar({ large = false, name }: { large?: boolean; name?: string | null }) {
+  return <AzAvatar name={name} size={large ? 64 : 40} />;
 }
 
 /** What stays on this phone once a push of `sending` operations lands: the owner's «در صف» (م۲-۲). */
@@ -151,7 +136,7 @@ export function AccountMenu({
         <ListRow
           title={person}
           subtitle={farmRoleNames({ ...farm, role }).join('، ') + ' | ⁦' + mobile + '⁩'}
-          lead={<Avatar />}
+          lead={<Avatar name={person} />}
           onPress={() => open('profile')}
         />
       </ListGroup>

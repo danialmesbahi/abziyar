@@ -553,7 +553,7 @@ export function OwnerHome({
                   <ListRow
                     title={person}
                     subtitle={'صاحب مزرعه | ⁦' + mobile + '⁩'}
-                    lead={<Avatar />}
+                    lead={<Avatar name={person} />}
                     onPress={() => open('profile')}
                   />
                 </ListGroup>

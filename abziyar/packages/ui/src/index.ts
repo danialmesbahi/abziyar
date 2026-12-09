@@ -17,6 +17,7 @@ export { Icon, type IconProps } from './icons/Icon';
 export type { IconName } from './icons/glyphs';
 export * from './icons/named';
 export { TaskMark } from './icons/TaskMark';
+export { Avatar } from './icons/Avatar';
 
 export { Disclosure } from './actions/Disclosure';
 export { Button, type ButtonProps, type ButtonKind, type ButtonSize } from './actions/Button';
