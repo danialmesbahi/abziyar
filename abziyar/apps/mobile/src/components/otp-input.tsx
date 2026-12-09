@@ -21,6 +21,10 @@ type Props = {
  * Android SMS retriever hint) fills all boxes at once. Boxes read left to
  * right like the number in the SMS.
  */
+// The code reads left to right like the SMS. Native takes the Yoga `direction` style; the web has no such style
+// (it warns) and takes the HTML `dir` attribute instead, which React Native Web passes through.
+const ltr = Platform.OS === 'web' ? ({ dir: 'ltr' } as object) : {};
+
 export function OtpInput({ length, value, onChange, error, disabled, checking }: Props) {
   const { c } = useAz();
   const reduced = useReducedMotion();
@@ -93,6 +97,7 @@ export function OtpInput({ length, value, onChange, error, disabled, checking }:
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         style={[styles.row, { gap: 10 }, shaking]}
+        {...ltr}
       >
         {boxes.map((d, i) => {
           const active = !disabled && focused && i === Math.min(value.length, length - 1);
@@ -144,7 +149,7 @@ export function OtpInput({ length, value, onChange, error, disabled, checking }:
 
 const styles = StyleSheet.create({
   wrap: { alignSelf: 'stretch' },
-  row: { flexDirection: 'row', direction: 'ltr', justifyContent: 'center' },
+  row: { flexDirection: 'row', justifyContent: 'center', ...(Platform.OS === 'web' ? null : { direction: 'ltr' as const }) },
   box: { width: 52, maxWidth: '17%', height: 62, alignItems: 'center', justifyContent: 'center' },
   hidden: {
     position: 'absolute',
