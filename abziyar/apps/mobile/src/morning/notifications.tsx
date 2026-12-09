@@ -199,8 +199,7 @@ export function Notifications({ wide, back, open, settings, advisors = true }: {
       </View>
       {!!error && (
         <>
-          <InlineWarning>{error}</InlineWarning>
-          <Button label="دوباره" kind="plain" onPress={load} />
+          <InlineWarning retry={load}>{error}</InlineWarning>
         </>
       )}
       {inbox && !items.length && <EmptyState icon={BellIcon} title="اعلانی نیست">هشدارها و پیام‌های مزرعه اینجا می‌آیند.</EmptyState>}

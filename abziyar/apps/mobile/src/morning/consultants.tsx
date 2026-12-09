@@ -184,7 +184,7 @@ function ConsultantsPage({ farmId, ponds, wide, onDeep }: {
   );
   const problems = (
     <>
-      {!!error && <><InlineWarning>{error}</InlineWarning><Button label="دوباره" kind="plain" onPress={() => void load()} /></>}
+      {!!error && <InlineWarning retry={() => void load()}>{error}</InlineWarning>}
       {!!failure && <InlineWarning>{failure}</InlineWarning>}
     </>
   );
