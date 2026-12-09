@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="31" fill="#FFFFFF" stroke="#E2E7ED" stroke-width="2"/>
+  <circle cx="32" cy="32" r="26.5" fill="none" stroke="#0589AA" stroke-width="1.5"/>
+  <text x="32" y="33" text-anchor="middle" direction="rtl" xml:lang="fa" font-family="Vazirmatn" font-weight="700" font-size="20" fill="#0A3A52">م س</text>
+</svg>
