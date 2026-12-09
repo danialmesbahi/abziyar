@@ -61,14 +61,37 @@ function Mini({ p, form }: { p: Pal; form: Form }) {
     </View>
   );
   if (form === 'phone')
+    // Mahdi, 2026-12-09: «معلوم نیست که موبایله»: a phone body with its rounded frame, the island, the status bar,
+    // the large title, cards and the floating tab bar.
     return (
-      <View style={{ flex: 1, backgroundColor: p.bg }}>
-        {page}
-        {/* the floating tab bar, the chosen tab in the primary colour */}
-        <View style={{ position: 'absolute', left: 6, right: 6, bottom: 6, height: 14, borderRadius: 7, backgroundColor: p.surface, borderWidth: 1, borderColor: p.border,
-          flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 6 }}>
-          {[p.primary, p.text2, p.text2, p.text2].map((color, i) => <View key={i} style={{ width: 5, height: 5, borderRadius: 2.5, backgroundColor: color }} />)}
+      <View style={{ flex: 1, backgroundColor: p.bg, borderRadius: 14, overflow: 'hidden' }}>
+        <View style={{ height: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 9 }}>
+          {line(10, p.text, 3)}
+          <View style={{ flexDirection: 'row', gap: 2, alignItems: 'center' }}>
+            <View style={{ width: 4, height: 3, borderRadius: 1, backgroundColor: p.text }} />
+            <View style={{ width: 8, height: 4, borderRadius: 1.5, borderWidth: 1, borderColor: p.text }} />
+          </View>
         </View>
+        <View style={{ position: 'absolute', top: 4, alignSelf: 'center', width: '32%', height: 8, borderRadius: 4, backgroundColor: '#05070A' }} />
+        <View style={{ paddingHorizontal: 7, paddingTop: 4, gap: 5 }}>
+          {line('58%', p.text, 6)}
+          {card(<>{line('70%', p.text2)}{line('38%', p.primary)}</>)}
+          {card(<>{line('55%', p.text2)}{line('80%', p.text2)}</>)}
+          <View style={{ flexDirection: 'row', gap: 5 }}>
+            <View style={{ flex: 1 }}>{card(<>{line('60%', p.text2, 3)}{line('45%', p.text, 6)}</>)}</View>
+            <View style={{ flex: 1 }}>{card(<>{line('60%', p.text2, 3)}{line('45%', p.primary, 6)}</>)}</View>
+          </View>
+        </View>
+        <View style={{ position: 'absolute', left: 7, right: 7, bottom: 9, height: 15, borderRadius: 8, backgroundColor: p.surface, borderWidth: 1, borderColor: p.border,
+          flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 4 }}>
+          {[p.primary, p.text2, p.text2, p.text2].map((color, i) => (
+            <View key={i} style={{ width: 13, height: 9, borderRadius: 5, alignItems: 'center', justifyContent: 'center', backgroundColor: i === 0 ? p.border : 'transparent' }}>
+              <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: color }} />
+            </View>
+          ))}
+        </View>
+        {/* the home indicator */}
+        <View style={{ position: 'absolute', bottom: 3, alignSelf: 'center', width: '30%', height: 2, borderRadius: 1, backgroundColor: p.text, opacity: 0.6 }} />
       </View>
     );
   return (
@@ -127,13 +150,14 @@ function Tile({ k, label, Icon, on, form, choose }: { k: SchemePreference; label
     <PressFeedback scale={0.95} accessibilityRole="radio" aria-checked={on} accessibilityLabel={label} onPress={choose}
       onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)}
       style={{ width: desk ? 150 : form === 'tablet' ? 140 : undefined, flex: form === 'phone' ? 1 : undefined, gap: 8, alignItems: 'center', backgroundColor: 'transparent' }}>
-      <Animated.View style={{ alignSelf: 'stretch', aspectRatio: form === 'phone' ? 0.66 : form === 'tablet' ? 1.3 : 1.5, borderRadius: 14, padding: 4,
+      <Animated.View style={{ alignSelf: 'stretch', aspectRatio: form === 'phone' ? 0.52 : form === 'tablet' ? 1.3 : 1.5, borderRadius: form === 'phone' ? 24 : 14, padding: 4,
         transform: [{ translateY: lift.interpolate({ inputRange: [0, 1], outputRange: [0, -2] }) }] }}>
         {/* the hover ring under the chosen ring, so both fade without a jump */}
-        <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: 14, borderWidth: 2, borderColor: over && !on ? c.borderControl : 'transparent', opacity: 0.5 }} />
-        <Animated.View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: 14, borderWidth: 2, borderColor: c.primary, opacity: ring,
+        <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: form === 'phone' ? 24 : 14, borderWidth: 2, borderColor: over && !on ? c.borderControl : 'transparent', opacity: 0.5 }} />
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: form === 'phone' ? 24 : 14, borderWidth: 2, borderColor: c.primary, opacity: ring,
           transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }] }} />
-        <View style={{ flex: 1, borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: c.border }}>
+        <View style={form === 'phone' ? { flex: 1, borderRadius: 18, overflow: 'hidden', borderWidth: 3, borderColor: '#1F2937', backgroundColor: '#1F2937' }
+          : { flex: 1, borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: c.border }}>
           {k === 'system' ? (
             <>
               <Mini p={colors.day} form={form} />
