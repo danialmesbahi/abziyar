@@ -53,11 +53,16 @@ export function useWorkspaceNavigation() {
   );
 
   /** Corrects the screen in place: no new back step is added. */
+  // It corrects the view on screen, not the stack's last entry: a caller's layout effect can run before this hook's
+  // own effect has pushed a just-opened view, and correcting the stack entry then sent a tab tap back to the page it
+  // left (the evening «امروز» tab from «ثبت‌های امروز» needed two taps).
   const settle = useCallback((changes: Partial<View>) => {
-    const stack = stackRef.current;
-    const next = { ...stack.views[stack.index]!, ...changes };
-    stack.views[stack.index] = next;
-    setView((old) => (equal(old, next) ? old : next));
+    setView((old) => {
+      const next = { ...old, ...changes };
+      const stack = stackRef.current;
+      if (equal(old, stack.views[stack.index]!)) stack.views[stack.index] = next;
+      return equal(old, next) ? old : next;
+    });
   }, []);
 
   useLayoutEffect(() => {
