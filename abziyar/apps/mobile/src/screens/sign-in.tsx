@@ -92,6 +92,8 @@ export function SignInScreen() {
         autoComplete="tel"
         autoFocus
         ltr
+        // 11 digits typed: a twelfth key is refused by the keyboard instead of flickering in and out.
+        full={!!normal}
         error={error ?? undefined}
         onSubmitEditing={submit}
         returnKeyType="next"

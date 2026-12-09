@@ -6,7 +6,8 @@ import { useAz } from '../theme/ThemeProvider';
 import { AzText, textStyle } from '../primitives/AzText';
 import { ring } from '../primitives/shadow';
 import { Button } from '../actions/Button';
-import { cleanNumberInput, parseNumber } from '../format/digits';
+import { cleanNumberInput, DECIMAL, latinDigits, parseNumber } from '../format/digits';
+import { useFullCap } from './cap';
 import { FieldBox, FieldFrame, INPUT_RESET, useFieldFocus, type FieldFrameProps } from './Field';
 
 export interface NumberFieldProps extends Omit<FieldFrameProps, 'children' | 'warning' | 'after'> {
@@ -89,6 +90,9 @@ export function NumberField({
   const { c } = useAz();
   const box = useFieldFocus(inputRef);
   const [focus, setFocus] = useState(false);
+  // The allowed fraction digits are typed: one more key is refused instead of showing and then dropping it.
+  const places = validateInteger ? Math.max(decimals, 2) : decimals;
+  const cap = useFullCap(value, places > 0 && value.includes(DECIMAL) && latinDigits(value.split(DECIMAL)[1] ?? '').replace(/\D/g, '').length >= places);
   const edge = error
     ? ring(2, c.crit)
     : focus
@@ -149,10 +153,12 @@ export function NumberField({
           placeholder={placeholder}
           placeholderTextColor={c.text3}
           onChangeText={(t) => {
-            const clean = cleanNumberInput(t, validateInteger ? Math.max(decimals, 2) : decimals, grouped);
+            const clean = cleanNumberInput(t, places, grouped);
             onChangeValue(clean, parseNumber(clean));
           }}
           editable={!locked}
+          maxLength={cap.maxLength}
+          onSelectionChange={cap.onSelectionChange}
           keyboardType={decimals > 0 ? 'decimal-pad' : 'number-pad'}
           inputMode={decimals > 0 ? 'decimal' : 'numeric'}
           autoFocus={autoFocus}

@@ -232,7 +232,7 @@ export function Signup({ data, user, reload, cancel }: { data: ConsultantData; u
         value={draft.fee} grouped validateInteger onChangeValue={(t) => set('fee')(t)} error={err(missing3, 'fee')}
         helper={fee ? 'دریافتی شما ' + money(net(fee, data.share)) + ' بعد از سهم ' + percent(data.share) : undefined} />
       <TextField desk={wide} label="شبای حساب" ltr value={ibanShow(draft.iban)} onChangeText={(t) => set('iban')(digits(t).slice(0, 24))}
-        keyboardType="number-pad" placeholder="IR" error={err(missing3, 'iban')}
+        full={draft.iban.length >= 24} keyboardType="number-pad" placeholder="IR" error={err(missing3, 'iban')}
         helper={'حساب باید به نام خود شما' + (draft.fullName.trim() ? '، ' + draft.fullName.trim() + '،' : '') + ' باشد'} />
     </>
   );

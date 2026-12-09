@@ -4,6 +4,7 @@ import { radius, size } from '@abziyar/tokens/typed';
 import { useAz } from '../theme/ThemeProvider';
 import { AzText, textStyle } from '../primitives/AzText';
 import { ring } from '../primitives/shadow';
+import { useFullCap } from './cap';
 import { FieldBox, FieldFrame, INPUT_RESET, useFieldFocus, type FieldFrameProps } from './Field';
 
 export interface TextFieldProps
@@ -23,6 +24,11 @@ export interface TextFieldProps
   desk?: boolean;
   /** Unit after the text, e.g. «تومان». */
   unit?: string;
+  /**
+   * The text is complete (a mobile number's 11 digits, a 24-digit IBAN): another key at the end is refused by the
+   * keyboard instead of drawn and then dropped by onChangeText.
+   */
+  full?: boolean;
   /** Height of a multi-line box when a board sets one (ک۴-۳: 96); 112 otherwise. */
   multilineHeight?: number;
 }
@@ -43,6 +49,7 @@ export function TextField({
   unit,
   multiline,
   multilineHeight = 112,
+  full = false,
   onFocus,
   onBlur,
   ref: outerRef,
@@ -51,6 +58,7 @@ export function TextField({
   const { c } = useAz();
   const box = useFieldFocus(outerRef);
   const [focus, setFocus] = useState(false);
+  const cap = useFullCap(String(input.value ?? ''), full, input.maxLength);
   const edge = error
     ? ring(2, c.crit)
     : warning
@@ -79,6 +87,11 @@ export function TextField({
       >
         <TextInput
           {...input}
+          maxLength={cap.maxLength}
+          onSelectionChange={(e) => {
+            cap.onSelectionChange(e);
+            input.onSelectionChange?.(e);
+          }}
           ref={box.ref}
           multiline={multiline}
           editable={!disabled && !readOnly}
