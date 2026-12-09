@@ -5,3 +5,4 @@
 - 2026-12-09: AST update: technician home drops the next-task card and «بقیه کارهای امروز»; pond page gets a morning/evening switch.
 - 2026-12-09: AST update: switching the round slot keeps the page (no skeleton flash when opening a pond).
 - 2026-12-09: AST update: pond page two-card layout on desktop and tablet.
+- 2026-12-09: AST update: pond page rebuilt in the pond-page style (section labels, grouped rows with inline fields, desktop header actions).

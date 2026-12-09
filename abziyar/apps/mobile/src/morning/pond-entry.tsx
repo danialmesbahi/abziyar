@@ -1,6 +1,6 @@
 import {
-  Card,
   Chip,
+  SectionHeader,
   SheetNote,
   AlertDialog,
   AzText,
@@ -84,14 +84,30 @@ type Props = {
   skipOpen: boolean;
   closeSkip: () => void;
 };
-/** On the desktop one-pond page each half of the form sits in its own card; on phones it stays one column. */
-function Group({ desk, title, children }: { desk: boolean; title?: string; children: React.ReactNode }) {
-  if (!desk) return <View style={{ gap: 16 }}>{children}</View>;
+/** One value of the one-pond page: the name, its unit and a short helper on the start, the small field at the end. */
+function FieldRow({ desk, title, unit, helper, error, children }: { desk: boolean; title: string; unit?: string; helper?: string;
+  error?: string; children: React.ReactNode }) {
   return (
-    <Card gap={16} style={{ flex: 1, flexBasis: 0, minWidth: 0 }}>
-      {!!title && <AzText variant="headline">{title}</AzText>}
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 16, minHeight: desk ? 56 : 60 }}>
+      <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
+          <AzText variant={desk ? 'dBody' : 'body'}>{title}</AzText>
+          {!!unit && <AzText variant="footnote" color="text3">{unit}</AzText>}
+        </View>
+        {!!helper && <AzText variant="footnote" color="text3">{helper}</AzText>}
+        {!!error && <AzText variant="footnote" weight={600} color="crit">{error}</AzText>}
+      </View>
       {children}
-    </Card>
+    </View>
+  );
+}
+/** A titled group of rows; on the desktop the groups split into the pond page's two columns. */
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: 16 }}>
+      <SectionHeader title={title} />
+      <ListGroup>{children}</ListGroup>
+    </View>
   );
 }
 /** Board time chips write the hour without a leading zero: «۶:۱۰». */
@@ -134,6 +150,10 @@ export function PondEntry({
   const [actionsOpen, setActionsOpen] = useState(false);
   const [confirm, setConfirm] = useState<null | { row?: Row; meals?: Record<number, number> }>(null);
   const [never, setNever] = useState(false);
+  /** The one-pond page (each pond sent on its own): grouped rows instead of the round's big fields. */
+  const list = !!extras && !wide;
+  const slotTitle = context.slot === 'evening' ? 'اکسیژن و دمای عصر' : 'اکسیژن و دمای صبح';
+  const small = (el: React.ReactNode) => <View style={{ width: desk ? 160 : 112 }}>{el}</View>;
   const one = (n: number) => faDigits(formatNumber(n, { decimals: 1 }));
   const typedMeals = () => {
     const out: Record<number, number> = {};
@@ -385,10 +405,14 @@ export function PondEntry({
           ? [help]
           : [help, limit];
     const needs = pendingConfirmation && fields.needs[0] === field;
-    return (
-      <View style={wide ? roundColumns[field] : undefined}>
+    // The one-pond page: a grouped row with the value field at its end, like the pond page (Mahdi 2026-12-09). A value
+    // that needs «درست است؟» falls back to the full field, where the question has room.
+    const rowMode = list && !needs;
+    const control = (
+      <View style={wide ? roundColumns[field] : rowMode ? { width: desk ? 160 : 112 } : undefined}>
         <NumberField
-          compact={wide}
+          compact={wide || rowMode}
+          desk={rowMode && desk ? true : undefined}
           unitInLabel={!wide}
           inputRef={
             oxygen && registerOxygen
@@ -418,8 +442,8 @@ export function PondEntry({
           label={oxygen ? 'اکسیژن آب' : 'دمای آب'}
           value={form[field]}
           unit={oxygen ? 'میلی‌گرم در لیتر' : 'درجه سانتی‌گراد'}
-          big={!wide}
-          helper={wide ? undefined : helperSpans}
+          big={!wide && !list}
+          helper={wide || rowMode ? undefined : helperSpans}
           trailing={
             wide &&
             !skip &&
@@ -429,7 +453,7 @@ export function PondEntry({
               <StatusPill tone="warn" label="غیرعادی" />
             ) : null)
           }
-          error={shownError}
+          error={rowMode ? undefined : shownError}
           onChangeValue={(text) => {
             const confirmed = { ...form.confirmed };
             delete confirmed[field];
@@ -473,6 +497,13 @@ export function PondEntry({
           }
         />
       </View>
+    );
+    if (!rowMode) return control;
+    return (
+      <FieldRow desk={!!desk} title={oxygen ? 'اکسیژن' : 'دما'} unit={oxygen ? 'میلی‌گرم در لیتر' : 'درجه'}
+        helper={helperSpans.join('   ')} error={shownError}>
+        {control}
+      </FieldRow>
     );
   }
   const clock = (
@@ -569,6 +600,15 @@ export function PondEntry({
           <AzText variant="dBody" style={roundColumns.pond}>
             {faDigits(pond.label)}
           </AzText>
+        ) : list ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            <Chip
+              accessibilityLabel="ساعت اندازه‌گیری"
+              icon={ClockIcon}
+              onPress={selectTime}
+              label={clockLabel(form.time || now()) + (form.manualTime || saved ? '' : '، الان')}
+            />
+          </View>
         ) : (
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Pressable
@@ -596,66 +636,76 @@ export function PondEntry({
             {form.reason ? reasonLabel[form.reason] : 'اندازه‌گیری نشد'}
           </AzText>
         ) : (
-          (!skip || !wide) && (
-            <View style={desk ? { flexDirection: 'row', gap: 24, alignItems: 'flex-start' } : { gap: 16 }}>
-              <Group desk={!!desk} title={context.slot === 'evening' ? 'آب عصر' : 'آب و تلفات صبح'}>
-              {locked && !wide ? (
-                <View style={{ gap: 8 }}>
-                  <ListGroup>
-                    {saved?.form.reason ? <ListRow title="اکسیژن و دما" value="اندازه‌گیری نشد" /> : (
-                      <>
-                        <ListRow title="اکسیژن" value={saved ? one(reading(saved.form.oxygen)) + ' میلی‌گرم در لیتر' : '—'} done />
-                        <ListRow title="دما" value={saved ? one(reading(saved.form.temp)) + ' درجه' : '—'} done />
-                      </>
-                    )}
-                    {!!saved?.form.lossKg?.trim() && <ListRow title="تلفات امروز" value={one(reading(saved.form.lossKg)) + ' کیلو'} done />}
-                    {!!saved?.form.bioG?.trim() && <ListRow title="بیومتری" value={one(reading(saved.form.bioG)) + ' گرم'} done />}
-                  </ListGroup>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <LockSimpleIcon size={16} color={c.text3} />
-                    <AzText variant="footnote" color="text3">ثبت شد. فقط صاحب مزرعه می‌تواند این عددها را اصلاح کند.</AzText>
+          (!skip || !wide) && (list ? (
+            <View style={desk ? { flexDirection: 'row', gap: 24, alignItems: 'flex-start' } : { gap: 24 }}>
+              <View style={desk ? { flex: 1, minWidth: 320, gap: 24 } : { gap: 24 }}>
+                {locked ? (
+                  <View style={{ gap: 8 }}>
+                    <Section title={slotTitle}>
+                      {saved?.form.reason ? <ListRow title="اکسیژن و دما" value="اندازه‌گیری نشد" /> : null}
+                      {!saved?.form.reason ? <ListRow title="اکسیژن" value={saved ? one(reading(saved.form.oxygen)) + ' میلی‌گرم در لیتر' : '—'} done /> : null}
+                      {!saved?.form.reason ? <ListRow title="دما" value={saved ? one(reading(saved.form.temp)) + ' درجه' : '—'} done /> : null}
+                      {saved?.form.lossKg?.trim() ? <ListRow title="تلفات امروز" value={one(reading(saved.form.lossKg)) + ' کیلو'} done /> : null}
+                      {saved?.form.bioG?.trim() ? <ListRow title="بیومتری" value={one(reading(saved.form.bioG)) + ' گرم'} done /> : null}
+                    </Section>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16 }}>
+                      <LockSimpleIcon size={14} color={c.text3} />
+                      <AzText variant="footnote" color="text3">ثبت شد. فقط صاحب مزرعه می‌تواند این عددها را اصلاح کند.</AzText>
+                    </View>
                   </View>
+                ) : (
+                  <>
+                    <Section title={slotTitle}>
+                      {number('oxygen')}
+                      {number('temp')}
+                    </Section>
+                    {context.slot !== 'evening' && (
+                      <Section title="تلفات و بیومتری">
+                        <FieldRow desk={!!desk} title="تلفات امروز" unit="کیلوگرم" helper="اگر نبود خالی بگذارید">
+                          {small(<NumberField compact desk={desk || undefined} big={false} label="تلفات امروز" value={form.lossKg ?? ''} decimals={1}
+                            onChangeValue={(t) => update({ ...form, lossKg: t })} />)}
+                        </FieldRow>
+                        <FieldRow desk={!!desk} title="بیومتری" unit="گرم" helper="میانگین وزن، فقط روز بیومتری">
+                          {small(<NumberField compact desk={desk || undefined} big={false} label="بیومتری" value={form.bioG ?? ''} decimals={2}
+                            onChangeValue={(t) => update({ ...form, bioG: t })} />)}
+                        </FieldRow>
+                        {form.bioG?.trim() ? (
+                          <FieldRow desk={!!desk} title="تعداد نمونه" error={!form.bioN?.trim() ? 'تعداد میگوی نمونه را بنویسید' : undefined}>
+                            {small(<NumberField compact desk={desk || undefined} big={false} label="تعداد نمونه" value={form.bioN ?? ''} decimals={0}
+                              onChangeValue={(t) => update({ ...form, bioN: t })} />)}
+                          </FieldRow>
+                        ) : null}
+                      </Section>
+                    )}
+                  </>
+                )}
+              </View>
+              {!!meals?.length && (
+                <View style={desk ? { flex: 1, minWidth: 320, gap: 24 } : { gap: 24 }}>
+                  <Section title="وعده‌ها">
+                    {meals.map((m) => {
+                      const time = m.time ? 'ساعت ' + faDigits(m.time.replace(/^0/, '')) : undefined;
+                      if (m.done)
+                        return <ListRow key={m.n} title={'وعده ' + faDigits(m.n)} subtitle={time} done={m.given != null}
+                          value={m.given == null ? 'داده نشد' : one(m.given) + ' کیلو'} />;
+                      return (
+                        <FieldRow key={m.n} desk={!!desk} title={'وعده ' + faDigits(m.n)} unit={time}
+                          helper={m.suggested != null ? 'پیشنهاد ' + one(m.suggested) + ' کیلو' : 'بدون پیشنهاد'}>
+                          {small(<NumberField compact desk={desk || undefined} big={false} label={'وعده ' + faDigits(m.n)} value={form.meals?.[m.n] ?? ''}
+                            decimals={1} onChangeValue={(t) => update({ ...form, meals: { ...form.meals, [m.n]: t } })} />)}
+                        </FieldRow>
+                      );
+                    })}
+                  </Section>
                 </View>
-              ) : <>
-              {number('oxygen')}
-              {number('temp')}
-              {!wide && extras && !skip && context.slot !== 'evening' && (
-                <>
-                  <NumberField label="تلفات امروز" unit="کیلوگرم" unitInLabel big={false} value={form.lossKg ?? ''} decimals={1}
-                    helper="وزن میگوی مرده‌ای که امروز دیدید؛ اگر نبود خالی بگذارید" onChangeValue={(t) => update({ ...form, lossKg: t })} />
-                  <NumberField label="بیومتری: میانگین وزن" unit="گرم" unitInLabel big={false} value={form.bioG ?? ''} decimals={2}
-                    helper="فقط روز بیومتری (هفتگی)" onChangeValue={(t) => update({ ...form, bioG: t })} />
-                  {!!form.bioG?.trim() && (
-                    <NumberField label="تعداد نمونه" unitInLabel big={false} value={form.bioN ?? ''} decimals={0}
-                      error={!form.bioN?.trim() ? 'تعداد میگوی نمونه را بنویسید' : undefined} onChangeValue={(t) => update({ ...form, bioN: t })} />
-                  )}
-                </>
-              )}
-              </>}
-              </Group>
-              {!wide && extras && !skip && !!meals?.length && (
-                <Group desk={!!desk}>
-                <View style={{ gap: 12 }}>
-                  <AzText variant="headline">وعده‌های غذا</AzText>
-                  {meals.some((m) => m.done) && (
-                    <ListGroup>
-                      {meals.filter((m) => m.done).map((m) => (
-                        <ListRow key={m.n} title={'وعده ' + faDigits(m.n)} done={m.given != null}
-                          value={m.given == null ? 'داده نشد' : one(m.given) + ' کیلو'} />
-                      ))}
-                    </ListGroup>
-                  )}
-                  {meals.filter((m) => !m.done).map((m) => (
-                    <NumberField key={m.n} label={'وعده ' + faDigits(m.n) + (m.time ? ' | ساعت ' + faDigits(m.time.replace(/^0/, '')) : '')}
-                      unit="کیلوگرم" unitInLabel big={false} decimals={1} value={form.meals?.[m.n] ?? ''}
-                      helper={m.suggested != null ? 'پیشنهاد ' + one(m.suggested) + ' کیلو. اگر هنوز نداده‌اید خالی بگذارید.' : 'اگر هنوز نداده‌اید خالی بگذارید.'}
-                      onChangeValue={(t) => update({ ...form, meals: { ...form.meals, [m.n]: t } })} />
-                  ))}
-                </View>
-                </Group>
               )}
             </View>
-          )
+          ) : (
+            <>
+              {number('oxygen')}
+              {number('temp')}
+            </>
+          ))
         )}
         {wide && <View style={roundColumns.time}>{clock}</View>}
         {wide && (

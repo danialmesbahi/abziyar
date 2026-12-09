@@ -679,7 +679,27 @@ export function MorningWorkspace({
       {...(offlineQueue && destination !== 'sync' ? { action: 'ارسال', onAction: () => setDestination('sync') } : {})}
     />
   );
-  const header = wide && !entryPhone ? undefined : page === 'today' ? (
+  const entryButton = (desk: boolean) => pond && (
+    <Button
+                    size={desk ? 'desk' : 'lg'}
+                    label={
+                      state.errorKind === 'storage'
+                        ? 'دوباره'
+                        : liveCommit
+                          ? round.rows[pond.id]?.op && round.rows[pond.id]?.receipt?.status !== 'rejected' ? 'ثبت وعده‌ها' : 'ثبت ' + pondTitle(pond.label)
+                        : round.submitted
+                          ? (round.rows[pond.id] ? 'ثبت دوباره استخر ' : 'ثبت استخر ') + faDigits(pond.label)
+                        : editing || round.rows[pond.id]
+                          ? 'ذخیره و بازگشت'
+                          : remaining.length === 1
+                            ? 'ذخیره و بازبینی دور'
+                            : 'ذخیره و استخر بعدی'
+                    }
+                    disabled={saveBlocked}
+                    onPress={() => saveEntry.current?.()}
+                  />
+  );
+  const header = wide ? undefined : page === 'today' ? (
     <LargeTitle title="امروز" subtitle={date + ' | ' + farm.name} />
   ) : (
     <TopBar
@@ -688,7 +708,7 @@ export function MorningWorkspace({
           ? 'بازبینی دور ' + slotLabel
           : editing && pond && !liveCommit
             ? 'اصلاح استخر ' + faDigits(pond.label)
-            : undefined
+            : liveCommit && pond && page === 'entry' ? pondTitle(pond.label) : undefined
       }
       start={
         editing && !liveCommit ? <GlassButton label="انصراف" showLabel onPress={() => {
@@ -866,30 +886,10 @@ export function MorningWorkspace({
             top={header}
             bottomSpace={bottomSpace}
             footer={
-              !wide && page === 'review' && !round.submitted ? reviewFooter : entryPhone &&
-              pond && (
-                <Button
-                  size="lg"
-                  label={
-                    state.errorKind === 'storage'
-                      ? 'دوباره'
-                      : liveCommit
-                        ? round.rows[pond.id]?.op && round.rows[pond.id]?.receipt?.status !== 'rejected' ? 'ثبت وعده‌ها' : 'ثبت ' + pondTitle(pond.label)
-                      : round.submitted
-                        ? (round.rows[pond.id] ? 'ثبت دوباره استخر ' : 'ثبت استخر ') + faDigits(pond.label)
-                      : editing || round.rows[pond.id]
-                        ? 'ذخیره و بازگشت'
-                        : remaining.length === 1
-                          ? 'ذخیره و بازبینی دور'
-                          : 'ذخیره و استخر بعدی'
-                  }
-                  disabled={saveBlocked}
-                  onPress={() => saveEntry.current?.()}
-                />
-              )
+              !wide && page === 'review' && !round.submitted ? reviewFooter : !wide && entryPhone && pond && entryButton(false)
             }
             gradientHeight={wide ? 260 : 300}
-            maxWidth={wide && !entryPhone ? undefined : wide ? 1040 : medium && entryPhone && liveCommit ? 900 : 560}
+            maxWidth={wide ? undefined : medium && entryPhone && liveCommit ? 900 : 560}
             contentStyle={{
               flexGrow: 1,
               // Board ک۲-۹ packs the review page at 12.
@@ -1163,6 +1163,22 @@ export function MorningWorkspace({
               : <>{!wide && <View style={{ flexGrow: 1 }} />}<Button kind="secondary" size={wide?'desk':'md'} full={!wide} label="پایان ثبت امروز" onPress={()=>{dayReport.refresh();patch({closing:true});}}/></>)}
             {(page === 'entry' || reviewDialog) && pond && (
               <>
+                {wide && liveCommit && (
+                  // The pond page's own desktop header (پ-۸): back, the pond as the page title, the day under it.
+                  <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
+                    <BackButton label="امروز" onPress={home} />
+                    <View style={{ flex: 1, minWidth: 240, gap: 4 }}>
+                      <AzText variant="dTitle1" accessibilityRole="header">{pondTitle(pond.label)}</AzText>
+                      <AzText variant="subhead" color="text2" style={{ fontSize: 14, lineHeight: 24 }}>{date + ' | ' + farm.name}</AzText>
+                    </View>
+                    <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', paddingTop: 4 }}>
+                      {entryButton(true)}
+                      {!(round.rows[pond.id]?.op && round.rows[pond.id]?.receipt?.status !== 'rejected') && (
+                        <Button size="desk" kind="secondary" label="اندازه‌گیری نشد" onPress={() => setSkipPond(pond.id)} />
+                      )}
+                    </View>
+                  </View>
+                )}
                 {!entryWide && liveCommit && (
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     <Chip label="اکسیژن و دمای صبح" selected={view.slot !== 'evening'} onPress={() => patch({ slot: 'morning' })} />
@@ -1336,7 +1352,7 @@ export function MorningWorkspace({
                     );
                   })}
                 </View>
-                {entryWide && state.connected && (
+                                {entryWide && state.connected && (
                   <View style={{ flexDirection: 'row', gap: 24, alignItems: 'center', flexWrap: 'wrap',
                     backgroundColor: c.fill1, borderRadius: 16, padding: 16 }}>
                     <AzText variant="headline">{'خانهٔ انتخاب‌شده: ' + (desktopField === 'oxygen' ? 'اکسیژن' : desktopField === 'temp' ? 'دما' : 'ساعت') + ' استخر ' + faDigits(pond.label)}</AzText>
