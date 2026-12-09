@@ -3,7 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <!-- interactive-widget: on Android the page shrinks above the keyboard, so a button at the foot stays in sight. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, interactive-widget=resizes-content" />
     <title>%WEB_TITLE%</title>
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
@@ -50,6 +51,25 @@
       }
     </style>
     <script>
+      // Phone browsers. iOS Safari zooms into a field whose text is under 16px when it is tapped: maximum-scale=1 stops
+      // that, and Safari still lets the person pinch to zoom. Safari also keeps the page full height behind the keyboard,
+      // so a button at the foot of a screen («دریافت کد») hid under it: the page is fitted to the part above the keyboard.
+      (function () {
+        var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var vv = window.visualViewport;
+        if (!ios) return;
+        var meta = document.querySelector('meta[name=viewport]');
+        if (meta) meta.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no');
+        if (!vv) return;
+        var root = document.documentElement;
+        function fit() {
+          var h = Math.round(vv.height);
+          root.style.height = h < window.innerHeight - 1 ? h + 'px' : '';
+          if (window.scrollY || vv.offsetTop) window.scrollTo(0, 0);
+        }
+        vv.addEventListener('resize', fit);
+        vv.addEventListener('scroll', fit);
+      })();
       try {
         var s = localStorage.getItem('az-appearance');
         if (s === 'day' || s === 'night') document.documentElement.setAttribute('data-az-scheme', s);
