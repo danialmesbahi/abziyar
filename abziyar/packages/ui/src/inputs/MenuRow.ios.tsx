@@ -7,9 +7,9 @@ import { radius, size } from '@abziyar/tokens/typed';
 import { AzText } from '../primitives/AzText';
 import { ring } from '../primitives/shadow';
 import { FieldFrame } from './Field';
-import type { MenuOption } from './MenuRow';
+import type { MenuOption } from './MenuPopup';
 
-export type { MenuOption } from './MenuRow';
+export type { MenuOption } from './MenuPopup';
 
 /**
  * iOS: the row's value is UIKit's own pop-up button (SwiftUI Picker, menu style), so a tap opens the system menu

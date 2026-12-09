@@ -1,7 +1,4 @@
-import {
-  AlertDialog, AzText, Button, Card, ChoiceList, faDigits, ListGroup, ListRow, SegmentedControl, StatTile, StatusPill, useAz,
-  PageHeader,
-} from '@abziyar/ui';
+import { AlertDialog, AzText, Button, Card, ChoiceList, faDigits, ListGroup, ListRow, SegmentedControl, StatTile, StatusPill, useAz, PageHeader, MenuField } from '@abziyar/ui';
 import { CaretDownIcon, ClockIcon, WarningIcon } from '@abziyar/ui';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -325,25 +322,9 @@ const AIR = [0, 1, 2, 3, 4];
 const feedText = (v: number, d: number) => (v ? faDigits(Math.abs(v)) + '٪ ' + (v < 0 ? 'کمتر' : 'بیشتر') + ' تا ' + faDigits(d) + ' روز' : 'مثل برنامه');
 const airText = (v: number) => (v ? faDigits(v) + ' ساعت بیشتر' : 'مثل برنامه');
 
-/** A field that opens its choices: the boards' «۱۰٪ کمتر تا ۳ روز» boxes. */
+/** A field that opens its choices: the boards' «۱۰٪ کمتر تا ۳ روز» boxes, as the shared dropdown (Mahdi, 2026-12-09). */
 function Pick<K extends string>({ label, value, options, onChange, wide }: { label: string; value: K; options: { key: K; label: string }[]; onChange: (k: K) => void; wide: boolean }) {
-  const { c } = useAz();
-  const [open, setOpen] = useState(false);
-  return (
-    <View style={{ gap: 6 }}>
-      <AzText variant="subhead" weight={700}>{label}</AzText>
-      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => setOpen(true)}
-        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: c.border, borderRadius: 12, paddingHorizontal: 12, height: wide ? 36 : 44, backgroundColor: c.surface }}>
-        <AzText variant={wide ? 'dBody' : 'body'}>{options.find((o) => o.key === value)?.label ?? ''}</AzText>
-        <CaretDownIcon size={16} color={c.text2} />
-      </Pressable>
-      {open && (
-        <Window title={label} close={() => setOpen(false)} actions={<Button size="desk" kind="secondary" label="بستن" onPress={() => setOpen(false)} />}>
-          <ChoiceList options={options} value={value} onChange={(k) => (onChange(k), setOpen(false))} />
-        </Window>
-      )}
-    </View>
-  );
+  return <MenuField desk={wide} label={label} value={value} options={options} onChange={onChange} />;
 }
 
 /** د۳-۲: feed, aeration, water exchange and harvest day; the pond's course is worked out again on every change. */
