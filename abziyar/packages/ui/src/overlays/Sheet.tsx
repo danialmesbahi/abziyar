@@ -167,8 +167,16 @@ export function SheetPanel({
 }
 
 function Frame({ system, height, children }: { system: boolean; height?: number; children: ReactNode }) {
-  const { c } = useAz();
+  const { c, shadow } = useAz();
   if (system) return <View style={{ flexShrink: 1, height, maxHeight: '100%' }}>{children}</View>;
+  // Web: the fill is solid, so the live-page bend under it is never seen, yet Chrome redrew it on every frame of the
+  // slide and the sheet came up with a lag (Mahdi 2026-12-09). The same edge, corners and lift, drawn plainly.
+  if (Platform.OS === 'web')
+    return (
+      <View style={{ flexShrink: 1, height, maxHeight: '100%', borderRadius: radius['2xl'], backgroundColor: c.surface, boxShadow: shadow['3'] }}>
+        <View style={{ flexShrink: 1, height: height == null ? undefined : '100%', overflow: 'hidden', borderRadius: radius['2xl'] }}>{children}</View>
+      </View>
+    );
   // A sheet holds a form: the page behind must not read through it (Mahdi, 2026-12-09). The glass keeps its edge,
   // rim and lift, but the fill is the solid content surface.
   return (

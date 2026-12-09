@@ -1,6 +1,5 @@
 import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from 'react';
 import { TextInput, View } from 'react-native';
-import { FormPageModal } from '@/utils/form-page-modal';
 import {
   AzText,
   Button,
@@ -11,12 +10,10 @@ import {
   ListGroup,
   ListRow,
   MotionModal,
+  Sheet,
   NumberField,
   parseNumber,
   SectionHeader,
-  Screen,
-  TopBar,
-  BackButton,
   useAz,
 } from '@abziyar/ui';
 import type { OpResult, SyncOp } from '@abziyar/sync';
@@ -272,21 +269,15 @@ export function PondBiometry({ pond, day, wide, user, farm, canRecord, enqueue, 
           {panel}
         </MotionModal>
       ) : (
-        <FormPageModal visible={form && (!controlled || (canRecord && !dayTaken))} screen="biometry" onClose={dismiss}>
-          <Screen
-            top={<TopBar title={title} start={<BackButton label="انصراف" onPress={dismiss} />} />}
-            footer={
-              // Board `.p-cta`: the note (`.cta-sub`) above the button, 6 apart.
-              <View style={{ gap: 6 }}>
-                {caption}
-                {submitButton}
-              </View>
-            }
-            bottomSpace={16}
-          >
-            {panel}
-          </Screen>
-        </FormPageModal>
+        // Phone: a bottom sheet like «تلفات» and «یادداشت و عکس» (Mahdi 2026-12-09).
+        <Sheet visible={form && (!controlled || (canRecord && !dayTaken))} title={title} cancelLabel="انصراف" onClose={dismiss}
+          keepOpen={!!(sampleCount.trim() || sampleGrams.trim())}>
+          {panel}
+          <View style={{ gap: 6 }}>
+            {caption}
+            {submitButton}
+          </View>
+        </Sheet>
       )}
     </>
   );

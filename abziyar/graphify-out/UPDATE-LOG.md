@@ -34,3 +34,9 @@
 ## 2026-12-09 — «امروز» lists the round the clock is in
 - workspace: `slotNow(context)` in model.ts; home list settles view.slot to the clock slot in place (`settle` in use-workspace-navigation, no new back step); first view guesses evening after 15:00; list waits (skeleton) while the other slot loads.
 - e2e: `pinClock(page, hm)` in morning-preview.cjs; morning-round/inventory-meal pin 16:00, workspace-navigation pins 18:00.
+
+## 2026-12-09 — phone biometry/harvest as bottom sheets; web sheets slide on the compositor
+- biometry.tsx and cycle-forms.tsx `Shell` (harvest, transfer, start cycle): phone uses the shared `Sheet` instead of a full form page.
+- MotionModal (web): scrim and panel animate with Web Animations (`translate`/`opacity`) instead of JS-driven Animated.
+- Sheet `Frame` (web): plain solid panel with the same radius and lift, no live-glass layer under a solid fill.
+- e2e motion check reads the sheet's `translate`; biometry case renamed biometry-sheet.

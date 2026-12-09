@@ -13,7 +13,6 @@ import {
   faDigits,
   FieldFrame,
   formatNumber,
-  GlassButton,
   InlineWarning,
   ListGroup,
   ListRow,
@@ -21,7 +20,7 @@ import {
   NumberField,
   parseNumber,
   ring,
-  Screen,
+  Sheet,
   SegmentedControl,
   TextField,
   TopBar,
@@ -30,7 +29,6 @@ import {
 } from '@abziyar/ui';
 import type { OpResult, SyncOp } from '@abziyar/sync';
 import { createOp } from '@/sync/record';
-import { FormPageModal } from '@/utils/form-page-modal';
 import { pondTitle, type Context, type DirectoryPond } from './model';
 import { read } from './storage';
 import { rejection } from './round-review';
@@ -203,11 +201,11 @@ export function Shell({ wide, title, width, busy, dirty, onClose, footer, childr
       </View>
     </MotionModal>
   ) : (
-    <FormPageModal visible screen={title} onClose={cancel}>
-      <Screen top={<TopBar title={title} start={<GlassButton label="انصراف" showLabel onPress={cancel} />} />} footer={footer} contentStyle={{ gap: 14 }}>
-        {children}
-      </Screen>
-    </FormPageModal>
+    // Phone: a bottom sheet like «تلفات» and «یادداشت و عکس» (Mahdi 2026-12-09).
+    <Sheet visible title={title} cancelLabel="انصراف" onClose={cancel} keepOpen={dirty}>
+      <View style={{ gap: 14 }}>{children}</View>
+      {footer}
+    </Sheet>
   );
 }
 

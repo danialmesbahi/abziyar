@@ -8,7 +8,7 @@ import {
   StyleSheet,
   useWindowDimensions,
 } from 'react-native';
-import { duration } from '@abziyar/tokens/typed';
+import { duration, easing } from '@abziyar/tokens/typed';
 import { enterEase, exitEase, useReducedMotion } from '../theme/Motion';
 import { useAz } from '../theme/ThemeProvider';
 
@@ -33,7 +33,6 @@ export function MotionModal({ visible, onClose, sheet = false, maxWidth, keepOpe
   const bottom = sheet && !wide;
   const web = Platform.OS === 'web';
   const slide = bottom && !reduced;
-  const progress = useRef(new Animated.Value(0)).current;
   const [presented, setPresented] = useState(false);
   const nudge = useRef(new Animated.Value(1)).current;
   // Every window with a way to close also closes from outside, like a web dialog; one holding input stays.
@@ -62,23 +61,51 @@ export function MotionModal({ visible, onClose, sheet = false, maxWidth, keepOpe
     if (visible) lastVisiblePanel.current = children;
   }, [visible, children]);
 
-  useLayoutEffect(() => {
-    if (!web || (!visible && lastVisiblePanel.current == null)) return;
-    if (visible) setPresented(true);
-    const animation = Animated.timing(progress, {
-      toValue: visible ? 1 : 0,
+  // Web: the browser's compositor plays the slide and the fade (Web Animations on `translate` and `opacity`), so a
+  // heavy panel never makes them stutter in Chrome (Mahdi 2026-12-09: «تلفات» and «عکس» came up with a lag). The
+  // panel's own `transform` stays free for the nudge.
+  const scrimNode = useRef<HTMLElement | null>(null);
+  const panelNode = useRef<HTMLElement | null>(null);
+  const played = useRef<boolean | null>(null);
+  const play = (open: boolean) => {
+    const scrim = scrimNode.current, panel = panelNode.current;
+    if (!scrim || !panel || played.current === open) return;
+    played.current = open;
+    const timing: KeyframeAnimationOptions = {
       duration: sheet && !reduced ? duration.slow : duration.base,
-      easing: visible ? enterEase : exitEase,
-      useNativeDriver: false,
-    });
-    animation.start(({ finished }) => {
-      if (finished && !visible) {
+      easing: 'cubic-bezier(' + (open ? easing.standard : easing.exit).join(',') + ')',
+      fill: 'both',
+    };
+    const from = open ? 0 : 1;
+    const moves = slide
+      ? [{ translate: '0 ' + (open ? '100%' : '0') }, { translate: '0 ' + (open ? '0' : '100%') }]
+      : [{ opacity: from }, { opacity: 1 - from }];
+    for (const node of [scrim, panel]) node.getAnimations().forEach((a) => a.cancel());
+    scrim.animate([{ opacity: from }, { opacity: 1 - from }], timing);
+    const motion = panel.animate(moves, timing);
+    if (!open)
+      motion.onfinish = () => {
         lastVisiblePanel.current = null;
+        played.current = null;
         setPresented(false);
-      }
-    });
-    return () => animation.stop();
-  }, [progress, reduced, sheet, visible, web]);
+      };
+  };
+  const scrimRef = (node: unknown) => {
+    scrimNode.current = (node as HTMLElement | null) ?? null;
+    if (web && visible) play(true);
+  };
+  const panelRef = (node: unknown) => {
+    panelNode.current = (node as HTMLElement | null) ?? null;
+    if (web && visible) play(true);
+  };
+  useLayoutEffect(() => {
+    if (!web) return;
+    if (visible) {
+      setPresented(true);
+      play(true);
+    } else if (lastVisiblePanel.current != null) play(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, web]);
 
   return (
     <Modal
@@ -103,7 +130,8 @@ export function MotionModal({ visible, onClose, sheet = false, maxWidth, keepOpe
         }}
       >
         <Animated.View
-          style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim, opacity: web ? progress : 1 }]}
+          ref={web ? scrimRef : undefined}
+          style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }]}
         >
           {onClose && (
             <Pressable
@@ -115,6 +143,7 @@ export function MotionModal({ visible, onClose, sheet = false, maxWidth, keepOpe
           )}
         </Animated.View>
         <Animated.View
+          ref={web ? panelRef : undefined}
           pointerEvents={visible ? 'auto' : 'none'}
           onLayout={(e) => measure(e.nativeEvent.layout.height)}
           style={{
@@ -122,15 +151,7 @@ export function MotionModal({ visible, onClose, sheet = false, maxWidth, keepOpe
             ...(frame ? { marginTop: frame.top - (sheet ? 0 : 24) } : {}),
             flexShrink: 1,
             ...(bottom ? {} : { width: '100%', maxWidth: maxWidth ?? (sheet ? 576 : wide ? 440 : 300) }),
-            opacity: web && !slide ? progress : 1,
-            transform:
-              web && slide
-                ? [
-                    {
-                      translateY: progress.interpolate({ inputRange: [0, 1], outputRange: ['100%', '0%'] }),
-                    },
-                  ]
-                : [{ scale: nudge }],
+            transform: [{ scale: nudge }],
           }}
         >
           {keepHeight(visible ? children : lastVisiblePanel.current, frame ? Math.min(frame.height, area - frame.top - (sheet ? 0 : 24)) : 0)}

@@ -58,8 +58,10 @@ async function capture(page, kind, trigger) {
           for (let el = node; el; el = el.parentElement) {
             const css = getComputedStyle(el);
             frame.opacity *= Number(css.opacity);
-            if (el.style.transform.includes('translateY') && el.offsetHeight) {
-              frame.slide = 1 - new DOMMatrix(css.transform).f / el.getBoundingClientRect().height;
+            // The sheet slides on the compositor: Web Animations on the `translate` property (MotionModal).
+            if (el.offsetHeight && el.getAnimations().some((a) => a.effect?.getKeyframes().some((k) => 'translate' in k))) {
+              const y = parseFloat(String(css.translate).split(' ')[1] ?? '0') || 0;
+              frame.slide = 1 - y / el.getBoundingClientRect().height;
             }
           }
         } else {
@@ -329,7 +331,7 @@ async function additionalFlows(browser, engine, base, preference) {
           await opening('exchange-sheet',onset('مقدار تعویض'),text('تعویض آب'));
           await button('انصراف').click();
           await page.getByTestId('az-modal-presentation').waitFor({state:'hidden'});
-          await opening('biometry-page','route-key:biometry',button('بیومتری'));
+          await opening('biometry-sheet',onset('تعداد نمونه'),button('بیومتری'));
         }else{
           await opening('survival-page','route-key:pond-survival',button('ثبت برآورد بازماندگی').or(button('بازماندگی')));
         }
