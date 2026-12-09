@@ -80,7 +80,7 @@ export const colors = {
   },
   "night": {
     "bg": "#070B14",
-    "bgTint": "#0A2435",
+    "bgTint": "#0A1A29",
     "surface": "#161F2E",
     "tile": "#1F2A3C",
     "surfaceSunken": "#070B14",
