@@ -161,3 +161,7 @@
 ### 2026-12-09 — page addresses and the 404 page
 
 - Every page of the five roles got its own web address (src/navigation/url.ts, use-place.ts, app/[...path].tsx), the farm roles' navigation hook writes it, and the new «این صفحه پیدا نشد» page (screens/not-found.tsx) plus the e2e/page-urls.check.cjs test entered. Code-only change, AST update (`graphify update .`): 8,397 nodes, 22,106 edges, 372 communities, 906 represented source files and 76 hyperedges.
+
+### 2026-12-09 — page addresses merged with the unified panels
+
+- Merged the latest dan-26 (shared panel layouts, the consultant's «بیشتر» tab) into the page-address work; admin.tsx and consultant.tsx keep the new layouts with the address logic, and `/more` became a consultant page. AST update (`graphify update .`): 8,477 nodes, 21,818 edges, 376 communities, 906 represented source files and 76 hyperedges.

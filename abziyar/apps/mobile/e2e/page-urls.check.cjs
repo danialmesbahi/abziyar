@@ -71,6 +71,7 @@ async function run(base) {
       ['09120000002', '/alerts', '/advisor', '/loans', 1280],
       ['09120000003', '/loans', '/notifications', '/alerts', 393],
       ['09120000005', '/earnings', '/capacity', '/stock', 1280],
+      ['09120000005', '/requests', '/more', '/alerts', 393],
       ['09120000007', '/billing', '/devices', '/ponds', 1280],
       ['09120000007', '/users', '/access', '/today', 393],
     ]) {

@@ -1,4 +1,4 @@
-import { AppShell, AzText, BackButton, ListGroup, ListRow, TabBar, type TabItem, useShell } from '@abziyar/ui';
+import { AppShell, AzText, BackButton, ListGroup, ListRow, TabBar, type TabItem, useShell, LargeTitle, TopBar } from '@abziyar/ui';
 import {
   ArticleIcon, BuildingsIcon, ClockCounterClockwiseIcon, DeviceMobileIcon, ListBulletsIcon, UserListIcon, UsersIcon,
 } from '@abziyar/ui';
@@ -77,27 +77,26 @@ export function Admin({ me, signOut }: { me: Me; signOut: () => void }) {
   else if (more === 'account') content = <Page><AccountProfile wide={false} back={back} signOut={signOut} otherRoles={team} /></Page>;
   else if (more === 'about')
     content = (
-      <Page>
-        <View style={{ alignItems: 'flex-start' }}><BackButton label="بیشتر" onPress={back} /></View>
-        <AzText variant="largeTitle" accessibilityRole="header">درباره</AzText>
+      <Page top={<TopBar title="درباره" start={<BackButton label="بیشتر" onPress={back} />} />}>
         <ListGroup><ListRow title="آبزیار" value={'نسخه ' + appVersion} /></ListGroup>
       </Page>
     );
   else
     content = (
-      <Page>
-        <AzText variant="largeTitle" accessibilityRole="header">بیشتر</AzText>
+      <Page top={<LargeTitle title="بیشتر" />}>
         <ListGroup>
           <ListRow title={me.user.fullName ?? ''} subtitle={'تیم آبزیار | ⁦' + formatIranMobile(me.user.mobile) + '⁩'} lead={<Avatar name={me.user.fullName} />} chevron
             onPress={() => open('account')} />
         </ListGroup>
         <ListGroup>
-          {MORE.map((m) => <ListRow key={m.key} title={m.label} icon={m.icon} chevron onPress={() => open(m.key)} />)}
+          {MORE.map((m) => <ListRow key={m.key} title={m.label} chevron onPress={() => open(m.key)} />)}
         </ListGroup>
         <ThemeCard />
         <ListGroup>
           <ListRow title="درباره" value={'نسخه ' + appVersion} chevron onPress={() => open('about')} />
         </ListGroup>
+        {/* Like every role's «بیشتر»: plain rows, «خروج از حساب» at the foot of the page. */}
+        <View style={{ flexGrow: 1 }} />
         <SignOutButton danger onConfirm={signOut} />
       </Page>
     );

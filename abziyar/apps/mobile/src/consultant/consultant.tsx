@@ -1,4 +1,4 @@
-import { AlertDialog, AppShell, AzText, TabBar, type TabItem, useShell } from '@abziyar/ui';
+import { AlertDialog, AppShell, AzText, TabBar, type TabItem, useShell, LargeTitle } from '@abziyar/ui';
 import { PlantIcon, TrayIcon, UserCircleIcon, ListBulletsIcon } from '@abziyar/ui';
 import { useEffect, useState } from 'react';
 
@@ -7,7 +7,7 @@ import { DesktopNav, type Destination } from '@/morning/desktop-nav';
 import { useConsultant, type Request } from './data';
 import { EarningsPage } from './earnings';
 import { FarmToday, NotesPage } from './farm';
-import { AccountPage, consultantRole, ProfilePage } from './profile';
+import { AccountPage, consultantRole, MorePhone, ProfilePage } from './profile';
 import { FarmsPhone, RequestPhone, RequestsDesk, RequestsPhone } from './requests';
 import { Review, Signup } from './signup';
 import { Frame, Page } from './ui';
@@ -15,12 +15,13 @@ import { usePlace } from '@/navigation/use-place';
 import { consultantPages } from '@/navigation/url';
 import { NotFoundScreen } from '@/screens/not-found';
 
-type Tab = 'farms' | 'requests' | 'profile';
+type Tab = 'farms' | 'requests' | 'profile' | 'more';
 const tabs = (verified: boolean): TabItem<Tab>[] => [
   { key: 'farms', label: 'مزرعه‌ها', icon: PlantIcon },
   { key: 'requests', label: 'درخواست‌ها', icon: TrayIcon },
-  // Once verified the third tab is «بیشتر», the same as every other role's; before that it is the profile under review.
-  verified ? { key: 'profile', label: 'بیشتر', icon: ListBulletsIcon } : { key: 'profile', label: 'پروفایل', icon: UserCircleIcon },
+  { key: 'profile', label: 'پروفایل', icon: UserCircleIcon },
+  // Mahdi, 2026-12-09: the profile keeps its own tab; once verified «بیشتر» follows, the same page as every other role's.
+  ...(verified ? [{ key: 'more' as const, label: 'بیشتر', icon: ListBulletsIcon }] : []),
 ];
 
 /**
@@ -31,7 +32,7 @@ const tabs = (verified: boolean): TabItem<Tab>[] => [
 export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
   const { wide, rail } = useShell();
   const c = useConsultant();
-  // One address per page: `/requests/<request>`, `/today/<request>`, `/ponds/<request>`, `/earnings`, `/profile`…
+  // One address per page: `/requests/<request>`, `/today/<request>`, `/ponds/<request>`, `/earnings`, `/profile`, `/more`…
   const [place, go] = usePlace();
   const to = (page: string, sub: string | null = null) => go({ page, sub, farm: null });
   const find = (id: string | null) => (id && c.data?.requests?.find((r) => r.id === id)) || null;
@@ -50,16 +51,17 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
   // ش۴-۴, ش۴-۵: before the verification the profile tab is the one with something in it.
   const state = c.data?.state;
   const tab: Tab = place.page === 'requests' ? 'requests'
-    : ['profile', 'capacity', 'earnings', 'account'].includes(place.page) || (!place.page && (state === 'review' || state === 'fix')) ? 'profile'
+    : (place.page === 'more' || place.page === 'account') && verified ? 'more'
+    : ['profile', 'capacity', 'earnings', 'account', 'more'].includes(place.page) || (!place.page && (state === 'review' || state === 'fix')) ? 'profile'
     : 'farms';
-  const page = (!place.page || place.page === 'farms' ? 'requests' : place.page === 'profile' ? 'capacity' : place.page) as Destination;
+  const page = (!place.page || place.page === 'farms' ? 'requests' : place.page === 'profile' ? 'capacity' : place.page === 'more' ? 'account' : place.page) as Destination;
   // ش۱-۲: the desktop menu opens with the first running farm under «امروز» and «استخرها».
   const firstActive = c.data?.requests?.find((r) => r.status === 'active');
   useEffect(() => {
     if (placed) setPicked(placed);
     else if (wide && firstActive) setPicked((f) => f ?? firstActive);
   }, [wide, firstActive, placed]);
-  const bar = <TabBar items={tabs(verified)} value={tab} onChange={(t) => (t === 'profile' && setAccountKey((k) => k + 1), to(t))} rail={rail} />;
+  const bar = <TabBar items={tabs(verified)} value={tab} onChange={(t) => ((t === 'profile' || t === 'more') && setAccountKey((k) => k + 1), to(t))} rail={rail} />;
   // An address outside the consultant's pages, or a request this account does not have: «صفحه پیدا نشد».
   const subPage = place.page === 'requests' || place.page === 'today' || place.page === 'ponds';
   if ((place.page && !consultantPages.has(place.page)) || (place.sub && !subPage) || (place.sub && c.data?.requests && !find(place.sub)))
@@ -70,8 +72,7 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
   else if (c.data.state === 'new')
     content = <Signup data={c.data} user={me.user.id} reload={c.load} cancel={() => setLeaving(true)} />;
   else if (!verified) content = tab === 'profile' || wide ? <Review data={c.data} reload={c.load} exit={() => setLeaving(true)} /> : (
-    <Page>
-      <AzText variant="largeTitle">{tab === 'farms' ? 'مزرعه‌ها' : 'درخواست‌ها'}</AzText>
+    <Page top={<LargeTitle title={tab === 'farms' ? 'مزرعه‌ها' : 'درخواست‌ها'} />}>
       <AzText color="text2">بعد از تأیید پروفایل، مزرعه‌ها و درخواست‌ها این‌جا می‌آیند.</AzText>
     </Page>
   );
@@ -87,9 +88,10 @@ export function Consultant({ me, signOut }: { me: Me; signOut: () => void }) {
   } else if (opened) content = <RequestPhone data={c.data} r={opened} send={send} back={() => to('requests')} />;
   else if (farm) content = <FarmToday r={farm} back={() => to('farms')} />;
   else if (tab === 'requests') content = <RequestsPhone data={c.data} open={(r) => to('requests', r.id)} />;
+  else if (earnings) content = <EarningsPage person={person} back={() => to('profile')} />;
   else if (tab === 'profile')
-    content = earnings ? <EarningsPage person={person} back={() => to('profile')} />
-      : <ProfilePage key={accountKey} data={c.data} send={send} openEarnings={() => to('earnings')} signOut={signOut} />;
+    content = <ProfilePage key={accountKey} data={c.data} send={send} openEarnings={() => to('earnings')} signOut={signOut} />;
+  else if (tab === 'more') content = <MorePhone key={accountKey} data={c.data} signOut={signOut} />;
   else content = <FarmsPhone data={c.data} openFarm={(r) => to('today', r.id)} />;
 
   // Before the verification the desktop has no menu: nothing is there to see yet (ش۴-۶ note 1).

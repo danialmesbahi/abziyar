@@ -27,7 +27,7 @@ export const rolePages: Record<'owner' | 'farm_expert' | 'storekeeper', Readonly
 export const adminPages: ReadonlySet<string> = new Set(['customers', 'users', 'billing', 'advisers', 'payouts', 'devices',
   'access', 'account', 'about', 'more']);
 export const consultantPages: ReadonlySet<string> = new Set(['requests', 'farms', 'today', 'ponds', 'profile', 'capacity',
-  'earnings', 'notes', 'account']);
+  'earnings', 'notes', 'account', 'more']);
 const known = new Set<string>([...farmPages, ...adminPages, ...consultantPages]);
 
 const slug = (page: string) => page.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());

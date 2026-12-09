@@ -1,4 +1,4 @@
-import { AzText, BackButton, Button, Card, faDigits, formatNumber, GlassButton, ListGroup, ListRow, NumberField, parseNumber, Sheet, TextField, TopBar, useAz, EmptyState, MagnifyingGlassIcon } from '@abziyar/ui';
+import { AzText, BackButton, Button, Card, faDigits, formatNumber, GlassButton, ListGroup, ListRow, NumberField, parseNumber, Sheet, TextField, TopBar, useAz, EmptyState, MagnifyingGlassIcon, LargeTitle } from '@abziyar/ui';
 import { PlusIcon } from '@abziyar/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
@@ -33,17 +33,8 @@ export function CustomersPage() {
   const status = (c: Customer) => (c.setup ? (wide ? 'در حال راه‌اندازی' : 'راه‌اندازی') : 'فعال');
   const ponds = (c: Customer) => faDigits(c.open) + ' از ' + faDigits(c.ponds);
   return (
-    <Page>
-      {wide ? <DeskHead title="مشتری‌ها" sub={sub} end={<Button size="desk" label="مشتری تازه" onPress={() => setCreating(true)} />} />
-        : (
-          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <AzText variant="largeTitle" accessibilityRole="header">مشتری‌ها</AzText>
-              <AzText variant="subhead" color="text2">{sub}</AzText>
-            </View>
-            <Button size="sm" label="مشتری تازه" onPress={() => setCreating(true)} />
-          </View>
-        )}
+    <Page top={wide ? undefined : <LargeTitle title="مشتری‌ها" subtitle={sub} end={<Button size="sm" label="مشتری تازه" onPress={() => setCreating(true)} />} />}>
+      {wide && <DeskHead title="مشتری‌ها" sub={sub} end={<Button size="desk" label="مشتری تازه" onPress={() => setCreating(true)} />} />}
       <Filters search={search} setSearch={setSearch} placeholder="نام، موبایل یا شهر" deskPlaceholder="جست‌وجوی نام، موبایل یا شهر"
         items={FILTERS} value={filter} onChange={setFilter} />
       {!!r.error && <AzText color="crit">{r.error}</AzText>}

@@ -1,6 +1,4 @@
-import {
-  AzText, BackButton, Button, Card, Chip, faDigits, formatNumber, ListGroup, ListRow, Sheet, StatTile, StatusPill, TextField, TopBar, useAz,
-} from '@abziyar/ui';
+import { AzText, BackButton, Button, Card, Chip, faDigits, formatNumber, ListGroup, ListRow, Sheet, StatTile, StatusPill, TextField, TopBar, useAz, LargeTitle } from '@abziyar/ui';
 import { EyeIcon, LightbulbIcon, NotePencilIcon, WarningCircleIcon } from '@abziyar/ui';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -246,8 +244,8 @@ export function NotesPage({ person, back }: { person: string; back?: () => void 
       </Page>
     );
   return (
-    <Page>
-      {back ? <TopBar title="یادداشت‌های من" start={<BackButton label="مزرعه‌ها" onPress={back} />} /> : <AzText variant="largeTitle">یادداشت‌های من</AzText>}
+    <Page top={back ? <TopBar title="یادداشت‌های من" start={<BackButton label="مزرعه‌ها" onPress={back} />} /> : wide ? undefined : <LargeTitle title="یادداشت‌های من" />}>
+      {!back && wide && <AzText variant="dTitle1" accessibilityRole="header">یادداشت‌های من</AzText>}
       {chips}
       <ListGroup>
         {shown.map((n) => (

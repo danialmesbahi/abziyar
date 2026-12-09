@@ -41,19 +41,64 @@ export function ThemeChoiceProvider({ children }: { children: ReactNode }) {
 }
 
 type Pal = Record<'bg' | 'surface' | 'border' | 'text' | 'text2' | 'primary', string>;
-/** A small picture of a page in one theme: title, two cards and an accent line. */
-function Mini({ p }: { p: Pal }) {
-  const line = (w: `${number}%`, color: string, h = 4) => <View style={{ height: h, width: w, borderRadius: h / 2, backgroundColor: color }} />;
+type Form = 'phone' | 'tablet' | 'desk';
+/**
+ * A small picture of the app in one theme, shaped like the screen it is shown on (Mahdi, 2026-12-09: «برای هر اندازه
+ * دستگاه طبق خودش»): on a phone a tall page with the large title, cards and the floating tab bar; on a tablet the page
+ * beside the icon rail; on a desktop the sidebar with its rows beside the page.
+ */
+function Mini({ p, form }: { p: Pal; form: Form }) {
+  const line = (w: `${number}%` | number, color: string, h = 4) => <View style={{ height: h, width: w, borderRadius: h / 2, backgroundColor: color }} />;
+  const card = (children: ReactNode, grow = false) => (
+    <View style={{ backgroundColor: p.surface, borderRadius: 5, padding: 5, gap: 4, borderWidth: 1, borderColor: p.border, flexGrow: grow ? 1 : 0 }}>{children}</View>
+  );
+  const page = (
+    <View style={{ flex: 1, padding: form === 'phone' ? 7 : 8, gap: 5 }}>
+      {line(form === 'phone' ? '55%' : '42%', p.text, form === 'phone' ? 6 : 5)}
+      {card(<>{line('70%', p.text2)}{line('38%', p.primary)}</>)}
+      {card(<>{line('55%', p.text2)}{form === 'phone' ? line('80%', p.text2) : null}</>)}
+      {form === 'desk' ? card(<>{line('62%', p.text2)}{line('48%', p.text2)}</>) : null}
+    </View>
+  );
+  if (form === 'phone')
+    // Mahdi, 2026-12-09, after iOS «Display & Brightness»: the phone's screen only (no bezel or island over the
+    // content): the status line, the large title, a grouped list and the floating tab bar.
+    return (
+      <View style={{ flex: 1, backgroundColor: p.bg }}>
+        <View style={{ height: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 7 }}>
+          {line(9, p.text, 3)}
+          <View style={{ width: 9, height: 4, borderRadius: 1.5, borderWidth: 1, borderColor: p.text }} />
+        </View>
+        <View style={{ paddingHorizontal: 6, paddingTop: 4, gap: 5 }}>
+          {line('55%', p.text, 6)}
+          <View style={{ backgroundColor: p.surface, borderRadius: 5, borderWidth: 1, borderColor: p.border, paddingHorizontal: 5 }}>
+            {[['70%', p.text2], ['50%', p.primary], ['62%', p.text2]].map(([w, color], i) => (
+              <View key={i} style={{ height: 11, justifyContent: 'center', borderTopWidth: i ? 1 : 0, borderColor: p.border }}>{line(w as `${number}%`, color as string, 3)}</View>
+            ))}
+          </View>
+        </View>
+        <View style={{ position: 'absolute', left: 8, right: 8, bottom: 6, height: 11, borderRadius: 6, backgroundColor: p.surface, borderWidth: 1, borderColor: p.border,
+          flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' }}>
+          {[p.primary, p.text2, p.text2].map((color, i) => <View key={i} style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: color }} />)}
+        </View>
+      </View>
+    );
   return (
-    <View style={{ flex: 1, backgroundColor: p.bg, padding: 8, gap: 5 }}>
-      {line('42%', p.text, 5)}
-      <View style={{ backgroundColor: p.surface, borderRadius: 5, padding: 5, gap: 4, borderWidth: 1, borderColor: p.border }}>
-        {line('70%', p.text2)}
-        {line('38%', p.primary)}
-      </View>
-      <View style={{ backgroundColor: p.surface, borderRadius: 5, padding: 5, gap: 4, borderWidth: 1, borderColor: p.border }}>
-        {line('55%', p.text2)}
-      </View>
+    <View style={{ flex: 1, flexDirection: 'row', backgroundColor: p.bg }}>
+      {form === 'tablet' ? (
+        <View style={{ width: 16, margin: 4, borderRadius: 6, backgroundColor: p.surface, borderWidth: 1, borderColor: p.border, alignItems: 'center', paddingTop: 6, gap: 5 }}>
+          {[p.primary, p.text2, p.text2, p.text2].map((color, i) => <View key={i} style={{ width: 5, height: 5, borderRadius: 2.5, backgroundColor: color }} />)}
+        </View>
+      ) : (
+        <View style={{ width: '30%', margin: 4, borderRadius: 6, backgroundColor: p.surface, borderWidth: 1, borderColor: p.border, padding: 5, gap: 5 }}>
+          {line('60%', p.text, 4)}
+          <View style={{ backgroundColor: p.primary, opacity: 0.25, height: 6, borderRadius: 3 }} />
+          {line('70%', p.text2, 3)}
+          {line('55%', p.text2, 3)}
+          {line('65%', p.text2, 3)}
+        </View>
+      )}
+      {page}
     </View>
   );
 }
@@ -83,7 +128,8 @@ const pop = Easing.bezier(0.34, 1.56, 0.64, 1);
  * One choice: hovering rings it lightly and lifts it a little; pressing shrinks it; choosing draws the primary ring in
  * and pops the icon.
  */
-function Tile({ k, label, Icon, on, desk, choose }: { k: SchemePreference; label: string; Icon: typeof SunIcon; on: boolean; desk: boolean; choose: () => void }) {
+function Tile({ k, label, Icon, on, form, choose }: { k: SchemePreference; label: string; Icon: typeof SunIcon; on: boolean; form: Form; choose: () => void }) {
+  const desk = form === 'desk';
   const { c } = useAz();
   const [over, setOver] = useState(false);
   const ring = useTween(on ? 1 : 0, duration.base);
@@ -92,22 +138,24 @@ function Tile({ k, label, Icon, on, desk, choose }: { k: SchemePreference; label
   return (
     <PressFeedback scale={0.95} accessibilityRole="radio" aria-checked={on} accessibilityLabel={label} onPress={choose}
       onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)}
-      style={{ width: desk ? 120 : undefined, flex: desk ? undefined : 1, gap: 8, alignItems: 'center', backgroundColor: 'transparent' }}>
-      <Animated.View style={{ alignSelf: 'stretch', aspectRatio: 1.35, borderRadius: 14, padding: 4,
+      style={{ width: desk ? 150 : form === 'tablet' ? 140 : 72, // Mahdi: three small screens side by side on a phone
+         gap: 8, alignItems: 'center', backgroundColor: 'transparent' }}>
+      <Animated.View style={{ alignSelf: 'stretch', aspectRatio: form === 'phone' ? 0.52 : form === 'tablet' ? 1.3 : 1.5, borderRadius: form === 'phone' ? 16 : 14, padding: 4,
         transform: [{ translateY: lift.interpolate({ inputRange: [0, 1], outputRange: [0, -2] }) }] }}>
         {/* the hover ring under the chosen ring, so both fade without a jump */}
-        <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: 14, borderWidth: 2, borderColor: over && !on ? c.borderControl : 'transparent', opacity: 0.5 }} />
-        <Animated.View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: 14, borderWidth: 2, borderColor: c.primary, opacity: ring,
+        <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: form === 'phone' ? 16 : 14, borderWidth: 2, borderColor: over && !on ? c.borderControl : 'transparent', opacity: 0.5 }} />
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: form === 'phone' ? 16 : 14, borderWidth: 2, borderColor: c.primary, opacity: ring,
           transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }] }} />
-        <View style={{ flex: 1, borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: c.border }}>
+        <View style={{ flex: 1, borderRadius: form === 'phone' ? 12 : 10, overflow: 'hidden', borderWidth: 1, borderColor: c.border }}>
           {k === 'system' ? (
             <>
-              <Mini p={colors.day} />
+              <Mini p={colors.day} form={form} />
               <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '50%', overflow: 'hidden' }}>
-                <View style={{ width: '200%', height: '100%' }}><Mini p={colors.night} /></View>
+                {/* pinned to the left edge: in right-to-left a wide child would otherwise overflow from the right */}
+                <View style={{ position: 'absolute', left: 0, top: 0, width: '200%', height: '100%' }}><Mini p={colors.night} form={form} /></View>
               </View>
             </>
-          ) : <Mini p={colors[k]} />}
+          ) : <Mini p={colors[k]} form={form} />}
         </View>
       </Animated.View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -128,7 +176,8 @@ function Tile({ k, label, Icon, on, desk, choose }: { k: SchemePreference; label
 export function ThemeCard() {
   const { choice, choose } = useContext(Ctx);
   const device = useColorScheme() === 'dark' ? 'شب' : 'روز';
-  const desk = useShell().wide;
+  const { wide: desk, rail } = useShell();
+  const form: Form = desk ? 'desk' : rail ? 'tablet' : 'phone';
   const note = choice === 'system' ? 'همراه تنظیم دستگاه، الان ' + device : choice === 'night' ? 'زمینه تیره، برای کار پیش از سپیده و شب' : 'زمینه روشن، همیشه';
   return (
     <ListGroup>
@@ -137,8 +186,8 @@ export function ThemeCard() {
           <AzText variant={desk ? 'dBody' : 'body'} weight={600}>حالت نمایش</AzText>
           <AzText variant="footnote" color="text2">{note}</AzText>
         </View>
-        <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 12 }}>
-          {OPTIONS.map(({ key, label, Icon }) => <Tile key={key} k={key} label={label} Icon={Icon} on={key === choice} desk={desk} choose={() => choose(key)} />)}
+        <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: form === 'phone' ? 28 : 12, justifyContent: form === 'phone' ? 'center' : 'flex-start' }}>
+          {OPTIONS.map(({ key, label, Icon }) => <Tile key={key} k={key} label={label} Icon={Icon} on={key === choice} form={form} choose={() => choose(key)} />)}
         </View>
       </View>
     </ListGroup>
