@@ -1,4 +1,4 @@
-import { AzText, AzThemeProvider, CheckIcon, clear, enterEase, ListGroup, ListRow, PressFeedback, Switch, useAz, useReducedMotion, useShell, type SchemePreference } from '@abziyar/ui';
+import { AzText, AzThemeProvider, clear, enterEase, ListGroup, PressFeedback, useAz, useReducedMotion, useShell, type SchemePreference } from '@abziyar/ui';
 import { colors, duration } from '@abziyar/tokens/typed';
 import { CircleHalfIcon, MoonIcon, SunIcon } from '@abziyar/ui';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -138,15 +138,15 @@ function Tile({ k, label, Icon, on, form, choose }: { k: SchemePreference; label
   return (
     <PressFeedback scale={0.95} accessibilityRole="radio" aria-checked={on} accessibilityLabel={label} onPress={choose}
       onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)}
-      style={{ width: desk ? 150 : 140,  gap: 8, alignItems: 'center', backgroundColor: 'transparent' }}>
-      <Animated.View style={{ alignSelf: 'stretch', aspectRatio: form === 'phone' ? 0.56 : form === 'tablet' ? 1.3 : 1.5, borderRadius: form === 'phone' ? 24 : 14, padding: 4,
+      style={{ width: desk ? 150 : form === 'tablet' ? 140 : 72, // Mahdi: three small screens side by side on a phone
+         gap: 8, alignItems: 'center', backgroundColor: 'transparent' }}>
+      <Animated.View style={{ alignSelf: 'stretch', aspectRatio: form === 'phone' ? 0.52 : form === 'tablet' ? 1.3 : 1.5, borderRadius: form === 'phone' ? 16 : 14, padding: 4,
         transform: [{ translateY: lift.interpolate({ inputRange: [0, 1], outputRange: [0, -2] }) }] }}>
         {/* the hover ring under the chosen ring, so both fade without a jump */}
-        <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: form === 'phone' ? 24 : 14, borderWidth: 2, borderColor: over && !on ? c.borderControl : 'transparent', opacity: 0.5 }} />
-        <Animated.View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: form === 'phone' ? 24 : 14, borderWidth: 2, borderColor: c.primary, opacity: ring,
+        <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: form === 'phone' ? 16 : 14, borderWidth: 2, borderColor: over && !on ? c.borderControl : 'transparent', opacity: 0.5 }} />
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: form === 'phone' ? 16 : 14, borderWidth: 2, borderColor: c.primary, opacity: ring,
           transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }] }} />
-        <View style={form === 'phone' ? { flex: 1, borderRadius: 18, overflow: 'hidden', borderWidth: 3, borderColor: '#1F2937', backgroundColor: '#1F2937' }
-          : { flex: 1, borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: c.border }}>
+        <View style={{ flex: 1, borderRadius: form === 'phone' ? 12 : 10, overflow: 'hidden', borderWidth: 1, borderColor: c.border }}>
           {k === 'system' ? (
             <>
               <Mini p={colors.day} form={form} />
@@ -175,11 +175,9 @@ function Tile({ k, label, Icon, on, form, choose }: { k: SchemePreference; label
  */
 export function ThemeCard() {
   const { choice, choose } = useContext(Ctx);
-  const deviceNight = useColorScheme() === 'dark';
-  const device = deviceNight ? 'شب' : 'روز';
+  const device = useColorScheme() === 'dark' ? 'شب' : 'روز';
   const { wide: desk, rail } = useShell();
   const form: Form = desk ? 'desk' : rail ? 'tablet' : 'phone';
-  if (form === 'phone') return <PhoneThemeCard choice={choice} choose={choose} deviceNight={deviceNight} />;
   const note = choice === 'system' ? 'همراه تنظیم دستگاه، الان ' + device : choice === 'night' ? 'زمینه تیره، برای کار پیش از سپیده و شب' : 'زمینه روشن، همیشه';
   return (
     <ListGroup>
@@ -188,49 +186,10 @@ export function ThemeCard() {
           <AzText variant={desk ? 'dBody' : 'body'} weight={600}>حالت نمایش</AzText>
           <AzText variant="footnote" color="text2">{note}</AzText>
         </View>
-        <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 12 }}>
+        <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: form === 'phone' ? 28 : 12, justifyContent: form === 'phone' ? 'center' : 'flex-start' }}>
           {OPTIONS.map(({ key, label, Icon }) => <Tile key={key} k={key} label={label} Icon={Icon} on={key === choice} form={form} choose={() => choose(key)} />)}
         </View>
       </View>
-    </ListGroup>
-  );
-}
-
-/**
- * «حالت نمایش» on a phone, in the shape of iOS Settings › Display & Brightness (Mahdi, 2026-12-09: «خفن ترین برنامه
- * های دنیا»): «روز» and «شب» as two small screens, each with its name and a round mark under it, and «خودکار» as a
- * switch row below. With «خودکار» on, the mark follows the phone; picking a screen by hand turns «خودکار» off.
- */
-function PhoneThemeCard({ choice, choose, deviceNight }: { choice: SchemePreference; choose: (c: SchemePreference) => void; deviceNight: boolean }) {
-  const { c } = useAz();
-  const auto = choice === 'system';
-  const shown: 'day' | 'night' = auto ? (deviceNight ? 'night' : 'day') : choice === 'night' ? 'night' : 'day';
-  return (
-    <ListGroup>
-      <View style={{ paddingTop: 14, paddingBottom: 12, gap: 12 }}>
-        <AzText variant="footnote" color="text2" style={{ paddingHorizontal: 16 }}>حالت نمایش</AzText>
-        <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', justifyContent: 'center', gap: 48 }}>
-          {(['day', 'night'] as const).map((k) => {
-            const on = shown === k;
-            const label = k === 'day' ? 'روز' : 'شب';
-            return (
-              <PressFeedback key={k} scale={0.95} accessibilityRole="radio" aria-checked={on} accessibilityLabel={label} onPress={() => choose(k)}
-                style={{ alignItems: 'center', gap: 8, backgroundColor: 'transparent' }}>
-                <View style={{ width: 64, aspectRatio: 0.5, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: c.border }}>
-                  <Mini p={colors[k]} form="phone" />
-                </View>
-                <AzText variant="subhead" weight={on ? 600 : 400}>{label}</AzText>
-                <View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center',
-                  backgroundColor: on ? c.primary : 'transparent', borderWidth: on ? 0 : 1.5, borderColor: c.borderControl }}>
-                  {on ? <CheckIcon size={13} color={c.onPrimary} weight="bold" /> : null}
-                </View>
-              </PressFeedback>
-            );
-          })}
-        </View>
-      </View>
-      <ListRow title="خودکار" subtitle={auto ? 'همراه تنظیم گوشی، الان ' + (deviceNight ? 'شب' : 'روز') : 'همیشه ' + (choice === 'night' ? 'شب' : 'روز')}
-        end={<Switch label="خودکار" value={auto} onValueChange={(v) => choose(v ? 'system' : deviceNight ? 'night' : 'day')} />} />
     </ListGroup>
   );
 }
