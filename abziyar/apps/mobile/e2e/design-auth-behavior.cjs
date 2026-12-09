@@ -72,7 +72,8 @@ async function verifyAuthentication(page, wide, verify) {
         .filter({ hasText: 'کارشناس مزرعه، انباردار | ۴ استخر' }).waitFor();
       onlyOne = true;
       await page.reload();
-      await button('شروع').waitFor();
+      // One farm opens straight on its «امروز»: the expert's pond list.
+      await page.getByRole('button', { name: /^استخر ۱ / }).waitFor();
       assert.equal(await page.getByText('انتخاب مزرعه', { exact: true }).count(), 0);
     });
   } else {
