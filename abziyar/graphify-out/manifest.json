@@ -624,9 +624,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/components/desk-table.tsx": {
-    "mtime": 1796837455.3916738,
-    "seen": 1796837469.9959118,
-    "ast_hash": "f3a54341381dbc096f54c2c461f35ea1",
+    "mtime": 1796845294.6432688,
+    "seen": 1796845329.8085399,
+    "ast_hash": "07b47b646bb447605b8cf8b5e7576afb",
     "semantic_hash": ""
   },
   "apps/mobile/src/components/logo.tsx": {

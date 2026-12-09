@@ -55,3 +55,6 @@
 
 ## 2026-12-09 — feed sheet tiles and today's row
 - feed-sheet.tsx: stat tiles in rows of 2 (phone) / 3 (wide); today's row before any feed shows «—» for feed and variance instead of 0 / 0٪.
+
+## 2026-12-09 — DeskTable cells never overlap
+- components/desk-table.tsx: below 560 wide the table uses smaller numbers and tighter gaps; every cell keeps to one line and clips (ellipsis) instead of drawing into the next column.
