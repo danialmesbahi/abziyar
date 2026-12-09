@@ -26,6 +26,7 @@ export { SegmentedControl, type Segment } from './inputs/SegmentedControl';
 export { Switch } from './inputs/Switch';
 export { Checkbox, CheckMark } from './inputs/Checkbox';
 export { SelectBox, lift } from './inputs/SelectBox';
+export { MenuRow, MenuField, type MenuOption } from './inputs/MenuRow';
 export { Chip } from './inputs/Chip';
 export { SearchField } from './inputs/SearchField';
 export { Stepper } from './inputs/Stepper';
@@ -33,6 +34,7 @@ export { Stepper } from './inputs/Stepper';
 export { Card, type CardProps } from './surfaces/Card';
 export { ListGroup, ListRow, SectionHeader, GroupFooter, SelectCircle, ChoiceList, MultiChoiceList, type ListRowProps } from './surfaces/List';
 export { StatTile, Facts, LabelValue, type Fact, type Tone } from './surfaces/Stats';
+export { InfoRow } from './surfaces/InfoRow';
 export { InsideSurface, useInsideSurface } from './surfaces/nesting';
 
 export { StatusPill, type PillTone } from './status/StatusPill';

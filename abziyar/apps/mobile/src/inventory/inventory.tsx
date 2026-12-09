@@ -25,6 +25,7 @@ import {
   ListRow,
   parseNumber,
   SectionHeader,
+  MenuField,
   SegmentedControl,
   Sheet,
   StatusPill,
@@ -651,12 +652,14 @@ function StockForm({
       )}
     </View>
   ) : (
-    <ListGroup>
-      <ListRow title="خوراک" value={itemName} onPress={() => setPicker(picker === 'item' ? null : 'item')} />
+    // Phone: two separate dropdown fields, each with its label (Mahdi, 2026-12-09), opening Apple's menu under the box.
+    <>
+      <MenuField label="خوراک" value={selected} onChange={pick}
+        options={[...data.items.map((i) => ({ key: i.id, label: i.name })), ...(mode === 'received' ? [{ key: 'new', label: 'خوراک تازه' }] : [])]} />
       {mode === 'received' && (
-        <ListRow title="تاریخ رسیدن" value={dateValid ? dayLabel(day) : 'انتخاب کنید'} onPress={() => setPicker(picker === 'day' ? null : 'day')} />
+        <MenuField label="تاریخ رسیدن" value={dateValid ? day : null} onChange={setDay} options={days.map((d) => ({ key: d, label: dayLabel(d) }))} />
       )}
-    </ListGroup>
+    </>
   );
   const newItem = !item && (
     <>
@@ -677,7 +680,11 @@ function StockForm({
     <TextField
       label={mode === 'counted' ? (wide ? 'شمارش واقعی، کیلوگرم' : 'شمارش واقعی') : bags ? 'تعداد کیسه' : 'مقدار خوراک'}
       labelNote={wide ? undefined : mode === 'counted' || !bags ? 'کیلوگرم' : bagNote}
-      helper={mode === 'counted' ? undefined : wide ? [bags ? bagNote : undefined, sum].filter(Boolean).join(' | ') || undefined : sum}
+      // The helper line is always there while receiving, so switching کیسه/کیلوگرم or typing never moves what is below
+      // (Mahdi, 2026-12-09: «هی یه چیزی بالا پایین میشه»).
+      helper={mode === 'counted' ? undefined : wide
+        ? [bags ? bagNote ?? 'وزن هر کیسه را بنویسید' : undefined, sum ?? (bags ? undefined : 'وزن کل خوراک رسیده')].filter(Boolean).join(' | ')
+        : sum ?? 'جمع: ۰ کیلوگرم'}
       desk={wide}
       // ب۱-۲ and ب۲-۱ open with the keyboard up on the amount.
       autoFocus
@@ -773,7 +780,6 @@ function StockForm({
     <Sheet visible title={title} onClose={close} keepOpen={dirty} cancelLabel="انصراف" height={2000}>
       {error ? <InlineWarning>{error}</InlineWarning> : null}
       {rows}
-      {choices}
       {newItem}
       {unitControl}
       {countFacts}

@@ -18,7 +18,10 @@ import {
   TopBar,
   useAz,
   PageHeader,
+  InfoRow,
+  StatusPill,
 } from '@abziyar/ui';
+import { DeviceMobileIcon, LaptopIcon, PhoneIcon, PlantIcon, SignOutIcon, UserIcon } from 'phosphor-react-native';
 import { SignOutAction } from '@/components/sign-out-button';
 import { OtpInput } from '@/components/otp-input';
 import { DeskTable } from '@/components/desk-table';
@@ -325,70 +328,92 @@ export function AccountProfile({ wide, back, signOut, sendAll, user, farm, day, 
   const changed = () => { setMobileOpen(false); reload((n) => n + 1); };
   if (mobileOpen && !wide) return <MobileChange wide={false} current={currentMobile} onClose={() => setMobileOpen(false)} onDone={changed} />;
 
-  // Mahdi, 2026-12-09: the people using this are 40 and older, some much older. One plain column on the phone and the
-  // laptop alike: who you are, what you can change (each with its own button), your farms, the devices signed in with
-  // your account, and leaving the account at the end. No hints that need explaining.
+  // Mahdi, 2026-12-09: the people using this are 40 and older, some much older, so every fact sits in its own large row
+  // with a plain label and its own button. The desktop uses the full width like every other page (cards side by side);
+  // the phone stacks the same cards.
   const others = (devices ?? []).filter((d) => !d.current);
   const here = Platform.OS === 'web' ? 'همین مرورگر' : 'همین گوشی';
-  const small = wide ? 'deskSm' : 'sm';
+  const btn = wide ? 'desk' : 'sm';
+  const half = wide ? { flex: 1, minWidth: 360 } : undefined;
+  const deviceIcon = (name: string) => (/مک|ویندوز|mac|windows|linux|لپ/i.test(name) ? LaptopIcon : DeviceMobileIcon);
+  const hero = (
+    <Card variant="hero" gap={0}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+        <Avatar large />
+        <View style={{ flex: 1, minWidth: 160, gap: 4 }}>
+          <AzText variant={wide ? 'dTitle2' : 'title2'}>{shownName}</AzText>
+          <AzText variant="subhead" color="text2">{[roleNames, '⁦' + formatIranMobile(currentMobile) + '⁩'].filter(Boolean).join(' | ')}</AzText>
+        </View>
+      </View>
+    </Card>
+  );
+  const info = (
+    <Card title="اطلاعات شما" gap={0} style={half}>
+      <InfoRow first icon={UserIcon} label="نام و نام خانوادگی" value={shownName}
+        note={savedAt ? 'ذخیره شد، ساعت ' + clock(savedAt) : undefined}
+        action={<Button kind="secondary" size={btn} label="تغییر نام" onPress={() => setNameEdit(currentName)} />} />
+      <InfoRow icon={PhoneIcon} label="شماره موبایل" value={'‏⁦' + formatIranMobile(currentMobile) + '⁩'} note="کد ورود به این شماره پیامک می‌شود"
+        action={<Button kind="secondary" size={btn} label="تغییر شماره" onPress={() => setMobileOpen(true)} />} />
+    </Card>
+  );
+  const farmsCard = (
+    <Card title="مزرعه‌ها و نقش شما" gap={0} style={half}>
+      {otherRoles.map((r, i) => <InfoRow key={r.name} first={i === 0} icon={UserIcon} label="نقش" value={r.name} note={r.sub} />)}
+      {roles.map((f, i) => (
+        <InfoRow key={f.id} first={!otherRoles.length && i === 0} icon={PlantIcon} label={farmRoleNames(f).join('، ')} value={f.name}
+          note={[f.joinedAt ? 'از ' + longDay(f.joinedAt) : '', f.invitedBy ? 'با دعوت ' + f.invitedBy : ''].filter(Boolean).join(' | ') || undefined} />
+      ))}
+      {roles.some((f) => f.role === 'owner') && (
+        <AzText variant="footnote" color="text2" style={{ paddingTop: 10 }}>برای دادن مزرعه به شخص دیگر، با پشتیبانی آبزیار تماس بگیرید.</AzText>
+      )}
+    </Card>
+  );
+  const devicesCard = (
+    <Card title="دستگاه‌هایی که با حساب شما وارد شده‌اند" gap={0}
+      titleEnd={wide && others.length > 1 ? <Button kind="secondary" size="deskSm" label="بیرون کردن همهٔ دستگاه‌های دیگر" onPress={() => setTarget('others')} /> : undefined}>
+      <AzText variant="footnote" color="text2" style={{ paddingBottom: 4 }}>اگر دستگاهی را نمی‌شناسید، «بیرون کردن» را بزنید تا دیگر به حساب شما دسترسی نداشته باشد.</AzText>
+      {!!error && (
+        <View style={{ gap: 8, paddingVertical: 8 }}>
+          <InlineWarning>{error}</InlineWarning>
+          <Button label="دوباره" kind="plain" onPress={() => reload((n) => n + 1)} />
+        </View>
+      )}
+      {devices?.map((d, i) => {
+        const { kind, name: dn } = device(d.label);
+        return (
+          <InfoRow key={d.id} first={i === 0} icon={deviceIcon(dn)}
+            label={d.current ? here : kind === 'وب' ? 'مرورگر' : 'اپ آبزیار'}
+            value={dn}
+            note={d.current ? 'همین الان در حال استفاده' : 'آخرین استفاده: ' + seen(d.lastSeenAt ?? d.createdAt)}
+            action={d.current ? <StatusPill tone="brand" label="همین دستگاه" /> : <Button kind="secondary" size={btn} label="بیرون کردن" onPress={() => setTarget(d)} />} />
+        );
+      })}
+      {!wide && others.length > 1 && (
+        <View style={{ paddingTop: 12 }}>
+          <Button kind="secondary" full label="بیرون کردن همهٔ دستگاه‌های دیگر" onPress={() => setTarget('others')} />
+        </View>
+      )}
+    </Card>
+  );
   return (
-    <View style={{ gap: 12, flexGrow: 1, maxWidth: wide ? 720 : undefined }}>
+    <View style={{ gap: 16, flexGrow: 1 }}>
       {wide ? (
-        <PageHeader title="حساب من" sub="نام و شماره شما، مزرعه‌هایتان و دستگاه‌هایی که با حساب شما وارد شده‌اند" />
+        <PageHeader title="حساب من" sub="نام و شماره شما، مزرعه‌هایتان و دستگاه‌هایی که با حساب شما وارد شده‌اند"
+          actions={<Button size="desk" kind="destructive" icon={SignOutIcon} label="خروج از حساب" onPress={onSignOut} />} />
       ) : (
-        <View style={{ marginHorizontal: -16, marginTop: -2, marginBottom: -4 }}>
+        <View style={{ marginHorizontal: -16, marginTop: -2, marginBottom: -8 }}>
           <TopBar title="حساب من" start={<BackButton label={backLabel} onPress={back} />} />
         </View>
       )}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 4 }}>
-        <Avatar large />
-        <View style={{ flex: 1, gap: 2 }}>
-          <AzText variant="title2">{shownName}</AzText>
-          <AzText variant={wide ? 'dBody' : 'subhead'} color="text2">{roleNames}</AzText>
-        </View>
-      </View>
-      <SectionHeader title="اطلاعات شما" />
-      <ListGroup>
-        <ListRow title="نام" subtitle={shownName} end={<Button kind="secondary" size={small} label="تغییر نام" onPress={() => setNameEdit(currentName)} />} />
-        <ListRow title="شماره موبایل" subtitle={'\u200f⁦' + formatIranMobile(currentMobile) + '⁩'}
-          end={<Button kind="secondary" size={small} label="تغییر شماره" onPress={() => setMobileOpen(true)} />} />
-      </ListGroup>
-      {savedAt && <AzText variant="footnote" color="text2">{'نام ذخیره شد، ساعت ' + clock(savedAt)}</AzText>}
-      <SectionHeader title="مزرعه‌ها و نقش شما" />
-      <ListGroup>
-        {otherRoles.map((r) => <ListRow key={r.name} title={r.name} subtitle={r.sub} />)}
-        {roles.map((f) => (
-          <ListRow key={f.id} title={f.name}
-            subtitle={[farmRoleNames(f).join('، '), f.joinedAt ? 'از ' + longDay(f.joinedAt) : '', f.invitedBy ? 'با دعوت ' + f.invitedBy : ''].filter(Boolean).join(' | ')} />
-        ))}
-      </ListGroup>
-      {roles.some((f) => f.role === 'owner') && (
-        <AzText variant="footnote" color="text2">برای دادن مزرعه به شخص دیگر، با پشتیبانی آبزیار تماس بگیرید.</AzText>
-      )}
-      <SectionHeader title="دستگاه‌هایی که با حساب شما وارد شده‌اند" />
-      <AzText variant="footnote" color="text2">اگر دستگاهی را نمی‌شناسید، «بیرون کردن» را بزنید تا دیگر به حساب شما دسترسی نداشته باشد.</AzText>
-      {!!error && (
+      {hero}
+      {wide ? <View style={{ flexDirection: 'row', gap: 16, alignItems: 'stretch', flexWrap: 'wrap' }}>{info}{farmsCard}</View> : <>{info}{farmsCard}</>}
+      {devicesCard}
+      {!wide && (
         <>
-          <InlineWarning>{error}</InlineWarning>
-          <Button label="دوباره" kind="plain" onPress={() => reload((n) => n + 1)} />
+          <View style={{ flexGrow: 1, minHeight: 8 }} />
+          <SignOutAction danger onPress={onSignOut} />
         </>
       )}
-      {devices && (
-        <ListGroup>
-          {devices.map((d) => {
-            const { kind, name: dn } = device(d.label);
-            return (
-              <ListRow key={d.id}
-                title={d.current ? here : dn}
-                subtitle={d.current ? [dn, 'همین الان در حال استفاده'].join(' | ') : [kind, 'آخرین استفاده: ' + seen(d.lastSeenAt ?? d.createdAt)].join(' | ')}
-                end={d.current ? undefined : <Button kind="secondary" size={small} label="بیرون کردن" onPress={() => setTarget(d)} />} />
-            );
-          })}
-        </ListGroup>
-      )}
-      {others.length > 1 && <Button kind="secondary" size={small} label="بیرون کردن همهٔ دستگاه‌های دیگر" onPress={() => setTarget('others')} />}
-      <View style={{ flexGrow: 1, minHeight: 24 }} />
-      <SignOutAction danger onPress={onSignOut} />
       {mobileOpen && wide && <MobileChange wide current={currentMobile} onClose={() => setMobileOpen(false)} onDone={changed} />}
       <Sheet visible={nameEdit != null} title="تغییر نام" cancelLabel="انصراف" doneLabel="ذخیره" height={300}
         doneDisabled={!nameEdit || nameEdit.trim().length < 2}
