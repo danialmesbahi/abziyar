@@ -47,13 +47,20 @@ export function useRound(user: string, farm: string, requestedDay: string | null
   const farmScope = 'round:' + user + ':' + farm;
   const scope = slot === 'morning' ? farmScope : farmScope + ':evening';
   const [otherSlotSaved, setOtherSlotSaved] = useState(false);
+  const shown = useRef('');
   useEffect(() => {
     let alive = true;
     current.current = null;
-    // Clear the previous farm's editable data while its replacement loads.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLoaded(null);
-    setUnsaved({});
+    // Clear the previous farm's editable data while its replacement loads. Switching only between the morning and the
+    // evening round of the same farm keeps the page on screen (Mahdi 2026-12-09: the app jumped to an empty page);
+    // nothing can be saved until the other round is in, since `change` needs `current`.
+    const where = user + ':' + farm + ':' + (requestedDay ?? '');
+    if (shown.current !== where) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLoaded(null);
+      setUnsaved({});
+    }
+    shown.current = where;
     setProblem(null);
     async function load() {
       let context: Context;
