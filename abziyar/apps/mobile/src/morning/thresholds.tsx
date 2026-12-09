@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { PlusIcon } from 'phosphor-react-native';
 import {
+  AlertDialog,
   AzText,
   BackButton,
   Button,
@@ -73,6 +74,9 @@ export function Thresholds({ farm, farmName, wide, timeZone, back, onSaved }: {
   farm: string; farmName: string; wide: boolean; timeZone: string; back: () => void; onSaved: () => void;
 }) {
   const t = useThresholds(farm);
+  const session = useSession();
+  // Only the owner removes a threshold (Mahdi, 2026-12-09); the server refuses it for anyone else too.
+  const owner = session.status === 'signedIn' && session.me?.farms.find((f) => f.id === farm)?.role === 'owner';
   if (!t.data)
     return (
       <>
@@ -81,7 +85,7 @@ export function Thresholds({ farm, farmName, wide, timeZone, back, onSaved }: {
         {t.error ? <InlineWarning>{t.error}</InlineWarning> : <AzText variant="subhead" color="text2">در حال خواندن…</AzText>}
       </>
     );
-  const props = { data: t.data, save: t.save, reload: () => { t.load(); onSaved(); }, timeZone };
+  const props = { owner, data: t.data, save: t.save, reload: () => { t.load(); onSaved(); }, timeZone };
   return wide ? <DeskThresholds {...props} farmName={farmName} /> : <PhoneThresholds {...props} back={back} />;
 }
 
@@ -103,7 +107,7 @@ function DeskTop({ farmName, count }: { farmName: string; count: number | null }
   );
 }
 
-type Props = { data: Data; save: (p: string | null, f: Field, v: number | null) => Promise<void>; reload: () => void; timeZone: string };
+type Props = { owner: boolean; data: Data; save: (p: string | null, f: Field, v: number | null) => Promise<void>; reload: () => void; timeZone: string };
 type Edit = { kind: 'field'; pond: string | null; field: Field } | { kind: 'pond'; pond: string } | { kind: 'add' } | null;
 
 /** The note under the field: whom the value reaches. */
@@ -119,12 +123,44 @@ function reach(data: Data, pond: string | null, field: Field) {
   return 'برای ' + faDigits(data.ponds.length - own.length) + ' استخر، جز ' + list + '. ' + list + (own.length > 1 ? ' آستانه جدا دارند.' : ' آستانه جدا دارد.');
 }
 
-function PhoneThresholds({ data, save, reload, timeZone, back }: Props & { back: () => void }) {
+/** Mahdi, 2026-12-09: an owner can remove a threshold set before; it asks first. */
+type Removal = { pond: string | null; fields: Field[]; label: string } | null;
+function RemoveDialog({ ask, onCancel, onConfirm }: { ask: Removal; onCancel: () => void; onConfirm: () => void }) {
+  return (
+    <AlertDialog
+      visible={!!ask}
+      title={ask ? ask.label + ' حذف شود؟' : ''}
+      message={ask?.pond ? 'این استخر دوباره آستانه مزرعه را می‌گیرد.' : 'برای این مورد دیگر هشدار داده نمی‌شود، مگر در استخرهایی که آستانه جدا دارند.'}
+      onDismiss={onCancel}
+      actions={[
+        { label: 'برگشت', onPress: onCancel },
+        { label: 'حذف', style: 'destructivePrimary', onPress: onConfirm },
+      ]}
+    />
+  );
+}
+
+function PhoneThresholds({ owner, data, save, reload, timeZone, back }: Props & { back: () => void }) {
   const [edit, setEdit] = useState<Edit>(null);
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [ask, setAsk] = useState<Removal>(null);
   const own = data.ponds.filter((p) => p.oxygen != null || p.mortality != null);
+  async function remove(r: NonNullable<Removal>) {
+    setAsk(null);
+    setBusy(true);
+    setError('');
+    try {
+      for (const f of r.fields) await save(r.pond, f, null);
+      setEdit(null);
+      reload();
+    } catch (e) {
+      setError(failure(e));
+    } finally {
+      setBusy(false);
+    }
+  }
   const openField = (pond: string | null, field: Field) => {
     const current = pond ? data.ponds.find((p) => p.id === pond)?.[field] : data[field];
     setValue(current != null ? show(field, current) : '');
@@ -146,7 +182,7 @@ function PhoneThresholds({ data, save, reload, timeZone, back }: Props & { back:
   }
   const field = edit?.kind === 'field' ? edit.field : 'oxygen';
   const parsed = parseNumber(value);
-  const ok = edit?.kind === 'field' && (value.trim() ? valid(field, parsed) : !!edit.pond);
+  const ok = edit?.kind === 'field' && (value.trim() ? valid(field, parsed) : owner && !!edit.pond);
   const editedPond = edit && edit.kind !== 'add' ? data.ponds.find((p) => p.id === edit.pond) : undefined;
   const last = data.last && 'آخرین تغییر: ' + (data.last.by ?? 'نامشخص') + '، ' + shortDate(data.last.at, timeZone);
   return (
@@ -179,6 +215,10 @@ function PhoneThresholds({ data, save, reload, timeZone, back }: Props & { back:
           {!!error && <InlineWarning>{error}</InlineWarning>}
           <Button full size="lg" label="ذخیره" disabled={!ok || busy} loading={busy}
             onPress={() => edit?.kind === 'field' && void commit(edit.pond, field, value.trim() ? parsed : null)} />
+          {owner && edit?.kind === 'field' && (edit.pond ? editedPond?.[field] : data[field]) != null && (
+            <Button full kind="destructive" label="حذف این آستانه" disabled={busy}
+              onPress={() => setAsk({ pond: edit.pond, fields: [field], label: 'آستانه ' + names[field] })} />
+          )}
         </View>
       </Sheet>
       <Sheet visible={edit?.kind === 'pond'} onClose={() => !busy && setEdit(null)} cancelLabel="بستن" title={editedPond ? pondName(editedPond.label) : ''}>
@@ -192,20 +232,9 @@ function PhoneThresholds({ data, save, reload, timeZone, back }: Props & { back:
             </ListGroup>
           )}
           {!!error && <InlineWarning>{error}</InlineWarning>}
-          {editedPond && (
-            <Button full kind="plain" label="برگشت به آستانه مزرعه" disabled={busy} onPress={() => void (async () => {
-              setBusy(true);
-              setError('');
-              try {
-                for (const f of ['oxygen', 'mortality'] as const) if (editedPond[f] != null) await save(editedPond.id, f, null);
-                setEdit(null);
-                reload();
-              } catch (e) {
-                setError(failure(e));
-              } finally {
-                setBusy(false);
-              }
-            })()} />
+          {owner && editedPond && (
+            <Button full kind="destructive" label="حذف آستانه‌های جدای این استخر" disabled={busy}
+              onPress={() => setAsk({ pond: editedPond.id, fields: (['oxygen', 'mortality'] as const).filter((f) => editedPond[f] != null), label: 'آستانه‌های جدای ' + pondName(editedPond.label) })} />
           )}
         </View>
       </Sheet>
@@ -213,11 +242,12 @@ function PhoneThresholds({ data, save, reload, timeZone, back }: Props & { back:
         <ChoiceList value={null} onChange={(id) => openField(id, 'oxygen')}
           options={data.ponds.filter((p) => !own.includes(p)).map((p) => ({ key: p.id, label: pondName(p.label) }))} />
       </Sheet>
+      <RemoveDialog ask={ask} onCancel={() => setAsk(null)} onConfirm={() => ask && void remove(ask)} />
     </>
   );
 }
 
-function DeskThresholds({ data, save, reload, timeZone, farmName }: Props & { farmName: string }) {
+function DeskThresholds({ owner, data, save, reload, timeZone, farmName }: Props & { farmName: string }) {
   const { c, shadow } = useAz();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [active, setActive] = useState<{ pond: string | null; field: Field } | null>(null);
@@ -226,6 +256,23 @@ function DeskThresholds({ data, save, reload, timeZone, farmName }: Props & { fa
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
+  const [ask, setAsk] = useState<Removal>(null);
+  async function remove(r: NonNullable<Removal>) {
+    setAsk(null);
+    setBusy(true);
+    setError('');
+    try {
+      for (const f of r.fields) await save(r.pond, f, null);
+      const k = r.fields.map((f) => key(r.pond, f));
+      setDrafts(Object.fromEntries(Object.entries(drafts).filter(([d]) => !k.includes(d))));
+      setActive(null);
+      reload();
+    } catch (e) {
+      setError(failure(e));
+    } finally {
+      setBusy(false);
+    }
+  }
   const key = (pond: string | null, field: Field) => (pond ?? 'farm') + ':' + field;
   const current = (pond: string | null, field: Field) => (pond ? data.ponds.find((p) => p.id === pond)?.[field] ?? null : data[field]);
   const text = (pond: string | null, field: Field) => {
@@ -243,7 +290,7 @@ function DeskThresholds({ data, save, reload, timeZone, farmName }: Props & { fa
   });
   const invalid = changed.some(([k, v]) => {
     const [pond, field] = k.split(':') as [string, Field];
-    return v.trim() ? !valid(field, parseNumber(v)) : pond === 'farm';
+    return v.trim() ? !valid(field, parseNumber(v)) : pond === 'farm' || !owner;
   });
   const lastOf = (pond: string | null) => {
     const ch = data.changes.filter((x) => x.pondId === pond).sort((a, b) => (a.at < b.at ? 1 : -1))[0];
@@ -319,6 +366,10 @@ function DeskThresholds({ data, save, reload, timeZone, farmName }: Props & { fa
             {[range(active.field), ...(active.field === 'oxygen' ? ['پیشنهاد عمومی ' + show('oxygen', SUGGESTED_OXYGEN)] : []),
               active.pond ? 'فقط روی ' + pondName(data.ponds.find((p) => p.id === active.pond)!.label) + ' اثر دارد' : reach(data, null, active.field).replace(/\.$/, '')].join(' | ')}
           </AzText>
+          {owner && current(active.pond, active.field) != null && (
+            <Button size="desk" kind="destructive" label="حذف این آستانه" disabled={busy}
+              onPress={() => setAsk({ pond: active.pond, fields: [active.field], label: 'آستانه ' + names[active.field] })} />
+          )}
         </View>
       )}
       {!!error && <InlineWarning>{error}</InlineWarning>}
@@ -328,6 +379,7 @@ function DeskThresholds({ data, save, reload, timeZone, farmName }: Props & { fa
           {saved ? 'ذخیره شد. ' : ''}گوشی‌ها آستانه تازه را با اتصال بعدی می‌گیرند و تا آن وقت با قبلی هشدار می‌دهند.
         </AzText>
       </View>
+      <RemoveDialog ask={ask} onCancel={() => setAsk(null)} onConfirm={() => ask && void remove(ask)} />
       <MotionModal visible={adding} maxWidth={420} onClose={() => setAdding(false)}>
         <View style={{ gap: 14, padding: 20, borderRadius: 22, backgroundColor: c.surface }}>
           <AzText variant="title2">افزودن آستانه جدا</AzText>

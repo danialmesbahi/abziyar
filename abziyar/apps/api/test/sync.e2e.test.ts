@@ -588,7 +588,8 @@ describe('cycles, harvests and thresholds (boards ک۹, ک۱۱)', () => {
     await http().put(base).auth(ownerToken, { type: 'bearer' }).send({ pondId: null, field: 'mortality', value: 40 }).expect(200);
     await http().put(base).auth(ownerToken, { type: 'bearer' }).send({ pondId: pond1, field: 'oxygen', value: 4.5 }).expect(200);
     await http().put(base).auth(ownerToken, { type: 'bearer' }).send({ pondId: pond1, field: 'oxygen', value: 9 }).expect(400);
-    await http().put(base).auth(ownerToken, { type: 'bearer' }).send({ pondId: null, field: 'oxygen', value: null }).expect(400);
+    // Only the owner removes a threshold (Mahdi, 2026-12-09).
+    await http().put(base).auth(expertToken, { type: 'bearer' }).send({ pondId: pond1, field: 'oxygen', value: null }).expect(403);
     await http().put('/me/farms/' + farmG + '/thresholds').auth(expertToken, { type: 'bearer' }).send({ pondId: null, field: 'oxygen', value: 4 }).expect(403);
     const t = (await http().get(base).auth(expertToken, { type: 'bearer' }).expect(200)).body;
     expect(t).toMatchObject({ oxygen: 4, mortality: 40 });
@@ -596,6 +597,10 @@ describe('cycles, harvests and thresholds (boards ک۹, ک۱۱)', () => {
     expect(t.last).toMatchObject({ pondId: pond1, field: 'oxygen', at: expect.any(String) });
     await http().put(base).auth(ownerToken, { type: 'bearer' }).send({ pondId: pond1, field: 'oxygen', value: null }).expect(200);
     expect((await http().get(base).auth(ownerToken, { type: 'bearer' }).expect(200)).body.ponds.find((p: { id: string }) => p.id === pond1).oxygen).toBeNull();
+    await http().put(base).auth(expertToken, { type: 'bearer' }).send({ pondId: null, field: 'mortality', value: null }).expect(403);
+    await http().put(base).auth(ownerToken, { type: 'bearer' }).send({ pondId: null, field: 'mortality', value: null }).expect(200);
+    expect((await http().get(base).auth(ownerToken, { type: 'bearer' }).expect(200)).body.mortality).toBeNull();
+    await http().put(base).auth(ownerToken, { type: 'bearer' }).send({ pondId: null, field: 'mortality', value: 40 }).expect(200);
   });
 
   it('the owner adds a pond, split into sections, and a taken name is refused (boards م۱۰-۲, م۱۰-۴)', async () => {
