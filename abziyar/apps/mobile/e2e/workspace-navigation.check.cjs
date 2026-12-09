@@ -26,7 +26,8 @@ async function run(engine, base) {
     await page.goForward();
     await pond('۱').click();
     await button('اکسیژن و دمای صبح').click();
-    await page.getByRole('heading', { name: 'اکسیژن و دمای صبح' }).waitFor();
+    await page.locator('[aria-label="اکسیژن و دمای صبح"][aria-pressed="true"]').waitFor();
+    await page.getByTestId('loaded-morning').waitFor(); // the morning form itself is in
     const oxygen = page.getByRole('textbox', { name: /^اکسیژن آب/ }).first();
     await oxygen.fill('۵٫۶');
     await button('ساعت اندازه‌گیری').click();
@@ -40,12 +41,14 @@ async function run(engine, base) {
     await button('انصراف').waitFor({ state: 'hidden' });
     // Back first undoes the morning/evening choice, then leaves the pond for «امروز»; Forward brings the draft back.
     await page.goBack();
-    await page.getByRole('heading', { name: 'اکسیژن و دمای عصر' }).waitFor();
+    await page.locator('[aria-label="اکسیژن و دمای عصر"][aria-pressed="true"]').waitFor();
+    await page.getByTestId('loaded-evening').waitFor(); // the evening form itself is in
     await page.goBack();
     await pond('۲').waitFor();
     await page.goForward();
     await page.goForward();
-    await page.getByRole('heading', { name: 'اکسیژن و دمای صبح' }).waitFor();
+    await page.locator('[aria-label="اکسیژن و دمای صبح"][aria-pressed="true"]').waitFor();
+    await page.getByTestId('loaded-morning').waitFor(); // the morning form itself is in
     assert.equal(await oxygen.inputValue(), '۵٫۶');
     await oxygen.fill('۲٫۸');
     await page.getByRole('textbox', { name: /^دمای آب/ }).fill('۲۸');

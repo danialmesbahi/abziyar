@@ -49,3 +49,6 @@
 
 ## 2026-12-09 — desktop table rows no longer shrink when pressed
 - components/desk-table.tsx: row PressFeedback scale 0.99 → 1 (tint only).
+
+## 2026-12-09 — meals are the day's, not the morning's or evening's
+- pond-entry: the morning/evening switch («صبح | عصر») sits inside «اکسیژن و دما» (prop `slotSwitch`); meals are «وعده‌های امروز». Chip gets aria-pressed. e2e checks wait on the chip and `loaded-<slot>`.

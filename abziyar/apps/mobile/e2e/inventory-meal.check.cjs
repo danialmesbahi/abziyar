@@ -38,7 +38,8 @@ async function run(engine, dist) {
     // Meals are entered on each pond's page with its readings; what is sent leaves the store.
     await page.getByRole('button', { name: /^استخر ۱ / }).click();
     await btn('اکسیژن و دمای صبح').click();
-    await page.getByRole('heading', { name: 'اکسیژن و دمای صبح' }).waitFor();
+    await page.locator('[aria-label="اکسیژن و دمای صبح"][aria-pressed="true"]').waitFor();
+    await page.getByTestId('loaded-morning').waitFor(); // the morning form itself is in
     await page.getByRole('textbox', { name: /اکسیژن آب/ }).fill('5.6');
     await page.getByRole('textbox', { name: /دمای آب/ }).fill('28');
     await page.getByRole('textbox', { name: 'وعده ۱', exact: true }).fill('6');
@@ -68,11 +69,13 @@ async function run(engine, dist) {
     // An evening reading typed on a pond never shows in its morning form.
     await page.getByRole('button', { name: /^استخر ۲ / }).click();
     await btn('اکسیژن و دمای عصر').click();
-    await page.getByRole('heading', { name: 'اکسیژن و دمای عصر' }).waitFor();
+    await page.locator('[aria-label="اکسیژن و دمای عصر"][aria-pressed="true"]').waitFor();
+    await page.getByTestId('loaded-evening').waitFor(); // the evening form itself is in
     await page.getByRole('textbox', { name: /اکسیژن آب/ }).fill('6.2');
     await page.getByRole('textbox', { name: /دمای آب/ }).fill('29');
     await btn('اکسیژن و دمای صبح').click();
-    await page.getByRole('heading', { name: 'اکسیژن و دمای صبح' }).waitFor();
+    await page.locator('[aria-label="اکسیژن و دمای صبح"][aria-pressed="true"]').waitFor();
+    await page.getByTestId('loaded-morning').waitFor(); // the morning form itself is in
     assert.equal(await page.getByRole('textbox', { name: /اکسیژن آب/ }).inputValue(), '');
     console.log(engine.name() + ' passed');
   } finally {

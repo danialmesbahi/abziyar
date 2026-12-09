@@ -220,7 +220,8 @@ async function run(browser, engine, base, preference) {
       assert.equal(m.animated, false);
     });
     await btn('اکسیژن و دمای صبح').click();
-    await page.getByRole('heading', { name: 'اکسیژن و دمای صبح' }).waitFor();
+    await page.locator('[aria-label="اکسیژن و دمای صبح"][aria-pressed="true"]').waitFor();
+    await page.getByTestId('loaded-morning').waitFor(); // the morning form itself is in
     await page.setViewportSize({ width: 393, height: 798 });
     for (const direction of ['open', 'close']) {
       const open = direction === 'open';

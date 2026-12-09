@@ -45,7 +45,8 @@ async function run(browserType, base, out) {
     const open = async (n) => {
       await pond(n).click();
       await btn('اکسیژن و دمای صبح').click();
-      await page.getByRole('heading', { name: 'اکسیژن و دمای صبح' }).waitFor();
+      await page.locator('[aria-label="اکسیژن و دمای صبح"][aria-pressed="true"]').waitFor();
+    await page.getByTestId('loaded-morning').waitFor(); // the morning form itself is in
     };
     // An unusual reading asks «درست است؟» first, then every send asks «مطمئنید؟» because it locks the numbers.
     await open('۱');

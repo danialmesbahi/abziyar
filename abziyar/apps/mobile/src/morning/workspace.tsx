@@ -1181,12 +1181,6 @@ export function MorningWorkspace({
                     </View>
                   </View>
                 )}
-                {!entryWide && liveCommit && (
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <Chip label="اکسیژن و دمای صبح" selected={view.slot !== 'evening'} onPress={() => patch({ slot: 'morning' })} />
-                    <Chip label="اکسیژن و دمای عصر" selected={view.slot === 'evening'} onPress={() => patch({ slot: 'evening' })} />
-                  </View>
-                )}
                 {!entryWide && !liveCommit && (
                   <Progress
                     label={
@@ -1303,6 +1297,12 @@ export function MorningWorkspace({
                         savedRevision={savedRow?.pond === p.id ? savedRow.revision : 0}
                         skipOpen={skipPond === p.id}
                         openSkip={liveCommit ? () => { Keyboard.dismiss(); setSkipPond(p.id); } : undefined}
+                        slotSwitch={!entryWide && liveCommit ? (
+                          <View style={{ flexDirection: 'row', gap: 8 }}>
+                            <Chip label="صبح" accessibilityLabel="اکسیژن و دمای صبح" selected={view.slot !== 'evening'} onPress={() => patch({ slot: 'morning' })} />
+                            <Chip label="عصر" accessibilityLabel="اکسیژن و دمای عصر" selected={view.slot === 'evening'} onPress={() => patch({ slot: 'evening' })} />
+                          </View>
+                        ) : undefined}
                         timeOpen={view.timePond === p.id}
                         setTimeOpen={(open) => patch({ timePond: open ? p.id : null })}
                         closeSkip={() => setSkipPond(null)}

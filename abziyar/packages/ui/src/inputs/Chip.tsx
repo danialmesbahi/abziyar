@@ -17,6 +17,8 @@ export function Chip({ label, selected, onPress, icon: Icon, disabled, accessibi
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected: !!selected, disabled: !!disabled }}
+      // A chip toggles: the browser only announces that for a button through aria-pressed.
+      aria-pressed={!!selected}
       hitSlop={{ top: 6, bottom: 6, left: 2, right: 2 }}
       style={({ pressed }) => ({
         height: size.chip,

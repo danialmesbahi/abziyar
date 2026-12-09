@@ -85,6 +85,8 @@ type Props = {
   closeSkip: () => void;
   /** One-pond page: «اندازه‌گیری نشد» is the last row of the readings, beside what it replaces (Mahdi 2026-12-09). */
   openSkip?: () => void;
+  /** Morning/evening switch: it changes only the oxygen and temperature, so it sits in their section. */
+  slotSwitch?: React.ReactNode;
 };
 /** One value of the one-pond page: the name, its unit and a short helper on the start, the small field at the end. */
 function FieldRow({ desk, title, unit, helper, error, after, children }: { desk: boolean; title: string; unit?: string; helper?: string | string[];
@@ -118,10 +120,11 @@ function FieldRow({ desk, title, unit, helper, error, after, children }: { desk:
   return <View style={{ paddingBottom: 12 }}>{row}<View style={{ paddingHorizontal: 16 }}>{after}</View></View>;
 }
 /** A titled group of rows; on the desktop the groups split into the pond page's two columns. */
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, top, children }: { title: string; top?: React.ReactNode; children: React.ReactNode }) {
   return (
     <View style={{ gap: 16 }}>
       <SectionHeader title={title} />
+      {top}
       <ListGroup>{children}</ListGroup>
     </View>
   );
@@ -162,6 +165,7 @@ export function PondEntry({
   skipOpen,
   closeSkip,
   openSkip,
+  slotSwitch,
 }: Props) {
   const { c } = useAz();
   const ink = c.text;
@@ -171,7 +175,7 @@ export function PondEntry({
   const [never, setNever] = useState(false);
   /** The one-pond page (each pond sent on its own): grouped rows instead of the round's big fields. */
   const list = !!extras && !wide;
-  const slotTitle = context.slot === 'evening' ? 'اکسیژن و دمای عصر' : 'اکسیژن و دمای صبح';
+  const slotTitle = slotSwitch ? 'اکسیژن و دما' : context.slot === 'evening' ? 'اکسیژن و دمای عصر' : 'اکسیژن و دمای صبح';
   // Columns follow the room the form really has (rail, sidebar and an open inspector included), not the window.
   // Starts from the last measured room, so a remount (another pond or slot) never draws one frame in a single column.
   const [room, setRoom] = useState(lastRoom);
@@ -674,7 +678,7 @@ export function PondEntry({
               <View style={cols ? { flex: 1, flexBasis: 0, minWidth: 0, gap: 24 } : { gap: 24 }}>
                 {locked ? (
                   <View style={{ gap: 8 }}>
-                    <Section title={slotTitle}>
+                    <Section title={slotTitle} top={slotSwitch && <View testID={'loaded-' + (context.slot === 'evening' ? 'evening' : 'morning')}>{slotSwitch}</View>}>
                       {saved?.form.reason ? <ListRow title="اکسیژن و دما" value="اندازه‌گیری نشد" /> : null}
                       {!saved?.form.reason ? <ListRow title="اکسیژن" value={saved ? one(reading(saved.form.oxygen)) + ' میلی‌گرم در لیتر' : '—'} done /> : null}
                       {!saved?.form.reason ? <ListRow title="دما" value={saved ? one(reading(saved.form.temp)) + ' درجه' : '—'} done /> : null}
@@ -688,7 +692,7 @@ export function PondEntry({
                   </View>
                 ) : (
                   <>
-                    <Section title={slotTitle}>
+                    <Section title={slotTitle} top={slotSwitch && <View testID={'loaded-' + (context.slot === 'evening' ? 'evening' : 'morning')}>{slotSwitch}</View>}>
                       {number('oxygen')}
                       {number('temp')}
                       {!!openSkip && <ListRow title="اندازه‌گیری نشد" subtitle="دستگاه خراب بود یا استخر در دسترس نبود" chevron onPress={openSkip} />}
@@ -716,7 +720,9 @@ export function PondEntry({
               </View>
               {!!meals?.length && (
                 <View style={cols ? { flex: 1, flexBasis: 0, minWidth: 0, gap: 24 } : { gap: 24 }}>
-                  <Section title="وعده‌ها">
+                  {/* Mahdi 2026-12-09: the expert writes the day's meals once, at the start of the day; they do not belong to
+                      the morning or the evening reading. */}
+                  <Section title="وعده‌های امروز">
                     {meals.map((m) => {
                       const time = m.time ? 'ساعت ' + faDigits(m.time.replace(/^0/, '')) : undefined;
                       if (m.done)
