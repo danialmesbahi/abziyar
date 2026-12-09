@@ -177,3 +177,7 @@
 ### 2026-12-10 — page addresses merged with the shared InlineWarning work
 
 - Merged dan-26 at 33d6597 (shared InlineWarning in five roles) into the page-address branch; storekeeper.tsx needed its import line joined (InlineWarning plus the 404 page). AST update (`graphify update .`): 8,387 nodes, 22,329 edges, 372 communities, 907 represented source files and 76 hyperedges.
+
+### 2026-12-10 — CI restore drill uses Postgres 16 client tools
+
+- CI now runs pg_dump and pg_restore from the postgres:16 image (PG_BIN wrappers), because the ubuntu-26.04 runner's newer client wrote `SET transaction_timeout` that the 16 server refused; that one mismatch failed restore-drill steps 4 to 8 (the missing farm_sync and the 500s followed from it). Workflow-only change; AST refresh (`graphify update .`): 8,414 nodes, 22,325 edges, 385 communities, 908 represented source files and 76 hyperedges.
