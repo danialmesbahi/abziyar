@@ -1,4 +1,5 @@
 import {
+  Card,
   Chip,
   SheetNote,
   AlertDialog,
@@ -75,12 +76,24 @@ type Props = {
   confirmCommit?: boolean;
   onNeverAsk?: () => void;
   onMeals?: (meals: Record<number, number>) => Promise<void>;
+  /** Desktop with the one-pond page: readings and meals side by side in two cards (Mahdi 2026-12-09). */
+  desk?: boolean;
   onCancel: () => void;
   onCritical: (form: Form, threshold: number, resumeSave: boolean) => Promise<void>;
   choosePond: () => void;
   skipOpen: boolean;
   closeSkip: () => void;
 };
+/** On the desktop one-pond page each half of the form sits in its own card; on phones it stays one column. */
+function Group({ desk, title, children }: { desk: boolean; title?: string; children: React.ReactNode }) {
+  if (!desk) return <View style={{ gap: 16 }}>{children}</View>;
+  return (
+    <Card gap={16} style={{ flex: 1, flexBasis: 0, minWidth: 0 }}>
+      {!!title && <AzText variant="headline">{title}</AzText>}
+      {children}
+    </Card>
+  );
+}
 /** Board time chips write the hour without a leading zero: «۶:۱۰». */
 const clockLabel = (time: string) => faDigits(time.replace(/^0(?=\d:)/, ''));
 
@@ -108,6 +121,7 @@ export function PondEntry({
   confirmCommit,
   onNeverAsk,
   onMeals,
+  desk,
   onCancel,
   onCritical,
   choosePond,
@@ -583,7 +597,8 @@ export function PondEntry({
           </AzText>
         ) : (
           (!skip || !wide) && (
-            <>
+            <View style={desk ? { flexDirection: 'row', gap: 24, alignItems: 'flex-start' } : { gap: 16 }}>
+              <Group desk={!!desk} title={context.slot === 'evening' ? 'آب عصر' : 'آب و تلفات صبح'}>
               {locked && !wide ? (
                 <View style={{ gap: 8 }}>
                   <ListGroup>
@@ -617,7 +632,9 @@ export function PondEntry({
                 </>
               )}
               </>}
+              </Group>
               {!wide && extras && !skip && !!meals?.length && (
+                <Group desk={!!desk}>
                 <View style={{ gap: 12 }}>
                   <AzText variant="headline">وعده‌های غذا</AzText>
                   {meals.some((m) => m.done) && (
@@ -635,8 +652,9 @@ export function PondEntry({
                       onChangeValue={(t) => update({ ...form, meals: { ...form.meals, [m.n]: t } })} />
                   ))}
                 </View>
+                </Group>
               )}
-            </>
+            </View>
           )
         )}
         {wide && <View style={roundColumns.time}>{clock}</View>}

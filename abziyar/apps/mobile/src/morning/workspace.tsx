@@ -889,7 +889,7 @@ export function MorningWorkspace({
               )
             }
             gradientHeight={wide ? 260 : 300}
-            maxWidth={wide && !entryPhone ? undefined : 560}
+            maxWidth={wide && !entryPhone ? undefined : wide ? 1040 : medium && entryPhone && liveCommit ? 900 : 560}
             contentStyle={{
               flexGrow: 1,
               // Board ک۲-۹ packs the review page at 12.
@@ -1316,6 +1316,7 @@ export function MorningWorkspace({
                         }}
                         extras={liveCommit}
                         meals={liveCommit ? pondMeals(context, p, sentMeals) : undefined}
+                        desk={(wide || medium) && liveCommit}
                         locked={liveCommit && !!row?.op && row.receipt?.status !== 'rejected'}
                         confirmCommit={askCommit}
                         onNeverAsk={() => {
