@@ -62,18 +62,44 @@ export function useRound(user: string, farm: string, requestedDay: string | null
     }
     shown.current = where;
     setProblem(null);
+    // Today's plan this phone already has draws at once (a slot switch or a reopened farm never waits on the
+    // network); the fresh one replaces it in place a moment later (Mahdi 2026-12-09: every tap felt like a lag).
     async function load() {
+      const kept = requestedDay ? null : await read<Context>(scope + ':context').catch(() => null);
+      if (!alive) return;
+      if (kept && farmClock(kept.timeZone).day === kept.day) await build({ ...kept, slot }).catch(() => {});
+      if (!alive) return;
       let context: Context;
       try {
         const response = await authed<Context>('/me/farms/' + farm + '/morning' + (slot === 'evening' ? '?slot=evening' : ''));
         context = { ...response, slot };
         await write(scope + ':context', context);
       } catch (e) {
+        if (current.current && (!(e instanceof ApiError && e.status === 0) || Platform.OS === 'web')) return;
         if (!(e instanceof ApiError && e.status === 0) || Platform.OS === 'web') throw e;
         const cached = await read<Context>(scope + ':context') ?? await read<Context>(farmScope + ':context');
         if (!cached) throw e;
         context = offlineContext(cached, slot);
       }
+      if (!alive) return;
+      // The other slot's plan is fetched behind this one, so switching morning/evening draws at once the first time too.
+      if (!requestedDay) {
+        const other = slot === 'morning' ? 'evening' : 'morning';
+        void authed<Context>('/me/farms/' + farm + '/morning' + (other === 'evening' ? '?slot=evening' : ''))
+          .then((r) => write((other === 'morning' ? farmScope : farmScope + ':evening') + ':context', { ...r, slot: other }))
+          .catch(() => {});
+      }
+      const shownRound = current.current;
+      // Drawn from the kept plan: only the plan is refreshed, so nothing typed meanwhile is lost.
+      if (shownRound && shownRound.context.day === context.day && shownRound.round.revision > 0) {
+        current.current = { ...shownRound, context: shownRound.key.endsWith(':' + context.day) ? context : shownRound.context, liveEpoch: context.epoch };
+        setToday(context.day);
+        setLoaded(current.current);
+        return;
+      }
+      await build(context);
+    }
+    async function build(context: Context) {
       const liveDay = context.day;
       const liveEpoch = context.epoch;
       const storedKeys = await keys(farmScope + ':');

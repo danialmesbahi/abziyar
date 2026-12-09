@@ -18,3 +18,5 @@
 - 2026-12-09: page changes are instant app-wide (RouteTransition only eases a route or form page in when it first comes into view). «انتخاب مزرعه» opens as a Sheet over the current page (screens/home.tsx withFarms) instead of swapping to a chooser page. Loading lines in owner pond, records, day close and meal round now use the shared PageSkeleton. AST update.
 
 - 2026-12-09: opening a pond in the evening keeps the home page until the evening round has loaded (workspace slotPending), so the morning form no longer flashes before the evening one. AST update.
+
+- 2026-12-09: root cause of "every tap lags then jumps": the round waited for the server on each slot switch/pond open. useRound now draws today's kept plan from storage at once, refreshes it in place, and fetches the other slot's plan ahead. Checked with 700 ms added latency. AST update.
