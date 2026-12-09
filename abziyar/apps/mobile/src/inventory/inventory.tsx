@@ -25,6 +25,7 @@ import {
   ListRow,
   parseNumber,
   SectionHeader,
+  MenuRow,
   SegmentedControl,
   Sheet,
   StatusPill,
@@ -651,10 +652,12 @@ function StockForm({
       )}
     </View>
   ) : (
+    // Phone: Apple's pop-up menu over the row (the system menu in the iOS app), never a list opening in the page.
     <ListGroup>
-      <ListRow title="خوراک" value={itemName} onPress={() => setPicker(picker === 'item' ? null : 'item')} />
+      <MenuRow title="خوراک" value={selected} onChange={pick}
+        options={[...data.items.map((i) => ({ key: i.id, label: i.name })), ...(mode === 'received' ? [{ key: 'new', label: 'خوراک تازه' }] : [])]} />
       {mode === 'received' && (
-        <ListRow title="تاریخ رسیدن" value={dateValid ? dayLabel(day) : 'انتخاب کنید'} onPress={() => setPicker(picker === 'day' ? null : 'day')} />
+        <MenuRow title="تاریخ رسیدن" value={dateValid ? day : null} onChange={setDay} options={days.map((d) => ({ key: d, label: dayLabel(d) }))} />
       )}
     </ListGroup>
   );
@@ -773,7 +776,6 @@ function StockForm({
     <Sheet visible title={title} onClose={close} keepOpen={dirty} cancelLabel="انصراف" height={2000}>
       {error ? <InlineWarning>{error}</InlineWarning> : null}
       {rows}
-      {choices}
       {newItem}
       {unitControl}
       {countFacts}
