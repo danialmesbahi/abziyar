@@ -169,3 +169,7 @@
 ### 2026-12-09 — 404 inside the app, Codex art, clean page addresses
 
 - «صفحه‌ای که دنبالش بودید پیدا نشد!» now draws inside each role's own page (shell, menu and tab bar stay) with the Codex shrimp-by-the-empty-pond picture (assets/images/not-found.png; the three candidates are in output/not-found-art/), no logo. Addresses lost `?farm=` and database ids: ponds by name (`/ponds/2`), consultant requests by their place in the list. AST update (`graphify update .`): 8,504 nodes, 21,800 edges, 380 communities, 906 represented source files and 76 hyperedges.
+
+### 2026-12-09 — page addresses merged with tonight's dan-26
+
+- Merged dan-26 (22f9f58, with 4e206bb: shared error banner and headers) into the page-address branch; it merged without hand edits and the address and 404 code stayed in place. AST update (`graphify update .`): 8,546 nodes, 21,349 edges, 377 communities, 906 represented source files and 76 hyperedges.
