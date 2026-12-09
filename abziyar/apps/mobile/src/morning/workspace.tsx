@@ -78,6 +78,7 @@ import { PhoneCard, SyncStatusPage, SystemBanners } from './sync-status';
 import { Intro, Onboarding, useOnboarding } from './onboarding';
 import { useNet } from '@/sync/net';
 import { newId, useRound } from './use-round';
+import { TodayBoard } from './today-board';
 import type { WorkspaceNavigation } from './use-workspace-navigation';
 
 type ExpertTab = 'today' | 'ponds' | 'stock' | 'account';
@@ -901,6 +902,11 @@ export function MorningWorkspace({
             {page === 'today' && !closed && (
               <>
                 {!wide && status}
+                {!view.day && (
+                  <TodayBoard context={context} round={round} slotLabel={slotLabel} closed={closed}
+                    enqueue={dayReport.report ? dayReport.enqueue : null}
+                    openPond={(id) => openMissing(view.slot === 'evening' ? 'evening' : 'morning', id)} />
+                )}
                 {alerts.map((n) => {
                   const last = n.rechecks?.at(-1);
                   const label = faDigits(pondLabel(n.pondId));
