@@ -419,9 +419,12 @@ export class MeController {
         ponds: active.map((p) => {
           const o = oxygen.get(p.cycleId),
             t = temps.get(p.cycleId);
+          const done = morning.find((r) => r.id === p.cycleId && r.slot === (slot === 'evening' ? 'evening' : 'morning') && (r.skipped != null || (r.oxygen != null && r.temp != null)));
           return {
             ...p,
             lastFeedItemId: lastItems.get(p.cycleId) ?? null,
+            // This slot's reading already on the server, so a phone that did not send the round still sees it done.
+            today: done ? { oxygen: done.oxygen, temp: done.temp, skipped: done.skipped, occurredAt: new Date(done.occurredAt).toISOString() } : null,
             previous:
               o || t
                 ? {

@@ -87,7 +87,26 @@ export function useRound(user: string, farm: string, requestedDay: string | null
         scratch: {},
         revision: 0,
       };
-      if (!existing && slot === 'morning') {
+      // A round sent from another phone or browser: every pond's reading is already on the server, so it shows as done.
+      const fromServer = context.ponds.length > 0 && context.ponds.every((p) => p.today);
+      if (!existing && day === liveDay && fromServer) {
+        for (const p of context.ponds) {
+          const t = p.today!;
+          round.rows[p.id] = {
+            form: {
+              oxygen: t.oxygen == null ? '' : String(t.oxygen), temp: t.temp == null ? '' : String(t.temp),
+              time: farmClock(context.timeZone, new Date(t.occurredAt)).time, note: '', confirmed: {},
+              ...(t.skipped && { reason: t.skipped as Form['reason'] }),
+            },
+            occurredAt: t.occurredAt,
+            critical: false,
+            receipt: { opId: 'server', status: 'applied', seq: 0, version: 1 },
+          };
+        }
+        round.submitted = true;
+        round.submittedAt = context.ponds.map((p) => p.today!.occurredAt).sort().at(-1);
+      }
+      if (!existing && !fromServer && slot === 'morning') {
         const prior = await readLegacy(user, farm, context.day);
         if (prior) {
           importDraft(prior, context, round);

@@ -9,6 +9,8 @@ export const reasonLabel: Record<SkipReason, string> = {
 };
 export type Pond = {
   lastFeedItemId?: string | null;
+  /** This round's reading already on the server (sent from any phone), or null. */
+  today?: { oxygen: number | null; temp: number | null; skipped: string | null; occurredAt: string } | null;
   id: string;
   label: string;
   cycleId: string;

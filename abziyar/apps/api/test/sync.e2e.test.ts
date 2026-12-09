@@ -442,6 +442,20 @@ it('serves only published meal targets for the current farm day and active cycle
   }
 });
 
+it('shows a round sent from another phone as done (today on each pond, per slot)', async () => {
+  const get = (q = '') => http().get('/me/farms/' + farmF + '/morning' + q).auth(expertToken, { type: 'bearer' }).expect(200);
+  const farmDay = (await get()).body.day;
+  const op = create('water_readings', { ...day(farmDay), slot: 'morning', oxygenMgL: 5.1, tempC: 28.2 });
+  try {
+    expect((await push(ownerToken, farmF, [op])).body.results[0].status).toBe('applied');
+    const pond = (b: { ponds: { id: string; today: unknown }[] }) => b.ponds.find((p) => p.id === pond1)!.today;
+    expect(pond((await get()).body)).toMatchObject({ oxygen: 5.1, temp: 28.2, skipped: null });
+    expect(pond((await get('?slot=evening')).body)).toBeNull();
+  } finally {
+    await admin.query('delete from water_readings where id = $1', [op.recordId]);
+  }
+});
+
 it('projects the latest dated survival method and restricts corrections to the farm owner', async () => {
   const context = async () => (await http().get('/me/farms/' + farmF + '/morning')
     .auth(ownerToken, { type: 'bearer' }).expect(200)).body;
