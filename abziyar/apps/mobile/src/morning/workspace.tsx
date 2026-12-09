@@ -272,8 +272,7 @@ export function MorningWorkspace({
         {state.error ? (
           <>
             <AzText variant="largeTitle">امروز</AzText>
-            <AzText>{state.error}</AzText>
-            <Button label="تلاش دوباره" onPress={state.reload} />
+            <InlineWarning retry={state.reload}>{state.error}</InlineWarning>
             <>
         {onBack && <Button kind="plain" label="انتخاب مزرعه" onPress={onBack} />}
         <SignOutButton onConfirm={signOut} />

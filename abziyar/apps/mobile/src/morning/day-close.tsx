@@ -1,4 +1,4 @@
-import {
+import { InlineWarning,
   AzText,
   BackButton,
   Banner,
@@ -103,11 +103,7 @@ export function DayCloseScreen({
         </View>
       )}
       {!!error && (
-        <Banner
-          kind="warn"
-          title={error}
-          actions={<Button kind="plain" label="دوباره" onPress={refresh} />}
-        />
+        <InlineWarning retry={refresh}>{error}</InlineWarning>
       )}
       {!report ? (
         !error && <PageSkeleton label="در حال دریافت ثبت‌های امروز…" />
