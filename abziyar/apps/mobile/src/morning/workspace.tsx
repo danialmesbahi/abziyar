@@ -131,7 +131,7 @@ export function MorningWorkspace({
   const state = useRound(user, farm.id, view.day, view.slot);
   const dayReport = useDayReport(user,farm.id,state.loaded?.context.day);
   const closed = !!dayReport.report?.closure;
-  const slotLabel = view.slot === 'evening' ? 'عصر' : 'صبح';
+  const slotLabel = (state.loaded?.context.slot ?? view.slot) === 'evening' ? 'عصر' : 'صبح';
   const roundTitle = 'اکسیژن و دمای ' + slotLabel;
   const [discard, setDiscard] = useState<string | null>(null);
   const [savedRow, setSavedRow] = useState<{ pond: string; revision: number } | null>(null);
@@ -150,13 +150,19 @@ export function MorningWorkspace({
   const editing =
     view.editing && state.loaded?.context.ponds.some((p) => p.id === view.editing) ? view.editing : null;
   // Replaying a pre-submit entry must not unlock a row the server has already accepted.
-  const page =
+  const wanted =
     view.page === 'entry' &&
     roundState?.submitted &&
     !(editing && (roundState.rows[editing]?.receipt?.status === 'rejected' ||
       (roundState.day === state.today && (!roundState.rows[editing] || (!!dayReport.report && !closed && !view.day)))))
       ? 'review'
       : closed && view.page === 'entry' ? 'today' : view.page;
+  // A pond opened in the evening asks for the evening round: until it has loaded, the page it was opened from stays
+  // on screen, so the morning form never shows for a moment before the evening one (Mahdi 2026-12-09).
+  const slotPending = !!state.loaded && state.loaded.context.slot !== view.slot;
+  const lastPage = useRef(wanted);
+  const page = slotPending ? lastPage.current : wanted;
+  lastPage.current = page;
   const setPage = (page: Page) => patch({ page });
   const setDestination = (destination: Destination) => patch({ destination });
   const setEditing = (editing: string | null) => patch({ editing });

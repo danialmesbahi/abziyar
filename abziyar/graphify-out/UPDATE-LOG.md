@@ -16,3 +16,5 @@
 - 2026-12-09: RouteTransition no longer fades a page in again when going back (to the page before, or from a pushed page to a tab). AST update.
 
 - 2026-12-09: page changes are instant app-wide (RouteTransition only eases a route or form page in when it first comes into view). «انتخاب مزرعه» opens as a Sheet over the current page (screens/home.tsx withFarms) instead of swapping to a chooser page. Loading lines in owner pond, records, day close and meal round now use the shared PageSkeleton. AST update.
+
+- 2026-12-09: opening a pond in the evening keeps the home page until the evening round has loaded (workspace slotPending), so the morning form no longer flashes before the evening one. AST update.
