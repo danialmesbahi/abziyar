@@ -13,6 +13,7 @@ import {
   StatusPill,
   Stepper,
 } from '@abziyar/ui';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { type CycleFacts, fcr as feedConversion, standingBiomassKg, survivalFraction } from '@abziyar/domain';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
@@ -167,7 +168,7 @@ export function OwnerPond({
             <Button kind="secondary" label="دوباره" onPress={() => setRetry((n) => n + 1)} />
           </Card>
         ) : (
-          <AzText color="text2" accessibilityLiveRegion="polite">در حال دریافت…</AzText>
+          <PageSkeleton wide={wide} label="در حال دریافت اطلاعات استخر…" />
         )}
       </>
     );

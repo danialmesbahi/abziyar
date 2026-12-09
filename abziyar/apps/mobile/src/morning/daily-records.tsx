@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { Platform, View } from 'react-native';
 import type { OpResult, SyncOp } from '@abziyar/sync';
 import {
@@ -329,7 +330,7 @@ export function DailyRecords({
               ))}
             </ListGroup>
           ) : (
-            <AzText color="text2">{loading ? 'در حال دریافت ثبت‌ها…' : 'ثبتی برای نمایش نیست.'}</AzText>
+            loading ? <PageSkeleton label="در حال دریافت ثبت‌ها…" /> : <AzText color="text2">ثبتی برای نمایش نیست.</AzText>
           )}
         </>
       )}

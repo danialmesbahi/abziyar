@@ -14,3 +14,5 @@
 - 2026-12-09: no loading page between screens. Shared useRead starts from the session's last read (peek) and new useWarmRead fetches ahead; owner pond pages are warmed from the pond list (useWarmPonds) and open from peek; «ثبت‌های امروز» opens from the warmed records. Checked by a click-every-button crawl (owner and expert, desktop and phone). AST update.
 
 - 2026-12-09: RouteTransition no longer fades a page in again when going back (to the page before, or from a pushed page to a tab). AST update.
+
+- 2026-12-09: page changes are instant app-wide (RouteTransition only eases a route or form page in when it first comes into view). «انتخاب مزرعه» opens as a Sheet over the current page (screens/home.tsx withFarms) instead of swapping to a chooser page. Loading lines in owner pond, records, day close and meal round now use the shared PageSkeleton. AST update.

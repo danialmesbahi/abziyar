@@ -11,6 +11,7 @@ import {
   faDigits,
   useAz,
 } from '@abziyar/ui';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { taskLabel, type DayReport, type DayTask } from '@abziyar/sync';
 import { QueryClient, useQuery } from '@tanstack/react-query';
 import { useSession } from '@/auth/session';
@@ -109,7 +110,7 @@ export function DayCloseScreen({
         />
       )}
       {!report ? (
-        !error && <AzText color="text2">در حال دریافت ثبت‌های امروز…</AzText>
+        !error && <PageSkeleton label="در حال دریافت ثبت‌های امروز…" />
       ) : report.closure ? (
         <ClosedDay report={report} />
       ) : (

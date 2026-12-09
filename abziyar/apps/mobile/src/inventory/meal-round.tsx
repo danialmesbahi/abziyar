@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { AppState, Platform, Pressable, View, type KeyDownEvent, type ViewStyle } from 'react-native';
 import {
   AlertDialog,
@@ -252,8 +253,10 @@ export function MealRound({
     return (
       <>
         <BackButton label="امروز" onPress={close} />
-        <AzText>{error || 'در حال دریافت وعده…'}</AzText>
-        <Button kind="plain" label="دوباره" onPress={() => reload((n) => n + 1)} />
+        {error ? <>
+          <AzText>{error}</AzText>
+          <Button kind="plain" label="دوباره" onPress={() => reload((n) => n + 1)} />
+        </> : <PageSkeleton label="در حال دریافت وعده…" />}
       </>
     );
   const ponds = context.ponds;

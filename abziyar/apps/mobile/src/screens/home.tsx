@@ -6,9 +6,9 @@ import { initialView, useWorkspaceNavigation } from '@/morning/use-workspace-nav
 import { OwnerHome } from '@/morning/owner-home';
 import { MorningWorkspace } from '@/morning/workspace';
 import { formatIranMobile } from '@abziyar/domain';
-import { AzText, Button, Card, ListGroup, ListRow, Screen, TopBar, faDigits } from '@abziyar/ui';
+import { AzText, Button, Card, ListGroup, ListRow, Screen, Sheet, TopBar, faDigits } from '@abziyar/ui';
 import { View } from 'react-native';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { read, write } from '@/morning/storage';
 import { useSession, type Me } from '@/auth/session';
 
@@ -46,14 +46,33 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
   useEffect(() => {
     if (lastKey && selection) void write(lastKey, selection).catch(() => {});
   }, [lastKey, selection]);
+  // «انتخاب مزرعه» opens over the page it was pressed on: the page stays put, and only a new choice loads the other farm.
+  const [picking, setPicking] = useState(false);
+  const pick = me && me.farms.length > 1 ? () => setPicking(true) : undefined;
+  const withFarms = (page: ReactNode) => (
+    <>
+      {page}
+      {me && pick && (
+        <Sheet visible={picking} onClose={() => setPicking(false)} title="انتخاب مزرعه">
+          <ListGroup>
+            {me.farms.map((f) => (
+              <ListRow key={f.id} title={f.name} done={f.id === farm?.id}
+                subtitle={farmRoleNames(f).join('، ') + (f.pondCount != null ? ' | ' + faDigits(f.pondCount) + ' استخر' : '')}
+                onPress={() => { setPicking(false); if (f.id !== farm?.id) choose(f.id); }} />
+            ))}
+          </ListGroup>
+        </Sheet>
+      )}
+    </>
+  );
   if (restoring) return null;
-  if (me && farm?.role === 'owner') return <OwnerHome user={me.user.id} key={me.user.id + farm.id}
+  if (me && farm?.role === 'owner') return withFarms(<OwnerHome user={me.user.id} key={me.user.id + farm.id}
     farm={farm} person={me.user.fullName?.trim() || formatIranMobile(me.user.mobile)}
-    navigation={navigation} signOut={signOut} onFarms={me.farms.length > 1 ? () => choose(null) : undefined} />;
-  if (me && farm?.role === 'storekeeper') return <Storekeeper key={farm.id} me={me} farm={farm} navigation={navigation}
-    chooseFarm={me.farms.length>1?()=>choose(null):undefined} signOut={signOut}/>;
+    navigation={navigation} signOut={signOut} onFarms={pick} />);
+  if (me && farm?.role === 'storekeeper') return withFarms(<Storekeeper key={farm.id} me={me} farm={farm} navigation={navigation}
+    chooseFarm={pick} signOut={signOut}/>);
   if (me && farm?.role === 'farm_expert')
-    return (
+    return withFarms(
       <MorningWorkspace
         key={me.user.id + farm.id}
         navigation={navigation}
@@ -61,7 +80,7 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
         person={me.user.fullName?.trim() || formatIranMobile(me.user.mobile)}
         farm={farm}
         signOut={signOut}
-        onBack={me.farms.length > 1 ? () => choose(null) : undefined}
+        onBack={pick}
       />
     );
   // ت۱ to ت۵: the Abziyar team, who belongs to no farm.
