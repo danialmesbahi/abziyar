@@ -85,7 +85,7 @@ type Props = {
   closeSkip: () => void;
 };
 /** One value of the one-pond page: the name, its unit and a short helper on the start, the small field at the end. */
-function FieldRow({ desk, title, unit, helper, error, children }: { desk: boolean; title: string; unit?: string; helper?: string;
+function FieldRow({ desk, title, unit, helper, error, children }: { desk: boolean; title: string; unit?: string; helper?: string | string[];
   error?: string; children: React.ReactNode }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 16, minHeight: desk ? 56 : 60 }}>
@@ -94,7 +94,14 @@ function FieldRow({ desk, title, unit, helper, error, children }: { desk: boolea
           <AzText variant={desk ? 'dBody' : 'body'}>{title}</AzText>
           {!!unit && <AzText variant="footnote" color="text3">{unit}</AzText>}
         </View>
-        {!!helper && <AzText variant="footnote" color="text3">{helper}</AzText>}
+        {!!helper && (
+          // Each part («دیروز صبح: ۵٫۲»، «هشدار زیر ۴») wraps whole, never broken in the middle.
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 12 }}>
+            {(Array.isArray(helper) ? helper : [helper]).map((h) => (
+              <AzText key={h} variant="footnote" color="text3" style={{ flexShrink: 0, maxWidth: "100%" }}>{h}</AzText>
+            ))}
+          </View>
+        )}
         {!!error && <AzText variant="footnote" weight={600} color="crit">{error}</AzText>}
       </View>
       {children}
@@ -153,7 +160,11 @@ export function PondEntry({
   /** The one-pond page (each pond sent on its own): grouped rows instead of the round's big fields. */
   const list = !!extras && !wide;
   const slotTitle = context.slot === 'evening' ? 'اکسیژن و دمای عصر' : 'اکسیژن و دمای صبح';
-  const small = (el: React.ReactNode) => <View style={{ width: desk ? 140 : 112 }}>{el}</View>;
+  // Columns follow the room the form really has (rail, sidebar and an open inspector included), not the window.
+  const [room, setRoom] = useState(0);
+  const cols = !!desk && room >= 760;
+  const fieldWidth = desk && room >= 480 ? 140 : 112;
+  const small = (el: React.ReactNode) => <View style={{ width: fieldWidth }}>{el}</View>;
   const one = (n: number) => faDigits(formatNumber(n, { decimals: 1 }));
   const typedMeals = () => {
     const out: Record<number, number> = {};
@@ -409,7 +420,7 @@ export function PondEntry({
     // that needs «درست است؟» falls back to the full field, where the question has room.
     const rowMode = list && !needs;
     const control = (
-      <View style={wide ? roundColumns[field] : rowMode ? { width: desk ? 140 : 112 } : undefined}>
+      <View style={wide ? roundColumns[field] : rowMode ? { width: fieldWidth } : undefined}>
         <NumberField
           compact={wide || rowMode}
           desk={rowMode && desk ? true : undefined}
@@ -501,7 +512,7 @@ export function PondEntry({
     if (!rowMode) return control;
     return (
       <FieldRow desk={!!desk} title={oxygen ? 'اکسیژن' : 'دما'} unit={oxygen ? 'میلی‌گرم در لیتر' : 'درجه'}
-        helper={helperSpans.join('   ')} error={shownError}>
+        helper={helperSpans} error={shownError}>
         {control}
       </FieldRow>
     );
@@ -637,8 +648,9 @@ export function PondEntry({
           </AzText>
         ) : (
           (!skip || !wide) && (list ? (
-            <View style={desk ? { flexDirection: 'row', gap: 24, alignItems: 'flex-start' } : { gap: 24 }}>
-              <View style={desk ? { flex: 1, minWidth: 320, gap: 24 } : { gap: 24 }}>
+            <View onLayout={(e) => setRoom(Math.round(e.nativeEvent.layout.width))}
+              style={cols ? { flexDirection: 'row', gap: 24, alignItems: 'flex-start' } : { gap: 24 }}>
+              <View style={cols ? { flex: 1, flexBasis: 0, minWidth: 0, gap: 24 } : { gap: 24 }}>
                 {locked ? (
                   <View style={{ gap: 8 }}>
                     <Section title={slotTitle}>
@@ -681,7 +693,7 @@ export function PondEntry({
                 )}
               </View>
               {!!meals?.length && (
-                <View style={desk ? { flex: 1, minWidth: 320, gap: 24 } : { gap: 24 }}>
+                <View style={cols ? { flex: 1, flexBasis: 0, minWidth: 0, gap: 24 } : { gap: 24 }}>
                   <Section title="وعده‌ها">
                     {meals.map((m) => {
                       const time = m.time ? 'ساعت ' + faDigits(m.time.replace(/^0/, '')) : undefined;
