@@ -18,6 +18,7 @@ import {
   StatusPill,
   SaveFeedback,
   Disclosure,
+  Checkbox,
   useAz,
 } from '@abziyar/ui';
 import { type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
@@ -25,7 +26,7 @@ import { Keyboard, Platform, Pressable, TextInput, View } from 'react-native';
 import { roundColumns } from './table-layout';
 import { signalFeedback } from './feedback';
 import { TimeWheel } from './time-wheel';
-import { CaretDownIcon, CheckSquareIcon, ClockIcon, DotsThreeIcon, LockSimpleIcon, SquareIcon } from 'phosphor-react-native';
+import { CaretDownIcon, ClockIcon, DotsThreeIcon, LockSimpleIcon } from 'phosphor-react-native';
 import {
   emptyForm,
   farmClock,
@@ -678,11 +679,7 @@ export function PondEntry({
             {summary(confirm?.row, confirm?.meals).map((l) => <AzText key={l}>{l}</AzText>)}
           </View>
           <SheetNote>این اطلاعات ثبت شود؟ بعد از ثبت، دیگر قابل ویرایش نیست. فقط صاحب مزرعه می‌تواند آن را اصلاح کند.</SheetNote>
-          <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: never }} onPress={() => setNever(!never)}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
-            {never ? <CheckSquareIcon size={24} weight="fill" color={c.accent} /> : <SquareIcon size={24} color={c.text3} />}
-            <AzText>دیگر این پیام را نشان نده</AzText>
-          </Pressable>
+          <Checkbox value={never} onValueChange={setNever} label="دیگر این پیام را نشان نده" />
           <Button full size="lg" label="بله، ثبت شود" loading={busy} onPress={() => {
             const pending = confirm;
             setConfirm(null);
