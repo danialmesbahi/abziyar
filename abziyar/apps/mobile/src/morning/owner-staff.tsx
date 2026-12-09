@@ -1,24 +1,6 @@
 import { formatIranMobile, normalizeIranMobile, toPersianDigits, typeIranMobile } from '@abziyar/domain';
 import { PageSkeleton } from '@/components/page-skeleton';
-import {
-  AlertDialog,
-  AzText,
-  Banner,
-  Button,
-  Card,
-  InlineWarning,
-  ListGroup,
-  ListRow,
-  MotionModal,
-  MultiChoiceList,
-  SectionHeader,
-  Sheet,
-  StatusPill,
-  TextField,
-  faDigits,
-  useAz,
-  PageHeader,
-} from '@abziyar/ui';
+import { AlertDialog, AzText, Banner, Button, Card, InlineWarning, ListGroup, ListRow, MotionModal, MultiChoiceList, SectionHeader, Sheet, StatusPill, TextField, faDigits, useAz, PageHeader, EmptyState, UsersIcon } from '@abziyar/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 import { type Me, useSession } from '@/auth/session';
@@ -248,7 +230,7 @@ export function FarmTeam({
       {current.length > 0 ? (
         <ListGroup>{current.map(row)}</ListGroup>
       ) : (
-        <AzText color="text2">هنوز همکاری دعوت نشده است. با «دعوت» شماره موبایل همکار را بزنید.</AzText>
+        <EmptyState icon={UsersIcon} title="هنوز همکاری دعوت نشده است">با «دعوت» شماره موبایل همکار را بزنید.</EmptyState>
       )}
       {former.length > 0 && (
         <View style={{ gap: 16 }}>

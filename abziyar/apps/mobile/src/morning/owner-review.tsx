@@ -1,4 +1,4 @@
-import { AlertDialog, AzText, Banner, Button, Card, faDigits, formatNumber } from '@abziyar/ui';
+import { AlertDialog, AzText, Banner, Button, Card, faDigits, formatNumber, EmptyState, TrayIcon } from '@abziyar/ui';
 import { PageSkeleton } from '@/components/page-skeleton';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -155,12 +155,7 @@ export function ReviewQueue({ farmId, zone, wide }: { farmId: string; zone: stri
     />
   );
   const empty = (
-    <Card>
-      <AzText variant={wide ? 'dTitle3' : 'headline'}>ثبتی در انتظار بررسی نیست</AzText>
-      <AzText variant={wide ? 'dBody' : 'subhead'} color="text2">
-        اگر بعد از لغو دسترسی یک همکار، ثبتی از گوشی‌اش برسد، اینجا می‌آید و تا تأیید شما در عددها حساب نمی‌شود.
-      </AzText>
-    </Card>
+    <EmptyState icon={TrayIcon} title="ثبتی در انتظار بررسی نیست">اگر بعد از لغو دسترسی یک همکار، ثبتی از گوشی‌اش برسد، اینجا می‌آید و تا تأیید شما در عددها حساب نمی‌شود.</EmptyState>
   );
   const disabled = busy !== null;
   if (wide)

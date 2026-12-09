@@ -3,7 +3,7 @@ import { ThemeCard } from '@/components/theme-choice';
 import { useEffect, useState } from 'react';
 import { Linking, Platform, useWindowDimensions, View } from 'react-native';
 import Constants from 'expo-constants';
-import { Avatar as AzAvatar } from '@abziyar/ui';
+import { Avatar as AzAvatar, EmptyState, AddressBookIcon } from '@abziyar/ui';
 import { formatIranMobile } from '@abziyar/domain';
 import {
   AlertDialog,
@@ -196,7 +196,7 @@ export function Support() {
           )}
         </ListGroup>
       ) : (
-        <AzText color="text2">اطلاعات تماس پشتیبانی هنوز ثبت نشده است.</AzText>
+        <EmptyState compact icon={AddressBookIcon} title="شمارهٔ پشتیبانی هنوز ثبت نشده است" />
       )}
       {!!error && <InlineWarning>{error}</InlineWarning>}
     </View>

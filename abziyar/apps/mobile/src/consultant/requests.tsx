@@ -1,6 +1,4 @@
-import {
-  AlertDialog, AzText, BackButton, Button, Card, faDigits, ListGroup, ListRow, Sheet, TextField, TopBar, useAz,
-} from '@abziyar/ui';
+import { AlertDialog, AzText, BackButton, Button, Card, faDigits, ListGroup, ListRow, Sheet, TextField, TopBar, useAz, EmptyState, BuildingsIcon, TrayIcon } from '@abziyar/ui';
 import { CheckIcon } from '@abziyar/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -162,7 +160,7 @@ export function RequestsDesk({ data, send, person, openFarm }: { data: Consultan
           }))}
         />
       ) : (
-        !pending.length && <AzText color="text2">هنوز درخواستی نرسیده است. صاحبان مزرعه شما را در فهرست مشاوران پیدا می‌کنند.</AzText>
+        !pending.length && <EmptyState icon={TrayIcon} title="هنوز درخواستی نرسیده است">صاحبان مزرعه شما را در فهرست مشاوران پیدا می‌کنند.</EmptyState>
       )}
       <AzText variant="footnote" color="text2">{'ظرفیت: ' + capacityLine(data)}</AzText>
       {answer.ui}
@@ -184,7 +182,7 @@ export function FarmsPhone({ data, openFarm }: { data: ConsultantData; openFarm:
           ))}
         </ListGroup>
       ) : (
-        <AzText color="text2">هنوز با مزرعه‌ای کار نمی‌کنید. درخواست‌ها در «درخواست‌ها» می‌آیند.</AzText>
+        <EmptyState icon={BuildingsIcon} title="هنوز با مزرعه‌ای کار نمی‌کنید">درخواست‌ها در «درخواست‌ها» می‌آیند.</EmptyState>
       )}
       <AzText variant="footnote" color="text2">{'ظرفیت: ' + capacityLine(data)}</AzText>
     </Page>
@@ -204,7 +202,7 @@ export function RequestsPhone({ data, open }: { data: ConsultantData; open: (r: 
           ))}
         </ListGroup>
       ) : (
-        <AzText color="text2">درخواست تازه‌ای نیست.</AzText>
+        <EmptyState icon={TrayIcon} title="درخواست تازه‌ای نیست" />
       )}
     </Page>
   );

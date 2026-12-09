@@ -1,27 +1,6 @@
 import { SignOutButton } from '@/components/sign-out-button';
 import { ThemeCard } from '@/components/theme-choice';
-import {
-  AzText,
-  Banner,
-  BackButton,
-  GlassButton,
-  TopBar,
-  Button,
-  Card,
-  AppShell,
-  LargeTitle,
-  ListGroup,
-  ListRow,
-  Screen,
-  StatusPill,
-  SyncBar,
-  TAB_BAR_SPACE,
-  TabBar,
-  faDigits,
-  formatNumber,
-  type TabItem,
-  Lift, useShell
-} from '@abziyar/ui';
+import { AzText, Banner, BackButton, GlassButton, TopBar, Button, Card, AppShell, LargeTitle, ListGroup, ListRow, Screen, StatusPill, SyncBar, TAB_BAR_SPACE, TabBar, faDigits, formatNumber, type TabItem, Lift, useShell, EmptyState, ClipboardTextIcon } from '@abziyar/ui';
 import { formatIranMobile } from '@abziyar/domain';
 import { ListBulletsIcon, HouseIcon, PackageIcon, WavesIcon } from '@abziyar/ui';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -725,12 +704,7 @@ export function OwnerHome({
                         </Card>
                       ) : !records ? (
                         <>
-                          <Card>
-                            <AzText variant="headline">هنوز ثبتی از امروز نرسیده است</AzText>
-                            <AzText variant="subhead" color="text2">
-                              ثبت‌های رسیده از مزرعه اینجا نمایش داده می‌شوند.
-                            </AzText>
-                          </Card>
+                          <EmptyState icon={ClipboardTextIcon} title="هنوز ثبتی از امروز نرسیده است">ثبت‌های رسیده از مزرعه اینجا نمایش داده می‌شوند.</EmptyState>
                           <View
                             style={{
                               flexDirection: 'row',

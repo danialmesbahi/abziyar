@@ -1,5 +1,5 @@
 import { QueryClient, useQuery } from '@tanstack/react-query';
-import { AzText, Banner, Button, TextField, faDigits, formatNumber } from '@abziyar/ui';
+import { AzText, Banner, Button, TextField, faDigits, formatNumber, EmptyState, BellIcon } from '@abziyar/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useSession } from '@/auth/session';
@@ -56,7 +56,7 @@ export function OwnerCriticalAlerts({
     return result.isError ? (
       <Button kind="plain" label="دریافت دوباره هشدارهای اکسیژن" onPress={() => void result.refetch()} />
     ) : showEmpty && result.isSuccess ? (
-      <AzText color="text2">هشدار اکسیژنی ثبت نشده است.</AzText>
+      <EmptyState icon={BellIcon} title="هشدار اکسیژنی نیست">اگر اکسیژن استخری از حد هشدار پایین‌تر برود، اینجا نشان داده می‌شود.</EmptyState>
     ) : null;
   const clock = (time: string) =>
     new Intl.DateTimeFormat('fa-IR', { timeZone, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).format(

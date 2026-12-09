@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { AzText, ListGroup, ListRow, faDigits, formatNumber } from '@abziyar/ui';
+import { AzText, ListGroup, ListRow, faDigits, formatNumber, EmptyState, WavesIcon } from '@abziyar/ui';
 import { type Context, pondTitle, reading, type Round } from './model';
 
 const one = (n: number) => faDigits(formatNumber(n, { decimals: 1 }));
@@ -42,7 +42,7 @@ export function PondList({ context, round, slotLabel, sent, open }: {
   return (
     <View style={{ gap: 8 }}>
       <AzText variant="headline">استخرها</AzText>
-      {context.ponds.length === 0 && <AzText color="text2">استخری با دوره فعال وجود ندارد.</AzText>}
+      {context.ponds.length === 0 && <EmptyState icon={WavesIcon} title="استخری با دورهٔ فعال نیست">وقتی در استخری ذخیره‌سازی شود، کارهای روزانه‌اش اینجا می‌آید.</EmptyState>}
       {context.ponds.length > 0 && <ListGroup>
         {context.ponds.map((p) => {
           const row = round.rows[p.id];

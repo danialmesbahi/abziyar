@@ -1,4 +1,4 @@
-import { AzText, Button, Chip, faDigits, ListGroup, ListRow, Sheet, StatusPill, TextField } from '@abziyar/ui';
+import { AzText, Button, Chip, faDigits, ListGroup, ListRow, Sheet, StatusPill, TextField, EmptyState, EyeIcon } from '@abziyar/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { PhoneBar } from '@/advisor/plan';
@@ -137,7 +137,7 @@ export function AccessPage({ back }: { back?: () => void }) {
         <ListGroup>
           {rows.map((l) => <ListRow key={l.id} title={l.what} subtitle={[when(l.at), l.staff, l.farm, l.reason].filter(Boolean).join(' | ')} />)}
         </ListGroup>
-      ) : r.data ? <AzText color="text2">هنوز نگاهی ثبت نشده است.</AzText> : null}
+      ) : r.data ? <EmptyState icon={EyeIcon} title="هنوز نگاهی ثبت نشده است" /> : null}
       <Note>هر نگاه به داده مزرعه دلیل می‌خواهد و این‌جا و برای صاحب همان مزرعه ثبت می‌شود.</Note>
     </Page>
   );

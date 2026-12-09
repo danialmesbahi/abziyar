@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { PlusIcon } from '@abziyar/ui';
+import { PlusIcon, EmptyState, ArrowsLeftRightIcon, PackageIcon } from '@abziyar/ui';
 import { PageSkeleton } from '@/components/page-skeleton';
 import { IncomingCard, LoanForm, Window, useLoans } from './feed-loans';
 import { queueWaybill, sendWaybills, WaybillInput, type Waybill } from './waybill';
@@ -399,7 +399,7 @@ export function Inventory({ farm, user, wide, keeper = false, openLoans }: { far
             </ListGroup>
           ) : (
             <Card>
-              <AzText color="text2">هنوز خوراکی در انبار ثبت نشده است.</AzText>
+              <EmptyState bare icon={PackageIcon} title="هنوز خوراکی در انبار ثبت نشده است">با «ورود خوراک» اولین خوراک را ثبت کنید.</EmptyState>
             </Card>
           )}
           {keeper && !wide && openLoanCount > 0 && (
@@ -517,7 +517,7 @@ function Movements({ list, data }: { list: Movement[]; data: InventoryData }) {
 /** A feed's recent movements, opened from its row in the store keeper's stock list. */
 function ItemMovements({ item, data, wide, close }: { item: Item; data: InventoryData; wide: boolean; close: () => void }) {
   const list = data.movements.filter((m) => m.name.split('، ').includes(item.name) || m.name === item.name);
-  const body = list.length ? <Movements list={list} data={data} /> : <AzText color="text2">گردشی در روزهای اخیر نیست.</AzText>;
+  const body = list.length ? <Movements list={list} data={data} /> : <EmptyState bare compact icon={ArrowsLeftRightIcon} title="گردشی در روزهای اخیر نیست">ورود، مصرف، شمارش و قرض این خوراک اینجا نشان داده می‌شود.</EmptyState>;
   if (wide)
     return (
       <Window title={item.name} close={close} actions={<Button size="desk" kind="secondary" label="بستن" onPress={close} />}>

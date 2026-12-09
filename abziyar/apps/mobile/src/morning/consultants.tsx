@@ -1,17 +1,6 @@
 import { createContext, memo, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import {
-  CaretLeftIcon,
-  CheckCircleIcon,
-  CheckIcon,
-  ClockIcon,
-  InfoIcon,
-  SealCheckIcon,
-  UserIcon,
-  UsersThreeIcon,
-  WarningIcon,
-  XCircleIcon,
-} from '@abziyar/ui';
+import { CaretLeftIcon, CheckCircleIcon, CheckIcon, ClockIcon, InfoIcon, SealCheckIcon, UserIcon, UsersThreeIcon, WarningIcon, XCircleIcon, EmptyState, CreditCardIcon, UserListIcon, UsersIcon } from '@abziyar/ui';
 import { normalizeIranMobile } from '@abziyar/domain';
 import { AlertDialog, AzText, BackButton, Button, Card, Chip, faDigits, formatNumber, InlineWarning, ListGroup, ListRow, MotionModal, SearchField, SectionHeader, SegmentedControl, Sheet, TextField, TopBar, useAz, Lift, StatTile, StatusPill, PageHeader } from '@abziyar/ui';
 import { DeskTable } from '@/components/desk-table';
@@ -309,7 +298,7 @@ function ConsultantsPage({ farmId, ponds, wide, onDeep }: {
             })} />
         ) : (
           <Card>
-            <AzText color="text2">هنوز مشاوری برای این مزرعه نیست.</AzText>
+            <EmptyState bare icon={UserListIcon} title="هنوز مشاوری برای این مزرعه نیست" />
             <Button size="desk" label="پیدا کردن مشاور" onPress={() => push({ v: 'list' })} />
           </Card>
         ))}
@@ -386,7 +375,7 @@ function ConsultantsPage({ farmId, ponds, wide, onDeep }: {
             ))}
           </ListGroup>
         )}
-        {requests && !due.length && !paid.length && <AzText color="text2">هنوز پرداختی نیست.</AzText>}
+        {requests && !due.length && !paid.length && <EmptyState icon={CreditCardIcon} title="هنوز پرداختی نیست">پرداخت به مشاوران اینجا نشان داده می‌شود.</EmptyState>}
         <AzText variant="footnote" color="text2">همه مبلغ‌ها به تومان و به حساب آبزیار است.</AzText>
       </View>,
     );
@@ -971,7 +960,7 @@ function RequestPage({ r, farmId, top, problems, busy, pay, cancel, again, sugge
             ))}
           </>
         ) : (
-          <AzText color="text2">اکنون مشاور هم‌تخصصی با ظرفیت خالی برای همین استخرها نیست.</AzText>
+          <EmptyState bare compact icon={UsersIcon} title="الان مشاور دیگری با جای خالی نیست">مشاور هم‌تخصصی با ظرفیت خالی برای همین استخرها پیدا نشد.</EmptyState>
         )}
         <Button size="lg" kind="plain" label={rest > 0 ? 'دیدن ' + faDigits(rest) + ' مشاور دیگر' : 'دیدن همه مشاوران'} onPress={all} />
       </View>

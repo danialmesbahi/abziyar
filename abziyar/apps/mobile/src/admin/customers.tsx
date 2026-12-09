@@ -1,6 +1,4 @@
-import {
-  AzText, BackButton, Button, Card, faDigits, formatNumber, GlassButton, ListGroup, ListRow, NumberField, parseNumber, Sheet, TextField, TopBar, useAz,
-} from '@abziyar/ui';
+import { AzText, BackButton, Button, Card, faDigits, formatNumber, GlassButton, ListGroup, ListRow, NumberField, parseNumber, Sheet, TextField, TopBar, useAz, EmptyState, MagnifyingGlassIcon } from '@abziyar/ui';
 import { PlusIcon } from '@abziyar/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
@@ -62,7 +60,7 @@ export function CustomersPage() {
               subtitle={[place(c), ponds(c) + (c.setup ? '' : ' استخر'), c.lastRecordAt && 'آخرین ثبت ' + (ago(c.lastRecordAt).endsWith('امروز') ? clock(c.lastRecordAt) : ago(c.lastRecordAt))].filter(Boolean).join(' | ')} />
           ))}
         </ListGroup>
-      ) : r.data ? <AzText color="text2">مشتری‌ای با این جست‌وجو نیست.</AzText> : null}
+      ) : r.data ? <EmptyState icon={MagnifyingGlassIcon} title="مشتری‌ای با این جست‌وجو نیست">نام یا شمارهٔ دیگری را جست‌وجو کنید.</EmptyState> : null}
     </Page>
   );
 }

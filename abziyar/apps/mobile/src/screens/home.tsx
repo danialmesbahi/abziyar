@@ -6,7 +6,7 @@ import { initialView, useWorkspaceNavigation } from '@/morning/use-workspace-nav
 import { OwnerHome } from '@/morning/owner-home';
 import { MorningWorkspace } from '@/morning/workspace';
 import { formatIranMobile } from '@abziyar/domain';
-import { AzText, Button, Card, ListGroup, ListRow, Screen, Sheet, TopBar, faDigits } from '@abziyar/ui';
+import { AzText, Button, Card, ListGroup, ListRow, Screen, Sheet, TopBar, faDigits, EmptyState, PlantIcon } from '@abziyar/ui';
 import { View } from 'react-native';
 import { type ReactNode, useEffect, useState } from 'react';
 import { read, write } from '@/morning/storage';
@@ -122,7 +122,7 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
           </AzText>
           {me.farms.length === 0 ? (
             <Card>
-              <AzText color="text2">هنوز مزرعه‌ای برای شما ثبت نشده است.</AzText>
+              <EmptyState bare icon={PlantIcon} title="هنوز مزرعه‌ای برای شما ثبت نشده است" />
             </Card>
           ) : (
             <ListGroup>

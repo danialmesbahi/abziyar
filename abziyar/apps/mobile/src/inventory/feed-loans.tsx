@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { AzText, BackButton, Button, Card, ChoiceList, MenuField, SelectBox, lift, InlineWarning, ListGroup, ListRow, MotionModal, SectionHeader, SegmentedControl, Sheet, StatTile, StatusPill, TextField, TopBar, faDigits, formatNumber, latinDigits, parseNumber, useAz, PageHeader } from '@abziyar/ui';
+import { AzText, BackButton, Button, Card, ChoiceList, MenuField, SelectBox, lift, InlineWarning, ListGroup, ListRow, MotionModal, SectionHeader, SegmentedControl, Sheet, StatTile, StatusPill, TextField, TopBar, faDigits, formatNumber, latinDigits, parseNumber, useAz, PageHeader, EmptyState, ArrowsLeftRightIcon, HandCoinsIcon } from '@abziyar/ui';
 import { TruckIcon } from '@abziyar/ui';
 import { useSession } from '@/auth/session';
 import { DeskTable } from '@/components/desk-table';
@@ -439,7 +439,7 @@ export function OpenLoans({ data, back, send }: { data: LoansData; back: () => v
       {gave.map(card)}
       {took.length > 0 && <SectionHeader title="گرفته‌ایم" />}
       {took.map(card)}
-      {!open.length && <AzText color="text2">قرض بازی نیست.</AzText>}
+      {!open.length && <EmptyState icon={HandCoinsIcon} title="قرض بازی نیست">خوراکی که قرض داده‌اید یا گرفته‌اید تا برگشتنش اینجا می‌ماند.</EmptyState>}
       {returning && (
         <ReturnForm loans={open.filter((l) => l.canReturn)} first={returning} day={data.day} wide={false} close={() => setReturning(null)} send={send} />
       )}
@@ -513,7 +513,7 @@ export function LoansPage({ farmName, farmId, items, loans, send }: {
           }))}
         />
       ) : (
-        <AzText color="text2">هنوز قرض یا انتقالی ثبت نشده است.</AzText>
+        <EmptyState icon={ArrowsLeftRightIcon} title="هنوز قرض یا انتقالی ثبت نشده است">با «انتقال یا قرض» خوراک را به مزرعهٔ دیگری بدهید یا از آن بگیرید.</EmptyState>
       )}
       {form === 'loan' && <LoanForm farmId={farmId} items={items} loans={loans} wide close={() => setForm(null)} send={send} />}
       {form === 'return' && <ReturnForm loans={returnable} day={loans.day} wide close={() => setForm(null)} send={send} />}

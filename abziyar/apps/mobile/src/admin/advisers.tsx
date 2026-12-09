@@ -1,4 +1,4 @@
-import { AzText, Button, Card, faDigits, ListGroup, ListRow, Sheet, TAB_BAR_SPACE, TextField } from '@abziyar/ui';
+import { AzText, Button, Card, faDigits, ListGroup, ListRow, Sheet, TAB_BAR_SPACE, TextField, EmptyState, TrayIcon } from '@abziyar/ui';
 import { useState } from 'react';
 import { Image, Linking, Platform, View } from 'react-native';
 import { PhoneBar } from '@/advisor/plan';
@@ -60,7 +60,7 @@ export function AdvisersPage() {
             <ListGroup>
               {list.map((k) => <ListRow key={k.id} title={k.name} chevron onPress={() => setChosen(k.id)} subtitle={kind(k) + ' | ' + k.city + ' | ' + sent(k)} />)}
             </ListGroup>
-          ) : r.data ? <AzText color="text2">درخواستی این‌جا نیست.</AzText> : null}
+          ) : r.data ? <EmptyState icon={TrayIcon} title="درخواستی اینجا نیست" /> : null}
           <ListGroup><ListRow title="پرداخت‌ها" subtitle="پرداخت به مشاوران، هر ماه" chevron onPress={() => setPayouts(true)} /></ListGroup>
         </>
       )}
