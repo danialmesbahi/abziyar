@@ -11,21 +11,50 @@ const KEY = 'net:state';
 let state: Net = { offlineSince: null, lastOnlineAt: null, updateRequired: false, lowStorage: false };
 const listeners = new Set<() => void>();
 let savedAt = 0;
+/**
+ * Mahdi, 2026-12-09: «بدون اینترنت» flashed behind loading for a moment. A request that fails once, or the offline
+ * time remembered from the last run, is not shown at once: the screens hear about it only after it has held for
+ * GRACE in this run, and a request that gets through first wipes it without anyone seeing it.
+ */
+const GRACE = 1500;
+let offlineSeenAt = 0;
+let graceTimer: ReturnType<typeof setTimeout> | null = null;
+let shown: Net = state;
+function publish() {
+  const settled = !state.offlineSince || Date.now() - offlineSeenAt >= GRACE;
+  const next = settled ? state : { ...state, offlineSince: null };
+  if ((Object.keys(next) as (keyof Net)[]).some((k) => next[k] !== shown[k])) shown = next;
+  listeners.forEach((l) => l());
+}
+function track(wasOffline: boolean) {
+  if (state.offlineSince && !wasOffline) {
+    offlineSeenAt = Date.now();
+    if (graceTimer) clearTimeout(graceTimer);
+    graceTimer = setTimeout(publish, GRACE);
+  } else if (!state.offlineSince && graceTimer) {
+    clearTimeout(graceTimer);
+    graceTimer = null;
+  }
+}
 function set(next: Partial<Net>, persist = true) {
   const merged = { ...state, ...next };
   if ((Object.keys(next) as (keyof Net)[]).every((k) => merged[k] === state[k])) return;
+  const wasOffline = !!state.offlineSince;
   state = merged;
-  listeners.forEach((l) => l());
+  track(wasOffline);
+  publish();
   if (persist) {
     savedAt = Date.now();
     void write(KEY, state).catch(() => {});
   }
 }
 void read<Net>(KEY).then((saved) => {
+  const wasOffline = !!state.offlineSince;
   if (saved) state = { ...saved, ...state, lastOnlineAt: state.lastOnlineAt ?? saved.lastOnlineAt,
     offlineSince: state.lastOnlineAt ? state.offlineSince : saved.offlineSince ?? state.offlineSince,
     updateRequired: state.updateRequired || saved.updateRequired };
-  listeners.forEach((l) => l());
+  track(wasOffline);
+  publish();
 }).catch(() => {});
 
 /** Called by the API client after every request: status 0 means it never reached the server. */
@@ -66,8 +95,8 @@ export function useNet(): Net {
       listeners.add(l);
       return () => listeners.delete(l);
     },
-    () => state,
-    () => state,
+    () => shown,
+    () => shown,
   );
 }
 /** Days since anything reached the server; the session ends after 14 (ک۸-۳). */

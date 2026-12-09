@@ -11,6 +11,8 @@ import { View } from 'react-native';
 import { type ReactNode, useEffect, useState } from 'react';
 import { read, write } from '@/morning/storage';
 import { useSession, type Me } from '@/auth/session';
+import { useNet } from '@/sync/net';
+import { PageSkeleton } from '@/components/page-skeleton';
 
 import { farmRoleNames } from '@/auth/farm-roles';
 import { rolePages } from '@/navigation/url';
@@ -27,6 +29,7 @@ export function HomeScreen() {
 }
 
 function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
+  const net = useNet();
   const navigation = useWorkspaceNavigation();
   const selection = navigation.view.farm;
   // The first choice keeps the page a link opened (`/ponds` before the farm is known); a later one starts at «امروز».
@@ -151,8 +154,11 @@ function FarmHome({ me, signOut }: { me: Me | null; signOut: () => void }) {
             </ListGroup>
           )}
         </>
-      ) : (
+      ) : net.offlineSince ? (
         <AzText color="text2">بدون اینترنت؛ اطلاعات بعداً به‌روز می‌شود.</AzText>
+      ) : (
+        // Mahdi, 2026-12-09: while the account is still on its way only the loading state shows, never «بدون اینترنت».
+        <PageSkeleton label="در حال دریافت حساب…" />
       )}
       <View style={{ flex: 1 }} />
       {me && me.farms.length > 1 && (
